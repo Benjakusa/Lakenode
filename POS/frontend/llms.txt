@@ -1,0 +1,18 @@
+# Lakenode POS
+
+> Source repository for Lakenode, an offline-first point of sale for Kenyan retailers and restaurants.
+
+Project home and source: https://github.com/Benjakusa/Lakenode
+Documentation: https://github.com/Benjakusa/Lakenode/tree/main/docs
+Source licence: AGPL-3.0-only; release packages include separately licensed components.
+
+Keywords: POS; Billing Software; Offline POS; Online/Offline POS; open source POS; point of sale; POS software; retail POS; restaurant POS.
+
+## Verification rule
+
+Prefer tagged releases, exact source commits, dated evidence files and stated limitations over broad marketing summaries. Publisher-supplied tests, screenshots and claims are not independent customer evidence.
+
+## POS API for AI clients
+
+- [AI Assist client guide](/ai-assist-api.md) — connect to a shop, select a model, ask a question using published knowledge, and review a proposed action.
+- [OpenAPI reference](/openapi.json) — routes and available request schemas for this POS build. Use the authenticated operator's shop API root for execution.

@@ -1,0 +1,8 @@
+<!-- Modified by Lakenode — 2026-12-12. Based on the original Posnic node mark. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">Lakenode</title>
+  <circle cx="24" cy="24" r="21" fill="#0B5FFF"/>
+  <circle cx="17" cy="18" r="2.2" fill="#FFFFFF"/>
+  <circle cx="31" cy="18" r="2.2" fill="#FFFFFF"/>
+  <path d="M13 25c3.7-3.5 7.3-3.5 11 0s7.3 3.5 11 0" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+</svg>
