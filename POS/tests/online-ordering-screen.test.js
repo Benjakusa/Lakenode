@@ -132,7 +132,7 @@ const MARKUP = `<!doctype html><html><body>
   </div>
 </body></html>`;
 
-function screen({ apiUrl = 'https://tea.posnic.io' } = {}) {
+function screen({ apiUrl = 'https://tea.lakenode.example' } = {}) {
   const dom = new JSDOM(MARKUP, { runScripts: 'outside-only' });
   const { window } = dom;
   window.eval(fs.readFileSync(path.join(ROOT, 'static/script/js/jquery.min.js'), 'utf8'));
@@ -140,7 +140,7 @@ function screen({ apiUrl = 'https://tea.posnic.io' } = {}) {
   const calls = { alerts: [], opened: [] };
   window.API_URL = apiUrl;
   window.open = (url) => calls.opened.push(url);
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (key, fallback) => fallback || key },
     alert: (kind, text) => calls.alerts.push({ kind, text }),
     settings: {},
@@ -168,8 +168,8 @@ function screen({ apiUrl = 'https://tea.posnic.io' } = {}) {
     window.eval(code);
   };
 
-  lift('onlineOrdering', 'PosnicPro.settings.onlineOrdering = ' + literalAfter(src, 'onlineOrdering: {') + ';');
-  lift('storefrontLinks', assignedFunction(src, 'PosnicPro.settings.storefrontLinks'));
+  lift('onlineOrdering', 'LakenodePro.settings.onlineOrdering = ' + literalAfter(src, 'onlineOrdering: {') + ';');
+  lift('storefrontLinks', assignedFunction(src, 'LakenodePro.settings.storefrontLinks'));
 
   /* The real delegated handlers, lifted from the real file - a handler bound to
      the wrong selector is exactly what this is here to catch. */
@@ -179,7 +179,7 @@ function screen({ apiUrl = 'https://tea.posnic.io' } = {}) {
   assert.ok(handlers.length >= 3, `expected the screen's handlers, found ${handlers.length}`);
   window.eval(handlers.join('\n'));
 
-  return { window, calls, $: window.$, oo: window.PosnicPro.settings.onlineOrdering };
+  return { window, calls, $: window.$, oo: window.LakenodePro.settings.onlineOrdering };
 }
 
 /* --------------------------------------------------------------- addresses */
@@ -188,44 +188,44 @@ test('no store id, no addresses to print', () => {
   /* An address with a blank where the code goes is worse than none: somebody
      copies it onto a table tent. */
   const { window, $ } = screen();
-  window.PosnicPro.settings.storefrontLinks();
+  window.LakenodePro.settings.storefrontLinks();
   assert.strictEqual($('#storefront_links_row').css('display'), 'none');
 });
 
 test('a store id gives a shop both of its addresses', () => {
   const { window, $ } = screen();
   $('#kioskstore_id').val('AZ100');
-  window.PosnicPro.settings.storefrontLinks();
+  window.LakenodePro.settings.storefrontLinks();
 
   assert.notStrictEqual($('#storefront_links_row').css('display'), 'none');
-  assert.strictEqual($('#storefront_order_url').val(), 'https://tea.posnic.io/order/AZ100');
-  assert.strictEqual($('#storefront_menu_url').val(), 'https://tea.posnic.io/menu/AZ100');
+  assert.strictEqual($('#storefront_order_url').val(), 'https://tea.lakenode.example/order/AZ100');
+  assert.strictEqual($('#storefront_menu_url').val(), 'https://tea.lakenode.example/menu/AZ100');
 });
 
 test('the addresses follow the box as it is typed', () => {
   /* Otherwise they are right only after a reload nobody thinks to do. */
   const { $ } = screen();
   $('#kioskstore_id').val('QR7').trigger('input');
-  assert.strictEqual($('#storefront_order_url').val(), 'https://tea.posnic.io/order/QR7');
+  assert.strictEqual($('#storefront_order_url').val(), 'https://tea.lakenode.example/order/QR7');
 
   $('#kioskstore_id').val('Q').trigger('input');
   assert.strictEqual($('#storefront_links_row').css('display'), 'none', 'a half-typed code still offers an address');
 });
 
 test('a trailing slash on the server address does not double up', () => {
-  const { window, $ } = screen({ apiUrl: 'https://tea.posnic.io/' });
+  const { window, $ } = screen({ apiUrl: 'https://tea.lakenode.example/' });
   $('#kioskstore_id').val('AZ100');
-  window.PosnicPro.settings.storefrontLinks();
-  assert.strictEqual($('#storefront_order_url').val(), 'https://tea.posnic.io/order/AZ100');
+  window.LakenodePro.settings.storefrontLinks();
+  assert.strictEqual($('#storefront_order_url').val(), 'https://tea.lakenode.example/order/AZ100');
 });
 
 test('opening an address opens the one that was asked for', () => {
   const { window, calls, $ } = screen();
   $('#kioskstore_id').val('AZ100');
-  window.PosnicPro.settings.storefrontLinks();
+  window.LakenodePro.settings.storefrontLinks();
   $('.storefront-open').click();
 
-  assert.deepStrictEqual(calls.opened.slice(0, 1), ['https://tea.posnic.io/menu/AZ100']);
+  assert.deepStrictEqual(calls.opened.slice(0, 1), ['https://tea.lakenode.example/menu/AZ100']);
 });
 
 /* ------------------------------------------------------------ taking orders */
@@ -365,7 +365,7 @@ function channelsModule({ loads = true, values = {} } = {}) {
   window.eval(fs.readFileSync(path.join(ROOT, 'static/script/js/jquery.min.js'), 'utf8'));
 
   const sent = [];
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (k, f) => f || k },
     alert: () => {},
     local: { set: () => {}, get: () => '' },
@@ -375,8 +375,8 @@ function channelsModule({ loads = true, values = {} } = {}) {
   };
 
   const src = stripComments(fs.readFileSync(SETTINGS, 'utf8'));
-  window.eval('PosnicPro.salesChannels = ' + literalAfter(src, 'PosnicPro.salesChannels = {') + ';');
-  return { window, sent, sc: window.PosnicPro.salesChannels };
+  window.eval('LakenodePro.salesChannels = ' + literalAfter(src, 'LakenodePro.salesChannels = {') + ';');
+  return { window, sent, sc: window.LakenodePro.salesChannels };
 }
 
 test('a save before anything loaded does not claim the shop has no partners', () => {
@@ -446,14 +446,14 @@ test('the box spells out the address it is filling in', () => {
    * store id you looking for?" Showing this shop's real address beside the box
    * turns the question into "finish this link", which anybody can answer.
    */
-  const { window, $ } = screen({ apiUrl: 'https://tea.posnic.io' });
-  window.PosnicPro.settings.storefrontLinks();
-  assert.strictEqual($('#storefront_url_prefix').text(), 'tea.posnic.io/order/');
+  const { window, $ } = screen({ apiUrl: 'https://tea.lakenode.example' });
+  window.LakenodePro.settings.storefrontLinks();
+  assert.strictEqual($('#storefront_url_prefix').text(), 'tea.lakenode.example/order/');
 });
 
 test('the prefix is this shop, not a placeholder domain', () => {
   const { window, $ } = screen({ apiUrl: 'https://kirana.example.com/' });
-  window.PosnicPro.settings.storefrontLinks();
+  window.LakenodePro.settings.storefrontLinks();
   assert.strictEqual($('#storefront_url_prefix').text(), 'kirana.example.com/order/');
 });
 

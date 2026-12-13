@@ -404,14 +404,14 @@ test('a cloud-paired till asks its shop, not its own localhost', async () => {
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://kiranastore.posnic.io/api',
+    cloudApi: 'https://kiranastore.lakenode.io/api',
   });
 
   await runCloudOnce(bills);
 
   const asked = calls.find((c) => c.url.includes('/claimPrintJobs'));
   assert.ok(asked, 'it never asked anybody');
-  assert.match(asked.url, /^https:\/\/kiranastore\.posnic\.io\/api\//,
+  assert.match(asked.url, /^https:\/\/kiranastore\.lakenode\.io\/api\//,
     'a cloud till asked its own localhost, where the bill does not exist');
   assert.equal(hardware.jobs.length, 1, 'a cloud shop got no paper');
 });
@@ -424,13 +424,13 @@ test('a trailing slash on the shop address does not double up', async () => {
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://kiranastore.posnic.io/api/',
+    cloudApi: 'https://kiranastore.lakenode.io/api/',
   });
 
   await runCloudOnce(bills);
 
   const asked = calls.find((c) => c.url.includes('/claimPrintJobs'));
-  assert.equal(asked.url, 'https://kiranastore.posnic.io/api/sales/claimPrintJobs');
+  assert.equal(asked.url, 'https://kiranastore.lakenode.io/api/sales/claimPrintJobs');
 });
 
 /*
@@ -451,7 +451,7 @@ test('with the cloud door shut, nothing leaves the building', async () => {
   const calls = fakeApi([aSale('507f1f77bcf86cd799439011')]);
   const bills = new BillManager(hardware, {
     branchId: 'b1',
-    cloudApi: 'https://kiranastore.posnic.io/api',
+    cloudApi: 'https://kiranastore.lakenode.io/api',
     /* the address is known and the switch is off, which is the default */
   });
 
@@ -479,7 +479,7 @@ test('the switch is read on every pass, not captured at startup', async () => {
   let on = false;
   const bills = new BillManager(hardware, {
     branchId: 'b1',
-    findCloudPrint: async () => ({ enabled: on, apiUrl: 'https://shop.posnic.io/api' }),
+    findCloudPrint: async () => ({ enabled: on, apiUrl: 'https://shop.lakenode.io/api' }),
   });
 
   await runCloudOnce(bills);
@@ -496,7 +496,7 @@ test('an unreadable switch does not decide a shop\'s printing', async () => {
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://shop.posnic.io/api',
+    cloudApi: 'https://shop.lakenode.io/api',
     findCloudPrint: async () => { throw new Error('preferences unreadable'); },
   });
 
@@ -521,7 +521,7 @@ test('it comes back when the server says to come back', async () => {
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://shop.posnic.io/api',
+    cloudApi: 'https://shop.lakenode.io/api',
   });
 
   const waits = [];
@@ -539,7 +539,7 @@ test('a quiet shop is told to wait, and waits', async () => {
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://shop.posnic.io/api',
+    cloudApi: 'https://shop.lakenode.io/api',
   });
 
   const waits = [];
@@ -559,7 +559,7 @@ test('a nonsense pace cannot switch a shop off for the day', async () => {
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://shop.posnic.io/api',
+    cloudApi: 'https://shop.lakenode.io/api',
   });
 
   const waits = [];
@@ -583,7 +583,7 @@ test('it asks the cloud to hold rather than asking again', async () => {
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://shop.posnic.io/api',
+    cloudApi: 'https://shop.lakenode.io/api',
   });
 
   await runCloudOnce(bills);
@@ -765,7 +765,7 @@ test('the far door carries its own key, never this machine\'s kiosk key', async 
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://kiranastore.posnic.io/api',
+    cloudApi: 'https://kiranastore.lakenode.io/api',
     cloudKey: 'only-good-for-printing',
   });
 
@@ -790,7 +790,7 @@ test('the near door still uses this machine\'s own key', async () => {
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://kiranastore.posnic.io/api',
+    cloudApi: 'https://kiranastore.lakenode.io/api',
     cloudKey: 'only-good-for-printing',
   });
 
@@ -817,7 +817,7 @@ test('being turned away is reported, not counted as an empty queue', async () =>
   const bills = new BillManager(hardware, {
     branchId: 'b1',
     cloudPrint: true,
-    cloudApi: 'https://kiranastore.posnic.io/api',
+    cloudApi: 'https://kiranastore.lakenode.io/api',
   });
 
   bills.polling = true;
@@ -834,7 +834,7 @@ test('being turned away is reported, not counted as an empty queue', async () =>
 
 /*
  * Owner: "if app connected via local network then its direct api print. coz
- * desktop send direct print to printer. if app connected with .posnic.io then
+ * desktop send direct print to printer. if app connected with .lakenode.io then
  * bit taking time. coz, db sync and print. i want proper and fastest solution."
  *
  * Exactly right, and it is why this is not just a poller. On the shop's own
@@ -849,7 +849,7 @@ test('being turned away is reported, not counted as an empty queue', async () =>
  * failed.
  */
 
-const BILL_EVENT = 'posnic:bill-requested';
+const BILL_EVENT = 'lakenode:bill-requested';
 
 test('a bill asked for on the floor prints without waiting for the poll', async () => {
   const hardware = fakeHardware();

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 test('HSN selection requires exact origin, iframe, nonce and valid code; never changes tax', () => {
-  const dom = new JSDOM('<div id="items_v2"></div><input id="hsn"><input id="hsn-description"><span id="hsn-hint"></span><input id="tax" value="18">', { url: 'https://shop.posnic.io' });
+  const dom = new JSDOM('<div id="items_v2"></div><input id="hsn"><input id="hsn-description"><span id="hsn-hint"></span><input id="tax" value="18">', { url: 'https://shop.lakenode.example' });
   const { window } = dom;
   window.HTMLDialogElement.prototype.showModal = function () {};
   const source = fs.readFileSync('frontend/static/script/js/modules/js/items-v2-details.js', 'utf8');
@@ -16,7 +16,7 @@ test('HSN selection requires exact origin, iframe, nonce and valid code; never c
     button: (text, fn) => { const b = window.document.createElement('button'); b.textContent = text; b.onclick = fn; return b; } };
   vm.runInNewContext(source.slice(start, end) + '\nopenHsnSearch();', ctx);
   const frame = window.document.querySelector('iframe');
-  const data = { type: 'posnic.hsn.selected', version: 1, requestId: 'request-test', selection: { code: '39251000', kind: 'HSN', description: 'Tanks >300 L', context: 'Plastic' } };
+  const data = { type: 'lakenode.hsn.selected', version: 1, requestId: 'request-test', selection: { code: '39251000', kind: 'HSN', description: 'Tanks >300 L', context: 'Plastic' } };
   function send(origin, sourceWindow, payload = data) { window.dispatchEvent(new window.MessageEvent('message', { origin, source: sourceWindow, data: payload })); }
   send('https://evil.example', frame.contentWindow);
   send('https://www.posnic.com', window);
@@ -64,9 +64,9 @@ test('normal item save needs no HSN and tax section starts hidden', () => {
 });
 
 test('legacy item form also limits HSN to the business country', () => {
-  const source = fs.readFileSync('frontend/static/script/js/modules/js/items.js', 'utf8').split('PosnicPro.items =')[0];
+  const source = fs.readFileSync('frontend/static/script/js/modules/js/items.js', 'utf8').split('LakenodePro.items =')[0];
   for (const country of ['India','IN','ind','GB','United Kingdom','DE','',null]) {
-    const ctx={PosnicPro:{local:{get:()=>country}}};
+    const ctx={LakenodePro:{local:{get:()=>country}}};
     vm.runInNewContext(source+'\nresult=itemHsnAvailable();',ctx);
     assert.equal(ctx.result,['India','IN','ind'].includes(country));
   }

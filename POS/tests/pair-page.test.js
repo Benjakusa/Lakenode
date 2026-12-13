@@ -26,13 +26,13 @@ const LOCAL = [
 
 test('a cloud shop is told its own public address', () => {
   const { targets, cloud } = pairingTargets(
-    { host: 'demo.posnic.io', protocol: 'https', port: 5555 }, LOCAL);
+    { host: 'demo.lakenode.io', protocol: 'https', port: 5555 }, LOCAL);
 
   assert.equal(cloud, true);
   assert.equal(targets.length, 1);
   /* The public address, not a LAN one: it keeps working from anywhere, which
      is the point of a cloud shop. */
-  assert.equal(targets[0].url, 'https://demo.posnic.io/api');
+  assert.equal(targets[0].url, 'https://demo.lakenode.io/api');
 });
 
 test('a till never puts localhost on the code', () => {
@@ -111,7 +111,7 @@ test('the page is reachable without a credential', () => {
  * nginx terminates TLS and forwards plain http, so `req.protocol` reads `http`
  * unless `trust proxy` is on - and that is only on when NODE_ENV says
  * production. Every other instance printed a QR saying
- * `http://shop.posnic.io/api`; a phone scanned it, the address 301'd to https,
+ * `http://shop.lakenode.example/api`; a phone scanned it, the address 301'd to https,
  * the handset reported that nothing answered, and the shop was told to check
  * whether their till was running.
  *
@@ -125,11 +125,11 @@ test('the page is reachable without a credential', () => {
 test('a public host is https even when Express thinks it is serving http', () => {
   for (const protocol of ['http', 'https', undefined, '']) {
     const { targets, cloud } = pairingTargets(
-      { host: 'develop.posnic.io', protocol, port: 5555 },
+      { host: 'develop.lakenode.io', protocol, port: 5555 },
       LOCAL
     );
     assert.equal(cloud, true);
-    assert.equal(targets[0].url, 'https://develop.posnic.io/api');
+    assert.equal(targets[0].url, 'https://develop.lakenode.io/api');
   }
 });
 
@@ -148,8 +148,8 @@ test('no QR ever carries a scheme the address cannot answer on', () => {
   /* The rule stated once: public means https, private means http, and there
      is no third case where a guess is made. */
   const cases = [
-    ['develop.posnic.io', 'https:'],
-    ['shop.posnic.io:443', 'https:'],
+    ['develop.lakenode.io', 'https:'],
+    ['shop.lakenode.io:443', 'https:'],
     ['10.0.0.9:5555', 'http:'],
     ['172.16.4.2:5555', 'http:'],
     ['192.168.0.3:5555', 'http:'],

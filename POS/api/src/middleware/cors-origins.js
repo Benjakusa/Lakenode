@@ -11,7 +11,7 @@
  * the response away.
  *
  * That is not a theoretical gap. The table-ordering app on a waiter's phone
- * finds the till by asking every address on the Wi-Fi whether it is a Posnic
+ * finds the till by asking every address on the Wi-Fi whether it is a Lakenode
  * server, and runtime-info is the only endpoint that can answer that question
  * honestly. Without the header the answer never reached the page, so discovery
  * fell back to "something replied on port 5555", which any printer or router
@@ -31,14 +31,14 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://127.0.0.1:5000',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5555',
-  'http://qro.dev.posnic.io',
-  'https://qro.dev.posnic.io',
-  'http://qro.dev.posnic.io:5000',
-  'https://qro.dev.posnic.io:5000',
+  'http://qro.dev.lakenode.example',
+  'https://qro.dev.lakenode.example',
+  'http://qro.dev.lakenode.example:5000',
+  'https://qro.dev.lakenode.example:5000',
   // Legacy Pro frontend. Keep both schemes while the development site is
   // still served over HTTP.
-  'http://pro.dev.posnic.io',
-  'https://pro.dev.posnic.io',
+  'http://pro.dev.lakenode.example',
+  'https://pro.dev.lakenode.example',
 ];
 
 /*

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { refresh } = require('../src/cloud-captain-discovery');
 const address = require('../api/src/utils/captain-cloud-address');
 const id = 'a'.repeat(24);
-function fixture(identity = { tenantDb: 'shop_one', branchIds: [id], connections: { cloud: 'https://azure.posnic.io/api' } }) {
+function fixture(identity = { tenantDb: 'shop_one', branchIds: [id], connections: { cloud: 'https://azure.lakenode.example/api' } }) {
   const writes = [];
   return { writes, args: {
     config: { gatewayUrl: 'https://gateway.posnic.com', deviceToken: 'test-token' }, savedTenant: 'shop_one',
@@ -18,7 +18,7 @@ function fixture(identity = { tenantDb: 'shop_one', branchIds: [id], connections
 }
 test('verified discovery is stored against the local branch without changing the manual setting', async () => {
   const f = fixture(); const result = await refresh(f.args);
-  assert.equal(result.cloud, 'https://azure.posnic.io/api');
+  assert.equal(result.cloud, 'https://azure.lakenode.example/api');
   assert.deepEqual(f.writes, [[{ _id: { $in: [id] } }, { $set: { captain_cloud_url: result.cloud } }]]);
   assert.equal(address({ captain_cloud_url: result.cloud }), result.cloud);
   assert.equal(address({ captain_cloud_url: result.cloud, captain_fallback_url: 'https://manual.example/api' }), 'https://manual.example/api');
@@ -36,7 +36,7 @@ test('old gateways and failed requests preserve cached details; explicit null cl
   await refresh(cleared.args); assert.deepEqual(cleared.writes[0][1], { $unset: { captain_cloud_url: '' } });
 });
 test('unsafe cloud addresses never reach the local database', async () => {
-  for (const cloud of ['http://azure.posnic.io/api', 'https://user:pass@azure.posnic.io/api', 'https://azure.posnic.io/api?key=x', 'https://localhost/api']) {
+  for (const cloud of ['http://azure.lakenode.example/api', 'https://user:pass@azure.lakenode.example/api', 'https://azure.lakenode.example/api?key=x', 'https://localhost/api']) {
     const f = fixture({ tenantDb: 'shop_one', branchIds: [id], connections: { cloud } });
     await assert.rejects(refresh(f.args), /Invalid cloud/); assert.equal(f.writes.length, 0);
   }

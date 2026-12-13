@@ -152,7 +152,7 @@ test('a cloud address that is wrong is reported separately from the counter', as
   const seen = await render({
     ...healthy,
     lastStatus: 'ok',
-    cloud: { status: 'error: getaddrinfo ENOTFOUND kiranastore.posnic.ioo', lastPollAt: null },
+    cloud: { status: 'error: getaddrinfo ENOTFOUND kiranastore.lakenode.ioo', lastPollAt: null },
   });
 
   assert.match(seen.rows, /On the shop Wi-Fi <span[^>]*>ready/,
@@ -208,7 +208,7 @@ test('a till the shop turned away is told to paste the key, not to check its wir
   const seen = await render({
     ...healthy,
     cloud: {
-      status: 'error: refused by https://kiranastore.posnic.io/api: this till is presenting a key '
+      status: 'error: refused by https://kiranastore.lakenode.example/api: this till is presenting a key '
         + 'that server does not accept. Copy the printing key from your shop and paste it into '
         + 'Hardware Manager.',
       lastPollAt: null,

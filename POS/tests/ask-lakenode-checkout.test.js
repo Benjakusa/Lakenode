@@ -5,16 +5,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
-const source = fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/ask_posnic.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/ask_lakenode.js'), 'utf8');
 
 function setup() {
-  const dom = new JSDOM(`<table id="sales_new_items_table"><tr><td name="addSalesLineItemId">coke</td><td><input id="touchsale_item_qtycoke" value="1"></td></tr><tr><td name="addSalesLineItemId">biryani</td><td><input id="touchsale_item_qtybiryani" value="3"></td></tr></table><div id="payment_id"><label class="btn-payment-mode"><input class="payment_mode" id="Cash"></label><label class="btn-payment-mode"><input class="payment_mode" id="Card"></label></div><input id="Partial_amount"><input id="tendered_amount"><input id="unpaid_payment_toggle" type="checkbox"><input id="wallet_balance" type="checkbox">`, { url: 'https://posnic.test/#/sales/new' });
+  const dom = new JSDOM(`<table id="sales_new_items_table"><tr><td name="addSalesLineItemId">coke</td><td><input id="touchsale_item_qtycoke" value="1"></td></tr><tr><td name="addSalesLineItemId">biryani</td><td><input id="touchsale_item_qtybiryani" value="3"></td></tr></table><div id="payment_id"><label class="btn-payment-mode"><input class="payment_mode" id="Cash"></label><label class="btn-payment-mode"><input class="payment_mode" id="Card"></label></div><input id="Partial_amount"><input id="tendered_amount"><input id="unpaid_payment_toggle" type="checkbox"><input id="wallet_balance" type="checkbox">`, { url: 'https://lakenode.test/#/sales/new' });
   const $ = require('jquery')(dom.window); let submissions = 0;
-  const PosnicPro = { local: { get: () => 'branch' }, i18n: { t: (_key, fallback) => fallback }, alert() {}, sales: { SaleAction: 'add', saleProcess: 'Add', extraDiscount: { sale_new_tot: 450 }, addSale: { cartOrderSubmit() { submissions++; } } } };
-  vm.runInNewContext(source, { $, PosnicPro, window: dom.window });
-  const ui = PosnicPro.askposnic;
+  const LakenodePro = { local: { get: () => 'branch' }, i18n: { t: (_key, fallback) => fallback }, alert() {}, sales: { SaleAction: 'add', saleProcess: 'Add', extraDiscount: { sale_new_tot: 450 }, addSale: { cartOrderSubmit() { submissions++; } } } };
+  vm.runInNewContext(source, { $, LakenodePro, window: dom.window });
+  const ui = LakenodePro.asklakenode;
   ui.checkout = { branch: 'branch', total: 450, lines: [{ item_id: 'coke', qty: 1 }, { item_id: 'biryani', qty: 3 }] };
-  return { ui, $, dom, PosnicPro, submitted: () => submissions };
+  return { ui, $, dom, LakenodePro, submitted: () => submissions };
 }
 
 test('payment buttons require an explicit click and complete the native sale only once', () => {
@@ -41,13 +41,13 @@ test('card confirmation uses only an existing configured card method', () => {
 
 test('changes to branch, items, amount, route or sale mode prevent quick completion', () => {
   const changes = [
-    env => env.PosnicPro.local.get = () => 'other',
+    env => env.LakenodePro.local.get = () => 'other',
     env => env.$('#touchsale_item_qtybiryani').val('4'),
     env => env.$('#sales_new_items_table tr').last().remove(),
-    env => env.PosnicPro.sales.extraDiscount.sale_new_tot = 500,
-    env => env.dom.window.location.hash = '#/askposnic',
-    env => env.PosnicPro.sales.SaleAction = 'edit',
-    env => env.PosnicPro.sales.paymentOnlyMode = true,
+    env => env.LakenodePro.sales.extraDiscount.sale_new_tot = 500,
+    env => env.dom.window.location.hash = '#/asklakenode',
+    env => env.LakenodePro.sales.SaleAction = 'edit',
+    env => env.LakenodePro.sales.paymentOnlyMode = true,
   ];
   changes.forEach(change => { const env = setup(); change(env); env.ui.completeCheckout('Cash'); assert.equal(env.submitted(), 0); });
 });

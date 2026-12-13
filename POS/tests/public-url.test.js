@@ -54,12 +54,12 @@ function clean(run) {
 test('a shop gets a link to itself', () => {
   clean(() => {
     assert.equal(
-      publicBaseUrl(withHost('pugazhfashion26.posnic.io')),
-      'https://pugazhfashion26.posnic.io'
+      publicBaseUrl(withHost('pugazhfashion26.lakenode.io')),
+      'https://pugazhfashion26.lakenode.io'
     );
     assert.equal(
-      publicPageUrl(withHost('pugazhfashion26.posnic.io'), 'forgotpassword.html', { forgotpassword_Id: 'abc123' }),
-      'https://pugazhfashion26.posnic.io/public/forgotpassword.html?forgotpassword_Id=abc123'
+      publicPageUrl(withHost('pugazhfashion26.lakenode.io'), 'forgotpassword.html', { forgotpassword_Id: 'abc123' }),
+      'https://pugazhfashion26.lakenode.io/public/forgotpassword.html?forgotpassword_Id=abc123'
     );
   });
 });
@@ -67,7 +67,7 @@ test('a shop gets a link to itself', () => {
 test('nobody is ever sent to localhost again', () => {
   /* The exact bug. A hosted shop must never produce this string. */
   clean(() => {
-    const link = publicPageUrl(withHost('kiranastore.posnic.io'), 'forgotpassword.html', { forgotpassword_Id: 'x' });
+    const link = publicPageUrl(withHost('kiranastore.lakenode.io'), 'forgotpassword.html', { forgotpassword_Id: 'x' });
     assert.ok(!/localhost|127\.0\.0\.1/.test(link),
       'a hosted shop produced a loopback link: ' + link);
   });
@@ -81,10 +81,10 @@ test('a forged host is refused, so no email carries it', () => {
   clean(() => {
     for (const evil of [
       'evil.example',
-      'posnic.io.evil.example',
-      'evil.example#posnic.io',
+      'lakenode.io.evil.example',
+      'evil.example#lakenode.io',
       'attacker.co.uk',
-      'notposnic.io',
+      'notlakenode.io',
     ]) {
       assert.equal(publicBaseUrl(withHost(evil)), null,
         `${evil} was accepted as our own host`);
@@ -98,19 +98,19 @@ test('a forged x-forwarded-host is refused too', () => {
   /* The header a proxy sets is just as writable by a caller as Host is. */
   clean(() => {
     assert.equal(
-      publicBaseUrl({ headers: { host: 'shop.posnic.io', 'x-forwarded-host': 'evil.example' } }),
+      publicBaseUrl({ headers: { host: 'shop.lakenode.io', 'x-forwarded-host': 'evil.example' } }),
       null,
       'x-forwarded-host was trusted over a genuine host');
   });
 });
 
 test('a suffix that merely contains our domain is not our domain', () => {
-  /* endsWith on ".posnic.io" is the check; "xposnic.io" and "posnic.io.evil"
+  /* endsWith on ".lakenode.io" is the check; "xlakenode.io" and "lakenode.io.evil"
      are the two ways a careless one lets an attacker through. */
-  assert.ok(isOwnHost('a.posnic.io'));
+  assert.ok(isOwnHost('a.lakenode.io'));
   assert.ok(isOwnHost('shop.posnic.com'));
-  assert.ok(!isOwnHost('xposnic.io'));
-  assert.ok(!isOwnHost('posnic.io.evil.example'));
+  assert.ok(!isOwnHost('xlakenode.io'));
+  assert.ok(!isOwnHost('lakenode.io.evil.example'));
   assert.ok(!isOwnHost('evilposnic.com'));
 });
 
@@ -152,10 +152,10 @@ test('local development still works, over http', () => {
 });
 
 test('a host that is not a hostname is refused', () => {
-  assert.ok(!looksLikeHostname('shop.posnic.io/evil'));
-  assert.ok(!looksLikeHostname('user:pass@shop.posnic.io'));
-  assert.ok(!looksLikeHostname('shop .posnic.io'));
-  assert.ok(looksLikeHostname('shop.posnic.io'));
+  assert.ok(!looksLikeHostname('shop.lakenode.io/evil'));
+  assert.ok(!looksLikeHostname('user:pass@shop.lakenode.io'));
+  assert.ok(!looksLikeHostname('shop .lakenode.io'));
+  assert.ok(looksLikeHostname('shop.lakenode.io'));
   assert.ok(looksLikeHostname('localhost:3000'));
 });
 
@@ -194,7 +194,7 @@ test('forgot-password refuses to send when it has no address', () => {
 
   assert.ok(!/FRONTEND_URL\s*\|\|\s*'http:\/\/localhost/.test(code),
     'the localhost fallback is still in the code');
-  assert.ok(!/basePath\s*=\s*`https:\/\/www\.posnic\.io/.test(code),
+  assert.ok(!/basePath\s*=\s*`https:\/\/www\.lakenode\.io/.test(code),
     'the hardcoded marketing-site link is still in the code');
   assert.ok(!/process\.env\.SERVER_NAME\s*\|\|\s*'localhost'/.test(code),
     'the SERVER_NAME-or-localhost guess is still in the code');

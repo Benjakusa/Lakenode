@@ -27,7 +27,7 @@ const OUT = process.env.SHELF_LABEL_PROOF_DIR || path.join(ROOT, 'qa/shelf-label
     for (const script of ['jquery.min.js', 'popper.min.js', 'bootstrap.min.js', 'JsBarcode.all.min.js', 'vendor/label-qr.js']) await page.addScriptTag({ path: path.join(ROOT, 'frontend/static/script/js', script) });
     await page.evaluate(() => {
       const products = Array.from({ length: 36 }, (_, i) => ({ _id: String(i), name: ['Dairy Milk', 'Dairy Milk Daim', 'Washing-up liquid', 'Kitchen foil'][i % 4] + (i > 3 ? ' ' + i : ''), barcode_id: '7622202828256', category_id: 'chocolate', label_price: 1.75, label_currency_digits: 2 }));
-      window.PosnicPro = { items: {}, listFilter: { legacyFilters: () => ({}) }, i18n: { t: (key, fallback) => fallback }, local: { get: key => ({ branchname: 'Top Discount and DIY Store', currencySign: '£' })[key] }, get: (params, done) => {
+      window.LakenodePro = { items: {}, listFilter: { legacyFilters: () => ({}) }, i18n: { t: (key, fallback) => fallback }, local: { get: key => ({ branchname: 'Top Discount and DIY Store', currencySign: '£' })[key] }, get: (params, done) => {
         if (params.url.startsWith('categories')) return done({ suggestions: [{ id: 'chocolate', name: 'Chocolate' }] });
         const filters = JSON.parse(params.data.filters), regex = filters.$or && new RegExp(filters.$or[0].name.$regex, 'i');
         const list = products.filter(item => (!filters.category_id || item.category_id === filters.category_id) && (!regex || regex.test(item.name) || regex.test(item.barcode_id)));
@@ -41,7 +41,7 @@ const OUT = process.env.SHELF_LABEL_PROOF_DIR || path.join(ROOT, 'qa/shelf-label
     const legacy = fs.readFileSync(path.join(ROOT, 'frontend/static/script/js/modules/js/items.js'), 'utf8');
     await page.evaluate(() => { window.db = { printLableValues: { put: () => Promise.resolve() } }; });
     await page.addScriptTag({ content: legacy.slice(legacy.indexOf('var updateLabelPreview ='), legacy.indexOf("$('#bar-fontSize').change")) });
-    await page.evaluate(() => { $('#view_print_lable').on('shown.bs.modal', () => { window.labelShown = true; }); PosnicShelfLabels.open(); });
+    await page.evaluate(() => { $('#view_print_lable').on('shown.bs.modal', () => { window.labelShown = true; }); LakenodeShelfLabels.open(); });
     await page.waitForSelector('#view_print_lable.show');
     await page.waitForFunction(() => window.labelShown);
     await page.waitForFunction(() => $('#sl-products input[type=checkbox]').length === 30);
@@ -106,11 +106,11 @@ const OUT = process.env.SHELF_LABEL_PROOF_DIR || path.join(ROOT, 'qa/shelf-label
       const ctx=canvas.getContext('2d'); ctx.fillStyle='#f28b19';ctx.fillRect(0,0,80,80);
       const settings={paper:'roll',width:72,height:40,margin:0,gap:0,start:1,font:'Arial',fontSize:10,
         align:'center',ink:'#000000',background:'#ffffff',nameSize:16,priceSize:28,shopSize:9,
-        currency:'£',shop:'Sample shop',codeKind:'qr',qrSource:'custom',qrCustom:'https://posnic.io/product/123',qrSize:12,photo:true,photoSide:'left',photoWidth:30};
-      const geometry=PosnicShelfLabels.geometry(settings);
-      const label=PosnicShelfLabels.sheet(document,[{name:'Photo product',label_price:1.50,image:canvas.toDataURL()}],settings,JsBarcode);
+        currency:'£',shop:'Sample shop',codeKind:'qr',qrSource:'custom',qrCustom:'https://lakenode.example/product/123',qrSize:12,photo:true,photoSide:'left',photoWidth:30};
+      const geometry=LakenodeShelfLabels.geometry(settings);
+      const label=LakenodeShelfLabels.sheet(document,[{name:'Photo product',label_price:1.50,image:canvas.toDataURL()}],settings,JsBarcode);
       const host=document.createElement('div');host.id='qr-photo-proof';host.style='position:fixed;inset:0;background:white;z-index:99999;padding:30px';
-      const style=document.createElement('style');style.textContent=PosnicShelfLabels.css(settings,geometry);
+      const style=document.createElement('style');style.textContent=LakenodeShelfLabels.css(settings,geometry);
       host.append(style,label);document.body.append(host);
     });
     await page.waitForFunction(() => document.querySelector('#qr-photo-proof img').complete);
@@ -118,7 +118,7 @@ const OUT = process.env.SHELF_LABEL_PROOF_DIR || path.join(ROOT, 'qa/shelf-label
     await page.screenshot({path:path.join(OUT,'07-qr-photo.png')});
     await page.evaluate(()=>document.querySelector('#qr-photo-proof').remove());
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
-    await page.evaluate(() => PosnicShelfLabels.open());
+    await page.evaluate(() => LakenodeShelfLabels.open());
     await page.waitForFunction(() => $('#sl-products input[type=checkbox]').length === 30);
     assert.ok(await page.evaluate(() => document.querySelector('.sl-wizard').getBoundingClientRect().right <= innerWidth));
     await page.screenshot({ path: path.join(OUT, '06-mobile-products.png') });

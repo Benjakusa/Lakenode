@@ -104,7 +104,7 @@ function page(html, { cart = [], branch = {}, products = {} } = {}) {
     lift(src, 'rememberShop'),
     lift(src, 'money'),
     lift(src, 'words'),
-    'const STORE_ADDRESS_KEY = "posnic_store";',
+    'const STORE_ADDRESS_KEY = "lakenode_store";',
     lift(src, 'storeAddressFromRow'),
     lift(src, 'rememberStoreAddress'),
     lift(src, 'knownBranchId'),
@@ -868,7 +868,7 @@ test('a browser with a stale branch row still knows which shop it is in', async 
 
   const kept = page('cart.html', {});
   kept.box.getData = async () => [];
-  kept.box.localStorage = { getItem: (k) => (k === 'posnic_store' ? 'KC200' : null), setItem() {}, removeItem() {} };
+  kept.box.localStorage = { getItem: (k) => (k === 'lakenode_store' ? 'KC200' : null), setItem() {}, removeItem() {} };
   assert.strictEqual(await kept.box.knownBranchId(), 'KC200', 'the address kept from the last load is not read');
 
   const nothing = page('cart.html', {});
@@ -969,7 +969,7 @@ test('the spark is drawn only where the shop opened its assistant', () => {
   assert.strictEqual(on.document.getElementById('ask-ai').hidden, false);
   /* And follows the shop when it changes under the page. */
   on.window.shop.assistant = false;
-  on.document.dispatchEvent(new on.window.Event('posnic:shop'));
+  on.document.dispatchEvent(new on.window.Event('lakenode:shop'));
   assert.strictEqual(on.document.getElementById('ask-ai').hidden, true);
 });
 
@@ -1540,11 +1540,11 @@ test('the page says once that you can ask or talk, and the greeting mentions the
   assert.strictEqual(first.document.getElementById('assistant-hint-text').textContent, "Ask me what's good, or just talk");
   first.document.getElementById('assistant-hint-open').click();
   assert.strictEqual(hint.hidden, true, 'opening the sheet left the callout up');
-  assert.strictEqual(first.window.localStorage.getItem('posnic_assistant_seen'), '1', 'the callout is not remembered as seen');
+  assert.strictEqual(first.window.localStorage.getItem('lakenode_assistant_seen'), '1', 'the callout is not remembered as seen');
   assert.match(first.document.getElementById('assistant-log').textContent, /Or tap the microphone and just talk\./);
 
   const again = voicePage({ voice: 'live', reply: { status: 200, body: {} } });
-  again.window.localStorage.setItem('posnic_assistant_seen', '1');
+  again.window.localStorage.setItem('lakenode_assistant_seen', '1');
   again.window.OrderingAssistant.paintSpark();
   assert.strictEqual(again.document.getElementById('assistant-hint').hidden, true, 'a phone that has seen it is shown it again');
 
@@ -1560,7 +1560,7 @@ test('a code printed for the talk lands the customer in the conversation, ready 
   /* Owner: "Order with AI required special QR. if user scan then directly
      land AI talk." */
   const talk = voicePage({ voice: 'live', reply: { status: 200, body: {} } });
-  talk.window.sessionStorage.setItem('posnic_ai_first', 'talk');
+  talk.window.sessionStorage.setItem('lakenode_ai_first', 'talk');
   talk.window.OrderingAssistant.paintSpark();
   assert.strictEqual(talk.document.getElementById('assistant').open, true, 'the sheet did not open on landing');
   assert.strictEqual(talk.document.getElementById('voice').hidden, false, 'the voice panel is not up');
@@ -1571,11 +1571,11 @@ test('a code printed for the talk lands the customer in the conversation, ready 
      button, and "Hold to talk" under it. */
   assert.strictEqual(talk.document.getElementById('voice-status').textContent, '', 'the orb repeats the button underneath it');
   assert.strictEqual(talk.document.getElementById('voice-hold').hidden, true, 'holding is offered before there is a line to hold');
-  assert.strictEqual(talk.window.sessionStorage.getItem('posnic_ai_first'), null, 'the wish is not spent');
+  assert.strictEqual(talk.window.sessionStorage.getItem('lakenode_ai_first'), null, 'the wish is not spent');
   assert.strictEqual(talk.document.getElementById('assistant-hint').hidden, true, 'the callout competes with the open sheet');
 
   const ask = voicePage({ voice: '', reply: { status: 200, body: {} } });
-  ask.window.sessionStorage.setItem('posnic_ai_first', 'ask');
+  ask.window.sessionStorage.setItem('lakenode_ai_first', 'ask');
   ask.window.OrderingAssistant.paintSpark();
   assert.strictEqual(ask.document.getElementById('assistant').open, true);
   assert.strictEqual(ask.document.getElementById('voice').hidden, true, 'a shop with no voice was stood ready to talk');
@@ -1584,7 +1584,7 @@ test('a code printed for the talk lands the customer in the conversation, ready 
   assert.strictEqual(plain.document.getElementById('assistant').open, false, 'a plain link opened the sheet');
 
   const arrival = read('assets/index/script.js');
-  assert.match(arrival, /sessionStorage\.setItem\("posnic_ai_first"/, 'the arrival page drops ?ai= with its redirect');
+  assert.match(arrival, /sessionStorage\.setItem\("lakenode_ai_first"/, 'the arrival page drops ?ai= with its redirect');
   const js = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'modules', 'js', 'settings.js'), 'utf8');
   assert.match(js, /storefront_talk_url'\)\.val\(base \+ '\/order\/' \+ id \+ '\?ai=talk'\)/, 'the console prints no talk address');
   const html = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'modules', 'settings_write.html'), 'utf8');
@@ -1608,7 +1608,7 @@ test('the microphone is asked for inside the tap, before anything else, on both 
 
   /* The landing button asks the same way. */
   order.length = 0;
-  window.sessionStorage.setItem('posnic_ai_first', 'talk');
+  window.sessionStorage.setItem('lakenode_ai_first', 'talk');
   window.OrderingAssistant.state.landed = false;
   window.OrderingAssistant.paintSpark();
   document.getElementById('voice-start').click();
@@ -1798,7 +1798,7 @@ function arrivalPage(url, { stored = [], defaultStore = 'ABC' } = {}) {
 }
 
 test('the arrival page reads the URL whenever it says anything, stored shop or not', async () => {
-  /* Owner: "https://develop.posnic.io/order/ABC?ai=talk wont work in
+  /* Owner: "https://develop.lakenode.example/order/ABC?ai=talk wont work in
      desktop?" A browser that had been to the shop went straight to the
      menu and never read the URL; a phone worked only because it was new. */
   const wait = () => new Promise((r) => setTimeout(r, 40));
@@ -1806,7 +1806,7 @@ test('the arrival page reads the URL whenever it says anything, stored shop or n
 
   const again = arrivalPage('/order/ABC?ai=talk', { stored: held });
   await wait();
-  assert.strictEqual(again.session.getItem('posnic_ai_first'), 'talk', 'a browser that held the shop dropped ?ai=talk');
+  assert.strictEqual(again.session.getItem('lakenode_ai_first'), 'talk', 'a browser that held the shop dropped ?ai=talk');
   assert.deepStrictEqual(again.calls.fetched, [['ABC', false]], 'the held shop was not refreshed from its address');
   assert.deepStrictEqual(again.calls.went, ['products.html']);
   assert.deepStrictEqual(again.calls.cleared, [], 'the same shop was cleared as if it were new');
@@ -1815,11 +1815,11 @@ test('the arrival page reads the URL whenever it says anything, stored shop or n
   await wait();
   assert.ok(other.calls.cleared.includes('branch'), 'a code for another shop kept the stored one');
   assert.deepStrictEqual(other.calls.fetched, [['XYZ', true]]);
-  assert.strictEqual(other.session.getItem('posnic_ai_first'), null);
+  assert.strictEqual(other.session.getItem('lakenode_ai_first'), null);
 
   const fresh = arrivalPage('/order/ABC?ai=talk', { stored: [] });
   await wait();
-  assert.strictEqual(fresh.session.getItem('posnic_ai_first'), 'talk');
+  assert.strictEqual(fresh.session.getItem('lakenode_ai_first'), 'talk');
   assert.deepStrictEqual(fresh.calls.fetched, [['ABC', true]]);
 
   /* A bare address with a shop held is still the fast path to the menu. */
@@ -1831,7 +1831,7 @@ test('the arrival page reads the URL whenever it says anything, stored shop or n
   /* No address but a wish: the default store, and the wish kept. */
   const wish = arrivalPage('/order/?ai=ask', { stored: held });
   await wait();
-  assert.strictEqual(wish.session.getItem('posnic_ai_first'), 'ask');
+  assert.strictEqual(wish.session.getItem('lakenode_ai_first'), 'ask');
   assert.deepStrictEqual(wish.calls.api, ['/online-ordering']);
   assert.deepStrictEqual(wish.calls.fetched, [['ABC', true]]);
 
@@ -2641,7 +2641,7 @@ test('a phone that has ordered nothing is told so, and a shop that cannot be rea
 
 test('the order is written into this phone\'s list when it is placed, with what it is', () => {
   const db = read('indexedDB.js');
-  assert.match(db, /const ORDER_HISTORY_KEY = "posnic_orders";/);
+  assert.match(db, /const ORDER_HISTORY_KEY = "lakenode_orders";/);
   assert.match(db, /rememberOrder\(\{[\s\S]*orderId: String\(result\.data\.sale_id/, 'a placed order is not written to the list');
   assert.ok(
     db.indexOf('rememberOrder({') > db.indexOf('sessionStorage.setItem("kioskReceipt"'),
@@ -2649,7 +2649,7 @@ test('the order is written into this phone\'s list when it is placed, with what 
   );
   /* And what the device is rides with the order, for the shop's records. */
   assert.match(db, /client: typeof clientFacts === "function" \? clientFacts\(\) : undefined/);
-  assert.match(db, /const DEVICE_KEY = "posnic_device";/);
+  assert.match(db, /const DEVICE_KEY = "lakenode_device";/);
 });
 
 test('THE HISTORY PAGE NO LONGER SAYS "WITH THE KITCHEN" ABOUT AN ORDER NOBODY PRINTED', async () => {
@@ -2894,8 +2894,8 @@ test('THE THANK-YOU PAGE ACTUALLY ASKS THE SHOP, which it never once did', async
 
   /* And the key it reads the shop from is the key indexedDB.js writes. A
      rename on one side puts this page straight back where it was. */
-  assert.match(script, /const STORE_ADDRESS_KEY = "posnic_store";/);
-  assert.match(read('indexedDB.js'), /const STORE_ADDRESS_KEY = "posnic_store";/);
+  assert.match(script, /const STORE_ADDRESS_KEY = "lakenode_store";/);
+  assert.match(read('indexedDB.js'), /const STORE_ADDRESS_KEY = "lakenode_store";/);
 
   /* Now the behaviour: one request, to this shop, for this order. */
   const dom = new JSDOM(html, { url: 'https://shop.example/order/thankyou.html?token=042&order=o1' });
@@ -2912,7 +2912,7 @@ test('THE THANK-YOU PAGE ACTUALLY ASKS THE SHOP, which it never once did', async
     window: dom.window,
     document: dom.window.document,
     URLSearchParams: dom.window.URLSearchParams,
-    localStorage: { getItem: (key) => (key === 'posnic_store' ? 'AZ100' : null) },
+    localStorage: { getItem: (key) => (key === 'lakenode_store' ? 'AZ100' : null) },
     /* The receipt this phone was handed at checkout, which is the other way
        onto this page. */
     receiptData: { sale_id: 'o1' },
@@ -2934,7 +2934,7 @@ test('THE THANK-YOU PAGE ACTUALLY ASKS THE SHOP, which it never once did', async
   };
   vm.createContext(sandbox);
   vm.runInContext(
-    ['const STORE_ADDRESS_KEY = "posnic_store";', cut('whichOrder'), cut('watchTheOrder')].join('\n'),
+    ['const STORE_ADDRESS_KEY = "lakenode_store";', cut('whichOrder'), cut('watchTheOrder')].join('\n'),
     sandbox
   );
 
@@ -2960,7 +2960,7 @@ test('THE THANK-YOU PAGE ACTUALLY ASKS THE SHOP, which it never once did', async
   };
   vm.createContext(blind);
   vm.runInContext(
-    ['const STORE_ADDRESS_KEY = "posnic_store";', cut('whichOrder'), cut('watchTheOrder')].join('\n'),
+    ['const STORE_ADDRESS_KEY = "lakenode_store";', cut('whichOrder'), cut('watchTheOrder')].join('\n'),
     blind
   );
   await blind.watchTheOrder('042');
@@ -4616,7 +4616,7 @@ function liftOrderAgain({ catalogue = [], cart = [] } = {}) {
       if (product.daily_price === true && product.priced_today !== true) return true;
       return !(Number(product.price) > 0);
     },
-    window: { PosnicSpice: { levelOf: (n) => Number(n) || 0 } },
+    window: { LakenodeSpice: { levelOf: (n) => Number(n) || 0 } },
   };
   // eslint-disable-next-line no-new-func
   new Function('box', 'with (box) {' + lift(read('indexedDB.js'), 'orderAgain') + '; box.orderAgain = orderAgain; }')(box);

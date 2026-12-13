@@ -1,6 +1,6 @@
 # Agent rules
 
-Posnic credits people, not software tools.
+Lakenode credits people, not software tools.
 
 - Do not add an AI assistant, agent, model, bot, automation, coding tool, or
   generated-by footer as an author, contributor, co-author, reviewer,
