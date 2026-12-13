@@ -709,7 +709,9 @@
     "@serialport/parser-readline": "^13.0.0",
     "electron-log": "^5.4.4",
     "electron-updater": "^6.8.9",
+    "kra-etims-oscu-sdk": "^0.1.6",
     "mongodb": "7.10.0",
+    "mpesa-stk": "^0.3.1",
     "pdf-to-printer": "^5.8.1",
     "serialport": "^13.0.0",
     "unzipper": "0.12.5"

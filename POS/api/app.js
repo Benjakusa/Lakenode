@@ -356,7 +356,7 @@ app.get('/api/readyz', async (req, res) => {
 
 // Development logging
 if (process.env.NODE_ENV === 'development') {
-  app.use(morgan('dev'));
+  app.use(morgan('dev', { skip: (req) => req.path === '/api/mpesa/callback' || req.path === '/mpesa/callback' }));
 }
 
 // Limit requests from same API
