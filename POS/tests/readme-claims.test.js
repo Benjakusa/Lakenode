@@ -48,9 +48,9 @@ test('the download and release badges read from GitHub, not from a number typed 
      "what is current" - and both are unknowable from inside the repository. */
   /* Anchored to the scheme and host: an unanchored "img.shields.io/..." can
      match inside any URL, so another host could carry it as a path. */
-  assert.match(README, /https:\/\/img\.shields\.io\/github\/downloads\/Posnic\/POS\/total/,
+  assert.match(README, /https:\/\/img\.shields\.io\/github\/downloads\/Benjakusa\/Lakenode\/total/,
     'the downloads badge is missing or is a hardcoded number');
-  assert.match(README, /https:\/\/img\.shields\.io\/github\/v\/release\/Posnic\/POS/,
+  assert.match(README, /https:\/\/img\.shields\.io\/github\/v\/release\/Benjakusa\/Lakenode/,
     'the latest-release badge is missing or is a hardcoded version');
 });
 
@@ -195,10 +195,10 @@ test('the docs describe the commands that exist', () => {
 });
 
 test('every package points support and source at this repository', () => {
-  /* frontend/package.json pointed at Posnic/posnicpro, a repository this is
+  /* frontend/package.json pointed at Lakenode/lakenodepro, a repository this is
      not, so "report a bug" on npm metadata sent people somewhere else. The
      other two had no repository, bugs or homepage at all. */
-  const REPO = 'github.com/Posnic/POS';
+  const REPO = 'github.com/Benjakusa/Lakenode';
 
   for (const dir of ['.', 'api', 'frontend']) {
     const pkg = JSON.parse(
@@ -218,7 +218,7 @@ test('every package points support and source at this repository', () => {
 
 test('the product package uses the canonical product homepage', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.homepage, 'https://www.posnic.com/');
+  assert.equal(pkg.homepage, 'https://github.com/Benjakusa/Lakenode#readme');
 });
 
 test('every locked sharp copy includes the symlink-validation fix', () => {
@@ -273,7 +273,7 @@ test('a documented command that runs as root points at a file that exists', () =
   assert.ok(docs.length, 'neither the README nor the self-hosting guide is present');
 
   const missing = [];
-  const pattern = /raw\.githubusercontent\.com\/Posnic\/POS\/[^/\s]+\/([^\s)"'`]+)/g;
+  const pattern = /raw\.githubusercontent\.com\/Benjakusa\/Lakenode\/[^/\s]+\/([^\s)"'`]+)/g;
   let found = 0;
   for (const doc of docs) {
     const text = fs.readFileSync(path.join(ROOT, doc), 'utf8');

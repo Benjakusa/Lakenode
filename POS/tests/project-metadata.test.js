@@ -7,12 +7,12 @@ const root = path.join(__dirname, '..');
 const metadata = JSON.parse(fs.readFileSync(path.join(root, 'codemeta.json'), 'utf8'));
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-test('CodeMeta preserves the canonical Posnic product identity', () => {
+test('CodeMeta preserves the canonical Lakenode product identity', () => {
   assert.equal(metadata['@context'], 'https://w3id.org/codemeta/3.0');
   assert.equal(metadata['@type'], 'SoftwareSourceCode');
-  assert.equal(metadata['@id'], 'https://github.com/Posnic/POS');
-  assert.equal(metadata.name, 'Posnic POS');
-  assert.equal(metadata.codeRepository, 'https://github.com/Posnic/POS');
+  assert.equal(metadata['@id'], 'https://github.com/Benjakusa/Lakenode');
+  assert.equal(metadata.name, 'Lakenode POS');
+  assert.equal(metadata.codeRepository, 'https://github.com/Benjakusa/Lakenode');
   assert.equal(metadata.issueTracker, packageJson.bugs.url);
   assert.equal(metadata.url, packageJson.homepage);
 });
@@ -38,7 +38,7 @@ test('CodeMeta states a version, and it cannot drift from package.json', () => {
   const cffReleaseDate = /^date-released:\s*(.+)$/m.exec(citation);
   assert.ok(cffReleaseDate, 'CITATION.cff states no release date');
   const appstream = fs.readFileSync(
-    path.join(root, 'builds/linux/com.posnic.app.metainfo.xml'), 'utf8',
+    path.join(root, 'builds/linux/com.lakenode.app.metainfo.xml'), 'utf8',
   );
   const latestRelease = /<release version="([^"]+)" date="([^"]+)"/.exec(appstream);
   assert.ok(latestRelease, 'AppStream states no release');
@@ -47,7 +47,7 @@ test('CodeMeta states a version, and it cannot drift from package.json', () => {
 
   assert.equal(
     metadata.releaseNotes,
-    `https://github.com/Posnic/POS/releases/tag/v${packageJson.version}`,
+    `https://github.com/Benjakusa/Lakenode/releases/tag/v${packageJson.version}`,
   );
 
   const cffLicense = /^license:\s*(.+)$/m.exec(citation);
@@ -88,9 +88,9 @@ test('CodeMeta uses only secure canonical links', () => {
   ];
 
   for (const link of links) assert.match(link, /^https:\/\//);
-  assert.equal(packageJson.homepage, 'https://www.posnic.com/');
-  assert.equal(metadata.url, 'https://www.posnic.com/');
-  assert.equal(metadata.isSourceCodeOf.url, 'https://www.posnic.com/');
+  assert.equal(packageJson.homepage, 'https://github.com/Benjakusa/Lakenode#readme');
+  assert.equal(metadata.url, 'https://github.com/Benjakusa/Lakenode#readme');
+  assert.equal(metadata.isSourceCodeOf.url, 'https://www.lakenode.com/');
 });
 
 test('README exposes the public POS evaluation and recovery resources', () => {
@@ -98,16 +98,16 @@ test('README exposes the public POS evaluation and recovery resources', () => {
 
   assert.match(
     readme,
-    /https:\/\/posnic\.github\.io\/open-source-pos-evaluation-checklist\.html/,
+    /https:\/\/lakenode\.github\.io\/open-source-pos-evaluation-checklist\.html/,
   );
   assert.match(
     readme,
-    /https:\/\/posnic\.github\.io\/offline-pos-backup-checklist\.html/,
+    /https:\/\/lakenode\.github\.io\/offline-pos-backup-checklist\.html/,
   );
-  assert.doesNotMatch(readme, /https:\/\/(?:www\.)?posnic\.io(?:\/|\b)/);
+  assert.doesNotMatch(readme, /https:\/\/(?:www\.)?lakenode\.io(?:\/|\b)/);
 });
 
-test('APT repository page uses canonical Posnic discovery links', () => {
+test('APT repository page uses canonical Lakenode discovery links', () => {
   const packageIndex = fs.readFileSync(
     path.join(root, 'builds', 'linux', 'packages-index.html'),
     'utf8',
@@ -117,10 +117,10 @@ test('APT repository page uses canonical Posnic discovery links', () => {
     'utf8',
   );
 
-  assert.match(packageIndex, /href="https:\/\/www\.posnic\.com\/"/);
-  assert.match(packageIndex, /href="https:\/\/github\.com\/Posnic\/POS"/);
-  assert.doesNotMatch(packageIndex, /https?:\/\/(?:www\.)?posnic\.io(?:\/|\b)/);
-  assert.doesNotMatch(packageIndex, /https?:\/\/posnic\.com(?:\/|\b)/);
+  assert.match(packageIndex, /href="https:\/\/www\.lakenode\.com\/"/);
+  assert.match(packageIndex, /href="https:\/\/github\.com\/Benjakusa\/Lakenode"/);
+  assert.doesNotMatch(packageIndex, /https?:\/\/(?:www\.)?lakenode\.io(?:\/|\b)/);
+  assert.doesNotMatch(packageIndex, /https?:\/\/lakenode\.com(?:\/|\b)/);
   assert.match(workflow, /aws s3 cp builds\/linux\/packages-index\.html/);
 });
 
@@ -128,7 +128,7 @@ test('CLA workflow links to the agreement on the active development branch', () 
   const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'cla.yml'), 'utf8');
 
   assert.ok(fs.existsSync(path.join(root, '.github', 'CLA.md')));
-  assert.match(workflow, /Posnic\/POS\/blob\/develop\/\.github\/CLA\.md/);
-  assert.doesNotMatch(workflow, /Posnic\/POS\/blob\/main\/\.github\/CLA\.md/);
+  assert.match(workflow, /Benjakusa\/Lakenode\/blob\/develop\/\.github\/CLA\.md/);
+  assert.doesNotMatch(workflow, /Benjakusa\/Lakenode\/blob\/main\/\.github\/CLA\.md/);
   assert.match(workflow, /branch:\s*cla-signatures/);
 });

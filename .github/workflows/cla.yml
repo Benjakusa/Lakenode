@@ -35,14 +35,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           path-to-signatures: signatures/v1/cla.json
-          path-to-document: https://github.com/Posnic/POS/blob/develop/.github/CLA.md
+          path-to-document: https://github.com/Benjakusa/Lakenode/blob/develop/.github/CLA.md
           branch: cla-signatures
-          allowlist: dependabot[bot],github-actions[bot],sridharkalaibala,sridharposnic
+          allowlist: dependabot[bot],github-actions[bot],sridharkalaibala,sridharlakenode
           custom-notsigned-prcomment: >
             Thank you for this. Before it can be merged we need a one-line
             signature on our
-            [Contributor Licence Agreement](https://github.com/Posnic/POS/blob/develop/.github/CLA.md).
-            You keep the copyright in your work; the agreement lets Posnic ship
+            [Contributor Licence Agreement](https://github.com/Benjakusa/Lakenode/blob/develop/.github/CLA.md).
+            You keep the copyright in your work; the agreement lets Lakenode ship
             your contribution in the paid edition alongside the AGPL release.
             To sign, reply to this pull request with exactly:
           custom-pr-sign-comment: 'I have read the CLA document and I hereby sign the CLA'

@@ -12,7 +12,7 @@ abstract: >-
   computer or on a server you control, with optional external payment, cloud,
   and integration dependencies.
 authors:
-  - name: Lakenode Innovations Private Limited
+  - name: Lakenode
 repository-code: https://github.com/Benjakusa/Lakenode
 url: https://www.lakenode.com/
 license: AGPL-3.0-only

@@ -8,10 +8,10 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..');
-const METAINFO_RELATIVE = 'builds/linux/com.posnic.app.metainfo.xml';
+const METAINFO_RELATIVE = 'builds/linux/com.lakenode.app.metainfo.xml';
 const METAINFO_PATH = path.join(ROOT, METAINFO_RELATIVE);
-const METAINFO_DESTINATION = '/usr/share/metainfo/com.posnic.app.metainfo.xml';
-const APPIMAGE_APPDATA_FILENAME = 'com.posnic.app.appdata.xml';
+const METAINFO_DESTINATION = '/usr/share/metainfo/com.lakenode.app.metainfo.xml';
+const APPIMAGE_APPDATA_FILENAME = 'com.lakenode.app.appdata.xml';
 const pkg = require('../package.json');
 
 function parseMetainfo() {
@@ -51,17 +51,17 @@ test('AppStream copy is useful, factual and backed by a real product screenshot'
   assert.match(description, /without an internet connection/i);
   assert.equal(screenshot.getAttribute('width'), '1920');
   assert.equal(screenshot.getAttribute('height'), '1032');
-  assert.match(screenshot.textContent.trim(), /^https:\/\/raw\.githubusercontent\.com\/Posnic\/POS\/[0-9a-f]{40}\//);
+  assert.match(screenshot.textContent.trim(), /^https:\/\/raw\.githubusercontent\.com\/Benjakusa\/Lakenode\//);
   assert.ok(urls.length >= 4 && urls.every((url) => url.startsWith('https://')));
-  /* Parsed rather than matched as a substring: "https://www.posnic.com/" can
-     sit anywhere inside a longer URL, so evil.example/?x=https://www.posnic.com/
+  /* Parsed rather than matched as a substring: "https://www.lakenode.com/" can
+     sit anywhere inside a longer URL, so evil.example/?x=https://www.lakenode.com/
      would satisfy a substring check. The host is the thing being asserted. */
   assert.ok(
     urls.some((value) => {
       try {
         const parsed = new URL(value);
         return parsed.protocol === 'https:'
-          && parsed.hostname === 'www.posnic.com'
+          && parsed.hostname === 'www.lakenode.com'
           && parsed.pathname === '/';
       } catch (e) {
         return false;
@@ -80,7 +80,7 @@ test('AppImage and Debian packages use the metadata filename each catalog expect
   const fpmMapping = `${METAINFO_RELATIVE}=${METAINFO_DESTINATION}`;
   assert.ok(pkg.build.deb.fpm.includes(fpmMapping), 'Debian package has no global metainfo mapping');
 
-  const appOutDir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-appstream-'));
+  const appOutDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-appstream-'));
   t.after(() => fs.rmSync(appOutDir, { recursive: true, force: true }));
 
   const hook = require('../scripts/after-pack.js');

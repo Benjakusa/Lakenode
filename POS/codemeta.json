@@ -9,12 +9,12 @@
   "applicationSubCategory": "Point of sale software",
   "author": {
     "@type": "Organization",
-    "name": "Lakenode Innovations Private Limited",
+    "name": "Lakenode",
     "url": "https://www.lakenode.com/about"
   },
   "publisher": {
     "@type": "Organization",
-    "name": "Lakenode Innovations Private Limited",
+    "name": "Lakenode",
     "url": "https://www.lakenode.com/about"
   },
   "maintainer": {
