@@ -51,6 +51,45 @@ router.post('/stkpush', initiateLimit, protect, async (req, res) => {
   }
 });
 
+// Collect and verify M-Pesa before the till commits the sale document.
+router.post('/checkout/stkpush', initiateLimit, protect, async (req, res) => {
+  try {
+    const { checkoutId, phoneNumber, amount } = req.body || {};
+    const { branchId, licenseId } = trustedScope(req);
+    const result = await mpesa.initiateCheckoutPayment({
+      db: req.db,
+      checkoutId,
+      branchId,
+      licenseId,
+      phoneNumber,
+      amount,
+    });
+    res.status(202).json({
+      status: 'PENDING',
+      checkoutId,
+      paymentId: result.paymentId,
+      checkoutRequestId: result.checkoutRequestId,
+      duplicate: Boolean(result.duplicate),
+    });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not start M-Pesa payment.' });
+  }
+});
+
+router.get('/checkout/:checkoutId/status', initiateLimit, protect, async (req, res) => {
+  try {
+    const { branchId, licenseId } = trustedScope(req);
+    const result = await mpesa.checkoutPaymentStatus(req.db, {
+      checkoutId: req.params.checkoutId,
+      branchId,
+      licenseId,
+    });
+    res.json(result);
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.status ? error.message : 'Could not retrieve M-Pesa payment status.' });
+  }
+});
+
 router.post('/callback', callbackLimit, async (req, res) => {
   if (!mpesa.callbackIpAllowed(req.ip)) return res.status(403).json({ ResultCode: 1, ResultDesc: 'Forbidden' });
   if (!mpesa.verifyCallbackToken(req.query?.token)) return res.status(403).json({ ResultCode: 1, ResultDesc: 'Forbidden' });

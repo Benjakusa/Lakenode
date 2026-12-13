@@ -2522,7 +2522,7 @@ LakenodePro.sales = {
         $('#payment_id').append(
             '<div class="col-lg-4 col-md-2 col-xs-12">' +
             '<label class="btn btn-block btn-payment-mode payment_detail change_active save_enable ' + (sales_payment_mode === 'Mpesa' ? 'active' : '') + '">' +
-            '<input type="radio" class="payment_mode" name="payment_mode" id="Mpesa" value="Mpesa" ' + (sales_payment_mode === 'Mpesa' ? 'checked="checked"' : '') + ' style="display:none;"/><i class="feather icon-smartphone mr-2"></i>M-Pesa' +
+            '<input type="radio" class="payment_mode" name="payment_mode" id="Mpesa" value="Mpesa" ' + (sales_payment_mode === 'Mpesa' ? 'checked="checked"' : '') + ' style="display:none;"/><img src="static/images/mpesa-logo.svg" alt="M-Pesa" style="width:76px;height:24px;object-fit:contain;vertical-align:middle;" />' +
             '</label>' +
             '<input type="tel" class="form-control mpesa-phone-input mt-2" autocomplete="tel" inputmode="tel" placeholder="M-Pesa phone (07… or 2547…)" aria-label="M-Pesa phone number" ' + (sales_payment_mode === 'Mpesa' ? '' : 'style="display:none;"') + '>' +
             '</div>'
@@ -2990,6 +2990,7 @@ LakenodePro.sales = {
             let currencySymbol = LakenodePro.local.get('currencySign') || '₹';
             if (title === 'Cash') icon = '<span class="mr-2" style="font-weight: bold;">' + currencySymbol + '</span>';
             else if (title === 'Card') icon = '<i class="feather icon-credit-card mr-2"></i>';
+            else if (normalizeKey(id) === 'mpesa' || normalizeKey(title) === 'mpesa') icon = '<img src="static/images/mpesa-logo.svg" alt="M-Pesa" style="width:76px;height:24px;object-fit:contain;vertical-align:middle;margin-right:8px;" />';
             else if (title === 'Razorpay' || title === 'Qrpay') icon = '<i class="feather icon-smartphone mr-2"></i>';
             else if (title.toLowerCase().includes('upi') || title.toLowerCase().includes('google')) icon = '<i class="feather icon-smartphone mr-2"></i>';
             else icon = '<span class="mr-2" style="font-weight: bold;">' + currencySymbol + '</span>';
@@ -4575,7 +4576,7 @@ LakenodePro.sales.addSale = {
                     denomination_values: denominationData
                 })
             };
-            LakenodePro.sales.guardDiscountApproval(params, function () {
+            var persistSale = function () {
             var savedSubmission;
             try {
                 savedSubmission = LakenodePro.sales.submissionJournal().save(JSON.parse(params.data));
@@ -4595,6 +4596,7 @@ LakenodePro.sales.addSale = {
                 // ✅ Clear submission flag
     LakenodePro.sales.submissionInProgress = false;
                 if (response.type === 'success') {
+                    LakenodePro.sales._mpesaCheckout = null;
                     try {
                         LakenodePro.sales.submissionJournal().confirm(savedSubmission, response);
                         if (LakenodePro.orderRecovery) LakenodePro.orderRecovery.refresh();
@@ -4738,6 +4740,92 @@ LakenodePro.sales.addSale = {
                     }, 500);
                 });
             });
+            };
+            LakenodePro.sales.guardDiscountApproval(params, function () {
+                var payload = JSON.parse(params.data);
+                var mpesaMethod = Object.keys(payload.multi_payment || {}).find(function (method) {
+                    return String(method).trim().toLowerCase() === 'mpesa';
+                });
+                if (!mpesaMethod) {
+                    persistSale();
+                    return;
+                }
+
+                var mpesaAmount = Number(payload.multi_payment[mpesaMethod]);
+                var checkout = LakenodePro.sales._mpesaCheckout;
+                if (checkout && (checkout.phoneNumber !== payload.mpesa_phone_number || checkout.amount !== mpesaAmount)) {
+                    LakenodePro.alert('warning', 'An M-Pesa request is already in progress for a different phone number or amount. Check its result before changing the payment.');
+                    LakenodePro.sales.submissionInProgress = false;
+                    $('#save_btn').prop('disabled', false);
+                    $('#save_submit').removeClass('disabled');
+                    loader.find('.loadingSpinner').remove();
+                    return;
+                }
+                if (!checkout) {
+                    var checkoutId = window.crypto && window.crypto.randomUUID
+                        ? window.crypto.randomUUID()
+                        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                            var r = Math.random() * 16 | 0;
+                            return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+                        });
+                    checkout = LakenodePro.sales._mpesaCheckout = {
+                        checkoutId: checkoutId,
+                        phoneNumber: payload.mpesa_phone_number,
+                        amount: mpesaAmount
+                    };
+                }
+
+                var finishWaiting = function (message, kind, clearCheckout) {
+                    if (clearCheckout) LakenodePro.sales._mpesaCheckout = null;
+                    LakenodePro.sales.submissionInProgress = false;
+                    $('#save_btn').prop('disabled', false);
+                    $('#save_submit').removeClass('disabled');
+                    loader.find('.loadingSpinner').remove();
+                    LakenodePro.alert(kind || 'warning', message);
+                };
+                var pollStatus = function (deadline) {
+                    LakenodePro.get({
+                        url: 'mpesa/checkout/' + encodeURIComponent(checkout.checkoutId) + '/status',
+                        timeout: 15000
+                    }, function (status) {
+                        if (status && status.confirmed === true && status.status === 'CONFIRMED') {
+                            payload.mpesa_preconfirmed_checkout_id = checkout.checkoutId;
+                            params.data = JSON.stringify(payload);
+                            persistSale();
+                            return;
+                        }
+                        if (status && ['FAILED', 'CANCELLED', 'TIMEOUT', 'EXPIRED'].indexOf(status.status) !== -1) {
+                            finishWaiting('M-Pesa payment was not confirmed. The sale was not saved.', 'error', true);
+                            return;
+                        }
+                        if (Date.now() >= deadline) {
+                            finishWaiting('Still waiting for M-Pesa confirmation. The sale was not saved. Check the payment status, then retry.', 'warning', false);
+                            return;
+                        }
+                        setTimeout(function () { pollStatus(deadline); }, 2000);
+                    }, function () {
+                        finishWaiting('Could not read M-Pesa confirmation. The sale was not saved. Retry to check the same payment request.', 'warning', false);
+                    });
+                };
+
+                LakenodePro.alert('info', 'Sending M-Pesa STK prompt. Complete the prompt on the customer’s phone to save the sale.');
+                LakenodePro.post({
+                    url: 'mpesa/checkout/stkpush',
+                    data: JSON.stringify({
+                        checkoutId: checkout.checkoutId,
+                        phoneNumber: checkout.phoneNumber,
+                        amount: checkout.amount
+                    }),
+                    timeout: 20000
+                }, function (started) {
+                    if (!started || started.status !== 'PENDING') {
+                        finishWaiting('M-Pesa did not start. The sale was not saved.', 'error', false);
+                        return;
+                    }
+                    pollStatus(Date.now() + 120000);
+                }, function () {
+                    finishWaiting('M-Pesa request status is uncertain. The sale was not saved. Retry to check the same request before changing the payment.', 'warning', false);
+                });
             });
         }
     },

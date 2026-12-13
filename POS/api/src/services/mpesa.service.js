@@ -103,6 +103,7 @@ class MongoPaymentAdapter {
       phoneNumber: encryptField(record.phoneNumber),
       ...(idempotencyKey ? { idempotencyKey } : {}),
       saleId: metadata.saleId,
+      checkoutId: metadata.checkoutId,
       branchId: metadata.branchId,
       licenseId: metadata.licenseId,
       splitIndex: metadata.splitIndex,
@@ -333,6 +334,10 @@ async function verifyAndSettle(db, state, payment) {
       { _id: enriched.id, status: 'SUCCESS' },
       { $set: { statusQueryVerifiedAt: new Date(), statusQueryResultCode: String(confirmation.ResultCode) } }
     );
+    // A checkout intent has no sale document yet. Confirming it here makes
+    // the STK result available to the till; the sale service links it only
+    // after it has verified this status and is ready to commit the sale.
+    if (!enriched.saleId && enriched.checkoutId) return true;
     const result = await settleSalePayment(db, enriched);
     if (!result.matchedCount) {
       const sale = await db.collection('sales').findOne({
@@ -361,13 +366,16 @@ async function verifyAndSettle(db, state, payment) {
   }
 }
 
-async function initiatePayment({ db, saleId, branchId, licenseId, phoneNumber, amount, splitIndex = null }) {
+async function initiatePayment({ db, saleId, checkoutId, branchId, licenseId, phoneNumber, amount, splitIndex = null }) {
   const normalizedAmount = Number(amount);
   if (!Number.isSafeInteger(normalizedAmount) || normalizedAmount < 1) {
     throw Object.assign(new Error('M-Pesa amounts must be positive whole KES.'), { status: 400 });
   }
-  if (!ObjectId.isValid(String(saleId)) || !ObjectId.isValid(String(branchId)) || !ObjectId.isValid(String(licenseId))) {
-    throw Object.assign(new Error('A valid scoped sale is required.'), { status: 400 });
+  const checkoutPayment = Boolean(checkoutId);
+  if ((!checkoutPayment && !ObjectId.isValid(String(saleId))) ||
+      (checkoutPayment && (typeof checkoutId !== 'string' || !/^[a-f0-9-]{20,64}$/i.test(checkoutId))) ||
+      !ObjectId.isValid(String(branchId)) || !ObjectId.isValid(String(licenseId))) {
+    throw Object.assign(new Error('A valid scoped sale or checkout is required.'), { status: 400 });
   }
   if (splitIndex !== null && (!Number.isInteger(Number(splitIndex)) || Number(splitIndex) < 0 || Number(splitIndex) > 9)) {
     throw Object.assign(new Error('The M-Pesa split index is invalid.'), { status: 400 });
@@ -379,13 +387,17 @@ async function initiatePayment({ db, saleId, branchId, licenseId, phoneNumber, a
   }
 
   const state = await stateFor(db);
-  const idempotencyKey = splitIndex === null || splitIndex === undefined
-    ? String(saleId)
-    : `${saleId}-${Number(splitIndex)}`;
+  const idempotencyKey = checkoutPayment
+    ? `checkout:${branchId}:${licenseId}:${checkoutId}`
+    : splitIndex === null || splitIndex === undefined
+      ? String(saleId)
+      : `${saleId}-${Number(splitIndex)}`;
   const claims = state.claims;
   const existingPayment = await state.adapter.getPaymentByIdempotencyKey(idempotencyKey);
   if (existingPayment) {
-    if (String(existingPayment.saleId) !== String(saleId) || Number(existingPayment.amount) !== normalizedAmount) {
+    if ((checkoutPayment
+      ? String(existingPayment.checkoutId) !== String(checkoutId)
+      : String(existingPayment.saleId) !== String(saleId)) || Number(existingPayment.amount) !== normalizedAmount) {
       throw Object.assign(new Error('This M-Pesa idempotency key is already bound to another payment.'), { status: 409 });
     }
     return {
@@ -396,13 +408,14 @@ async function initiatePayment({ db, saleId, branchId, licenseId, phoneNumber, a
     };
   }
 
-  const saleObjectId = new ObjectId(String(saleId));
+  const saleObjectId = saleId ? new ObjectId(String(saleId)) : null;
   const branchObjectId = new ObjectId(String(branchId));
   const licenseObjectId = new ObjectId(String(licenseId));
   const phoneHash = crypto.createHash('sha256').update(String(phoneNumber)).digest('hex');
   const claim = {
     idempotencyKey,
-    saleId: saleObjectId,
+    ...(saleObjectId ? { saleId: saleObjectId } : {}),
+    ...(checkoutPayment ? { checkoutId } : {}),
     branchId: branchObjectId,
     licenseId: licenseObjectId,
     splitIndex: splitIndex === null ? null : Number(splitIndex),
@@ -417,7 +430,9 @@ async function initiatePayment({ db, saleId, branchId, licenseId, phoneNumber, a
     if (error.code !== 11000) throw error;
     const existing = await state.adapter.getPaymentByIdempotencyKey(idempotencyKey);
     if (existing) {
-      if (String(existing.saleId) !== String(saleId) || Number(existing.amount) !== normalizedAmount) {
+      if ((checkoutPayment
+        ? String(existing.checkoutId) !== String(checkoutId)
+        : String(existing.saleId) !== String(saleId)) || Number(existing.amount) !== normalizedAmount) {
         throw Object.assign(new Error('This M-Pesa idempotency key is already bound to another payment.'), { status: 409 });
       }
       return {
@@ -431,12 +446,13 @@ async function initiatePayment({ db, saleId, branchId, licenseId, phoneNumber, a
   }
 
   try {
-    state.adapter.setContext({ saleId: saleObjectId, branchId: branchObjectId, licenseId: licenseObjectId, splitIndex: splitIndex === null ? null : Number(splitIndex) });
+    state.adapter.setContext({ saleId: saleObjectId, checkoutId: checkoutPayment ? checkoutId : undefined, branchId: branchObjectId, licenseId: licenseObjectId, splitIndex: splitIndex === null ? null : Number(splitIndex) });
+    const reference = checkoutPayment ? String(checkoutId).slice(-12) : String(saleId).slice(-12);
     const result = await state.mpesa.initiatePayment({
       phoneNumber: stkPhone,
       amount: normalizedAmount,
-      accountReference: String(saleId).slice(-12),
-      description: `Lakenode sale ${String(saleId).slice(-12)}`,
+      accountReference: reference,
+      description: checkoutPayment ? `Lakenode checkout ${reference}` : `Lakenode sale ${reference}`,
       idempotencyKey,
     });
     await claims.updateOne(
@@ -454,6 +470,71 @@ async function initiatePayment({ db, saleId, branchId, licenseId, phoneNumber, a
       code: 'mpesa_initiation_ambiguous',
     });
   }
+}
+
+async function initiateCheckoutPayment(input) {
+  return initiatePayment({ ...input, saleId: null, splitIndex: null });
+}
+
+async function checkoutPaymentStatus(db, { checkoutId, branchId, licenseId }) {
+  const state = await stateFor(db);
+  const idempotencyKey = `checkout:${branchId}:${licenseId}:${checkoutId}`;
+  const payment = await state.adapter.getPaymentByIdempotencyKey(idempotencyKey);
+  if (!payment || String(payment.checkoutId) !== String(checkoutId) ||
+      String(payment.branchId) !== String(branchId) || String(payment.licenseId) !== String(licenseId)) {
+    throw Object.assign(new Error('M-Pesa checkout was not found.'), { status: 404 });
+  }
+  const confirmed = payment.status === 'SUCCESS' && Boolean(payment.statusQueryVerifiedAt);
+  return {
+    status: confirmed ? 'CONFIRMED' : payment.status,
+    confirmed,
+    amount: Number(payment.amount),
+    receiptNumber: confirmed ? payment.callbackReceiptNumber || null : null,
+    paymentId: payment.id,
+  };
+}
+
+async function claimCheckoutPayment(db, { checkoutId, branchId, licenseId, amount, saleRequestId }) {
+  const state = await stateFor(db);
+  const idempotencyKey = `checkout:${branchId}:${licenseId}:${checkoutId}`;
+  const payment = await state.adapter.getPaymentByIdempotencyKey(idempotencyKey);
+  if (!payment || String(payment.checkoutId) !== String(checkoutId) ||
+      String(payment.branchId) !== String(branchId) || String(payment.licenseId) !== String(licenseId) ||
+      payment.status !== 'SUCCESS' || !payment.statusQueryVerifiedAt || Number(payment.amount) !== Number(amount)) {
+    throw Object.assign(new Error('Confirm the M-Pesa payment before saving this sale.'), { status: 409 });
+  }
+  const reserved = await db.collection('mpesa_payments').updateOne(
+    {
+      _id: payment.id,
+      $or: [
+        { saleRequestId: { $exists: false } },
+        { saleRequestId: null },
+        { saleRequestId: String(saleRequestId) },
+      ],
+    },
+    { $set: { saleRequestId: String(saleRequestId) } }
+  );
+  if (!reserved.matchedCount) {
+    throw Object.assign(new Error('This confirmed payment is already linked to another sale request.'), { status: 409 });
+  }
+  return payment;
+}
+
+async function linkCheckoutPaymentToSale(db, { paymentId, saleId, saleRequestId, branchId, licenseId }) {
+  const result = await db.collection('mpesa_payments').updateOne(
+    {
+      _id: paymentId,
+      saleRequestId: String(saleRequestId),
+      branchId: new ObjectId(String(branchId)),
+      licenseId: new ObjectId(String(licenseId)),
+      status: 'SUCCESS',
+      statusQueryVerifiedAt: { $type: 'date' },
+      $or: [{ saleId: { $exists: false } }, { saleId: null }, { saleId: new ObjectId(String(saleId)) }],
+    },
+    { $set: { saleId: new ObjectId(String(saleId)), linkedAt: new Date() } }
+  );
+  if (!result.matchedCount) throw new Error('Confirmed M-Pesa payment could not be linked to the saved sale.');
+  return true;
 }
 
 async function recordCallbackAndProcess(db, body) {
@@ -496,8 +577,12 @@ module.exports = {
   allowedCallbackIps,
   callbackIpAllowed,
   configFromEnv,
+  checkoutPaymentStatus,
+  claimCheckoutPayment,
   handleSettlement,
+  initiateCheckoutPayment,
   initiatePayment,
+  linkCheckoutPaymentToSale,
   recordCallbackAndProcess,
   stateFor,
   verifyCallbackToken,

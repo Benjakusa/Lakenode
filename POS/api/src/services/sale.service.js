@@ -213,6 +213,7 @@ const processSale = async (
   let finishCaptainEdit;
   let finishCapacityEdit;
   let pendingMpesaSplits = [];
+  let verifiedMpesaCheckout = null;
   try {
     let extensionStock = null;
     let extensionSubmission = null;
@@ -283,7 +284,31 @@ const processSale = async (
     }
 
     const savedAnswer = async (saleId, saleNumber, duplicate = false) => {
-      const mpesaPaymentResults = [];
+      const mpesaPaymentResults = verifiedMpesaCheckout
+        ? [{
+            splitIndex: null,
+            status: 'SUCCESS',
+            receiptNumber: verifiedMpesaCheckout.callbackReceiptNumber || null,
+          }]
+        : [];
+      if (verifiedMpesaCheckout) {
+        try {
+          await require('./mpesa.service').linkCheckoutPaymentToSale(await BaseModel.getDb(), {
+            paymentId: verifiedMpesaCheckout.id,
+            saleId,
+            saleRequestId: data.idempotencyKey,
+            branchId,
+            licenseId,
+          });
+        } catch (error) {
+          // The charge is verified and its receipt is in the sale. Keep the
+          // committed sale; a retry can finish this metadata link.
+          console.error('[MPESA] verified checkout link needs reconciliation', {
+            saleId: String(saleId),
+            code: error.code || error.name || 'mpesa_link_error',
+          });
+        }
+      }
       if (pendingMpesaSplits.length) {
         try {
           const db = await BaseModel.getDb();
@@ -1323,6 +1348,12 @@ const processSale = async (
       }))
       .filter((row) => row.method === 'mpesa' && row.amount > 0);
     if (pendingMpesaSplits.length) {
+      if (id === '' && process === 'Add' && !data.mpesa_preconfirmed_checkout_id) {
+        return {
+          status: false,
+          message: 'Complete and confirm the M-Pesa STK payment before saving this sale.',
+        };
+      }
       if (!data.mpesa_phone_number && pendingMpesaSplits.some((row) => !row.phoneNumber)) {
         return { status: false, message: 'A phone number is required for each M-Pesa split.' };
       }
@@ -1338,6 +1369,38 @@ const processSale = async (
       if (invalidMpesaSplit) {
         return { status: false, message: 'Each M-Pesa split needs a whole KES amount and a valid Kenyan M-Pesa phone number.' };
       }
+      if (data.mpesa_preconfirmed_checkout_id) {
+        if (id !== '' || process !== 'Add' || pendingMpesaSplits.length !== 1 || !data.idempotencyKey) {
+          return { status: false, message: 'This confirmed M-Pesa payment cannot be applied to the requested sale.' };
+        }
+        try {
+          verifiedMpesaCheckout = await require('./mpesa.service').claimCheckoutPayment(
+            await BaseModel.getDb(),
+            {
+              checkoutId: String(data.mpesa_preconfirmed_checkout_id),
+              branchId,
+              licenseId,
+              amount: pendingMpesaSplits[0].amount,
+              saleRequestId: data.idempotencyKey,
+            }
+          );
+        } catch (error) {
+          return { status: false, message: error.status ? error.message : 'The M-Pesa payment could not be verified for this sale.' };
+        }
+        const tendered = splitRows.reduce((sum, row) => sum + (Number(row?.amount) || 0), 0);
+        const dueToPay = partialCheck ? partialBalance : effectiveDue;
+        paymentStatus = tendered >= dueToPay ? 'Paid' : tendered > 0 ? 'Partialy Paid' : 'Unpaid';
+        paymentPending = Math.max(0, round2(effectiveDue - tendered, 2));
+        partialBalance = tendered;
+        paidAmount = tendered;
+        balance = paymentPending;
+        partialCheck = false;
+        pendingMpesaSplits = [];
+      }
+      if (verifiedMpesaCheckout) {
+        // The previously verified M-Pesa amount is collected money. Preserve
+        // the split map so the stored sale shows the actual tender breakdown.
+      } else {
       const requested = splitRows.reduce((sum, row) => {
         const method = String(row?.method || row?.payment_method || '').trim().toLowerCase();
         const amount = Number(row?.amount);
@@ -1371,6 +1434,7 @@ const processSale = async (
               }, {})
           : Object.fromEntries(Object.entries(data.multi_payment || {}).filter(([method]) => method.trim().toLowerCase() !== 'mpesa')),
       };
+      }
     }
 
     // Customer
@@ -1506,6 +1570,16 @@ const processSale = async (
       payment_status: paymentStatus,
       payment_pending: paymentPending,
       payment_mode: (data.payment_mode || '').trim(),
+      ...(verifiedMpesaCheckout
+        ? {
+            mpesa_settled_payment_ids: [String(verifiedMpesaCheckout.id)],
+            mpesa_receipts: [{
+              paymentId: String(verifiedMpesaCheckout.id),
+              mpesaReceiptNumber: verifiedMpesaCheckout.callbackReceiptNumber,
+              amount: Number(verifiedMpesaCheckout.amount),
+            }],
+          }
+        : {}),
       sales_description: (data.sales_description || '').trim(),
       payment_description: (data.payment_description || '').trim(),
       discount_description: (data.discount_description || '').trim(),

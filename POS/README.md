@@ -127,11 +127,12 @@ for your Daraja environment. The example value is a starting point, not a
 complete production allow-list.
 
 Enable **Accept Split Payments** in payment settings. Enter an amount for each
-method and a Kenyan phone number for M-Pesa. Cash and other completed tenders
-are recorded immediately. An M-Pesa amount remains pending until the callback
-and STK Query both confirm it. Repeated requests for the same sale and split
-reuse the existing payment attempt to avoid duplicate prompts. M-Pesa payments
-require a working network connection and a reachable callback URL.
+method and a Kenyan phone number for M-Pesa. When M-Pesa is part of a new sale,
+the till sends the STK prompt and waits for both the callback and STK Query to
+confirm it before saving the sale. If confirmation is not received, the sale
+is not saved; retrying checks the same payment attempt to avoid a duplicate
+prompt. M-Pesa payments require a working network connection and a reachable
+callback URL.
 
 ### KRA eTIMS OSCU
 
