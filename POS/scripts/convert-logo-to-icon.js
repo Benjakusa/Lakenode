@@ -2,16 +2,16 @@ const sharp = require('sharp');
 /* png-to-ico, not to-ico: same job, but to-ico dragged in jimp 0.2 and the
    long-dead `request`, which between them were four of Dependabot's critical
    findings - for a script that runs when somebody redesigns the logo. */
-const pngToIco = require('png-to-ico');
+const pngToIco = require('png-to-ico').default;
 const fs = require('fs');
 const path = require('path');
 
-const pngSourcePath = path.join(__dirname, '..', 'builds', 'favicon.png');
-const buildsDir = path.join(__dirname, 'builds');
+const pngSourcePath = path.join(__dirname, '..', 'Assets', 'Logo.png');
+const buildsDir = path.join(__dirname, '..', 'builds');
 
-async function convertSvgToIcons() {
+async function convertLogoToIcon() {
   try {
-    // Create multiple PNG sizes for ICO
+    // Build the Windows app and desktop shortcut icon from the canonical logo.
     const sizes = [16, 32, 48, 64, 128, 256];
     const pngBuffers = [];
 
@@ -22,17 +22,12 @@ async function convertSvgToIcons() {
         .png()
         .toBuffer();
       pngBuffers.push(buffer);
-      
-      // Also save individual PNGs
-      const pngPath = path.join(buildsDir, `icon-${size}.png`);
-      fs.writeFileSync(pngPath, buffer);
-      console.log(`✅ PNG created: ${pngPath}`);
     }
 
-    // Convert PNGs to ICO (png-to-ico accepts an array of PNG buffers too)
+    // Convert PNGs to the icon referenced by the Windows app and installer.
     console.log('📦 Converting PNGs to ICO...');
     const icoBuffer = await pngToIco(pngBuffers);
-    const icoPath = path.join(buildsDir, 'icon.ico');
+    const icoPath = path.join(buildsDir, 'app.ico');
     fs.writeFileSync(icoPath, icoBuffer);
     console.log(`✅ ICO created: ${icoPath}`);
 
@@ -43,4 +38,4 @@ async function convertSvgToIcons() {
   }
 }
 
-convertSvgToIcons();
+convertLogoToIcon();

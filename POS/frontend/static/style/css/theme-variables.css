@@ -463,6 +463,16 @@
     --theme-info-color: #3794ff;
 }
 
+/* The sky-blue logo is used on light surfaces. Keep the same mark white in
+   the compact sidebar logo when a dark preset changes that surface to dark. */
+[data-theme="dark"] .vertical-menu-icon .logobar .logo img,
+[data-theme="terminal"] .vertical-menu-icon .logobar .logo img,
+[data-theme="dosblue"] .vertical-menu-icon .logobar .logo img,
+[data-theme="softdark"] .vertical-menu-icon .logobar .logo img,
+[data-theme="warmnight"] .vertical-menu-icon .logobar .logo img {
+    filter: brightness(0) invert(1) !important;
+}
+
 [data-theme="dark"] .vertical-menu li a,
 [data-theme="dark"] .metismenu li a {
     color: #e0e0e0 !important;

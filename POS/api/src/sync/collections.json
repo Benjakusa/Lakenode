@@ -42,6 +42,11 @@
     "modifier_groups": "branch"
   },
   "local_only": {
+    "mpesa_payments": "Daraja callback and settlement journal is authoritative on the API that initiated the charge; copying it could replay or falsely settle a payment.",
+    "mpesa_payment_claims": "M-Pesa idempotency claims prevent duplicate external charges and must remain on the initiating API.",
+    "etims_devices": "Encrypted KRA communication keys belong to the configured tax device and must not replicate to independent tills.",
+    "etims_invoices": "Fiscal submission receipts, ambiguous-write locks and recovery records belong to the API that submitted the invoice.",
+    "etims_invoice_counters": "KRA invoice numbers are allocated by the submitting OSCU and must not be independently merged across tills.",
     "spoilage_commands": "Authoritative approval/rejection and stock execution journal belongs to the originating installation. Read-only spoilage_entries snapshots sync for reports; another till must never execute their commands. Review actions direct users to the originating cloud or till.",
     "app_brand": "White-label branding is provisioned by the tenant/build configuration, not by catalogue replication between installations.",
     "price_sheet_jobs": "Price update staging, execution leases and recovery jobs belong to the installation applying them. Updated item prices sync normally; jobs must never replay on another installation.",

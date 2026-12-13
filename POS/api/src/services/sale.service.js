@@ -212,6 +212,7 @@ const processSale = async (
   const decisionContext = context;
   let finishCaptainEdit;
   let finishCapacityEdit;
+  let pendingMpesaSplits = [];
   try {
     let extensionStock = null;
     let extensionSubmission = null;
@@ -282,12 +283,71 @@ const processSale = async (
     }
 
     const savedAnswer = async (saleId, saleNumber, duplicate = false) => {
+      const mpesaPaymentResults = [];
+      if (pendingMpesaSplits.length) {
+        try {
+          const db = await BaseModel.getDb();
+          const mpesa = require('./mpesa.service');
+          for (const split of pendingMpesaSplits) {
+            try {
+              const result = await mpesa.initiatePayment({
+                db,
+                saleId,
+                branchId,
+                licenseId,
+                phoneNumber: split.phoneNumber || data.mpesa_phone_number,
+                amount: split.amount,
+                splitIndex: split.splitIndex,
+              });
+              mpesaPaymentResults.push({
+                splitIndex: split.splitIndex,
+                status: 'PENDING',
+                checkoutRequestId: result.checkoutRequestId || null,
+                duplicate: Boolean(result.duplicate),
+              });
+            } catch (error) {
+              // The sale is committed; this durable claim prevents uncertain
+              // retries from submitting a second charge for this split.
+              console.error('[MPESA] STK initiation needs reconciliation', {
+                saleId: String(saleId),
+                splitIndex: split.splitIndex,
+                code: error.code || 'mpesa_initiation_error',
+              });
+              mpesaPaymentResults.push({
+                splitIndex: split.splitIndex,
+                status: error.code === 'mpesa_initiation_ambiguous' ? 'AMBIGUOUS' : 'NOT_STARTED',
+              });
+            }
+          }
+        } catch (error) {
+          console.error('[MPESA] STK initiation needs reconciliation', {
+            saleId: String(saleId),
+            code: error.code || 'mpesa_service_unavailable',
+          });
+          for (const split of pendingMpesaSplits) {
+            mpesaPaymentResults.push({ splitIndex: split.splitIndex, status: 'NOT_STARTED' });
+          }
+        }
+      }
       if (data.create_customer_on_save === true)
         await require('./sale-customer').finish(
           await BaseModel.getDb(),
           { branchId, license: licenseId },
           saleId
         );
+      if (process !== 'Hold' && process !== 'KOT' && global.process.env.ETIMS_PIN) {
+        try {
+          const db = await BaseModel.getDb();
+          await require('./etims.service').submitSale(db, { saleId, branchId, licenseId });
+        } catch (error) {
+          // Fiscal submission is journaled separately from the committed sale.
+          // A failed invoice must not turn a saved sale into a client retry.
+          console.error('[ETIMS] invoice submission needs reconciliation', {
+            saleId: String(saleId),
+            code: error.code || error.name || 'etims_error',
+          });
+        }
+      }
       return {
         status: true,
         data: {
@@ -303,6 +363,7 @@ const processSale = async (
           phone: (data.customer_phone || '').trim(),
           customer_balance: duplicate ? 0 : customer ? customer.balance || 0 : 0,
           country_sort: context.branchSettings?.sortname || 'in',
+          ...(pendingMpesaSplits.length ? { mpesa_payments: mpesaPaymentResults } : {}),
           ...(duplicate ? { duplicate: true } : {}),
         },
         message: 'Sale saved successfully',
@@ -860,6 +921,12 @@ const processSale = async (
         // used only for display in the sales view; they do not affect the
         // core tax calculation, which continues to rely on tax/tax_fields.
         hsncode: (document.hsncode || document.hsn_code || '')?.toString().trim() || '',
+        etims_item_code: document.etims_item_code || '',
+        etims_class_code: document.etims_class_code || '',
+        etims_tax_type_code: document.etims_tax_type_code || '',
+        etims_tax_rate: Number(document.etims_tax_rate || 0),
+        etims_qty_unit_code: document.etims_qty_unit_code || '',
+        etims_pkg_unit_code: document.etims_pkg_unit_code || '',
         hsndescription:
           (document.hsndescription || document.hsn_description || '')?.toString().trim() || '',
         tax: effectiveItemTax,
@@ -1185,7 +1252,7 @@ const processSale = async (
     if (saleMethod === 'Table-Order') {
       saleProcess = 'KOT';
       wasKotProceeded = true;
-      if (!settlingTheBill) {
+      if (!settlingTheBill && pendingMpesaSplits.length === 0) {
         paymentStatus = 'Unpaid';
         paymentPending = finalSaleTotAmount;
         paidAmount = 0;
@@ -1238,6 +1305,72 @@ const processSale = async (
           message: `Payment total does not match the ${partialCheck ? 'payment amount' : 'bill total'} (${expectedTender.toFixed(2)}). Review the payment amount before saving.`,
         };
       }
+    }
+
+    // M-Pesa is a requested tender, not collected money. Keep the existing
+    // full split sum check above, then record only non-M-Pesa tender as paid.
+    const splitRows = Array.isArray(data.multi_payment)
+      ? data.multi_payment
+      : Object.entries(data.multi_payment || {}).map(([method, amount]) => ({ method, amount }));
+    pendingMpesaSplits = splitRows
+      .map((row, index) => ({
+        method: String(row?.method || row?.payment_method || '').trim().toLowerCase(),
+        amount: Number(row?.amount),
+        phoneNumber: row?.phoneNumber || row?.phone_number || null,
+        splitIndex: row?.splitIndex !== undefined
+          ? Number(row.splitIndex)
+          : splitRows.length > 1 ? index : null,
+      }))
+      .filter((row) => row.method === 'mpesa' && row.amount > 0);
+    if (pendingMpesaSplits.length) {
+      if (!data.mpesa_phone_number && pendingMpesaSplits.some((row) => !row.phoneNumber)) {
+        return { status: false, message: 'A phone number is required for each M-Pesa split.' };
+      }
+      const splitIndexes = pendingMpesaSplits.map((row) => row.splitIndex).filter((value) => value !== null);
+      if (new Set(splitIndexes).size !== splitIndexes.length || splitIndexes.some((value) => !Number.isInteger(value) || value < 0 || value > 9)) {
+        return { status: false, message: 'Each M-Pesa split needs a unique valid row index.' };
+      }
+      const invalidMpesaSplit = pendingMpesaSplits.some((row) => {
+        let phone = String(row.phoneNumber || data.mpesa_phone_number || '').replace(/[\s+()-]/g, '');
+        if (phone.startsWith('0')) phone = `254${phone.slice(1)}`;
+        return !Number.isSafeInteger(row.amount) || row.amount < 1 || !/^254[17]\d{8}$/.test(phone);
+      });
+      if (invalidMpesaSplit) {
+        return { status: false, message: 'Each M-Pesa split needs a whole KES amount and a valid Kenyan M-Pesa phone number.' };
+      }
+      const requested = splitRows.reduce((sum, row) => {
+        const method = String(row?.method || row?.payment_method || '').trim().toLowerCase();
+        const amount = Number(row?.amount);
+        return method === 'mpesa' || (!Array.isArray(data.multi_payment) && method === '')
+          ? sum
+          : sum + (Number.isFinite(amount) ? amount : 0);
+      }, 0);
+      // Object-form legacy split map carries method names as keys.
+      const nonMpesaPaid = Array.isArray(data.multi_payment)
+        ? requested
+        : Object.entries(data.multi_payment || {}).reduce(
+            (sum, [method, amount]) => sum + (method.trim().toLowerCase() === 'mpesa' ? 0 : Number(amount) || 0),
+            0
+          );
+      paymentStatus = nonMpesaPaid >= effectiveDue ? 'Paid' : nonMpesaPaid > 0 ? 'Partialy Paid' : 'Unpaid';
+      paymentPending = Math.max(0, round2(effectiveDue - nonMpesaPaid, 2));
+      partialBalance = nonMpesaPaid;
+      paidAmount = nonMpesaPaid;
+      balance = paymentPending;
+      partialCheck = false;
+      data = {
+        ...data,
+        multi_payment: Array.isArray(data.multi_payment)
+          ? data.multi_payment
+              .filter((row) => String(row?.method || row?.payment_method || '').trim().toLowerCase() !== 'mpesa')
+              .reduce((methods, row) => {
+                const method = String(row?.method || row?.payment_method || '').trim();
+                const amount = Number(row?.amount);
+                if (method && Number.isFinite(amount)) methods[method] = (methods[method] || 0) + amount;
+                return methods;
+              }, {})
+          : Object.fromEntries(Object.entries(data.multi_payment || {}).filter(([method]) => method.trim().toLowerCase() !== 'mpesa')),
+      };
     }
 
     // Customer
@@ -1368,6 +1501,8 @@ const processSale = async (
       customer_gst_number: (data.customer_gst_number || '').trim(),
       partial_check: partialCheck,
       partial_balance: partialBalance,
+      paid_amount: paidAmount,
+      balance,
       payment_status: paymentStatus,
       payment_pending: paymentPending,
       payment_mode: (data.payment_mode || '').trim(),
@@ -1476,6 +1611,9 @@ const processSale = async (
         (data.multi_payment && typeof data.multi_payment === 'object')
           ? data.multi_payment
           : [],
+      ...(pendingMpesaSplits.length
+        ? { mpesa_pending_payments: pendingMpesaSplits.map(({ amount, splitIndex }) => ({ amount, splitIndex, status: 'PENDING' })) }
+        : {}),
       // Dine/table metadata mirrors - preserve existing values for Edit
       table_id:
         data.table_id !== undefined && data.table_id !== null

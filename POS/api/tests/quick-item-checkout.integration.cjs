@@ -68,6 +68,203 @@ test('create Quick Item then pay its inclusive entered price using the persisted
   assert.equal((await db.collection('items').findOne({ _id: stored._id })).available_quantity, 1);
 });
 
+test('M-Pesa split validates the full bill and keeps its tender pending until settlement', async () => {
+  const itemId = new ObjectId();
+  await db.collection('items').insertOne({ _id: itemId, license: new ObjectId(context.licenseId),
+    branch_id: new ObjectId(context.branchId), name: 'M-Pesa split fixture', unit: 'Pc',
+    selling_price: 1000, company_price: 500, available_quantity: 5, quantity: 5,
+    item_status: 'active', status: 1, tax: 0, tax_type: 'inclusive', track_inventory: false });
+  const before = await db.collection('sales').countDocuments();
+  const rejected = await sales.processSale({ sales_total: '1000', payment_mode: 'Cash, Mpesa',
+    multi_payment: { Cash: 600, Mpesa: 300 }, mpesa_phone_number: '0712345678',
+    customer_name: 'Walk-In-Customer',
+    items: [{ item_id: String(itemId), item_quantity: '1', item_price_total: '1000',
+      sale_inline_item_price: '1000', tax: 0, tax_type: 'inclusive' }],
+  }, '', 'Add', context);
+  assert.equal(rejected.status, false);
+  assert.match(rejected.message, /Payment total does not match/);
+  assert.equal(await db.collection('sales').countDocuments(), before);
+
+  const mpesaService = require('../src/services/mpesa.service');
+  const originalInitiate = mpesaService.initiatePayment;
+  const requests = [];
+  mpesaService.initiatePayment = async (request) => {
+    requests.push(request);
+    return { paymentId: 'test-payment', checkoutRequestId: 'test-checkout' };
+  };
+  try {
+    const saved = await sales.processSale({ sales_total: '1000', payment_mode: 'Cash, Mpesa',
+      multi_payment: { Cash: 600, Mpesa: 400 }, mpesa_phone_number: '0712345678',
+      customer_name: 'Walk-In-Customer',
+      items: [{ item_id: String(itemId), item_quantity: '1', item_price_total: '1000',
+        sale_inline_item_price: '1000', tax: 0, tax_type: 'inclusive' }],
+    }, '', 'Add', context);
+    assert.equal(saved.status, true, JSON.stringify(saved));
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].amount, 400);
+    assert.equal(requests[0].phoneNumber, '0712345678');
+    const sale = await db.collection('sales').findOne({ _id: new ObjectId(String(saved.data._id)) });
+    assert.equal(sale.payment_status, 'Partialy Paid');
+    assert.equal(sale.paid_amount, 600);
+    assert.equal(sale.payment_pending, 400);
+    assert.deepEqual(sale.multi_payment, { Cash: 600 });
+    assert.deepEqual(sale.mpesa_pending_payments.map(({ amount }) => amount), [400]);
+  } finally {
+    mpesaService.initiatePayment = originalInitiate;
+  }
+});
+
+test('Daraja duplicate initiation is idempotent and callback waits for STK Query verification', async () => {
+  const envNames = ['MPESA_CONSUMER_KEY', 'MPESA_CONSUMER_SECRET', 'MPESA_SHORTCODE',
+    'MPESA_PASSKEY', 'MPESA_CALLBACK_URL', 'MPESA_CALLBACK_SECRET_TOKEN', 'MPESA_ENVIRONMENT', 'ENCRYPTION_KEY'];
+  const previousEnv = Object.fromEntries(envNames.map((name) => [name, process.env[name]]));
+  Object.assign(process.env, {
+    MPESA_CONSUMER_KEY: 'sandbox-key', MPESA_CONSUMER_SECRET: 'sandbox-secret',
+    MPESA_SHORTCODE: '174379', MPESA_PASSKEY: 'sandbox-passkey',
+    MPESA_CALLBACK_URL: 'https://example.test/api/mpesa/callback',
+    MPESA_CALLBACK_SECRET_TOKEN: 'callback-token', MPESA_ENVIRONMENT: 'sandbox',
+    ENCRYPTION_KEY: 'integration-encryption-key',
+  });
+  const originalFetch = global.fetch;
+  let stkRequests = 0;
+  let querySuccess = false;
+  global.fetch = async (url) => {
+    if (String(url).includes('/oauth/')) return { ok: true, json: async () => ({ access_token: 'sandbox-access-token', expires_in: 3600 }) };
+    if (String(url).includes('/processrequest')) {
+      stkRequests += 1;
+      return { ok: true, json: async () => ({ MerchantRequestID: 'merchant-1', CheckoutRequestID: 'checkout-1', ResponseCode: '0' }) };
+    }
+    return { ok: true, json: async () => ({ ResultCode: querySuccess ? '0' : '1032', ResultDesc: 'sandbox query result', CheckoutRequestID: 'checkout-1' }) };
+  };
+  try {
+    const saleId = new ObjectId();
+    await db.collection('sales').insertOne({ _id: saleId,
+      branch_id: new ObjectId(context.branchId), license: new ObjectId(context.licenseId),
+      sales_total: 1000, items_total: 1000, paid_amount: 600, partial_balance: 600,
+      payment_pending: 400, payment_status: 'Partialy Paid', payment_mode: 'Cash, Mpesa',
+      multi_payment: { Cash: 600 }, mpesa_pending_payments: [{ amount: 400, splitIndex: null, status: 'PENDING' }] });
+    const mpesaService = require('../src/services/mpesa.service');
+    const request = { db, saleId, branchId: context.branchId, licenseId: context.licenseId,
+      phoneNumber: '0712345678', amount: 400 };
+    const started = await mpesaService.initiatePayment(request);
+    const duplicate = await mpesaService.initiatePayment(request);
+    assert.equal(stkRequests, 1);
+    assert.equal(duplicate.duplicate, true);
+    assert.equal(duplicate.paymentId, started.paymentId);
+
+    const callback = { Body: { stkCallback: {
+      MerchantRequestID: 'merchant-1', CheckoutRequestID: 'checkout-1', ResultCode: 0,
+      ResultDesc: 'The service request is successful',
+      CallbackMetadata: { Item: [{ Name: 'Amount', Value: 400 }, { Name: 'MpesaReceiptNumber', Value: 'QWE123' }] },
+    } } };
+    await mpesaService.recordCallbackAndProcess(db, callback);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const unverified = await db.collection('sales').findOne({ _id: saleId });
+    assert.equal(unverified.paid_amount, 600, 'callback alone must not settle the sale');
+    querySuccess = true;
+    await mpesaService.recordCallbackAndProcess(db, callback);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const settled = await db.collection('sales').findOne({ _id: saleId });
+    assert.equal(settled.paid_amount, 1000);
+    assert.equal(settled.payment_pending, 0);
+    assert.equal(settled.payment_status, 'Paid');
+    assert.equal(settled.multi_payment.Mpesa, 400);
+    assert.equal(settled.mpesa_receipts[0].mpesaReceiptNumber, 'QWE123');
+  } finally {
+    global.fetch = originalFetch;
+    for (const [name, value] of Object.entries(previousEnv)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
+test('eTIMS timeout is journaled as ambiguous and never auto-resubmitted', async () => {
+  const envNames = ['ETIMS_PIN', 'ETIMS_BRANCH_ID', 'ETIMS_DEVICE_SERIAL', 'ETIMS_ENVIRONMENT', 'ENCRYPTION_KEY'];
+  const previousEnv = Object.fromEntries(envNames.map((name) => [name, process.env[name]]));
+  Object.assign(process.env, {
+    ETIMS_PIN: 'A123456789Z', ETIMS_BRANCH_ID: '00', ETIMS_DEVICE_SERIAL: 'test-device',
+    ETIMS_ENVIRONMENT: 'sandbox', ENCRYPTION_KEY: 'integration-encryption-key',
+  });
+  const originalFetch = global.fetch;
+  let fiscalWrites = 0;
+  global.fetch = async (url) => {
+    if (String(url).includes('/saveTrnsSalesOsdc')) fiscalWrites += 1;
+    throw new Error('simulated network timeout');
+  };
+  try {
+    const licenseId = new ObjectId(context.licenseId);
+    const saleId = new ObjectId();
+    const { encryptField } = require('../src/utils/secret-field');
+    await db.collection('etims_devices').insertOne({ licenseId, branchId: '00',
+      cmcKey: encryptField('sandbox-cmc-key'), environment: 'sandbox' });
+    await db.collection('sales').insertOne({ _id: saleId, license: licenseId,
+      branch_id: new ObjectId(context.branchId), sales_id: 'ETIMS-TEST-1',
+      sales_total: 116, items_total: 116, tax: 16, customer_name: 'Fiscal test',
+      items: [{ item_name: 'Mapped item', item_quantity: 1, total_amount: 116, tax_amount: 16,
+        etims_item_code: 'KE1ABC0000001', etims_class_code: '5059690800',
+        etims_tax_type_code: 'B', etims_tax_rate: 16,
+        etims_qty_unit_code: 'U', etims_pkg_unit_code: 'NT' }] });
+    const etims = require('../src/services/etims.service');
+    await assert.rejects(etims.submitSale(db, { saleId, branchId: context.branchId, licenseId }),
+      (error) => error.status === 502 && error.code === 'etims_submission_ambiguous');
+    const journal = await db.collection('etims_invoices').findOne({ saleId });
+    assert.equal(journal.status, 'AMBIGUOUS');
+    await assert.rejects(etims.submitSale(db, { saleId, branchId: context.branchId, licenseId }),
+      (error) => error.status === 409);
+    assert.equal(fiscalWrites, 1);
+  } finally {
+    global.fetch = originalFetch;
+    for (const [name, value] of Object.entries(previousEnv)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
+test('eTIMS invoice uses the full sale amount when payment is split', async () => {
+  const envNames = ['ETIMS_PIN', 'ETIMS_BRANCH_ID', 'ETIMS_DEVICE_SERIAL', 'ETIMS_ENVIRONMENT', 'ENCRYPTION_KEY'];
+  const previousEnv = Object.fromEntries(envNames.map((name) => [name, process.env[name]]));
+  Object.assign(process.env, {
+    ETIMS_PIN: 'A123456789Z', ETIMS_BRANCH_ID: '00', ETIMS_DEVICE_SERIAL: 'test-device',
+    ETIMS_ENVIRONMENT: 'sandbox', ENCRYPTION_KEY: 'integration-encryption-key',
+  });
+  const originalFetch = global.fetch;
+  let sentInvoice;
+  global.fetch = async (url, options) => {
+    if (String(url).includes('/saveTrnsSalesOsdc')) sentInvoice = JSON.parse(options.body);
+    return { ok: true, status: 200, json: async () => ({ resultCd: '000', resultMsg: 'success', resultDt: '20261213120000', data: { rcptNo: 'ETIMS-RECEIPT' } }) };
+  };
+  try {
+    const licenseId = new ObjectId(context.licenseId);
+    const saleId = new ObjectId();
+    const { encryptField } = require('../src/utils/secret-field');
+    await db.collection('etims_devices').updateOne({ licenseId, branchId: '00' }, { $set: {
+      licenseId, branchId: '00', cmcKey: encryptField('sandbox-cmc-key'), environment: 'sandbox',
+    } }, { upsert: true });
+    await db.collection('sales').insertOne({ _id: saleId, license: licenseId,
+      branch_id: new ObjectId(context.branchId), sales_id: 'ETIMS-SPLIT-1',
+      sales_total: 1000, items_total: 1000, tax: 0, payment_status: 'Partialy Paid',
+      payment_mode: 'Cash, Mpesa', multi_payment: { Cash: 600 }, payment_pending: 400,
+      items: [{ item_name: 'Mapped item', item_quantity: 1, total_amount: 1000, tax_amount: 0,
+        etims_item_code: 'KE1ABC0000001', etims_class_code: '5059690800',
+        etims_tax_type_code: 'A', etims_tax_rate: 0,
+        etims_qty_unit_code: 'U', etims_pkg_unit_code: 'NT' }] });
+    const etims = require('../src/services/etims.service');
+    const result = await etims.submitSale(db, { saleId, branchId: context.branchId, licenseId });
+    assert.equal(result.status, 'SUBMITTED');
+    assert.equal(sentInvoice.totAmt, 1000);
+    assert.equal(sentInvoice.itemList.reduce((sum, line) => sum + line.totAmt, 0), 1000);
+    assert.equal((await db.collection('sales').findOne({ _id: saleId })).etims_status, 'SUBMITTED');
+  } finally {
+    global.fetch = originalFetch;
+    for (const [name, value] of Object.entries(previousEnv)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
 test('file import stores a shared creation batch and re-import cannot rewrite it', async () => {
   items.checkPlan = async () => 100;
   const makeRow = (name, sku) => ({ name, itemid: sku, category_name: 'Audit fixture',

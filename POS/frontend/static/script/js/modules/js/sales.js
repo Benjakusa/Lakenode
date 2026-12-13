@@ -2978,6 +2978,7 @@ LakenodePro.sales = {
                 icon + title +
                 '</button>' +
                 '<input type="number" class="form-control payment-amount-input mt-2" id="' + inputId + '" placeholder="₹ 0.00" value="' + (storedValue || '') + '" ' + disabledAttr + ' style="font-size: 18px; font-weight: 600; text-align: right; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px;">' +
+            (normalizeKey(id) === 'mpesa' ? '<input type="tel" class="form-control mpesa-phone-input mt-2" autocomplete="tel" inputmode="tel" placeholder="M-Pesa phone (07… or 2547…)" aria-label="M-Pesa phone number">' : '') +
                 '</div>' +
                 '</div>'
             );
@@ -3008,6 +3009,7 @@ LakenodePro.sales = {
 
         // --- Cash ---
         if (LakenodePro.sales.paymentMethodEnabled('Cash')) addPaymentBlock('Cash', 'Cash', normalizeKey(activePaymentMethod) === normalizeKey('Cash'));
+        addPaymentBlock('Mpesa', 'M-Pesa', normalizeKey(activePaymentMethod) === normalizeKey('Mpesa'));
         // --- QR / Razorpay ---
         if (localStorage.getItem("payment_gateway") === 'true') {
             addPaymentBlock('Qrpay', 'Razorpay', normalizeKey(activePaymentMethod) === normalizeKey('Qrpay') || normalizeKey(activePaymentMethod) === normalizeKey('Razorpay'));
@@ -4293,6 +4295,21 @@ LakenodePro.sales.addSale = {
         var partial_check = (partial_check_value === 'true' || partial_check_value === 'Partial') ? 'true' : 'false';
         var partial = $('#Partial_amount').val();
         let payments = LakenodePro.sales.getPaymentObject();
+        var mpesaPhoneNumber = $('.mpesa-phone-input').val() || '';
+        if (Object.keys(payments).some(function (method) { return String(method).trim().toLowerCase() === 'mpesa'; })) {
+            var normalizedMpesaPhone = String(mpesaPhoneNumber).replace(/[\s+()-]/g, '');
+            if (normalizedMpesaPhone.startsWith('0')) normalizedMpesaPhone = '254' + normalizedMpesaPhone.slice(1);
+            if (!/^254[17]\d{8}$/.test(normalizedMpesaPhone)) {
+                LakenodePro.alert('error', 'Enter a valid Kenyan M-Pesa phone number.');
+                return false;
+            }
+            mpesaPhoneNumber = normalizedMpesaPhone;
+            var mpesaAmount = Number(payments.Mpesa);
+            if (!Number.isSafeInteger(mpesaAmount)) {
+                LakenodePro.alert('error', 'M-Pesa amounts must be whole Kenyan shillings.');
+                return false;
+            }
+        }
         
         // Final validation: Check if multipayment total exceeds Pay amount
         if (LakenodePro.local.get('enable_multi_payment') === 'enable') {
@@ -4510,6 +4527,7 @@ LakenodePro.sales.addSale = {
                     quote_price_honoured: LakenodePro.sales._sourceQuoteId
                         ? (LakenodePro.sales._quoteHonoured ? 'true' : 'false') : undefined,
                     multi_payment: payments,
+                    mpesa_phone_number: mpesaPhoneNumber,
                     enable_multi_payment: LakenodePro.local.get('enable_multi_payment'),
                     table_number: newSaleTableNumber,
                     person_count: newSalePersonCount,
@@ -4545,6 +4563,12 @@ LakenodePro.sales.addSale = {
                         // The sale succeeded. Keep the original journal entry for
                         // reconciliation if storage or the signed-in account changed.
                         console.warn('Order journal confirmation remains pending:', error.message);
+                    }
+                    if (Array.isArray(response.data.mpesa_payments) && response.data.mpesa_payments.length) {
+                        var mpesaNeedsCheck = response.data.mpesa_payments.some(function (payment) { return payment.status !== 'PENDING'; });
+                        LakenodePro.alert(mpesaNeedsCheck ? 'error' : 'success', mpesaNeedsCheck
+                            ? 'Sale saved, but the M-Pesa prompt needs reconciliation. Check payment status before retrying.'
+                            : 'M-Pesa payment prompt sent to the customer.');
                     }
                     LakenodePro.sales.resetOrderRequest();
                     if (LakenodePro.businessApproval) LakenodePro.businessApproval.saved();
