@@ -25,7 +25,7 @@ before making a package-level licence statement.
 [![Latest release](https://img.shields.io/github/v/release/Benjakusa/Lakenode?include_prereleases&label=latest&color=blue)](https://github.com/Benjakusa/Lakenode/releases/latest)
 [![Tests](https://img.shields.io/badge/tests-9%2C000%2B%20passing-brightgreen)](docs/DEVELOPMENT.md#running-the-tests)
 [![Coverage](https://img.shields.io/badge/coverage-65%25%20statements-yellow)](docs/DEVELOPMENT.md#running-the-tests)
-[![API](https://img.shields.io/badge/REST%20API-995%20endpoints-blue)](docs/API.md)
+[![API](https://img.shields.io/badge/REST%20API-999%20endpoints-blue)](docs/API.md)
 [![Source licence](https://img.shields.io/badge/source%20licence-AGPL--3.0-blue)](LICENSE)
 [![Package notices](https://img.shields.io/badge/package%20notices-component%20licences-informational)](THIRD-PARTY-NOTICES.md)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](https://github.com/Benjakusa/Lakenode/releases/latest)
@@ -99,14 +99,56 @@ without granting marketing reuse.
 
 | | |
 |---|---|
-| **Selling** | Fast keyboard and touch billing, barcode scanning, returns, part payments, held bills, quick sale |
+| **Selling** | Fast keyboard and touch billing, barcode scanning, returns, split payments, held bills, quick sale |
 | **Stock** | Items, variants, categories, purchases, supplier returns, inventory logs, low-stock alerts |
 | **Customers** | Customer accounts, categories with their own pricing, outstanding balances |
-| **Tax** | GST invoices, IGST and CGST/SGST, HSN codes, GST reports for filing |
+| **Tax** | GST invoices, IGST and CGST/SGST, HSN codes, GST reports, optional KRA eTIMS OSCU submission |
 | **Restaurants** | Kitchen order tickets, table management, kiosk and customer displays |
 | **Hardware** | Documented paths for thermal printers, barcode scanners, cash drawers, weighing scales and second displays; verify the exact device in the [hardware matrix](docs/HARDWARE_MATRIX.md) |
 | **Reports** | Sales, purchases, inventory, expenses, profit, staff activity — all exportable |
 | **Branches** | Multiple outlets, per-branch stock, staff roles and permissions |
+
+## Optional M-Pesa and eTIMS integrations
+
+The API supports Daraja M-Pesa STK Push and KRA eTIMS OSCU. Configure these
+integrations on the machine running the API. For a standalone API, copy
+`api/.env.example` to `api/.env` and set the required values. Leave an
+integration unconfigured if the shop does not use it.
+
+### M-Pesa Daraja
+
+Set `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`,
+`MPESA_PASSKEY`, `MPESA_CALLBACK_URL`, and `MPESA_CALLBACK_SECRET_TOKEN`.
+Choose `MPESA_ENVIRONMENT=sandbox` while setting up, then `production` when
+using live Daraja credentials. `MPESA_CALLBACK_URL` must be a public HTTPS URL
+that reaches `/api/mpesa/callback`; the API adds the secret token to its query
+string. Set `MPESA_ALLOWED_IPS` to the callback source IP addresses approved
+for your Daraja environment. The example value is a starting point, not a
+complete production allow-list.
+
+Enable **Accept Split Payments** in payment settings. Enter an amount for each
+method and a Kenyan phone number for M-Pesa. Cash and other completed tenders
+are recorded immediately. An M-Pesa amount remains pending until the callback
+and STK Query both confirm it. Repeated requests for the same sale and split
+reuse the existing payment attempt to avoid duplicate prompts. M-Pesa payments
+require a working network connection and a reachable callback URL.
+
+### KRA eTIMS OSCU
+
+Set `ETIMS_PIN`, `ETIMS_BRANCH_ID`, `ETIMS_DEVICE_SERIAL`, and
+`ETIMS_ENVIRONMENT=sandbox` or `production`. Initialize the device with the
+authenticated `POST /api/etims/initialize` endpoint. The communication key is
+stored encrypted and is not returned in the response. Before submitting sales,
+enter each item's KRA item code, class code, tax type and rate, quantity unit,
+and package unit in the item's **eTIMS item mapping** section. The API blocks
+submission when a line is unmapped or the lines do not reconcile to the full
+sale total and tax. Split tender amounts do not change the invoice total.
+
+Sales are submitted through `POST /api/etims/submit/:saleId`. If the network
+times out during a fiscal write, the result may be ambiguous. The API records
+that state and blocks automatic resubmission to avoid duplicate invoices.
+Reconcile the invoice with KRA before taking further action. Configure and
+verify both integrations against their provider sandboxes before live use.
 
 ## Install
 
@@ -236,7 +278,7 @@ the free edition worse. This is written down in [GOVERNANCE.md](docs/GOVERNANCE.
 | [Contributor quickstart](docs/CONTRIBUTOR_QUICKSTART.md) | Local setup, test commands, issue map, PR flow and safety rules |
 | [Developer guide](docs/DEVELOPMENT.md) | Setup, tests, conventions, good first issues |
 | [Architecture](docs/ARCHITECTURE.md) | How it fits together, and the parts that bite |
-| [REST API](docs/API.md) | 990 endpoints, generated from the routes |
+| [REST API](docs/API.md) | Route reference generated from the API routes |
 | [Hardware](docs/HARDWARE_MATRIX.md) | Printers, scanners, drawers, scales — and how far each claim is checked |
 | [India e-invoicing](docs/INDIA_EINVOICING_DESIGN.md) | Research, readiness inventory and design for GST e-invoicing as an optional feature; no live IRP submission is built |
 | [India GST return gaps](docs/INDIA_GST_RETURNS_GAPS.md) | What the GST reports compute today, measured against GSTR-1, 3B and 9 |
