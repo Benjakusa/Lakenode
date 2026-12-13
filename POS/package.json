@@ -1,9 +1,12 @@
 {
   "name": "lakenode",
+  "productName": "Lakenode",
+  "appId": "com.lakenode.app",
+  "maintainer": "sales@sangopos.co.ke",
   "version": "1.9.2",
   "description": "Lakenode is an offline-first point of sale for retail and restaurants. Source is AGPL-3.0-only; packages contain separately licensed components.",
   "main": "src/main.js",
-  "desktopName": "com.posnic.app.desktop",
+  "desktopName": "com.lakenode.app.desktop",
   "scripts": {
     "postinstall": "node scripts/enable-installer-extraction-details.js",
     "prepare": "husky",
@@ -67,13 +70,13 @@
     "api/{src,tests}/**/*.js": "node scripts/lint-staged-api.js"
   },
   "build": {
-    "appId": "com.posnic.app",
+    "appId": "com.lakenode.app",
     "productName": "Lakenode",
     "protocols": [
       {
-        "name": "Posnic",
+        "name": "Lakenode",
         "schemes": [
-          "posnic"
+          "lakenode"
         ]
       }
     ],
@@ -154,7 +157,8 @@
       "frontend/static/fonts/dmsans/*.woff2",
       "frontend/static/fonts/lexend/*.woff2",
       "src/cloud-setup.html",
-      "builds/512-posnic.png",
+      "builds/512-lakenode.png",
+      "Assets/Logo.png",
       "builds/icon-256.png",
       "src/loading.html",
       "src/install-wizard.html",
@@ -271,7 +275,7 @@
       },
       {
         "from": "LICENSE",
-        "to": "licenses/POSNIC-AGPL-3.0.txt"
+        "to": "licenses/LAKENODE-AGPL-3.0.txt"
       },
       {
         "from": "THIRD-PARTY-NOTICES.md",
@@ -578,7 +582,7 @@
       "license": "builds/installer-license.txt"
     },
     "mac": {
-      "icon": "builds/512-posnic.png",
+      "icon": "builds/512-lakenode.png",
       "category": "public.app-category.business",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
@@ -616,10 +620,10 @@
       ]
     },
     "linux": {
-      "icon": "builds/512-posnic.png",
+      "icon": "builds/512-lakenode.png",
       "syncDesktopName": true,
       "category": "Office",
-      "maintainer": "info@posnic.com",
+      "maintainer": "sales@sangopos.co.ke",
       "target": [
         {
           "target": "AppImage",
@@ -641,7 +645,7 @@
         }
       ],
       "synopsis": "Free open-source point of sale",
-      "description": "Posnic POS: billing, inventory, restaurant mode and reports. Offline-first, free and open source.",
+      "description": "Lakenode POS: billing, inventory, restaurant mode and reports. Offline-first, free and open source.",
       "extraResources": [
         {
           "from": "mongodb",
@@ -669,7 +673,7 @@
     "deb": {
       "artifactName": "${name}_${version}_${arch}.${ext}",
       "fpm": [
-        "builds/linux/com.posnic.app.metainfo.xml=/usr/share/metainfo/com.posnic.app.metainfo.xml"
+        "builds/linux/com.lakenode.app.metainfo.xml=/usr/share/metainfo/com.lakenode.app.metainfo.xml"
       ]
     },
     "afterPack": "scripts/after-pack.js",
@@ -684,7 +688,7 @@
       ]
     }
   },
-  "author": "Posnic Innovations Private Limited",
+  "author": "Lakenode",
   "license": "AGPL-3.0-only",
   "devDependencies": {
     "@electron/asar": "^4.3.1",

@@ -10,7 +10,7 @@
     "test": "node -e \"console.log('no tests here - the frontend is a build pipeline; the app suite is in ../tests and ../api/tests')\"",
     "setup": "npm ci"
   },
-  "author": "Posnic Innovations Private Limited",
+  "author": "Lakenode Innovations Private Limited",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",

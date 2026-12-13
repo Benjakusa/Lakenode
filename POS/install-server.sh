@@ -1,8 +1,8 @@
 #!/bin/bash
 #
-# Install Posnic on your own server.
+# Install Lakenode on your own server.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Posnic/POS/develop/scripts/install-server.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Benjakusa/Lakenode/develop/scripts/install-server.sh | bash
 #
 # or, having cloned the repository:
 #
@@ -10,15 +10,15 @@
 #
 # WHAT THIS GIVES YOU
 #
-# One Posnic, reachable in a browser, on a machine you control. Staff sign in
+# One Lakenode, reachable in a browser, on a machine you control. Staff sign in
 # from any device on the network, the data is on your disk, and nothing leaves
 # it. That is the whole local edition, running on a server instead of one
 # shop computer.
 #
 # WHAT IT DOES NOT GIVE YOU
 #
-# Sync between separate tills or branches. That is Posnic Cloud, and it stays
-# a paid service. A self-hosted Posnic is ONE database that several people use
+# Sync between separate tills or branches. That is Lakenode Cloud, and it stays
+# a paid service. A self-hosted Lakenode is ONE database that several people use
 # at once - which is what most single-shop setups actually want - not several
 # databases kept in step.
 #
@@ -30,13 +30,13 @@
 #
 set -euo pipefail
 
-APP_USER="${POSNIC_USER:-$(id -un)}"
-APP_DIR="${POSNIC_DIR:-/opt/posnic}"
-PORT="${POSNIC_PORT:-3000}"
-MONGO_PORT="${POSNIC_MONGO_PORT:-27017}"
-DB_NAME="${POSNIC_DB:-Posnic}"
-REPO="${POSNIC_REPO:-https://github.com/Posnic/POS.git}"
-BRANCH="${POSNIC_BRANCH:-develop}"
+APP_USER="${LAKENODE_USER:-$(id -un)}"
+APP_DIR="${LAKENODE_DIR:-/opt/lakenode}"
+PORT="${LAKENODE_PORT:-3000}"
+MONGO_PORT="${LAKENODE_MONGO_PORT:-27017}"
+DB_NAME="${LAKENODE_DB:-Lakenode}"
+REPO="${LAKENODE_REPO:-https://github.com/Benjakusa/Lakenode.git}"
+BRANCH="${LAKENODE_BRANCH:-develop}"
 
 say()  { echo ""; echo "==> $*"; }
 info() { echo "    $*"; }
@@ -60,7 +60,7 @@ info "${RAM_MB} MB of memory"
 if [ "$RAM_MB" -lt 1700 ]; then
   # MongoDB, the API and a build do not fit comfortably below this. Saying so
   # now is kinder than an out-of-memory kill during the first busy hour.
-  die "Posnic needs about 2 GB; this machine has ${RAM_MB} MB" \
+  die "Lakenode needs about 2 GB; this machine has ${RAM_MB} MB" \
       "A 2 GB instance is enough for a single shop."
 fi
 
@@ -70,7 +70,7 @@ info "${DISK_GB} GB free"
 
 # ------------------------------------------------------------------ packages
 
-say "Installing what Posnic needs"
+say "Installing what Lakenode needs"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
@@ -107,7 +107,7 @@ info "mongod is running"
 
 # ---------------------------------------------------------------------- code
 
-say "Fetching Posnic"
+say "Fetching Lakenode"
 
 if [ -d "$APP_DIR/.git" ]; then
   info "already at $APP_DIR - updating"
@@ -136,7 +136,7 @@ ENV_FILE="$APP_DIR/api/.env"
 if [ -f "$ENV_FILE" ]; then
   info "api/.env already exists - left alone"
 else
-  # Generated here, on this machine. Posnic refuses to start with placeholders
+  # Generated here, on this machine. Lakenode refuses to start with placeholders
   # on purpose: every installation once shared one signing key, and anybody who
   # read the source could mint a session for any till.
   sudo -u "$APP_USER" node -e '
@@ -150,8 +150,8 @@ else
       "ENCRYPTION_KEY=" + hex(16),
       "ENCRYPTION_IV=" + hex(8),
       "KIOSK_API_KEY=" + hex(32),
-      "POSNIC_KEY=" + hex(24),
-      "POSNIC_SECRET=" + hex(24),
+      "LAKENODE_KEY=" + hex(24),
+      "LAKENODE_SECRET=" + hex(24),
       "MONGODB_URI=mongodb://127.0.0.1:'"$MONGO_PORT"'/'"$DB_NAME"'",
       "PORT='"$PORT"'",
       "NODE_ENV=production",
@@ -169,9 +169,9 @@ say "Running it as a service"
 # systemd rather than a process manager: it is already on the machine, it
 # restarts on boot without another daemon to remember, and journalctl is where
 # a Linux administrator will look first.
-cat > /etc/systemd/system/posnic.service <<UNIT
+cat > /etc/systemd/system/lakenode.service <<UNIT
 [Unit]
-Description=Posnic point of sale
+Description=Lakenode point of sale
 After=network.target mongod.service
 Requires=mongod.service
 
@@ -196,23 +196,23 @@ WantedBy=multi-user.target
 UNIT
 
 systemctl daemon-reload
-systemctl enable --now posnic >/dev/null 2>&1
+systemctl enable --now lakenode >/dev/null 2>&1
 sleep 5
 
-if ! systemctl is-active --quiet posnic; then
-  die "Posnic did not start" "journalctl -u posnic -n 50 --no-pager"
+if ! systemctl is-active --quiet lakenode; then
+  die "Lakenode did not start" "journalctl -u lakenode -n 50 --no-pager"
 fi
 
 CODE=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "http://127.0.0.1:${PORT}/public/login.html" || echo 000)
 [ "$CODE" = "200" ] || die "the service is up but not serving (HTTP ${CODE})" \
-  "journalctl -u posnic -n 50 --no-pager"
+  "journalctl -u lakenode -n 50 --no-pager"
 
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 
 cat <<DONE
 
   ─────────────────────────────────────────────────────────────
-   Posnic is running.
+   Lakenode is running.
 
      on this machine   http://127.0.0.1:${PORT}/public/login.html
      on your network   http://${IP:-<this server>}:${PORT}/public/login.html
@@ -231,7 +231,7 @@ cat <<DONE
     3. Backups. Your shop's records are in MongoDB on this disk and nowhere
        else. The guide has a mongodump job worth copying.
 
-  Service:  systemctl status posnic   |   journalctl -u posnic -f
+  Service:  systemctl status lakenode   |   journalctl -u lakenode -f
   Update:   sudo $0
 
 DONE

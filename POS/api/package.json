@@ -1,7 +1,7 @@
 {
   "name": "Api_v2_express",
   "version": "1.9.2",
-  "description": "Posnic API v2 - Express.js Backend (1:1 PHP Replica)",
+  "description": "Lakenode API v2 - Express.js Backend (1:1 PHP Replica)",
   "main": "server.js",
   "scripts": {
     "test:ai-assist": "node --test tests/ai-assist/*.test.cjs",
@@ -29,18 +29,18 @@
     "test:all": "node --experimental-vm-modules node_modules/jest/bin/jest.js --detectOpenHandles --forceExit",
     "test:coverage:all": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --detectOpenHandles --forceExit",
     "local": "node scripts/local-dev.js",
-    "test:ask-posnic:smoke": "node scripts/ask-posnic-smoke.js",
-    "test:ask-posnic:live": "node scripts/ask-posnic-smoke.js --live"
+    "test:ask-lakenode:smoke": "node scripts/ask-lakenode-smoke.js",
+    "test:ask-lakenode:live": "node scripts/ask-lakenode-smoke.js --live"
   },
   "keywords": [
-    "posnic",
+    "lakenode",
     "pos",
     "api",
     "express",
     "mongodb",
     "mongoose"
   ],
-  "author": "Posnic Team",
+  "author": "Lakenode Team",
   "license": "AGPL-3.0-only",
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1149.0",
@@ -112,12 +112,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Posnic/POS.git"
+    "url": "git+https://github.com/Benjakusa/Lakenode.git"
   },
   "bugs": {
-    "url": "https://github.com/Posnic/POS/issues"
+    "url": "https://github.com/Benjakusa/Lakenode/issues"
   },
-  "homepage": "https://github.com/Posnic/POS#readme",
+  "homepage": "https://github.com/Benjakusa/Lakenode#readme",
   "overrides": {
     "exceljs": {
       "uuid": "^11.1.1"

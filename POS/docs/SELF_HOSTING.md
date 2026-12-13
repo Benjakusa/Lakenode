@@ -1,6 +1,6 @@
-# Running Posnic on your own server
+# Running Lakenode on your own server
 
-Posnic normally runs as a desktop application on the shop computer. It can also
+Lakenode normally runs as a desktop application on the shop computer. It can also
 run on a server, so staff use it from a browser on any till, tablet or phone on
 the network.
 
@@ -18,7 +18,7 @@ nothing expires.
 | Works with no internet      | Yes              | On your own network, yes                |
 | Several people at once      | One computer     | Any device that can reach the server    |
 | Somebody must maintain it   | No               | **You** — updates, backups, certificate |
-| Sync between separate shops | Posnic Cloud     | Posnic Cloud                            |
+| Sync between separate shops | Lakenode Cloud     | Lakenode Cloud                            |
 
 **Be honest with yourself about the last two rows.** A server is not a better
 desktop; it is a machine somebody has to look after. If one person rings up
@@ -28,9 +28,9 @@ be.
 ### What self-hosting does not include
 
 **Sync between tills or branches is not part of this.** That is
-[Posnic Cloud](https://www.posnic.com/pricing.html), and it is a paid service.
+[Lakenode Cloud](https://www.lakenode.com/pricing.html), and it is a paid service.
 
-A self-hosted Posnic is **one database that several people use at once**, which
+A self-hosted Lakenode is **one database that several people use at once**, which
 is what most single-shop setups actually want. It is not several databases kept
 in step with each other. If you need two shops to see each other's stock, you
 need Cloud.
@@ -57,19 +57,19 @@ around $10–12 a month at the time of writing.
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Posnic/POS/develop/scripts/install-server.sh -o install-server.sh
+curl -fsSL https://raw.githubusercontent.com/Benjakusa/Lakenode/develop/scripts/install-server.sh -o install-server.sh
 less install-server.sh          # read it first - you are about to run it as root
 sudo bash install-server.sh
 ```
 
-It installs Node.js 22, MongoDB 8, and Posnic into `/opt/posnic`, generates
+It installs Node.js 22, MongoDB 8, and Lakenode into `/opt/lakenode`, generates
 this machine's own secrets, and runs it under systemd so it comes back after a
 reboot.
 
 When it finishes it prints the address to open. The setup wizard creates your
 shop and your first user.
 
-Re-running it updates Posnic to the latest release and **leaves your secrets
+Re-running it updates Lakenode to the latest release and **leaves your secrets
 and your data alone**.
 
 ### What it changes
@@ -80,8 +80,8 @@ Worth knowing before you run something as root:
 | ---------------- | --------------------------------------------------- |
 | Installs         | `nodejs`, `mongodb-org`, `git`, `curl`, `gnupg`     |
 | Adds apt sources | NodeSource, MongoDB                                 |
-| Creates          | `/opt/posnic`, `/etc/systemd/system/posnic.service` |
-| Starts           | `mongod` and `posnic`, both enabled at boot         |
+| Creates          | `/opt/lakenode`, `/etc/systemd/system/lakenode.service` |
+| Starts           | `mongod` and `lakenode`, both enabled at boot         |
 | Never touches    | an existing `api/.env`, or your database            |
 
 ---
@@ -93,7 +93,7 @@ takes real money.
 
 ### 1. A certificate
 
-Straight after install, Posnic answers plain HTTP on port 3000. **Passwords
+Straight after install, Lakenode answers plain HTTP on port 3000. **Passwords
 cross the network in the clear.** On a private LAN that is a risk you might
 accept; on the internet it is not.
 
@@ -101,7 +101,7 @@ accept; on the internet it is not.
 sudo apt-get install -y nginx certbot python3-certbot-nginx
 ```
 
-`/etc/nginx/sites-available/posnic`:
+`/etc/nginx/sites-available/lakenode`:
 
 ```nginx
 server {
@@ -123,7 +123,7 @@ server {
 ```
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/posnic /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/lakenode /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d pos.example.com
@@ -141,7 +141,7 @@ sudo ufw enable
 ```
 
 **Port 27017 must never be open to the internet.** An exposed MongoDB is found
-by scanners within hours, and Posnic only needs it on `127.0.0.1`.
+by scanners within hours, and Lakenode only needs it on `127.0.0.1`.
 
 ### 3. Backups
 
@@ -149,10 +149,10 @@ Your shop's records are in MongoDB on that one disk. A server does not back
 itself up, and a snapshot of the whole machine taken once a month is not a
 backup of yesterday's takings.
 
-`/etc/cron.d/posnic-backup`:
+`/etc/cron.d/lakenode-backup`:
 
 ```cron
-0 2 * * * root mongodump --db Posnic --archive=/var/backups/posnic-$(date +\%F).gz --gzip && find /var/backups -name 'posnic-*.gz' -mtime +14 -delete
+0 2 * * * root mongodump --db Lakenode --archive=/var/backups/lakenode-$(date +\%F).gz --gzip && find /var/backups -name 'lakenode-*.gz' -mtime +14 -delete
 ```
 
 Then **copy them somewhere else**. A backup on the same disk as the database
@@ -161,7 +161,7 @@ survives a mistake but not a dead machine.
 And restore one, once, before you need to:
 
 ```bash
-mongorestore --drop --archive=/var/backups/posnic-2026-09-02.gz --gzip
+mongorestore --drop --archive=/var/backups/lakenode-2026-09-02.gz --gzip
 ```
 
 A backup nobody has restored is a file, not a backup.
@@ -171,19 +171,19 @@ A backup nobody has restored is a file, not a backup.
 ## Running it
 
 ```bash
-systemctl status posnic          # is it up
-journalctl -u posnic -f          # what it is doing
-sudo systemctl restart posnic    # after changing api/.env
+systemctl status lakenode          # is it up
+journalctl -u lakenode -f          # what it is doing
+sudo systemctl restart lakenode    # after changing api/.env
 sudo bash install-server.sh      # update to the latest release
 ```
 
-Posnic lives in `/opt/posnic`, its settings in `/opt/posnic/api/.env`, and its
+Lakenode lives in `/opt/lakenode`, its settings in `/opt/lakenode/api/.env`, and its
 data in MongoDB under the database named in `MONGODB_URI`.
 
 ### If it will not start
 
 ```bash
-journalctl -u posnic -n 50 --no-pager
+journalctl -u lakenode -n 50 --no-pager
 ```
 
 The two usual causes:
@@ -200,12 +200,12 @@ The two usual causes:
 On a system the installer will not touch, the shape is:
 
 1. Node.js 22 and MongoDB 8, both running.
-2. `git clone https://github.com/Posnic/POS.git`
+2. `git clone https://github.com/Benjakusa/Lakenode.git`
 3. `npm --prefix api install --omit=dev`
 4. `cd frontend && npm install && npx gulp build`
 5. Write `api/.env` with `JWT_SECRET`, `SESSION_SECRET`, `ENCRYPTION_KEY`
-   (16 random bytes as hex), `ENCRYPTION_IV` (8 bytes as hex), `POSNIC_KEY`,
-   `POSNIC_SECRET`, `MONGODB_URI` and `PORT`.
+   (16 random bytes as hex), `ENCRYPTION_IV` (8 bytes as hex), `LAKENODE_KEY`,
+   `LAKENODE_SECRET`, `MONGODB_URI` and `PORT`.
 6. Run `node api/server.js` under whatever supervises processes on your system.
 
 The API serves the built frontend itself, so there is no second web server to
@@ -230,7 +230,7 @@ or a command for the packaged desktop app.
 Run this **on the server itself**:
 
 ```bash
-cd /opt/posnic
+cd /opt/lakenode
 npm run recover
 ```
 
@@ -269,17 +269,17 @@ documented and recorded, instead of a technique somebody has to know.
 format; `mongodump` on one and `mongorestore` on the other.
 
 **Can two shops share one server?** They can each have a database on it, but
-they will not see each other's stock or customers, and Posnic will not keep
+they will not see each other's stock or customers, and Lakenode will not keep
 them in step. That is what Cloud sync is for.
 
-**Do I have to publish my changes?** Posnic is AGPL-3.0. If you modify it and
+**Do I have to publish my changes?** Lakenode is AGPL-3.0. If you modify it and
 let other people use it over a network, you must offer them your modified
 source. Running it unmodified for your own shop asks nothing of you.
 
-**Can I call my install "Posnic"?** For your own use, yes. Offering it to
+**Can I call my install "Lakenode"?** For your own use, yes. Offering it to
 others under that name needs permission — the name and logo are trademarks and
 are not covered by the AGPL. See [GOVERNANCE.md](GOVERNANCE.md#trademark-and-reserved-rights).
 
 **Is this supported?** The software is free and comes with no warranty. Ask in
-[issues](https://github.com/Posnic/POS/issues) and somebody may help. Paid
+[issues](https://github.com/Benjakusa/Lakenode/issues) and somebody may help. Paid
 support is part of Cloud.

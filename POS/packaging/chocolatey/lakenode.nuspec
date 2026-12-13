@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>lakenode</id>
+    <version>1.6.1</version>
+    <title>Lakenode</title>
+    <authors>Lakenode Innovations Private Limited</authors>
+    <owners>Lakenode Innovations Private Limited</owners>
+    <projectUrl>https://www.lakenode.com/</projectUrl>
+    <packageSourceUrl>https://github.com/Benjakusa/Lakenode/tree/develop/packaging/chocolatey</packageSourceUrl>
+    <iconUrl>https://www.lakenode.com/lakenode-logo.svg</iconUrl>
+    <licenseUrl>https://github.com/Benjakusa/Lakenode/blob/v1.6.1/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/Benjakusa/Lakenode</projectSourceUrl>
+    <docsUrl>https://github.com/Benjakusa/Lakenode/tree/v1.6.1/docs</docsUrl>
+    <bugTrackerUrl>https://github.com/Benjakusa/Lakenode/issues</bugTrackerUrl>
+    <releaseNotes>https://github.com/Benjakusa/Lakenode/releases/tag/v1.6.1</releaseNotes>
+    <summary>Offline-first open source POS and billing software.</summary>
+    <description>Lakenode is open source POS and billing software for retail shops and restaurants. It supports offline-first operation on Windows and optional online/offline workflows.</description>
+    <tags>lakenode pos point-of-sale billing billing-software retail restaurant offline open-source desktop</tags>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>
