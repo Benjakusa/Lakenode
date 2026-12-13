@@ -1305,7 +1305,13 @@ LakenodePro.items = {
                         unit: (unitDetail.length > 0) ? unitDetail[0].element.attributes['data-unit-value'].value : null,
                         unit_id: (unitDetail.length > 0) ? unitDetail[0].element.attributes['data-unit-id'].value : null,
                         discount_amount: $('#items_discount_amount').val(),
-                        discount_percentage: $('#items_discount_percentage').val()
+                        discount_percentage: $('#items_discount_percentage').val(),
+                        etims_item_code: $.trim($('#items_etims_item_code').val() || ''),
+                        etims_class_code: $.trim($('#items_etims_class_code').val() || ''),
+                        etims_tax_type_code: $('#items_etims_tax_type_code').val() || '',
+                        etims_tax_rate: $('#items_etims_tax_rate').val() === '' ? undefined : Number($('#items_etims_tax_rate').val()),
+                        etims_qty_unit_code: $.trim($('#items_etims_qty_unit_code').val() || ''),
+                        etims_pkg_unit_code: $.trim($('#items_etims_pkg_unit_code').val() || '')
                     };
                 } else {
                     var name = itemName + ' / ' + variantName;
@@ -1869,6 +1875,12 @@ LakenodePro.items = {
                 $('#items_conversion_factor').val(data.conversion_factor || '');
                 $('#items_hsncode').val(data.hsncode);
                 $('#items_hsndescription').val(data.hsndescription);
+                $('#items_etims_item_code').val(data.etims_item_code || '');
+                $('#items_etims_class_code').val(data.etims_class_code || '');
+                $('#items_etims_tax_type_code').val(data.etims_tax_type_code || '');
+                $('#items_etims_tax_rate').val(data.etims_tax_rate ?? '');
+                $('#items_etims_qty_unit_code').val(data.etims_qty_unit_code || '');
+                $('#items_etims_pkg_unit_code').val(data.etims_pkg_unit_code || '');
                 $('#items_supplier').val(data.supplier_name);
                 $('#items_supplier_id').val(data.supplier_id);
                 /* Re-load with the item's own supplier selected. The list may not
@@ -2028,6 +2040,7 @@ LakenodePro.items = {
         $('#v-pills-inventory').addClass('show active');
         $('#item_title_data').text(LakenodePro.i18n.t('lang_nav_add', 'Add'));
         $('#itemid').val('');
+        $('#items_etims_item_code,#items_etims_class_code,#items_etims_tax_type_code,#items_etims_tax_rate,#items_etims_qty_unit_code,#items_etims_pkg_unit_code').val('');
         // A fresh entry: the discount fields are untouched again, so a
         // category pick may fill them (applyCategoryDiscount checks this).
         LakenodePro.items._discountTouched = false;
@@ -2850,6 +2863,12 @@ LakenodePro.items = {
                 $('#items_sort').val(data.sort_order);
                 $('#items_hsncode').val(data.hsncode);
                 $('#items_hsndescription').val(data.hsndescription);
+                $('#items_etims_item_code').val(data.etims_item_code || '');
+                $('#items_etims_class_code').val(data.etims_class_code || '');
+                $('#items_etims_tax_type_code').val(data.etims_tax_type_code || '');
+                $('#items_etims_tax_rate').val(data.etims_tax_rate ?? '');
+                $('#items_etims_qty_unit_code').val(data.etims_qty_unit_code || '');
+                $('#items_etims_pkg_unit_code').val(data.etims_pkg_unit_code || '');
                 if (itemHsnAvailable() && data.hsncode > 0) {
                     $('#item_tax_hsncode').prop('checked', true);
                     $('#hsn_code_show').show();

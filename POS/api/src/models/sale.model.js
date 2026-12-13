@@ -38,6 +38,12 @@ const saleItemSchema = new mongoose.Schema(
     },
     barcode: String,
     sku: String,
+    etims_item_code: String,
+    etims_class_code: String,
+    etims_tax_type_code: String,
+    etims_tax_rate: Number,
+    etims_qty_unit_code: String,
+    etims_pkg_unit_code: String,
     quantity: {
       type: Number,
       required: true,
@@ -624,6 +630,11 @@ const saleSchema = new mongoose.Schema(
     multi_payment: {
       type: mongoose.Schema.Types.Mixed, // Object with payment methods as keys
     },
+    mpesa_pending_payments: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+    mpesa_settled_payment_ids: { type: [String], default: undefined },
+    mpesa_receipts: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+    etims_status: { type: String, trim: true },
+    etims_submitted_at: { type: Date },
 
     // Restaurant/Table specific fields
     // dine_type, table_number already defined below
