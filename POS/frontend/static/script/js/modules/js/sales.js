@@ -8,6 +8,7 @@ LakenodePro.sales = {
     addSalesItemChars: [],
     EditRecentSaleParams: [],
     submissionInProgress: false,
+    checkoutSplitPayment: false,
     _orderRequestId: null,
     orderRequestId: function () {
         if (!LakenodePro.sales._orderRequestId) {
@@ -66,6 +67,7 @@ LakenodePro.sales = {
         return sub;
     },
     showAdd: function () {
+        LakenodePro.sales.checkoutSplitPayment = false;
         LakenodePro.sales.resetOrderRequest();
         if (LakenodePro.asklakenode) LakenodePro.asklakenode.checkout = null;
         $('#ask_checkout_payment').remove();
@@ -2469,7 +2471,7 @@ LakenodePro.sales = {
         // For payment-only flow from Unpaid list, keep simple single-payment UI
         // if ((LakenodePro.sales.EditRecentSaleParams && LakenodePro.sales.EditRecentSaleParams.sale_process === 'KOT') ||
         var isKotPaymentOnlyFlow = (LakenodePro.sales.kotPaymentMode === true && LakenodePro.sales.paymentOnlyMode === true);
-        var enableMulti = (LakenodePro.local.get('enable_multi_payment') === 'enable' || Object.keys(multi_payment).length !== 0);
+        var enableMulti = LakenodePro.sales.multiPaymentEnabled();
 
         if (enableMulti) {
             LakenodePro.sales.showMultiPaymentMode();
@@ -2495,6 +2497,11 @@ LakenodePro.sales = {
         const rows = (LakenodePro.configPaymentType || []).filter(row => String(row.payment_value || '').trim().toLowerCase() === key);
         return rows.length ? rows.some(row => row.enabled !== false) : key === 'cash';
     },
+    multiPaymentEnabled: function () {
+        return LakenodePro.local.get('enable_multi_payment') === 'enable' ||
+            LakenodePro.sales.checkoutSplitPayment === true ||
+            Object.keys(LakenodePro.sales.EditRecentSaleParams.multi_payment || {}).length !== 0;
+    },
     showPaymentMode: function () {
         $("#payment_id").html("");
         var sales_payment_mode = LakenodePro.sales.EditRecentSaleParams.payment_mode;
@@ -2512,6 +2519,14 @@ LakenodePro.sales = {
             '</label>' +
             '</div>';
         if (LakenodePro.sales.paymentMethodEnabled('Cash')) $('#payment_id').append(paymentMethod);
+        $('#payment_id').append(
+            '<div class="col-lg-4 col-md-2 col-xs-12">' +
+            '<label class="btn btn-block btn-payment-mode payment_detail change_active save_enable ' + (sales_payment_mode === 'Mpesa' ? 'active' : '') + '">' +
+            '<input type="radio" class="payment_mode" name="payment_mode" id="Mpesa" value="Mpesa" ' + (sales_payment_mode === 'Mpesa' ? 'checked="checked"' : '') + ' style="display:none;"/><i class="feather icon-smartphone mr-2"></i>M-Pesa' +
+            '</label>' +
+            '<input type="tel" class="form-control mpesa-phone-input mt-2" autocomplete="tel" inputmode="tel" placeholder="M-Pesa phone (07… or 2547…)" aria-label="M-Pesa phone number" ' + (sales_payment_mode === 'Mpesa' ? '' : 'style="display:none;"') + '>' +
+            '</div>'
+        );
         if (localStorage.getItem("payment_gateway") === 'true') {
             let paymentMethod = '<div class="col-lg-4 col-md-2 col-xs-12">' +
                 '<label class="btn btn-block btn-payment-mode Qrpay_active payment_detail change_active save_enable qr_active qr_btn ' + active_qrpay_mode + ' ">' +
@@ -2529,6 +2544,7 @@ LakenodePro.sales = {
          */
         let SalePaymentType = LakenodePro.configPaymentType || [];
         var renderedModes = { cash: true };
+        renderedModes.mpesa = true;
         if (localStorage.getItem("payment_gateway") === 'true') {
             renderedModes.qrpay = true;
             renderedModes.razorpay = true;
@@ -2566,6 +2582,14 @@ LakenodePro.sales = {
         if (!$('#payment_id .payment_mode:checked').length) {
             $('#payment_id .payment_mode').first().prop('checked', true).closest('label').addClass('active');
         }
+        $('#payment_id').append('<div class="col-12 text-right mt-2"><button type="button" class="btn btn-outline-primary btn-sm split-payment-toggle"><i class="feather icon-layers mr-1"></i>Split bill</button></div>');
+        $(document).off('click', '.split-payment-toggle').on('click', '.split-payment-toggle', function () {
+            LakenodePro.sales.checkoutSplitPayment = true;
+            LakenodePro.sales.showMultiPaymentMode();
+        });
+        $(document).off('change', '#payment_id .payment_mode').on('change', '#payment_id .payment_mode', function () {
+            $('.mpesa-phone-input').toggle(String($(this).attr('id')).toLowerCase() === 'mpesa');
+        });
 
     },
 
@@ -3022,6 +3046,12 @@ LakenodePro.sales = {
                 if (val.enabled !== false) addPaymentBlock(val.payment_value, val.payment_value, normalizeKey(activePaymentMethod) === normalizeKey(val.payment_value));
             });
         }
+        $('#payment_id').append('<div class="col-12 text-right mt-2"><button type="button" class="btn btn-outline-secondary btn-sm split-payment-toggle"><i class="feather icon-arrow-left mr-1"></i>Single payment</button></div>');
+        $(document).off('click', '.split-payment-toggle').on('click', '.split-payment-toggle', function () {
+            LakenodePro.sales.checkoutSplitPayment = false;
+            LakenodePro.sales.EditRecentSaleParams.multi_payment = {};
+            LakenodePro.sales.showPaymentMode();
+        });
 
         // --- Click handler with complete multi-payment logic ---
         $(document).off('click', '.btn-payment-method').on('click', '.btn-payment-method', function () {
@@ -3381,6 +3411,15 @@ LakenodePro.sales = {
                 paymentObj[mode] = parseFloat(amount);
             }
         });
+
+        // The standard single-tender screen has no amount tile. Carry the
+        // selected M-Pesa amount so the server can create an STK request and
+        // leave that amount pending until Daraja confirms it.
+        if (!$('.payment-amount-input').length && !$paymentInputs.length) {
+            var selectedMethod = String($('#payment_id .payment_mode:checked').attr('id') || $('.payment_detail.active .payment_mode').attr('id') || '').toLowerCase();
+            var mpesaAmount = parseFloat($('#Partial_amount').val());
+            if (selectedMethod === 'mpesa' && Number.isFinite(mpesaAmount) && mpesaAmount > 0) paymentObj.Mpesa = mpesaAmount;
+        }
 
         return paymentObj;
     },
@@ -4312,7 +4351,7 @@ LakenodePro.sales.addSale = {
         }
         
         // Final validation: Check if multipayment total exceeds Pay amount
-        if (LakenodePro.local.get('enable_multi_payment') === 'enable') {
+        if (LakenodePro.sales.multiPaymentEnabled()) {
             var multipaymentTotal = 0;
             for (var mode in payments) {
                 multipaymentTotal += parseFloat(payments[mode]) || 0;
@@ -4443,7 +4482,7 @@ LakenodePro.sales.addSale = {
             let payment_mode_val;
             // payments already defined earlier for debug logging
             let modes = Object.keys(payments).join(', ');
-            if (LakenodePro.local.get('enable_multi_payment') === 'enable') {
+            if (LakenodePro.sales.multiPaymentEnabled()) {
                 payment_mode_val = modes;
             } else if ($('.payment_mode').val() === '' && LakenodePro.local.get('table_options') === 'enable') {
                 payment_mode_val = '';
@@ -4528,7 +4567,7 @@ LakenodePro.sales.addSale = {
                         ? (LakenodePro.sales._quoteHonoured ? 'true' : 'false') : undefined,
                     multi_payment: payments,
                     mpesa_phone_number: mpesaPhoneNumber,
-                    enable_multi_payment: LakenodePro.local.get('enable_multi_payment'),
+                    enable_multi_payment: LakenodePro.sales.multiPaymentEnabled() ? 'enable' : 'disable',
                     table_number: newSaleTableNumber,
                     person_count: newSalePersonCount,
                     sale_process: LakenodePro.sales.saleProcess,
@@ -5087,7 +5126,7 @@ LakenodePro.sales.editSale = {
             let payments = LakenodePro.sales.getPaymentObject();
             const multi_payment = LakenodePro.sales.EditRecentSaleParams.multi_payment || {};
             let modes = Object.keys(payments).join(', ');
-            if (LakenodePro.local.get('enable_multi_payment') === 'enable' || Object.keys(multi_payment).length !== 0) {
+            if (LakenodePro.sales.multiPaymentEnabled()) {
                 payment_mode_val = modes;
             } else if ($('.payment_mode').val() === '') {
                 payment_mode_val = 'Cash';
@@ -5200,7 +5239,7 @@ LakenodePro.sales.editSale = {
                 extra_discount_type: !$('#percentIcon').hasClass('d-none') ? "percent" : "price",
                 charges: LakenodePro.sales.charges || [],
                 multi_payment: payments,
-                enable_multi_payment: LakenodePro.local.get('enable_multi_payment'),
+                enable_multi_payment: LakenodePro.sales.multiPaymentEnabled() ? 'enable' : 'disable',
                 table_number: editTableNumber,
                 person_count: editPersonCount,
                 dine_type: editDineType,
