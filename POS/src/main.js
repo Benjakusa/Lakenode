@@ -152,7 +152,15 @@ const { OrderAlert } = require('./order-alert');
 const kitchenAnnounce = require('./kitchen-announce');
 const SyncAgentManager = require('./sync-agent-manager');
 const { cloudServerUrl, validateActivation } = require('./cloud-activation');
-const { AssetUpdater } = require('./asset-updater');
+let AssetUpdater;
+try {
+  ({ AssetUpdater } = require('./asset-updater'));
+} catch (error) {
+  // Linux packages ship this runtime module beside app.asar in extraResources.
+  // Resolve that copy when electron-builder omits it from the archive.
+  if (error.code !== 'MODULE_NOT_FOUND' || !String(error.message).includes("'./asset-updater'")) throw error;
+  ({ AssetUpdater } = require(path.join(process.resourcesPath, 'src', 'asset-updater.js')));
+}
 
 // === FILE-BASED LOGGING (for packaged exe debugging) ===
 // Title bar height in pixels. Windows draws its own at roughly 32 and
