@@ -7,7 +7,7 @@ const path = require('node:path');
 const { WindowsPrintQueue, idFor } = require('../src/windows-print-queue');
 
 function rig(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-print-recovery-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-print-recovery-'));
   let now = 1000;
   const health = { printer: 'Kitchen_Printer', port: 'USB003', usb: true, present: true,
     pnpId: 'USBPRINT\\Kitchen\\serial', workOffline: false, printerStatus: 3, extendedStatus: 3,
@@ -205,7 +205,7 @@ test('idle keep-alive contacts each configured USB queue every 30 seconds withou
   await r.tick(0);
   await r.tick(29999); assert.equal(r.initialized.length, 0);
   await r.tick(1); assert.equal(r.initialized.length, 1);
-  assert.match(r.initialized[0].document, /^Posnic-idle-/);
+  assert.match(r.initialized[0].document, /^Lakenode-idle-/);
   assert.equal(r.calls.length, 0);
   await r.tick(15000); assert.equal(r.initialized.length, 1);
   await r.tick(15000); assert.equal(r.initialized.length, 2);
@@ -239,7 +239,7 @@ test('queued idle pulse survives restart without accumulating another job', asyn
   r.transport.initialize = async job => { r.initialized.push(job); return { success: true }; };
   await r.tick(30000, restored);
   assert.equal(r.calls.length, 1);
-  assert.equal(r.initialized.filter(j => j.document.startsWith('Posnic-idle-')).length, 1);
+  assert.equal(r.initialized.filter(j => j.document.startsWith('Lakenode-idle-')).length, 1);
 });
 
 test('uncertain idle submission is not repeated across restart', async t => {
@@ -272,7 +272,7 @@ test('idle pulse and newly arriving receipt use one lock and receipt completes i
   const release = new Promise(resolve => { finish = resolve; });
   r.transport.initialize = async job => {
     r.initialized.push(job);
-    if (job.document.startsWith('Posnic-idle-')) { entered(); await release; }
+    if (job.document.startsWith('Lakenode-idle-')) { entered(); await release; }
     return { success: true };
   };
   await r.tick();
@@ -332,7 +332,7 @@ test('real initialization adapter sends exactly ESC @ with no printable bytes, f
 
 function legacyFailure(r, overrides = {}) {
   const id = idFor('legacy');
-  const job = { id, printer: 'Kitchen_Printer', document: 'Posnic-' + id, binding: { port: 'USB003' },
+  const job = { id, printer: 'Kitchen_Printer', document: 'Lakenode-' + id, binding: { port: 'USB003' },
     state: 'failed', reason: 'USB device could not be identified; configure its PnP instance ID',
     submitted: false, retries: 0, nextAt: 0, ...overrides };
   fs.writeFileSync(path.join(r.dir, id + '.bin'), Buffer.from('test only'));
@@ -452,13 +452,13 @@ test('optional retained initialization cannot starve healthy receipts indefinite
  await r.tick(0);assert.equal(r.calls.length,1);
 });
 test('unknown idle pulse suppresses further optional traffic but not healthy receipts',async t=>{
- const r=rig(t);r.queue.keepAlive.kitchen_printer={at:0,pending:true,document:'Posnic-idle-old',status:'unknown'};
+ const r=rig(t);r.queue.keepAlive.kitchen_printer={at:0,pending:true,document:'Lakenode-idle-old',status:'unknown'};
  await r.send();assert.equal(r.calls.length,1);
  assert.equal(r.queue.keepAlive.kitchen_printer.suppressed,true);
 });
 test('a failed Windows queue job still blocks receipts after optional wake deadline',async t=>{
- const r=rig(t);r.queue.keepAlive.kitchen_printer={at:0,pending:true,document:'Posnic-idle-old',status:'unknown'};
- r.health.jobs=[{id:1,document:'Posnic-idle-old',error:true,status:'Error'}];
+ const r=rig(t);r.queue.keepAlive.kitchen_printer={at:0,pending:true,document:'Lakenode-idle-old',status:'unknown'};
+ r.health.jobs=[{id:1,document:'Lakenode-idle-old',error:true,status:'Error'}];
  await r.send();await r.tick(30001);assert.equal(r.calls.length,0);
  assert.match(r.queue.jobs.get(idFor('kot-1')).reason,/failed job/);
 });

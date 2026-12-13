@@ -91,7 +91,7 @@ router.post(
   })
 );
 
-// Frontend POSTs to lowercase /exportcustomers (from PosnicPro.getExportValue)
+// Frontend POSTs to lowercase /exportcustomers (from LakenodePro.getExportValue)
 router.post(
   '/exportcustomers',
   asyncHandler(async (req, res) => {

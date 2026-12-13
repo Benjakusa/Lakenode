@@ -5,24 +5,24 @@ const path = require('path');
 const { stripComments } = require('./helpers/source-lookup');
 
 /*
- * Every PosnicPro.<name>(...) call must name something that exists.
+ * Every LakenodePro.<name>(...) call must name something that exists.
  *
  * This is the cheapest bug in the codebase to write and among the more
- * expensive to notice. PosnicPro.confirm and PosnicPro.escapeHtml were both
+ * expensive to notice. LakenodePro.confirm and LakenodePro.escapeHtml were both
  * written in a single session, in live files, and caught only by reading the
  * diff back. Nothing else catches the shape: the file parses, the build
  * passes, lint is silent, and the call sits on a branch that only runs when
  * something has already gone wrong - which is exactly when its message
  * mattered most.
  *
- * A third instance, PosnicPro.toastr called eight times, turned out to live in
+ * A third instance, LakenodePro.toastr called eight times, turned out to live in
  * a module that was never in the build manifest at all. Worth remembering as
  * its own lesson: "this function does not exist" and "this file never runs"
  * look identical from inside the file, and only the manifest tells them
  * apart.
  *
- * Scope is deliberately the DIRECT call, PosnicPro.foo(). Namespaced calls
- * (PosnicPro.sales.foo()) are left to sales-call-paths.test.js, which can
+ * Scope is deliberately the DIRECT call, LakenodePro.foo(). Namespaced calls
+ * (LakenodePro.sales.foo()) are left to sales-call-paths.test.js, which can
  * resolve one namespace properly rather than guessing across all of them.
  */
 
@@ -49,13 +49,13 @@ const files = sources(ROOT).map((f) => ({ ...f, code: stripComments(f.text) }));
 function definedMembers() {
   const defined = new Set();
 
-  /* Members of the one big `PosnicPro = { ... }` literal. Indentation varies
+  /* Members of the one big `LakenodePro = { ... }` literal. Indentation varies
      (some are three spaces, some four), so match on the brace depth instead of
      the leading whitespace - that difference alone caused a false positive. */
-  const core = files.find((f) => f.file.endsWith(path.join('core', 'PosnicPro.js')));
-  assert.ok(core, 'core/PosnicPro.js not found');
-  const start = core.code.indexOf('PosnicPro = {');
-  assert.notStrictEqual(start, -1, 'the PosnicPro literal moved');
+  const core = files.find((f) => f.file.endsWith(path.join('core', 'LakenodePro.js')));
+  assert.ok(core, 'core/LakenodePro.js not found');
+  const start = core.code.indexOf('LakenodePro = {');
+  assert.notStrictEqual(start, -1, 'the LakenodePro literal moved');
 
   let depth = 0;
   for (let i = core.code.indexOf('{', start); i < core.code.length; i++) {
@@ -72,9 +72,9 @@ function definedMembers() {
     }
   }
 
-  // ...plus every later `PosnicPro.x = ...`, wherever it lives
+  // ...plus every later `LakenodePro.x = ...`, wherever it lives
   for (const { code } of files) {
-    for (const m of code.matchAll(/PosnicPro\.([a-zA-Z_$][\w$]*)\s*=[^=]/g)) defined.add(m[1]);
+    for (const m of code.matchAll(/LakenodePro\.([a-zA-Z_$][\w$]*)\s*=[^=]/g)) defined.add(m[1]);
   }
   return defined;
 }
@@ -87,21 +87,21 @@ test('the member scan finds the real API surface', () => {
   }
 });
 
-test('no call names a PosnicPro member that does not exist', () => {
+test('no call names a LakenodePro member that does not exist', () => {
   const defined = definedMembers();
   const missing = [];
 
   for (const { file, code } of files) {
-    for (const m of code.matchAll(/PosnicPro\.([a-zA-Z_$][\w$]*)\s*\(/g)) {
+    for (const m of code.matchAll(/LakenodePro\.([a-zA-Z_$][\w$]*)\s*\(/g)) {
       if (defined.has(m[1])) continue;
       const line = code.slice(0, m.index).split('\n').length;
-      missing.push(`${file}:${line}  PosnicPro.${m[1]}(...)`);
+      missing.push(`${file}:${line}  LakenodePro.${m[1]}(...)`);
     }
   }
 
   assert.deepStrictEqual(
     missing,
     [],
-    'these call PosnicPro members that are never defined:\n  ' + missing.join('\n  '),
+    'these call LakenodePro members that are never defined:\n  ' + missing.join('\n  '),
   );
 });

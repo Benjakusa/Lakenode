@@ -2,7 +2,7 @@
  * Which server this page talks to.
  *
  * The shop's own, always. This bundle is served BY the shop's process, at
- * https://<shop>.posnic.io/order and /menu, at any custom domain the shop has,
+ * https://<shop>.lakenode.io/order and /menu, at any custom domain the shop has,
  * and by a till on the shop's own wifi. In every one of those the API is the
  * same origin the page came from, so there is nothing to configure and nothing
  * to guess.
@@ -23,9 +23,9 @@ const CONFIG = {};
  * Same storage key the table-ordering app uses, so a device configured for one
  * is configured for both.
  */
-function posnicStoredApiUrl() {
+function lakenodeStoredApiUrl() {
     try {
-        const stored = localStorage.getItem('POSNIC_API_URL');
+        const stored = localStorage.getItem('LAKENODE_API_URL');
         return stored ? String(stored).trim().replace(/\/+$/, '') : '';
     } catch (e) {
         /* Private mode, or a browser set to refuse storage. Fall through to
@@ -34,30 +34,30 @@ function posnicStoredApiUrl() {
     }
 }
 
-function posnicResolveApiBase() {
-    const stored = posnicStoredApiUrl();
+function lakenodeResolveApiBase() {
+    const stored = lakenodeStoredApiUrl();
     if (stored) return stored;
 
     const loc = window.location || {};
     return String(loc.origin || '').replace(/\/+$/, '');
 }
 
-CONFIG.API_BASE_URL = posnicResolveApiBase();
-CONFIG.IS_LOCAL = !!posnicStoredApiUrl();
+CONFIG.API_BASE_URL = lakenodeResolveApiBase();
+CONFIG.IS_LOCAL = !!lakenodeStoredApiUrl();
 
 async function loadEnvConfig() {
     /* Kept async and kept under this name: every page awaits it before its
        first request. Re-resolving costs nothing. */
-    CONFIG.API_BASE_URL = posnicResolveApiBase();
-    CONFIG.IS_LOCAL = !!posnicStoredApiUrl();
+    CONFIG.API_BASE_URL = lakenodeResolveApiBase();
+    CONFIG.IS_LOCAL = !!lakenodeStoredApiUrl();
 }
 
 function saveLocalServer(url) {
-    localStorage.setItem('POSNIC_API_URL', String(url).trim().replace(/\/+$/, ''));
+    localStorage.setItem('LAKENODE_API_URL', String(url).trim().replace(/\/+$/, ''));
     loadEnvConfig();
 }
 
 function clearLocalServer() {
-    localStorage.removeItem('POSNIC_API_URL');
+    localStorage.removeItem('LAKENODE_API_URL');
     loadEnvConfig();
 }

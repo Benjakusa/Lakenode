@@ -2,7 +2,7 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "InvokeSelectedProfileFromPosnicCore",
+      "Sid": "InvokeSelectedProfileFromLakenodeCore",
       "Effect": "Allow",
       "Action": "bedrock:InvokeModel",
       "Resource": "arn:aws:bedrock:ap-south-1:719443252592:inference-profile/global.amazon.nova-2-lite-v1:0",

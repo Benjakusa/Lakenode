@@ -1,15 +1,15 @@
 'use strict';
 
 const { ObjectId } = require('mongodb');
-const { activeCatalog } = require('./ask-posnic-catalog');
-const { incoming } = require('./ask-posnic-inventory-drafts.service');
+const { activeCatalog } = require('./ask-lakenode-catalog');
+const { incoming } = require('./ask-lakenode-inventory-drafts.service');
 
 async function validateInventory(type, payload, model) {
   if (!['purchase_order', 'stock_count'].includes(type)) return;
   if (type === 'purchase_order' && ['pdf', 'document'].includes(payload.source))
     return require('./ai-assist-pdf-purchase').validate(model, payload);
   if (type === 'purchase_order' && payload.source === 'demand')
-    return require('./ask-posnic-reorder.service').validate(model, payload);
+    return require('./ask-lakenode-reorder.service').validate(model, payload);
   const lines =
     type === 'purchase_order'
       ? (payload.orders || []).flatMap((order) =>

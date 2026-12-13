@@ -65,11 +65,11 @@ test("legacy HSN gate refreshes after country load without hiding ordinary tax",
   const w = dom.window;
   w.eval(read("frontend/static/script/js/jquery.min.js"));
   let country = "India";
-  w.PosnicPro = {
+  w.LakenodePro = {
     local: { get: (key) => (key === "country_setting" ? country : "{}") },
   };
   const source = read("frontend/static/script/js/modules/js/items.js");
-  w.eval(source.slice(0, source.indexOf("PosnicPro.items =")));
+  w.eval(source.slice(0, source.indexOf("LakenodePro.items =")));
   const start = source.indexOf("    applyTaxGate: function");
   const end = source.indexOf("    /* The weight-scale", start);
   w.eval("window.gates=({" + source.slice(start, end) + "});");
@@ -117,7 +117,7 @@ test("changing branch country preserves a VAT or other saved tax number", () => 
   w.document.body.innerHTML =
     '<select id="setting_country"><option>India</option><option>United Kingdom</option></select><input id="branch_gstin_number" value="GB123456789">';
   const calls = [];
-  w.PosnicPro = { settings: { applyTaxProfile: (c) => calls.push(c) } };
+  w.LakenodePro = { settings: { applyTaxProfile: (c) => calls.push(c) } };
   const start = settings.indexOf(
     '    $("#setting_country").change(function () {',
   );
@@ -153,15 +153,15 @@ test("US resale fields require the US, not just a sales-tax regime", () => {
     '<select id="tax_regime_override"><option value=""></option></select><span id="tax_system_summary"></span><div id="tax_system_india"></div><div id="tax_system_us"></div>';
   const start = settings.indexOf("    taxSystemRegimeChanged: function");
   const end = settings.indexOf("    taxSystemSave:", start);
-  w.eval("window.PosnicPro={settings:({" + settings.slice(start, end) + "})};");
+  w.eval("window.LakenodePro={settings:({" + settings.slice(start, end) + "})};");
   for (const [country, code, shown] of [
     ["United States", "US", true],
     ["United Kingdom", "GB", false],
     ["Canada", "CA", false],
     ["Hong Kong", "_default", false],
   ]) {
-    w.PosnicPro.settings._taxSystem = { country, code, regime: "sales_tax" };
-    w.PosnicPro.settings.taxSystemRegimeChanged();
+    w.LakenodePro.settings._taxSystem = { country, code, regime: "sales_tax" };
+    w.LakenodePro.settings.taxSystemRegimeChanged();
     assert.equal(
       w.jQuery("#tax_system_us").css("display") !== "none",
       shown,
@@ -177,12 +177,12 @@ test("the Money report tabs do not offer Indian GST readiness abroad", () => {
     '<div class="page_loader" id="taxdiscountreport_new"><div id="containerbar"><div class="breadcrumbbar"><div class="row"></div></div></div></div>';
   w.location.hash = "#/taxreport";
   w.jQuery.expr.pseudos.visible = () => true;
-  const core = read("frontend/static/script/js/core/PosnicPro.js");
+  const core = read("frontend/static/script/js/core/LakenodePro.js");
   const start = core.indexOf("    injectReportGroupTabs: function");
   const end = core.indexOf("    applyModuleSidebar:", start);
   let country = "Hong Kong";
-  w.eval("window.PosnicPro=({" + core.slice(start, end) + "});");
-  const P = w.PosnicPro;
+  w.eval("window.LakenodePro=({" + core.slice(start, end) + "});");
+  const P = w.LakenodePro;
   P.local = { get: (k) => (k === "country_setting" ? country : "{}") };
   P.REPORT_GROUPS = [
     {
@@ -215,7 +215,7 @@ test('direct Indian report URLs are country-gated before loading report code', (
     for(const module of ['gstrOne','gstrTwo','gstrTwob','gstrThree','gstrNine','gstreadiness','taxsummaryreport']) {
       let opened=0;const redirects=[];
       const P={local:{get:()=>country},[module]:{}};
-      const ctx={PosnicPro:P,hasher:{setHash:x=>redirects.push(x)},console};
+      const ctx={LakenodePro:P,hasher:{setHash:x=>redirects.push(x)},console};
       vm.runInNewContext(source,ctx);
       ctx.withModule(module,()=>opened++);
       const allowed=['India','IN'].includes(country)||module==='taxsummaryreport';

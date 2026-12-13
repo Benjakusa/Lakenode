@@ -1,10 +1,10 @@
 /*
  * What the download page calls each file.
  *
- * The first beta shipped `Posnic-Setup-2.0.0.exe` next to `Posnic 2.0.0.exe`,
+ * The first beta shipped `Lakenode-Setup-2.0.0.exe` next to `Lakenode 2.0.0.exe`,
  * both 159 MB. One installs and one runs from a stick, and nothing in either
- * name said which. `Posnic-2.0.0.dmg` was the Intel build sitting beside
- * `Posnic-2.0.0-arm64.dmg`, so the Intel one was identified only by what it did
+ * name said which. `Lakenode-2.0.0.dmg` was the Intel build sitting beside
+ * `Lakenode-2.0.0-arm64.dmg`, so the Intel one was identified only by what it did
  * not say.
  *
  * A shop picking a file should not have to guess, and should not have to
@@ -71,7 +71,7 @@ test('the version is in every name', () => {
 });
 
 test('no name contains a space', () => {
-  /* "Posnic 2.0.0.exe" needed quoting in every command anyone wrote about it,
+  /* "Lakenode 2.0.0.exe" needed quoting in every command anyone wrote about it,
      and wrapped badly in the release list. */
   for (const target of [...TARGETS, 'deb']) {
     assert.doesNotMatch(

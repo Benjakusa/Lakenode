@@ -1,6 +1,6 @@
 'use strict';
 const pageMap = require('../../../src/services/knowledge-page-map');
-const { chunks, rank } = require('../../../src/services/ask-posnic-retrieval');
+const { chunks, rank } = require('../../../src/services/ask-lakenode-retrieval');
 
 test('page offsets preserve physical numbering, Unicode and repeated passages across blank pages', () => {
   const mapped = pageMap.fromPages(

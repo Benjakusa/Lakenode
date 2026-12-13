@@ -19,7 +19,7 @@ const path = require('path');
 const LANG_DIR = path.resolve(__dirname, '..', '..', 'languages');
 const CONFIG = path.resolve(__dirname, '..', '..', 'frontend', 'gulpfile.js', 'config.js');
 
-/* Kept identical to PosnicPro.i18n._allowedTags - the runtime enforces the
+/* Kept identical to LakenodePro.i18n._allowedTags - the runtime enforces the
    same list, and a contributor should be told here rather than discover it
    as words that silently vanished. */
 const ALLOWED_TAGS = ['span', 'i', 'b', 'strong', 'em', 'small', 'br', 'u'];

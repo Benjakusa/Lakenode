@@ -249,7 +249,7 @@ test('the page thresholds it too, and agrees with the main process', () => {
 
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'outside-only' });
   const win = dom.window;
-  win.PosnicPro = { BRAND_URL: '', local: { get: () => '' } };
+  win.LakenodePro = { BRAND_URL: '', local: { get: () => '' } };
   const jq = require('jquery')(win);
   win.$ = jq;
   win.jQuery = jq;
@@ -289,7 +289,7 @@ test('the page thresholds it too, and agrees with the main process', () => {
     }),
   });
 
-  const fromPage = win.PosnicPro.receiptFooterImage('80');
+  const fromPage = win.LakenodePro.receiptFooterImage('80');
   assert.ok(fromPage && fromPage.data, 'the page produced no footer picture');
 
   /* The same gradient as nativeImage would hand over: BGRA, and grey, so the

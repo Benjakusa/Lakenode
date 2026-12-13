@@ -52,7 +52,7 @@ test('deployment evidence form excludes sensitive records and forced promotion',
   }
 
   assert.match(TEMPLATE, /not automatically a testimonial, case study, certification, endorsement/i);
-  assert.doesNotMatch(TEMPLATE, /required to give Posnic permission/i);
+  assert.doesNotMatch(TEMPLATE, /required to give Lakenode permission/i);
 });
 
 test('adoption policy preserves evidence states, corrections, and material disclosures', () => {
@@ -85,8 +85,8 @@ test('repository entry points link to the deployment evidence contract', () => {
 
 test('repository entry points expose an independent review path without buying coverage', () => {
   for (const entryPoint of [README, CONTRIBUTING]) {
-    assert.match(entryPoint, /posnic-independent-review-brief\.txt/);
-    assert.match(entryPoint, /posnic-independent-review-protocol\.csv/);
+    assert.match(entryPoint, /lakenode-independent-review-brief\.txt/);
+    assert.match(entryPoint, /lakenode-independent-review-protocol\.csv/);
     assert.match(entryPoint, /does not require payment, positive coverage, a backlink or\s+advance approval/i);
     assert.match(entryPoint, /failures, conflicts and untested areas/i);
   }

@@ -10,7 +10,7 @@ function fixture() {
   w.eval(fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/jquery.min.js'), 'utf8'));
   const saved = {branch_id_set:'current',branchname:'Current shop',branchemail:'current@example.test'};
   const display = [];
-  w.PosnicPro = {local:{get:key=>saved[key],set:(key,value)=>saved[key]=value,setVolatile:(key,value)=>saved[key]=value}};
+  w.LakenodePro = {local:{get:key=>saved[key],set:(key,value)=>saved[key]=value,setVolatile:(key,value)=>saved[key]=value}};
   w.db = {customerDisplay:{put:row=>display.push(row)}};
   const start=source.indexOf('applyCurrentBranchIdentity: function');
   const method=w.eval('({' + source.slice(start,source.indexOf('showAdd: function',start)) + '})').applyCurrentBranchIdentity;

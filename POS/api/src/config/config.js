@@ -10,7 +10,7 @@ module.exports = {
 
   // Database configuration
   database: {
-    uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/PosnicPro',
+    uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/LakenodePro',
     options: {
       useFindAndModify: false,
     },
@@ -93,7 +93,7 @@ module.exports = {
     },
     brevo: {
       apiKey: process.env.BREVO_API_KEY || process.env.SENDINBLUE_KEY || null,
-      sender: process.env.SMS_SENDER || 'POSNIC',
+      sender: process.env.SMS_SENDER || 'LAKENODE',
     },
   },
 
@@ -122,6 +122,6 @@ module.exports = {
   // No fallback now. Unset means the check can never pass, so a shop that has
   // not been configured refuses installation rather than accepting anyone's.
   // A local desktop install sets these from its own generated pair.
-  posnic_key: process.env.POSNIC_KEY || null,
-  posnic_secret: process.env.POSNIC_SECRET || null,
+  lakenode_key: process.env.LAKENODE_KEY || null,
+  lakenode_secret: process.env.LAKENODE_SECRET || null,
 };

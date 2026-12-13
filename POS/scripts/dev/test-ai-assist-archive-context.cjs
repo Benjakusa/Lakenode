@@ -13,12 +13,12 @@ async function main(){
         const input=page.getByRole('textbox',{name:'Message AI Assist'});
         await input.fill('How do I import items?');
         const [answer]=await Promise.all([
-            page.waitForResponse(r=>r.url().endsWith('/ask-posnic/ask')),
+            page.waitForResponse(r=>r.url().endsWith('/ask-lakenode/ask')),
             input.press('Enter')
         ]);
         const exchange=(await answer.json()).data.exchange_id;
         assert.ok(exchange);
-        const archive=new URL('/api/ask-posnic/archive',url);
+        const archive=new URL('/api/ask-lakenode/archive',url);
         let entry;
         for(let attempt=0;attempt<50&&!entry;attempt++){
             const response=await page.request.get(archive.href);
@@ -38,7 +38,7 @@ async function main(){
         assert.equal(entry.context.clientIp,entry.context.peerIp);
         assert.notEqual(entry.context.clientIp,'203.0.113.27');
         assert.ok(entry.relayIp);
-        await page.goto(new URL('/ask-posnic.html#chats',url).href);
+        await page.goto(new URL('/ask-lakenode.html#chats',url).href);
         const row=page.locator('#archive-rows > details').filter({hasText:entry.conversation}).first();
         await row.locator('summary').first().click();
         await row.getByText('Customer and device details',{exact:true}).click();
@@ -54,7 +54,7 @@ async function main(){
         await page.getByLabel('Feedback',{exact:true}).selectOption('unrated');
         // Exercise a failed second page using a deterministic continuation cursor.
         // The ordinary search, scope and successful retry still use the beta API.
-        const filteredArchive=u=>u.pathname==='/api/ask-posnic/archive'&&u.searchParams.get('value')===entry.conversation;
+        const filteredArchive=u=>u.pathname==='/api/ask-lakenode/archive'&&u.searchParams.get('value')===entry.conversation;
         let failedUrl;
         await page.route(filteredArchive,async route=>{
             const requested=new URL(route.request().url());
@@ -108,14 +108,14 @@ async function main(){
         await page.getByRole('button',{name:'Reset',exact:true}).click();
         assert.equal(await page.locator('#archive-group').isVisible(),false);
         for(const [platform,version,os,label] of [['android','35','Android','Android API level 35'],['ios','18.2','iOS','iOS 18.2']]){
-            const response=await page.request.post(new URL('/api/ask-posnic/ask',url).href,{
+            const response=await page.request.post(new URL('/api/ask-lakenode/ask',url).href,{
                 data:{question:'How do I import items?',client:{surface:'mobile',platform,platformVersion:version}},
-                headers:{'user-agent':'Posnic handset fixture'}
+                headers:{'user-agent':'Lakenode handset fixture'}
             });
             assert.equal(response.status(),200);
             const id=(await response.json()).data.exchange_id;
             await page.waitForFunction(async exchange=>{
-                const r=await fetch('/api/ask-posnic/archive?field=exchange&value='+encodeURIComponent(exchange));
+                const r=await fetch('/api/ask-lakenode/archive?field=exchange&value='+encodeURIComponent(exchange));
                 return r.ok && (await r.json()).rows.length===1;
             },id);
             const archived=await page.request.get(archive.href+'?field=exchange&value='+id);
@@ -138,7 +138,7 @@ async function main(){
         }
         const conversation=require('node:crypto').randomBytes(12).toString('hex');
         const question='Sell two Coke 300 ml at INR 17 each for cash';
-        const rejected=await page.request.post(new URL('/api/ask-posnic/ask',url).href,{
+        const rejected=await page.request.post(new URL('/api/ask-lakenode/ask',url).href,{
             data:{question,conversation_id:conversation}
         });
         assert.equal(rejected.status(),400);

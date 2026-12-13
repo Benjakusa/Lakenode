@@ -56,7 +56,7 @@ function validateStockAlert(stock, { now = Date.now } = {}) {
 async function visibleStockEvents(db, context, rows, now = Date.now) {
   const visible = new Map();
   if (
-    process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1' ||
+    process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1' ||
     !context.capabilities.includes('stock.read')
   )
     return visible;

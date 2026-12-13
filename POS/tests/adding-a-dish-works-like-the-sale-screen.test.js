@@ -25,10 +25,10 @@ test('the menu opens categories, and a category opens its dishes', () => {
 });
 
 test('typed and scanned searches share the main sale picker and quantity flow', () => {
-  assert.match(KOT, /PosnicBillingSearch.search\(query, catalogue, 20\)/);
-  assert.match(KOT, /PosnicPro.sugRow\(suggestion.data/);
+  assert.match(KOT, /LakenodeBillingSearch.search\(query, catalogue, 20\)/);
+  assert.match(KOT, /LakenodePro.sugRow\(suggestion.data/);
   assert.match(KOT, /deferRequestBy: 0, autoSelectFirst: true/);
-  assert.match(KOT, /PosnicPro.kot.searchQuantity\(/);
+  assert.match(KOT, /LakenodePro.kot.searchQuantity\(/);
 });
 
 test('menu tiles preserve the shared edit pricing path', () => {

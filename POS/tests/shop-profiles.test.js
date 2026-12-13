@@ -7,7 +7,7 @@ const path = require('node:path');
 const { ShopProfiles } = require('../src/shop-profiles');
 
 test('three shops keep separate saved state across switches and application restarts', t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-shops-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-shops-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const profiles = new ShopProfiles(root);
   const sample = 'pending-sale.json';

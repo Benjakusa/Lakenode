@@ -3,9 +3,9 @@
 ## Run the matching desktop and phone builds
 
 Close the running desktop app, then open
-`test-builds/mobile-pos-0.2.0/win-unpacked/Posnic.exe`. Keep the directory intact.
+`test-builds/mobile-pos-0.2.0/win-unpacked/Lakenode.exe`. Keep the directory intact.
 This is a Windows test build, not a published installer. It uses the normal
-Posnic data directory. Install the matching Mobile POS 0.2.0 APK over the previously installed test version. It uses the same test signing certificate; do not uninstall a phone holding unsynced sales.
+Lakenode data directory. Install the matching Mobile POS 0.2.0 APK over the previously installed test version. It uses the same test signing certificate; do not uninstall a phone holding unsynced sales.
 
 For a cloud account, open the updated desktop so its sync agent can report the current LAN address. On the phone choose **Sign in**, or **Create account · Free trial**, approve the matching device in the browser, and return to set a PIN. The phone prefers an authorized nearby till during onboarding and otherwise uses the cloud shop. This requires the account, gateway and shop APIs to be deployed together.
 

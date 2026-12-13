@@ -5,7 +5,7 @@
  *
  * Every list endpoint dates its rows through api/src/utils/helpers.formatDate,
  * which writes "MM/DD/YYYY hh:mm am/pm". The dashboard renders those through
- * PosnicPro.convertDate, whose format list had no entry for that shape - so
+ * LakenodePro.convertDate, whose format list had no entry for that shape - so
  * non-strict moment guessed, matched DD/MM/YYYY, and chewed across the
  * separator:
  *
@@ -26,13 +26,13 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const core = fs.readFileSync(
-  path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
+  path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
 const helpers = fs.readFileSync(path.join(ROOT, 'api', 'src', 'utils', 'helpers.js'), 'utf8');
 
 test('absolute history timestamps use the shop clock while local stamps stay unchanged', () => {
   const moment = require('../api/node_modules/moment-timezone');
   const body = core.split('convertDate: function (date) {')[1].split('convertFormatDateTime:')[0].replace(/},\s*$/, '');
-  const convert = new Function('date', 'moment', 'PosnicPro', body);
+  const convert = new Function('date', 'moment', 'LakenodePro', body);
   const pos = { timeZone: () => 'Europe/London', local: { get: key => key === 'dateformatset' ? 'dd/mm/yyyy' : 'enable' } };
   assert.equal(convert('2026-10-11T01:49:09Z', moment, pos), '11/10/2026 2:49 AM');
   assert.equal(convert('2026-12-11T01:49:09Z', moment, pos), '11/12/2026 1:49 AM');

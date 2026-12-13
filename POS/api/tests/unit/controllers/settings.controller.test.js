@@ -572,11 +572,11 @@ describe('backupTable', () => {
 describe('updateGeneralSetting', () => {
   test('200 on successful update', async () => {
     settingsService.updateGeneralSetting.mockResolvedValue(ok({ updated: true }));
-    const req = mockReq({ body: { company_name: 'POSNIC' } });
+    const req = mockReq({ body: { company_name: 'LAKENODE' } });
     const res = mockRes();
     await ctrl.updateGeneralSetting(req, res);
     expect(settingsService.setModel).toHaveBeenCalled();
-    expect(settingsService.updateGeneralSetting).toHaveBeenCalledWith({ company_name: 'POSNIC' });
+    expect(settingsService.updateGeneralSetting).toHaveBeenCalledWith({ company_name: 'LAKENODE' });
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json.mock.calls[0][0]).toMatchObject({
       type: 'success',
@@ -1975,7 +1975,7 @@ describe('updateWay2SmsSetting', () => {
   });
 
   test('API key not echoed in response', async () => {
-    mockModel.updateWay2SmsSettingModel.mockResolvedValue(ok({ sender: 'POSNIC' }, 'Updated'));
+    mockModel.updateWay2SmsSettingModel.mockResolvedValue(ok({ sender: 'LAKENODE' }, 'Updated'));
     const res = mockRes();
     await ctrl.updateWay2SmsSetting(mockReq({ body: { api_key: 'SUPER_SECRET_KEY' } }), res);
     expect(JSON.stringify(res.json.mock.calls[0][0])).not.toContain('SUPER_SECRET_KEY');

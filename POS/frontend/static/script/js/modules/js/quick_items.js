@@ -21,7 +21,7 @@
     /*
      * The payload the items endpoint expects.
      *
-     * Mirrors what the full form sends (items.js, PosnicPro.items.item) so the
+     * Mirrors what the full form sends (items.js, LakenodePro.items.item) so the
      * server sees the same shape from both. Fields left out default server
      * side: prices to 0, unit to "qty", status to regular.
      */
@@ -41,7 +41,7 @@
             tax_id: f.tax_id || '',
             tax_name: f.tax_name || '',
             tax: f.tax || 0,
-            tax_type: f.tax_type || PosnicPro.local.get('tax_type') || 'inclusive',
+            tax_type: f.tax_type || LakenodePro.local.get('tax_type') || 'inclusive',
             // The full form ships this checked, so an item added quickly counts
             // stock the same way as one added the long way.
             inventory: f.inventory !== false,
@@ -54,8 +54,8 @@
             negative_stock: true,
             item_weight_machine_based: false,
             // Imageless items dress themselves (stable from the name).
-            tile_color: (PosnicPro.autoTile && PosnicPro.autoTile(f.name).color) || '',
-            tile_shape: (PosnicPro.autoTile && PosnicPro.autoTile(f.name).shape) || '',
+            tile_color: (LakenodePro.autoTile && LakenodePro.autoTile(f.name).color) || '',
+            tile_shape: (LakenodePro.autoTile && LakenodePro.autoTile(f.name).shape) || '',
             description: ''
         };
     }
@@ -75,7 +75,7 @@
             method: 'POST',
             data: JSON.stringify(itemPayload(fields))
         };
-        PosnicPro.request(params, function (response) {
+        LakenodePro.request(params, function (response) {
             if (response && response.type === 'success') {
                 onDone({ ok: true, data: response.data });
             } else {
@@ -106,11 +106,11 @@
      * Quick Item Add: one item at a time, as fast as typing allows.
      * ------------------------------------------------------------------ */
 
-    PosnicPro.quickitems = {
+    LakenodePro.quickitems = {
         added: [],
 
         showDataTablePage: function () {
-            PosnicPro.HideSideBarModal();
+            LakenodePro.HideSideBarModal();
             $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
             $('.vertical-layout').removeClass('toggle-menu');
             $('.vertical-menu li a').removeClass('active');
@@ -119,21 +119,21 @@
             $('#v-pills-inventory-tab,#view_items_page').addClass('active');
             $('#v-pills-inventory').addClass('show active');
 
-            PosnicPro.quickitems.loadOptions();
-            PosnicPro.quickitems.bind();
+            LakenodePro.quickitems.loadOptions();
+            LakenodePro.quickitems.bind();
             $('#qa_name').focus();
         },
 
         // The router calls showAdd for #/<module>/new; this page is the same
         // page either way.
         showAdd: function () {
-            PosnicPro.quickitems.showDataTablePage();
+            LakenodePro.quickitems.showDataTablePage();
         },
 
         bound: false,
         bind: function () {
-            if (PosnicPro.quickitems.bound) return;
-            PosnicPro.quickitems.bound = true;
+            if (LakenodePro.quickitems.bound) return;
+            LakenodePro.quickitems.bound = true;
 
             /*
              * Enter moves on rather than submitting from wherever it is
@@ -150,7 +150,7 @@
             $('#qa_selling_price, #qa_quantity').on('keydown', function (e) {
                 if (e.which === 13) {
                     e.preventDefault();
-                    PosnicPro.quickitems.save();
+                    LakenodePro.quickitems.save();
                 }
             });
 
@@ -159,7 +159,7 @@
             $('#qa_name').on('blur', function () {
                 var name = $.trim($(this).val());
                 if (!name) { $('#qa_name_hint').text(''); return; }
-                var seen = PosnicPro.quickitems.added.filter(function (a) {
+                var seen = LakenodePro.quickitems.added.filter(function (a) {
                     return a.name.toLowerCase() === name.toLowerCase();
                 });
                 $('#qa_name_hint').text(seen.length
@@ -174,10 +174,10 @@
         },
 
         loadOptions: function () {
-            if (PosnicPro.quickitems.optionsLoaded) return;
-            PosnicPro.quickitems.optionsLoaded = true;
+            if (LakenodePro.quickitems.optionsLoaded) return;
+            LakenodePro.quickitems.optionsLoaded = true;
 
-            PosnicPro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (r) {
+            LakenodePro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (r) {
                 var html = '<option value="" data-t="lang_no_category">No category</option>';
                 $.each((r && r.suggestions) || [], function (i, c) {
                     html += '<option value="' + c.id + '" data-name="' + c.name + '">' + c.name + '</option>';
@@ -185,7 +185,7 @@
                 $('#qa_category').html(html);
             }, function () { /* a missing list must not stop the page working */ });
 
-            PosnicPro.get({ url: 'setting/getUnitAjaxList', data: 'query=' }, function (r) {
+            LakenodePro.get({ url: 'setting/getUnitAjaxList', data: 'query=' }, function (r) {
                 var html = '<option value="">qty</option>';
                 $.each((r && r.suggestions) || [], function (i, u) {
                     html += '<option value="' + u.unit_id + '" data-value="' + u.unit_value + '">'
@@ -194,14 +194,14 @@
                 $('#qa_unit').html(html);
             }, function () {});
 
-            PosnicPro.get({ url: 'setting/getTaxAll', data: { tax_group: 'all' } }, function (r) {
+            LakenodePro.get({ url: 'setting/getTaxAll', data: { tax_group: 'all' } }, function (r) {
                 var html = '<option value="" data-t="lang_no_tax">No tax</option>';
                 $.each((r && r.data) || [], function (i, t) {
                     html += '<option value="' + t.tax_id + '" data-name="' + t.tax_name + '"'
                         + ' data-value="' + t.tax_value + '">' + t.tax_name + '</option>';
                 });
                 $('#qa_tax').html(html);
-                var def = PosnicPro.local.get('default_tax_id');
+                var def = LakenodePro.local.get('default_tax_id');
                 if (def && $('#qa_tax option[value="' + def + '"]').length) $('#qa_tax').val(def);
             }, function () {});
         },
@@ -209,7 +209,7 @@
         save: function () {
             var name = $.trim($('#qa_name').val());
             if (!name) {
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_an_item_needs_a_name', 'An item needs a name.'));
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_an_item_needs_a_name', 'An item needs a name.'));
                 $('#qa_name').focus();
                 return false;
             }
@@ -240,23 +240,23 @@
             createItem(fields, function (result) {
                 $('#qa_save').prop('disabled', false);
                 if (!result.ok) {
-                    PosnicPro.alert('error', result.message);
+                    LakenodePro.alert('error', result.message);
                     return;
                 }
-                PosnicPro.quickitems.remember(name, fields.selling_price, result.data);
-                PosnicPro.quickitems.clearForm();
+                LakenodePro.quickitems.remember(name, fields.selling_price, result.data);
+                LakenodePro.quickitems.clearForm();
             });
             return false;
         },
 
         remember: function (name, price, data) {
-            PosnicPro.quickitems.added.unshift({
+            LakenodePro.quickitems.added.unshift({
                 name: name,
                 price: price,
                 id: (data && (data.id || data._id)) || ''
             });
             var html = '';
-            $.each(PosnicPro.quickitems.added, function (i, a) {
+            $.each(LakenodePro.quickitems.added, function (i, a) {
                 html += '<div class="d-flex justify-content-between align-items-center py-2"'
                     + ' style="border-bottom:1px solid rgba(0,0,0,.06);">'
                     + '<span style="color:inherit;">' + $('<i>').text(a.name).html() + '</span>'
@@ -265,7 +265,7 @@
                     + '</span></div>';
             });
             $('#qa_recent').html(html);
-            $('#qa_count').text('(' + PosnicPro.quickitems.added.length + ')');
+            $('#qa_count').text('(' + LakenodePro.quickitems.added.length + ')');
         },
 
         /*
@@ -302,7 +302,7 @@
     var categoryIndex = null;
 
     function loadCategoryIndex() {
-        PosnicPro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (r) {
+        LakenodePro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (r) {
             categoryIndex = {};
             $.each((r && r.suggestions) || [], function (i, c) {
                 categoryIndex[String(c.name).trim().toLowerCase()] = { id: c.id, name: c.name };
@@ -321,7 +321,7 @@
         return hit ? { id: hit.id, name: hit.name } : { id: '', name: typed, unknown: true };
     }
 
-    PosnicPro.bulkitems = {
+    LakenodePro.bulkitems = {
         /*
          * Name and price only, until asked otherwise.
          *
@@ -335,15 +335,15 @@
         extraShown: false,
 
         toggleColumns: function () {
-            PosnicPro.bulkitems.extraShown = !PosnicPro.bulkitems.extraShown;
-            $('.bulk-extra').toggle(PosnicPro.bulkitems.extraShown);
-            $('#bulk_columns_toggle').html(PosnicPro.bulkitems.extraShown
+            LakenodePro.bulkitems.extraShown = !LakenodePro.bulkitems.extraShown;
+            $('.bulk-extra').toggle(LakenodePro.bulkitems.extraShown);
+            $('#bulk_columns_toggle').html(LakenodePro.bulkitems.extraShown
                 ? '<i class="feather icon-columns mr-2"></i>Fewer columns'
                 : '<i class="feather icon-columns mr-2"></i>More columns');
         },
 
         showDataTablePage: function () {
-            PosnicPro.HideSideBarModal();
+            LakenodePro.HideSideBarModal();
             $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
             $('.vertical-layout').removeClass('toggle-menu');
             $('.vertical-menu li a').removeClass('active');
@@ -353,12 +353,12 @@
             $('#v-pills-inventory').addClass('show active');
 
             if (categoryIndex === null) loadCategoryIndex();
-            if (!$('#bulk_rows tr').length) PosnicPro.bulkitems.addRows(8);
+            if (!$('#bulk_rows tr').length) LakenodePro.bulkitems.addRows(8);
             $('#bulk_rows tr:first input:first').focus();
         },
 
         showAdd: function () {
-            PosnicPro.bulkitems.showDataTablePage();
+            LakenodePro.bulkitems.showDataTablePage();
         },
 
         addRows: function (n) {
@@ -366,7 +366,7 @@
             var html = '';
             for (var i = 0; i < n; i++) {
                 var r = start + i;
-                var hidden = PosnicPro.bulkitems.extraShown ? '' : ' style="display:none;"';
+                var hidden = LakenodePro.bulkitems.extraShown ? '' : ' style="display:none;"';
                 html += '<tr data-row="' + r + '">'
                     + '<td class="text-muted">' + (r + 1) + '</td>'
                     + '<td><input type="text" class="form-control form-control-sm bulk-cell"'
@@ -385,13 +385,13 @@
                     + '</tr>';
             }
             $('#bulk_rows').append(html);
-            PosnicPro.bulkitems.bind();
+            LakenodePro.bulkitems.bind();
         },
 
         bound: false,
         bind: function () {
-            if (PosnicPro.bulkitems.bound) return;
-            PosnicPro.bulkitems.bound = true;
+            if (LakenodePro.bulkitems.bound) return;
+            LakenodePro.bulkitems.bound = true;
 
             /*
              * The grid grows as it fills, so nobody has to decide up front how
@@ -400,7 +400,7 @@
             $('#bulk_rows').on('input', '.bulk-cell', function () {
                 var $row = $(this).closest('tr');
                 if (!$row.next('tr').length && $.trim($(this).val()) !== '') {
-                    PosnicPro.bulkitems.addRows(1);
+                    LakenodePro.bulkitems.addRows(1);
                 }
             });
 
@@ -425,7 +425,7 @@
                 var startCol = COLUMNS.indexOf($(this).data('col'));
 
                 var needed = startRow + rows.length - $('#bulk_rows tr').length;
-                if (needed > 0) PosnicPro.bulkitems.addRows(needed);
+                if (needed > 0) LakenodePro.bulkitems.addRows(needed);
 
                 var landedInHidden = false;
                 $.each(rows, function (r, line) {
@@ -453,10 +453,10 @@
                  * data the person pasting never got to check - and if it were
                  * wrong, they would have no way of knowing where it came from.
                  */
-                if (landedInHidden && !PosnicPro.bulkitems.extraShown) {
-                    PosnicPro.bulkitems.toggleColumns();
+                if (landedInHidden && !LakenodePro.bulkitems.extraShown) {
+                    LakenodePro.bulkitems.toggleColumns();
                 }
-                PosnicPro.bulkitems.status('info',
+                LakenodePro.bulkitems.status('info',
                     'Pasted ' + rows.length + ' row' + (rows.length === 1 ? '' : 's') + '. Check them, then Save all.');
             });
         },
@@ -489,23 +489,23 @@
             $('#bulk_rows tr').each(function () {
                 var $tr = $(this);
                 if ($tr.data('saved')) return;
-                var f = PosnicPro.bulkitems.rowFields($tr);
+                var f = LakenodePro.bulkitems.rowFields($tr);
                 if (f.name) pending.push({ $tr: $tr, fields: f });
             });
 
             if (!pending.length) {
-                PosnicPro.bulkitems.status('error', 'Nothing to save - every row with a name is already in.');
+                LakenodePro.bulkitems.status('error', 'Nothing to save - every row with a name is already in.');
                 return;
             }
 
             $('#bulk_save').prop('disabled', true);
-            PosnicPro.bulkitems.status('info', 'Saving ' + pending.length + ' items...');
+            LakenodePro.bulkitems.status('info', 'Saving ' + pending.length + ' items...');
 
             var done = 0, saved = 0, failed = 0;
             function next(i) {
                 if (i >= pending.length) {
                     $('#bulk_save').prop('disabled', false);
-                    PosnicPro.bulkitems.status(failed ? 'error' : 'success',
+                    LakenodePro.bulkitems.status(failed ? 'error' : 'success',
                         saved + ' saved' + (failed ? ', ' + failed + ' need attention - see the Status column' : '') + '.');
                     return;
                 }
@@ -558,7 +558,7 @@
                 $(this).find('.bulk-cell').val('');
                 $(this).find('.bulk-status').text('');
             });
-            PosnicPro.bulkitems.status('info', 'Unsaved rows cleared. Items already saved are untouched.');
+            LakenodePro.bulkitems.status('info', 'Unsaved rows cleared. Items already saved are untouched.');
         }
     };
 
@@ -567,7 +567,7 @@
      * searches open it when a typed name matches nothing. Name and price
      * now, everything else later on the Items page.
      */
-    PosnicPro.quickitems.popup = function (name, onCreated) {
+    LakenodePro.quickitems.popup = function (name, onCreated) {
         if (!$('#quick_item_modal').length) {
             $('body').append(
                 '<div class="modal fade" id="quick_item_modal" tabindex="-1" role="dialog" aria-hidden="true">' +
@@ -590,23 +590,23 @@
             $('#quick_item_price,#quick_item_qty').on('keydown', function (e) {
                 if (e.key === 'Enter') { e.preventDefault(); $('#quick_item_save').click(); }
             });
-            $('#quick_item_save').on('click', function () { PosnicPro.quickitems._popupSave(); });
+            $('#quick_item_save').on('click', function () { LakenodePro.quickitems._popupSave(); });
         }
-        PosnicPro.quickitems._onCreated = onCreated || null;
+        LakenodePro.quickitems._onCreated = onCreated || null;
         $('#quick_item_name').val(name || '');
         $('#quick_item_price,#quick_item_qty').val('');
         $('#quick_item_modal').modal('show');
         setTimeout(function () { $(name ? '#quick_item_price' : '#quick_item_name').focus(); }, 400);
     };
 
-    PosnicPro.quickitems._popupSave = function () {
+    LakenodePro.quickitems._popupSave = function () {
         var name = $.trim($('#quick_item_name').val());
         if (!name) { $('#quick_item_name').focus(); return; }
         var price = parseFloat($('#quick_item_price').val());
         var qty = parseFloat($('#quick_item_qty').val());
         // The sale page caches the shop default tax for quick sales - a new
         // item born at the till inherits it when available.
-        var t = (PosnicPro.sales && PosnicPro.sales.quickSale && PosnicPro.sales.quickSale._tax) || null;
+        var t = (LakenodePro.sales && LakenodePro.sales.quickSale && LakenodePro.sales.quickSale._tax) || null;
         $('#quick_item_save').prop('disabled', true);
         createItem({
             name: name,
@@ -620,14 +620,14 @@
         }, function (result) {
             $('#quick_item_save').prop('disabled', false);
             if (!result.ok) {
-                PosnicPro.alert(result.duplicate ? 'warning' : 'error', result.message);
+                LakenodePro.alert(result.duplicate ? 'warning' : 'error', result.message);
                 return;
             }
             $('#quick_item_modal').modal('hide');
-            PosnicPro.alert('success', PosnicPro.i18n.t('lang_item_saved', 'Item saved'));
+            LakenodePro.alert('success', LakenodePro.i18n.t('lang_item_saved', 'Item saved'));
             var id = (result.data && (result.data.id || result.data._id)) || '';
-            var cb = PosnicPro.quickitems._onCreated;
-            PosnicPro.quickitems._onCreated = null;
+            var cb = LakenodePro.quickitems._onCreated;
+            LakenodePro.quickitems._onCreated = null;
             if (cb) {
                 cb(id, {
                     name: name,

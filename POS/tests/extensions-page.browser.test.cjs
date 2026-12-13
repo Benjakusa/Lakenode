@@ -29,7 +29,7 @@ test("extension page transports idempotent commands and closes access when branc
       });
       window.branch = "first-shop";
       window.requests = [];
-      window.PosnicPro = {
+      window.LakenodePro = {
         HideSideBarModal() {},
         local: { get: () => window.branch },
         receiptDesigner: {
@@ -81,7 +81,7 @@ test("extension page transports idempotent commands and closes access when branc
               canManage: !!window.canManage,
               extensions: [
                 {
-                  id: "posnic.example",
+                  id: "lakenode.example",
                   displayName: "<script>Example</script>",
                   version: "1.0.0",
                   enabled: window.extensionEnabled !== false,
@@ -92,7 +92,7 @@ test("extension page transports idempotent commands and closes access when branc
           else done({ result: { saved: true } });
         },
       };
-      window.PosnicExtensionFrame = {
+      window.LakenodeExtensionFrame = {
         mount(options) {
           window.bridge = options.request;
           options.container.textContent = options.title;
@@ -110,7 +110,7 @@ test("extension page transports idempotent commands and closes access when branc
         "../frontend/static/script/js/modules/js/extensions.js",
       ),
     });
-    await page.evaluate(() => PosnicPro.extensions.showDataTablePage());
+    await page.evaluate(() => LakenodePro.extensions.showDataTablePage());
     assert.equal(
       await page.locator("#extensions_content a").innerText(),
       "<script>Example</script> · 1.0.0",
@@ -121,7 +121,7 @@ test("extension page transports idempotent commands and closes access when branc
     await page.locator('input[type="search"]').fill("EXAMPLE");
     assert.equal(await page.locator("#extensions_content article").count(), 1);
     assert.equal(await page.getByRole("button", { name: "Install or update", exact: true }).count(), 0);
-    await page.evaluate(() => { window.canManage = true; return PosnicPro.extensions.showDataTablePage(); });
+    await page.evaluate(() => { window.canManage = true; return LakenodePro.extensions.showDataTablePage(); });
     await page.getByRole('button', { name: 'Activity for <script>Example</script>', exact: true }).click();
     assert.match(await page.locator('#extensions_content').innerText(), /Staff ID: <script>staff<\/script>/);
     assert.equal(await page.locator('#extensions_content script').count(), 0);
@@ -144,7 +144,7 @@ test("extension page transports idempotent commands and closes access when branc
     await page.getByRole("button", { name: "Your extensions (1)", exact: true }).click();
     await page.waitForFunction(() => !!document.querySelector('input[type="search"]'));
     await page.evaluate(() =>
-      PosnicPro.extensions.showDetails("posnic.example"),
+      LakenodePro.extensions.showDetails("lakenode.example"),
     );
     const bootstrap = await page.evaluate(() => window.bridge("bootstrap", {}));
     assert.equal(bootstrap.namespace.revision, 1);
@@ -171,7 +171,7 @@ test("extension page transports idempotent commands and closes access when branc
       }),
     );
     const command = await page.evaluate(() => requests.at(-1));
-    assert.equal(command.url, "extensions/v1/posnic.example/commands");
+    assert.equal(command.url, "extensions/v1/lakenode.example/commands");
     assert.equal(command.idempotencyKey, "saved-operation-0001");
     assert.deepEqual(JSON.parse(command.data), {
       expectedRevision: 1,

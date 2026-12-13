@@ -10,7 +10,7 @@
  * raises, and deliberately so: it is the same kind of thing, in that nobody
  * is watching a screen and a person is sitting at a table waiting.
  *
- * But that alarm is only ever stopped by `posnic:order-resolved`, and the one
+ * But that alarm is only ever stopped by `lakenode:order-resolved`, and the one
  * thing in the product that emitted it was the sweeper that decides
  * unanswered ORDERS - which reads the sales collection. A call does not live
  * there. Nothing else could reach the alarm either: the waiter who answers is
@@ -41,7 +41,7 @@ let branches;
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   calls = mongoose.connection.db.collection('waitercalls');
   branches = mongoose.connection.db.collection('branches');
 

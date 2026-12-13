@@ -4,7 +4,7 @@
 // authenticated request; branch, licence and attribution come from that request.
 const { ObjectId } = require('mongodb');
 const Base = require('../models/base.model');
-const { activeCatalog } = require('./ask-posnic-catalog');
+const { activeCatalog } = require('./ask-lakenode-catalog');
 const ItemService = require('./item.service');
 const { allowed } = require('./ai-assist-operator');
 

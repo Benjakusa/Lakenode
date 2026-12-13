@@ -142,7 +142,7 @@ test('the printer listens: an event triggers a print pass, and a burst collapses
   const realLoad = Module._load;
   Module._load = function (request, parent, isMain) {
     if (request === 'electron') {
-      return { app: { getPath: () => require('node:os').tmpdir(), getName: () => 'posnic-test' }, BrowserWindow: class {} };
+      return { app: { getPath: () => require('node:os').tmpdir(), getName: () => 'lakenode-test' }, BrowserWindow: class {} };
     }
     return realLoad.apply(this, arguments);
   };
@@ -166,7 +166,7 @@ test('the printer listens: an event triggers a print pass, and a burst collapses
        every pending ticket, so one pass must serve them all rather than six
        racing for the same printer. */
     for (let i = 0; i < 6; i += 1) {
-      process.emit('posnic:kot-created', { branchId: '69227da6e7ad2d46290fef84', reason: 'created', at: Date.now() });
+      process.emit('lakenode:kot-created', { branchId: '69227da6e7ad2d46290fef84', reason: 'created', at: Date.now() });
     }
 
     assert.equal(polls, 0, 'the debounce did not hold; it printed before collapsing the burst');

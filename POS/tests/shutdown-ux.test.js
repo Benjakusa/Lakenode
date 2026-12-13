@@ -11,7 +11,7 @@
  *   Updating  - always shown, because turning the machine off during it does
  *               real damage.
  *
- * And the one that was simply broken: closing Posnic and immediately reopening
+ * And the one that was simply broken: closing Lakenode and immediately reopening
  * it. The closing process still holds the single-instance lock, so the new one
  * failed to get it and called app.exit(0) - no window, no message. For the ten
  * seconds mongod needs to close its files the icon did nothing at all, and
@@ -34,7 +34,7 @@ const state = require('../src/shutdown-state');
 // ── The note left for the next launch ───────────────────────────────────────
 
 function tempDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-shutdown-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-shutdown-'));
 }
 
 test('a launch during a shutdown can tell that one is running', () => {
@@ -52,7 +52,7 @@ test('a launch during a shutdown can tell that one is running', () => {
 
 test('a note left by a process that died is ignored, and tidied away', () => {
   /*
-   * Force-quit Posnic and no `finally` runs, so the note stays. Believing it
+   * Force-quit Lakenode and no `finally` runs, so the note stays. Believing it
    * would make every future launch wait for a process that is never going to
    * exit - the failure would outlive the crash that caused it.
    *
@@ -173,7 +173,7 @@ test('and cleared however the shutdown ends', () => {
     force.slice(0, force.indexOf('}, SHUTDOWN_TIMEOUTS.total')),
     /shutdownState\.clear/,
     'the force exit leaves a note whose pid the operating system may reuse, ' +
-      'which would make the next launch wait on a process that is not Posnic',
+      'which would make the next launch wait on a process that is not Lakenode',
   );
 });
 

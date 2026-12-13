@@ -23,9 +23,9 @@ test("signed presentation is isolated from host DOM, network and arbitrary gatew
     });
     await page.evaluate(() => {
       window.calls = [];
-      window.mounted = PosnicExtensionFrame.mount({
+      window.mounted = LakenodeExtensionFrame.mount({
         container: document.querySelector("main"),
-        extensionId: "posnic.example",
+        extensionId: "lakenode.example",
         title: "Example extension",
         view: {
           html: '<h1>Extension</h1><output id="result"></output>',
@@ -37,7 +37,7 @@ test("signed presentation is isolated from host DOM, network and arbitrary gatew
             try { localStorage.setItem('token', 'x'); checks.storageBlocked = false; }
             catch { checks.storageBlocked = true; }
             window.addEventListener('message', async event => {
-              if (event.source !== window.parent || event.data.type !== 'posnic-extension-connect') return;
+              if (event.source !== window.parent || event.data.type !== 'lakenode-extension-connect') return;
               const port = event.ports[0];
               port.onmessage = event => {
                 checks[event.data.id] = event.data;

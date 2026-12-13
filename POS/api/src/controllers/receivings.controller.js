@@ -466,7 +466,7 @@ class ReceivingsController extends BaseController {
         // Generate unique filename
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
         const uniqueId = Date.now() + Math.random().toString(36).substring(2, 15);
-        const fileName = `${timestamp}-posnic_receiving_image-${uniqueId}.${extension}`;
+        const fileName = `${timestamp}-lakenode_receiving_image-${uniqueId}.${extension}`;
 
         // Decode base64 data
         const buffer = Buffer.from(data, 'base64');
@@ -1523,7 +1523,7 @@ class ReceivingsController extends BaseController {
       const { resolveConfiguredShopTransport } = require('../utils/email');
       const resolved = await resolveConfiguredShopTransport(branch);
       const transporter = resolved.transporter;
-      const shopName = branch.branch_name || 'Posnic POS';
+      const shopName = branch.branch_name || 'Lakenode POS';
       const orderId = receiving.receiving_id || String(receiving._id);
       const { brandFor, renderEmail, kvBlock } = require('../utils/email-layout');
       const brand = brandFor(branch);
@@ -2134,7 +2134,7 @@ class ReceivingsController extends BaseController {
    * GET /api/receivings/getDataChanges?from=
    *
    * The change feed the frontend polls per module - see
-   * `{module}/getDataChanges` in Frontend core/PosnicPro.js. Nine controllers
+   * `{module}/getDataChanges` in Frontend core/LakenodePro.js. Nine controllers
    * implement it; receivings did not, so the poll answered 501.
    */
   async getDataChanges(req, res) {

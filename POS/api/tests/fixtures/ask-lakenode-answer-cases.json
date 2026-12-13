@@ -40,7 +40,7 @@
       "id": "pdf-popup",
       "question": "Why does Download PDF for an existing receipt need browser pop-ups?",
       "source": "sales/print-download-share-existing-receipt",
-      "evidence": "Download PDF opens a new tab. Allow pop-ups for the Posnic site when the browser blocks that tab.",
+      "evidence": "Download PDF opens a new tab. Allow pop-ups for the Lakenode site when the browser blocks that tab.",
       "split": "existing_development"
     },
     {
@@ -88,7 +88,7 @@
       "id": "palette-open",
       "question": "What keyboard shortcut opens the command palette?",
       "source": "dashboard/command-palette",
-      "evidence": "Press Ctrl+K from any Posnic screen",
+      "evidence": "Press Ctrl+K from any Lakenode screen",
       "alternatives": [
         {
           "source": "dashboard/keyboard-shortcuts",
@@ -161,13 +161,13 @@
     },
     {
       "id": "unknown-crypto",
-      "question": "Does Posnic perform cryptocurrency staking using register float?",
+      "question": "Does Lakenode perform cryptocurrency staking using register float?",
       "unsupported": true,
       "split": "existing_development"
     },
     {
       "id": "unknown-weather",
-      "question": "Does Posnic control satellite weather radar automatically?",
+      "question": "Does Lakenode control satellite weather radar automatically?",
       "unsupported": true,
       "split": "existing_development"
     },
@@ -179,7 +179,7 @@
     },
     {
       "id": "unknown-guarantee",
-      "question": "Does Posnic guarantee a 73 percent revenue increase?",
+      "question": "Does Lakenode guarantee a 73 percent revenue increase?",
       "unsupported": true,
       "split": "existing_development"
     },
@@ -267,7 +267,7 @@
       "id": "expanded-sales-return-exchange-sale-2",
       "question": "Can I return quantities already returned on the original bill?",
       "source": "sales/return-exchange-sale",
-      "evidence": "Posnic rejects zero, negative or already-returned quantities and prevents returning more than remains on the bill.",
+      "evidence": "Lakenode rejects zero, negative or already-returned quantities and prevents returning more than remains on the bill.",
       "source_sha256": "b64f12a40d38fcda6dd8948950d88d1b8504b54a2af11309db252b303d406ff3",
       "split": "expanded_development"
     },
@@ -315,7 +315,7 @@
       "id": "expanded-items-create-service-item-2",
       "question": "Do Per hour and Per day service labels prove automatic time calculation?",
       "source": "items/create-service-item",
-      "evidence": "Posnic offers Fixed price, Per hour and Per day labels; verify the entered sale quantity and amount because the audited sale path does not prove automatic time calculation.",
+      "evidence": "Lakenode offers Fixed price, Per hour and Per day labels; verify the entered sale quantity and amount because the audited sale path does not prove automatic time calculation.",
       "source_sha256": "0d1e9302b1f98e354dfb268ff94d7dfc6f2d2870463eda8600444831a6bed5b1",
       "split": "expanded_development"
     },
@@ -665,7 +665,7 @@
     },
     {
       "id": "expanded-unsupported-1",
-      "question": "Does Posnic guarantee that every sale doubles my profit?",
+      "question": "Does Lakenode guarantee that every sale doubles my profit?",
       "unsupported": true,
       "split": "expanded_development"
     },
@@ -683,7 +683,7 @@
     },
     {
       "id": "expanded-unsupported-4",
-      "question": "Will Posnic automatically submit my income tax return to the government?",
+      "question": "Will Lakenode automatically submit my income tax return to the government?",
       "unsupported": true,
       "split": "expanded_development"
     },
@@ -707,7 +707,7 @@
     },
     {
       "id": "expanded-unsupported-8",
-      "question": "Can Posnic promise that no receipt printer will ever fail?",
+      "question": "Can Lakenode promise that no receipt printer will ever fail?",
       "unsupported": true,
       "split": "expanded_development"
     },

@@ -31,10 +31,10 @@ async function main(){
         await page.getByLabel('Reply email').fill('fixture@example.invalid');
         const detail='Review the import instructions '+Date.now();
         await page.getByLabel('Describe the issue').fill(detail);
-        const send=page.getByRole('button',{name:'Send to Posnic Support'});
+        const send=page.getByRole('button',{name:'Send to Lakenode Support'});
         const submit=async()=>{
             const [response]=await Promise.all([
-                page.waitForResponse(r=>r.url().endsWith('/ask-posnic/support')),
+                page.waitForResponse(r=>r.url().endsWith('/ask-lakenode/support')),
                 send.click()
             ]);
             return response;
@@ -126,7 +126,7 @@ async function main(){
         const exchange=archiveUrl.searchParams.get('exchange');
         // Feedback travels through the POS outbox independently of the support ticket.
         await page.waitForFunction(async id=>{
-            const response=await fetch('/api/ask-posnic/archive?field=exchange&value='+encodeURIComponent(id));
+            const response=await fetch('/api/ask-lakenode/archive?field=exchange&value='+encodeURIComponent(id));
             return response.ok && (await response.json()).rows[0]?.feedback?.rating==='not_helpful';
         },exchange,{timeout:75000,polling:500});
         await link.click();
@@ -187,7 +187,7 @@ async function main(){
         await found.locator('summary').first().click();
         await found.getByText('Please explain the SKU column.',{exact:true}).waitFor();
         await page.getByRole('link',{name:'Feedback insights',exact:true}).click();
-        const archived=await page.request.get(new URL('/api/ask-posnic/archive?field=exchange&value='+encodeURIComponent(exchange),url).href);
+        const archived=await page.request.get(new URL('/api/ask-lakenode/archive?field=exchange&value='+encodeURIComponent(exchange),url).href);
         const topic=(await archived.json()).rows[0].topic;
         const guide=page.locator('#archive-summary details').filter({has:page.locator('summary',{hasText:'How do I import items? · Revision 1'})});
         await guide.locator('summary').click();

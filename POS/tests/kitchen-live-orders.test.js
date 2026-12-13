@@ -47,9 +47,9 @@ test('active tables refresh on an arrival and poll only when visible and not edi
   const document={hidden:false,activeElement:null,addEventListener:(k,fn)=>{docEvents[k]=fn;}};
   vm.runInNewContext(footer,{document,window:{addEventListener:(k,fn)=>{events[k]=fn;}},
     $:s=>({is:()=>visible,length:s==='.modal.show:visible'&&modal?1:0}),
-    PosnicPro:{kot:{refreshTables:q=>{assert.equal(q,true);calls++;}}},
+    LakenodePro:{kot:{refreshTables:q=>{assert.equal(q,true);calls++;}}},
     setTimeout:fn=>{scheduled=fn;return 1;},clearTimeout:()=>{},setInterval:(fn,ms)=>{assert.equal(ms,5000);tick=fn;}});
-  events['posnic:orders-changed']();assert.equal(calls,0);scheduled();assert.equal(calls,1);
+  events['lakenode:orders-changed']();assert.equal(calls,0);scheduled();assert.equal(calls,1);
   document.hidden=true;tick();assert.equal(calls,1);
   document.hidden=false;modal=true;tick();assert.equal(calls,1);
   modal=false;document.activeElement={tagName:'INPUT'};tick();assert.equal(calls,1);
@@ -80,9 +80,9 @@ test('background ticket refresh preserves the panel on failure, unchanged data, 
   const body=code.slice(code.indexOf('loadTableDetails: function'),code.indexOf('    convertTo24Hour:'));
   let response, writes=0;
   const node={html:()=>{writes++;},find:()=>node,text:()=>node,show:()=>node,hide:()=>node,length:1};
-  const PosnicPro={kot:{currentTableNumber:'23',buildTableDetailsPanel:()=>'<p>Two rice</p>',initTooltips:()=>{}},
+  const LakenodePro={kot:{currentTableNumber:'23',buildTableDetailsPanel:()=>'<p>Two rice</p>',initTooltips:()=>{}},
     get:(_params,ok)=>{response=ok;}};
-  const context={PosnicPro,document:{activeElement:null},console:{log:()=>{}},
+  const context={LakenodePro,document:{activeElement:null},console:{log:()=>{}},
     $:s=>s==='.modal.show:visible'?{length:0}:node};
   vm.createContext(context);vm.runInContext('var loaded = ({'+body+'});',context);
   const load=()=>context.loaded.loadTableDetails('23',true);
@@ -90,6 +90,6 @@ test('background ticket refresh preserves the panel on failure, unchanged data, 
   const ticket={type:'success',data:{list:[{id:'one'}],total:1}};
   load();response(ticket);assert.equal(writes,1);
   load();response(ticket);assert.equal(writes,1);
-  load();PosnicPro.kot.currentTableNumber='24';response({...ticket,data:{list:[{id:'two'}],total:1}});
+  load();LakenodePro.kot.currentTableNumber='24';response({...ticket,data:{list:[{id:'two'}],total:1}});
   assert.equal(writes,1);
 });

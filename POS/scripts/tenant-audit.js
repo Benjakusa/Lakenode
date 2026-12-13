@@ -19,8 +19,8 @@
  * migration that "corrects" a deliberate setting is worse than the gap it
  * closes.
  *
- *   node scripts/tenant-audit.js --db PosnicPro --license <id>
- *   node scripts/tenant-audit.js --db PosnicPro            (every company)
+ *   node scripts/tenant-audit.js --db LakenodePro --license <id>
+ *   node scripts/tenant-audit.js --db LakenodePro            (every company)
  */
 
 const fs = require('fs');

@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const data = window.PosnicSetupRegionData;
+  const data = window.LakenodeSetupRegionData;
   const field = id => document.getElementById(id);
   const country = field('qCountry'), currency = field('qCurrency');
   if (!data || !country) return;
@@ -75,5 +75,5 @@
     if (!first) { field('qError').textContent = ''; field('qError').style.display = 'none'; }
     return !first;
   }
-  window.PosnicSetupRegion = { values, validate };
+  window.LakenodeSetupRegion = { values, validate };
 })();

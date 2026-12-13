@@ -6,7 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 require('dotenv').config({
-  path: process.env.POSNIC_ENV_FILE || path.join(__dirname, '..', '.env'),
+  path: process.env.LAKENODE_ENV_FILE || path.join(__dirname, '..', '.env'),
   quiet: true,
 });
 const { MongoClient } = require('mongodb');
@@ -16,13 +16,13 @@ const { readExtensionFile } = require('../../src/extension-file');
 const { MAX_ARCHIVE_BYTES } = require('../src/services/extension-archive');
 const [command, first, second, ...rest] = process.argv.slice(2);
 async function main() {
-  const root = process.env.POSNIC_EXTENSIONS_ROOT;
+  const root = process.env.LAKENODE_EXTENSIONS_ROOT;
   const publicKey =
-    process.env.POSNIC_EXTENSIONS_PUBLIC_KEY ||
-    (process.env.POSNIC_EXTENSIONS_PUBLIC_KEY_FILE &&
-      fs.readFileSync(process.env.POSNIC_EXTENSIONS_PUBLIC_KEY_FILE, 'utf8'));
+    process.env.LAKENODE_EXTENSIONS_PUBLIC_KEY ||
+    (process.env.LAKENODE_EXTENSIONS_PUBLIC_KEY_FILE &&
+      fs.readFileSync(process.env.LAKENODE_EXTENSIONS_PUBLIC_KEY_FILE, 'utf8'));
   if (!root || !path.isAbsolute(root) || !publicKey)
-    throw Error('Configure an absolute POSNIC_EXTENSIONS_ROOT and the publisher public key.');
+    throw Error('Configure an absolute LAKENODE_EXTENSIONS_ROOT and the publisher public key.');
   if (command === 'stage') {
     if (!first || second || rest.length)
       throw Error('Usage: extensions.cjs stage <signed-package.zip>');

@@ -81,7 +81,7 @@ test('it gives up rather than hanging, and stays up rather than sleeping', () =>
 
 test('the helper starts, answers, and is fast once warm', { skip: !onWindows && 'Windows only: there is no spooler to talk to' }, async () => {
   const service = require(path.join(ROOT, 'src', 'raw-print-service.js'));
-  const file = path.join(os.tmpdir(), `posnic-print-test-${process.pid}.bin`);
+  const file = path.join(os.tmpdir(), `lakenode-print-test-${process.pid}.bin`);
   fs.writeFileSync(file, Buffer.from('\x1b@test\n\n\n'));
   try {
     assert.strictEqual(await service.warm(), true, 'the helper would not start');

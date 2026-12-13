@@ -14,13 +14,13 @@ function setup() {
   w.$ = $;
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   const response = { state: 'ready', token: 'token', sale };
-  w.PosnicPro = { escapeHtml: value => $('<i>').text(value).html(),
+  w.LakenodePro = { escapeHtml: value => $('<i>').text(value).html(),
     i18n: { t: (_key, fallback) => fallback }, local: { get: k => prefs[k], set: (k, v) => { prefs[k] = v; } },
     post: (params, done) => { const body = JSON.parse(params.data); calls.push(body); done({ type: 'success', data: body.action === 'prepare' ? response : { state: body.action } }); },
   };
   w.electronAPI = { kot: { printTicket: async ticket => { prints.push(ticket); return { available: true, success: true }; } } };
   w.eval(fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/core/kot-print.js'), 'utf8'));
-  return { dom, w, $, calls, prints, prefs, response, api: w.PosnicPro.kotPrint };
+  return { dom, w, $, calls, prints, prefs, response, api: w.LakenodePro.kotPrint };
 }
 test('manual printing uses the kitchen bridge and confirms only after success', async () => {
   const s = setup();
@@ -120,7 +120,7 @@ test('double clicks cannot send the same ticket twice', async () => {
 
 test('a missing order never leaves a print action in the page banner', async () => {
   const s = setup(); let reject;
-  s.w.PosnicPro.post = (_params, _done, failed) => { reject = failed; };
+  s.w.LakenodePro.post = (_params, _done, failed) => { reject = failed; };
   const pending = s.api.print('missing-order');
   assert.match(s.$('#kot-print-feedback').text(), /Preparing KOT/);
   assert.equal(s.$('#kot-print-feedback button').length, 0);

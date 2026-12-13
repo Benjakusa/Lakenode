@@ -95,7 +95,7 @@ describe('pdfGenerator', () => {
       store_email: 'store@test.com',
       store_telephone: '1234567890',
       logo: 'store.png',
-      posnic_logo: 'posnic.png',
+      lakenode_logo: 'lakenode.png',
     };
 
     generateInvoicePDF({ data, branch, res });
@@ -154,7 +154,7 @@ describe('pdfGenerator', () => {
       store_email: 'store@test.com',
       store_telephone: '1234567890',
       logo: 'store.png',
-      posnic_logo: 'posnic.png',
+      lakenode_logo: 'lakenode.png',
     };
 
     generateReceivingPDF({ data, branch, res });

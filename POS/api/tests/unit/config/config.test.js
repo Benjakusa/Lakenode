@@ -54,7 +54,7 @@ describe('config modules', () => {
       env: 'development',
       host: '0.0.0.0',
     });
-    expect(config.database.uri).toBe('mongodb://localhost:27017/PosnicPro');
+    expect(config.database.uri).toBe('mongodb://localhost:27017/LakenodePro');
     expect(config.jwt.secret).toBe('your_jwt_super_secret_key_change_in_production');
     expect(config.session.cookie.secure).toBe(false);
   });
@@ -82,7 +82,7 @@ describe('config modules', () => {
 
     expect(config.env).toBe('test');
     expect(config.port).toBe(5001);
-    expect(config.mongo.uri).toBe('mongodb://localhost:27017/posnicpro_test');
+    expect(config.mongo.uri).toBe('mongodb://localhost:27017/lakenodepro_test');
     expect(config.mongo.options).toEqual({});
     expect(config.isTest).toBe(true);
   });
@@ -91,7 +91,7 @@ describe('config modules', () => {
     process.env.NODE_ENV = 'test';
     process.env.PORT = '3005';
     process.env.CORS_ORIGIN = 'http://a.com,http://b.com';
-    process.env.MONGODB_URI = 'mongodb://example/posnic';
+    process.env.MONGODB_URI = 'mongodb://example/lakenode';
     process.env.JWT_SECRET = 'secret';
     process.env.JWT_EXPIRES_IN = '7d';
     process.env.JWT_REFRESH_SECRET = 'refresh';
@@ -112,19 +112,19 @@ describe('config modules', () => {
     process.env.LOG_FILE = '/tmp/app.log';
     process.env.ERROR_LOG_FILE = '/tmp/error.log';
     process.env.SENDINBLUE_API_KEY = 'send-key';
-    process.env.POSNIC_KEY = 'posnic';
-    process.env.POSNIC_SECRET = 'secret';
+    process.env.LAKENODE_KEY = 'lakenode';
+    process.env.LAKENODE_SECRET = 'secret';
 
     const config = loadModule('../../../src/config/index');
 
     expect(config.env).toBe('test');
     expect(config.port).toBe(3005);
     expect(config.cors.origin).toBe('http://a.com,http://b.com');
-    expect(config.mongoose.url).toBe('mongodb://example/posnic-test');
+    expect(config.mongoose.url).toBe('mongodb://example/lakenode-test');
     expect(config.rateLimit).toEqual({ windowMs: 9000, max: 42 });
     expect(config.upload.maxFileSize).toBe(10 * 1024 * 1024);
     expect(config.security).toEqual({ helmet: false, csp: false });
     expect(config.sendinblue_key).toBe('send-key');
-    expect(config.api).toEqual({ posnicKey: 'posnic', posnicSecret: 'secret' });
+    expect(config.api).toEqual({ lakenodeKey: 'lakenode', lakenodeSecret: 'secret' });
   });
 });

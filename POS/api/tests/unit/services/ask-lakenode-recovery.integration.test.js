@@ -5,7 +5,7 @@ test('operator recovery, process ownership and scheduled-delivery fencing', () =
   try {
     execFileSync(
       process.execPath,
-      ['--test', path.join(__dirname, '../../fixtures/ask-posnic-recovery.cjs')],
+      ['--test', path.join(__dirname, '../../fixtures/ask-lakenode-recovery.cjs')],
       { timeout: 60000, encoding: 'utf8', stdio: 'pipe' }
     );
   } catch (error) {

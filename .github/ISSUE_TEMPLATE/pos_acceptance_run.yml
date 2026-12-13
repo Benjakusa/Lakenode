@@ -13,7 +13,7 @@ body:
   - type: input
     id: pos_version
     attributes:
-      label: Posnic version or source commit
+      label: Lakenode version or source commit
       description: Name the exact release tag or full source commit tested.
       placeholder: v1.3.0 or a 40-character commit SHA
     validations:
@@ -35,7 +35,7 @@ body:
     attributes:
       label: Package filename and SHA-256, or build command
       description: Give enough detail for another person to select or build the same artifact.
-      placeholder: Posnic-Setup-1.3.0.exe, SHA-256 ...
+      placeholder: Lakenode-Setup-1.3.0.exe, SHA-256 ...
     validations:
       required: true
 
@@ -108,5 +108,5 @@ body:
       options:
         - label: I used fictional or fully redacted records and included no secrets, customer data, payment data, or production database content.
           required: true
-        - label: I understand that submitting this report does not certify Posnic or establish a compatibility, performance, compliance, or customer claim.
+        - label: I understand that submitting this report does not certify Lakenode or establish a compatibility, performance, compliance, or customer claim.
           required: true

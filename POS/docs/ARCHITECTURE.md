@@ -1,11 +1,11 @@
 # Architecture
 
-How Posnic is put together, and why. If you are about to change something and
+How Lakenode is put together, and why. If you are about to change something and
 want to know what else it touches, start here.
 
 ## The shape of it
 
-Posnic is a point of sale that keeps working when the internet does not. That
+Lakenode is a point of sale that keeps working when the internet does not. That
 one requirement explains most of the design decisions below: the database is
 local, the API is local, and the network is treated as a bonus rather than a
 dependency.
@@ -26,7 +26,7 @@ dependency.
                     sync-gateway (cloud)
                            │
                            ▼
-              per-tenant MongoDB (posnic_t_<name>)
+              per-tenant MongoDB (lakenode_t_<name>)
 ```
 
 Everything above the dashed line runs with no network at all. A shop can
@@ -53,10 +53,10 @@ the machine, because a shopkeeper should not have to install a database.
 
 This exists because the defaults collided. Two brands installed side by side
 would fight over one port, and 27017 is often already taken by something else
-on the machine. Stock Posnic lands on 47590/42590; a build branded "Sridhar"
+on the machine. Stock Lakenode lands on 47590/42590; a build branded "Sridhar"
 lands on 47114/42114, and the two coexist.
 
-> Any module that reads `process.env.POSNIC_MONGO_PORT` must read it **inside a
+> Any module that reads `process.env.LAKENODE_MONGO_PORT` must read it **inside a
 > function**, not at module scope. `main.js` sets these variables at runtime,
 > and a `const` evaluated at require time captures the fallback instead. This
 > has caused three separate production failures.
@@ -137,7 +137,7 @@ plaintext on first use.
 
 ## White label
 
-Posnic Cloud customers can ship the app under their own name. That is a
+Lakenode Cloud customers can ship the app under their own name. That is a
 commercial service, and the pipeline that produces those installers is not part
 of this repository - it lives in a private one, which checks this repository out
 at a tag and applies a brand on top.
@@ -146,9 +146,9 @@ What is here is only the receiving end, and it is two hooks in `main.js`:
 
 - `seedBrandFromBuild()` reads `resources/brand-seed/brand.json` if an installer
   carries one, and copies the name and artwork into the user's data directory.
-  A stock build has no seed, so this returns immediately and the app is Posnic.
+  A stock build has no seed, so this returns immediately and the app is Lakenode.
 - `refreshBrand()` asks the gateway for the current brand when a shop has
-  connected to Posnic Cloud, so branding can change without reinstalling.
+  connected to Lakenode Cloud, so branding can change without reinstalling.
 
 Everything else - how a brand pack is assembled, what gets rewritten, how a
 customer build is triggered and published - is in the build repository. Stock
@@ -156,7 +156,7 @@ public releases never go near it.
 
 ## The cloud side
 
-Not required to run Posnic, and not part of the open-source desktop app.
+Not required to run Lakenode, and not part of the open-source desktop app.
 
 | Service | Role |
 |---|---|
@@ -165,7 +165,7 @@ Not required to run Posnic, and not part of the open-source desktop app.
 | `Intranet` | Staff console: tenants, pricing, builds, support |
 | `web-frontend` | Marketing site, checkout, customer account |
 
-Each paying shop gets its own database, `posnic_t_<subdomain>`; a control
+Each paying shop gets its own database, `lakenode_t_<subdomain>`; a control
 database named `Web` holds the tenant registry.
 
 ## Testing
@@ -173,7 +173,7 @@ database named `Web` holds the tenant registry.
 | Layer | Where | Scale |
 |---|---|---|
 | Unit | `api/tests/unit` | 7,744 tests, 64.8% statements |
-| Functional | [Posnic/Automation](https://github.com/Posnic/Automation) | 244 Playwright tests |
+| Functional | [Lakenode/Automation](https://github.com/Posnic/Automation) | 244 Playwright tests |
 | Desktop | `tests/` | 11 tests, Node's built-in runner |
 | Packaging | `scripts/check-packaged-modules.js` | asserts every require is shipped |
 

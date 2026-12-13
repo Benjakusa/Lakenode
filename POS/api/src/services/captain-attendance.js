@@ -11,7 +11,7 @@ const { getRequestDeviceId } = require('../utils/device-id.util');
 function localRequest(req) {
   const ip = String(req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
   return (
-    process.env.POSNIC_DESKTOP === '1' &&
+    process.env.LAKENODE_DESKTOP === '1' &&
     !isMultiTenant() &&
     !req.headers?.forwarded &&
     !req.headers?.['x-forwarded-for'] &&

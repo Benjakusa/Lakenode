@@ -434,7 +434,7 @@ class UsersRepository {
         return {
           status: 'empty',
           data: null,
-          message: 'Your key deactivated, please contact posnic admin !',
+          message: 'Your key deactivated, please contact lakenode admin !',
         };
       }
 
@@ -443,7 +443,7 @@ class UsersRepository {
         return {
           status: false,
           data: null,
-          message: 'Your link expired, please contact posnic admin !',
+          message: 'Your link expired, please contact lakenode admin !',
         };
       }
 
@@ -456,7 +456,7 @@ class UsersRepository {
       return {
         status: false,
         data: null,
-        message: 'Your key deactivated, please contact posnic admin !',
+        message: 'Your key deactivated, please contact lakenode admin !',
       };
     }
   }
@@ -469,7 +469,7 @@ class UsersRepository {
         return {
           status: 'exist',
           data: null,
-          message: 'Already used this link, please contact posnic admin !.',
+          message: 'Already used this link, please contact lakenode admin !.',
         };
       }
 

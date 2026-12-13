@@ -3,27 +3,27 @@ jest.mock('../../../src/controllers/dashboard.controller', () => ({
   ensureContext: jest.fn().mockResolvedValue({ branchId: 'outlet', licenseId: 'shop' }),
 }));
 jest.mock('../../../src/utils/session-filter.util', () => ({}));
-jest.mock('../../../src/services/ask-posnic.service', () => ({}));
-jest.mock('../../../src/services/ask-posnic-platform.service', () => ({
+jest.mock('../../../src/services/ask-lakenode.service', () => ({}));
+jest.mock('../../../src/services/ask-lakenode-platform.service', () => ({
   getPreferences: jest.fn(),
   capabilityAllowed: jest.fn(),
   scope: jest.fn().mockReturnValue({ branch_id: 'outlet' }),
 }));
-jest.mock('../../../src/services/ask-posnic-sale-draft.service', () => ({ prepare: jest.fn() }));
+jest.mock('../../../src/services/ask-lakenode-sale-draft.service', () => ({ prepare: jest.fn() }));
 jest.mock('../../../src/services/ai.service', () => ({}));
 jest.mock('../../../src/repositories/purchase-order.repository', () => ({}));
 jest.mock('../../../src/repositories/inventory-count.repository', () => ({}));
 jest.mock('../../../src/repositories/invoice.repository', () => ({}));
 jest.mock('../../../src/services/knowledge-document.service', () => ({}));
 jest.mock('../../../src/services/managed-ai-credits.service', () => ({}));
-jest.mock('../../../src/services/ask-posnic-schedule.service', () => ({}));
+jest.mock('../../../src/services/ask-lakenode-schedule.service', () => ({}));
 jest.mock('../../../src/services/campaign.service', () => ({}));
-jest.mock('../../../src/services/ask-posnic-runner.service', () => ({}));
-jest.mock('../../../src/services/ask-posnic-outlet-insights.service', () => ({}));
-jest.mock('../../../src/services/ask-posnic-reorder.service', () => ({}));
-const controller = require('../../../src/controllers/ask-posnic.controller');
-const platform = require('../../../src/services/ask-posnic-platform.service');
-const sale = require('../../../src/services/ask-posnic-sale-draft.service');
+jest.mock('../../../src/services/ask-lakenode-runner.service', () => ({}));
+jest.mock('../../../src/services/ask-lakenode-outlet-insights.service', () => ({}));
+jest.mock('../../../src/services/ask-lakenode-reorder.service', () => ({}));
+const controller = require('../../../src/controllers/ask-lakenode.controller');
+const platform = require('../../../src/services/ask-lakenode-platform.service');
+const sale = require('../../../src/services/ask-lakenode-sale-draft.service');
 const response = () => ({ status: jest.fn().mockReturnThis(), json: jest.fn() });
 
 describe('sale checkout preview access', () => {

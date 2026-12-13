@@ -1,7 +1,7 @@
 'use strict';
 
 // Capture at the device rate. The relay accepts mono linear PCM at 16 kHz.
-window.PosnicAssistCapture = function (onReady) {
+window.LakenodeAssistCapture = function (onReady) {
     let finish, abort;
     const result = new Promise((resolve, reject) => {
         let stream, context, node, source, timer, done = false;

@@ -30,8 +30,8 @@
  *
  * TURNING IT ON
  *
- *   POSNIC_SIGN_SHA1=<thumbprint>     preferred - unambiguous
- *   POSNIC_SIGN_SUBJECT=<CN>          alternative, if two certs share a subject
+ *   LAKENODE_SIGN_SHA1=<thumbprint>     preferred - unambiguous
+ *   LAKENODE_SIGN_SUBJECT=<CN>          alternative, if two certs share a subject
  *                                     this picks the wrong one silently
  *
  * Neither set: signing is skipped, loudly enough to notice, and the build
@@ -44,7 +44,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 /* Certum's timestamping authority. RFC-3161, SHA-256. */
-const TIMESTAMP_URL = process.env.POSNIC_SIGN_TSA || 'http://time.certum.pl';
+const TIMESTAMP_URL = process.env.LAKENODE_SIGN_TSA || 'http://time.certum.pl';
 const TIMESTAMP_ATTEMPTS = 3;
 
 let warnedNotConfigured = false;
@@ -57,7 +57,7 @@ let warnedNotConfigured = false;
  * un-suffixed layout that Kits before 10.0.15063 used.
  */
 function findSignTool() {
-  if (process.env.POSNIC_SIGNTOOL) return process.env.POSNIC_SIGNTOOL;
+  if (process.env.LAKENODE_SIGNTOOL) return process.env.LAKENODE_SIGNTOOL;
 
   /* Forward slashes on purpose: Node accepts them on Windows, and they keep
      this line free of the backslash escaping that makes Windows paths in JS
@@ -92,9 +92,9 @@ function findSignTool() {
 }
 
 function selector() {
-  const sha1 = (process.env.POSNIC_SIGN_SHA1 || '').replace(/\s/g, '');
+  const sha1 = (process.env.LAKENODE_SIGN_SHA1 || '').replace(/\s/g, '');
   if (sha1) return ['/sha1', sha1];
-  const subject = process.env.POSNIC_SIGN_SUBJECT || '';
+  const subject = process.env.LAKENODE_SIGN_SUBJECT || '';
   if (subject) return ['/n', subject];
   return null;
 }
@@ -143,7 +143,7 @@ exports.default = async function sign(configuration) {
     if (!warnedNotConfigured) {
       warnedNotConfigured = true;
       console.log(
-        '\n  [sign] POSNIC_SIGN_SHA1 / POSNIC_SIGN_SUBJECT not set - building UNSIGNED.\n' +
+        '\n  [sign] LAKENODE_SIGN_SHA1 / LAKENODE_SIGN_SUBJECT not set - building UNSIGNED.\n' +
           '         Windows will show "Unknown publisher" on this installer.\n' +
           '         Run `npm run sign:cert` with the card inserted to get the thumbprint.\n'
       );
@@ -155,7 +155,7 @@ exports.default = async function sign(configuration) {
   if (!signtool) {
     throw new Error(
       'Signing was requested but signtool.exe was not found. Install the Windows SDK, ' +
-        'or point POSNIC_SIGNTOOL at it.'
+        'or point LAKENODE_SIGNTOOL at it.'
     );
   }
 

@@ -5,7 +5,7 @@ echo ========================================
 echo MongoDB Installation Helper
 echo ========================================
 echo.
-echo MongoDB is required for Posnic to work.
+echo MongoDB is required for Lakenode to work.
 echo.
 echo This script will help you download and install MongoDB.
 echo.
@@ -32,7 +32,7 @@ echo    - Press Win+R, type: services.msc
 echo    - Find "MongoDB" service
 echo    - Status should be "Running"
 echo.
-echo 4. Restart Posnic application
+echo 4. Restart Lakenode application
 echo.
 echo ========================================
 echo.

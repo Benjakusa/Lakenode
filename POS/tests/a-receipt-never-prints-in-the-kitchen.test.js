@@ -10,7 +10,7 @@
  * box in Hardware Manager is not enough, there is a Save that writes it - so
  * preferences.json held only { "kot.enabled": true }. With nothing chosen, the
  * print path falls back to whatever Windows calls its default, and on that
- * machine the Windows default was "Posnic Kitchen". A settled table's receipt,
+ * machine the Windows default was "Lakenode Kitchen". A settled table's receipt,
  * ₹1018.50, came out on the kitchen roll, and nothing on screen said so.
  *
  * A printer this till already sends kitchen tickets to is, by definition, not
@@ -24,13 +24,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const SHELL = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
+const SHELL = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
 const BILL = fs.readFileSync(path.join(ROOT, 'src', 'bill-manager.js'), 'utf8');
 const PREFS = fs.readFileSync(path.join(ROOT, 'src', 'device-preferences.js'), 'utf8');
 
 test('the till knows which printers the kitchen uses', () => {
   assert.match(SHELL, /window\.electronAPI\.kot\.getConfig\(\)/, 'nothing reads the kitchen list');
-  assert.match(SHELL, /PosnicPro\._kitchenPrinters = kitchen/, 'the list is never kept');
+  assert.match(SHELL, /LakenodePro\._kitchenPrinters = kitchen/, 'the list is never kept');
   /* Both shapes the kitchen config has used. */
   assert.match(SHELL, /Array\.isArray\(kot\.printerNames\)/);
   assert.match(SHELL, /Array\.isArray\(kot\.printers\)/);
@@ -41,7 +41,7 @@ test('the till knows which printers the kitchen uses', () => {
 test('a guessed printer that is the kitchen roll is refused, with a message that says what to do', () => {
   const guard = SHELL.slice(SHELL.indexOf('var usedTheDefault = false;'), SHELL.indexOf('Auto-open the cash drawer'));
   assert.match(guard, /usedTheDefault = true;/, 'nothing records that the printer was a guess');
-  assert.match(guard, /if \(usedTheDefault && PosnicPro\._kitchenPrinters/, 'the guess is not checked');
+  assert.match(guard, /if \(usedTheDefault && LakenodePro\._kitchenPrinters/, 'the guess is not checked');
   assert.match(guard, /Choose one in Hardware Manager, Receipt Printer\./, 'the refusal does not say how to fix it');
 });
 

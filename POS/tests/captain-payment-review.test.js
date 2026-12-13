@@ -21,7 +21,7 @@ for (const status of [409, 422, 500, 0]) {
     const w = dom.window;
     w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
     const message = status === 409 ? 'Refresh the table payment details.' : 'Please retry.';
-    w.PosnicPro = { local: { get: () => 'branch' }, post: (_options, _success, failure) => failure({ status, responseJSON: { error: { message } } }) };
+    w.LakenodePro = { local: { get: () => 'branch' }, post: (_options, _success, failure) => failure({ status, responseJSON: { error: { message } } }) };
     for (const name of ['captain-money.js', 'captain-payments.js']) w.eval(fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/core', name), 'utf8'));
     await w.CaptainPayments.open('6');
     const text = w.document.querySelector('#captain-payments').textContent;
@@ -40,7 +40,7 @@ for (const closeReceipt of [false, true]) test('desktop guest payment preserves 
   w.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
   const requests = [];
   const plan = {id:'plan',table:'1',currency:'₹',totalMinor:10000,paidMinor:0,dueMinor:10000,enabled:true,version:0,methods:['Cash'],guests:[{name:'Guest 1',totalMinor:10000,paid:false}]};
-  w.PosnicPro = {local:{get:()=> 'branch'}, post:(options, success)=> {
+  w.LakenodePro = {local:{get:()=> 'branch'}, post:(options, success)=> {
     const body=JSON.parse(options.data);
     requests.push({url:options.url,body});
     if(options.url.endsWith('/table')) success(plan);
@@ -73,7 +73,7 @@ test('split cash UPI and card is reviewed and retried as one immutable payment',
  const dom=new JSDOM('<body></body>',{url:'https://shop.invalid',runScripts:'outside-only'}),w=dom.window;
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
  const plan={id:'plan',currency:'₹',totalMinor:100000,paidMinor:0,dueMinor:100000,enabled:true,version:0,methods:['Cash','Upi','Card'],guests:[{name:'Bill',totalMinor:100000,paid:false}]};const records=[];let fail=true;
- w.PosnicPro={local:{get:()=> 'branch'},post:(o,ok,bad)=>{const b=JSON.parse(o.data);if(o.url.endsWith('/record')){records.push(b);if(fail)bad({status:0});else ok({...plan,dueMinor:0,paidMinor:100000,confirmed:b.request_id,payments:[{...b,id:b.request_id,changeMinor:b.receivedMinor-b.amountMinor}]});}else ok(plan);}};
+ w.LakenodePro={local:{get:()=> 'branch'},post:(o,ok,bad)=>{const b=JSON.parse(o.data);if(o.url.endsWith('/record')){records.push(b);if(fail)bad({status:0});else ok({...plan,dueMinor:0,paidMinor:100000,confirmed:b.request_id,payments:[{...b,id:b.request_id,changeMinor:b.receivedMinor-b.amountMinor}]});}else ok(plan);}};
  for(const f of ['captain-money.js','captain-payments.js'])w.eval(fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/core',f),'utf8'));
  await w.CaptainPayments.open('1');w.document.querySelector('[data-method=Mixed]').click();
  const input=(m,f,v)=>{const e=w.document.querySelector('[data-tender="'+m+'"][data-field="'+f+'"]');if(e.type==='checkbox')e.checked=v;else e.value=v;e.dispatchEvent(new w.Event('input',{bubbles:true}));};
@@ -94,7 +94,7 @@ test('cash entry separates bill allocation, handed cash and live change in singl
  try {
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
  const plan={id:'plan',currency:'₹',dueMinor:34300,enabled:true,methods:['Cash','Card'],guests:[{name:'Table 99',totalMinor:34300,paid:false}]};
- w.PosnicPro={local:{get:()=> 'branch'},post:(_o,ok)=>ok(plan)};
+ w.LakenodePro={local:{get:()=> 'branch'},post:(_o,ok)=>ok(plan)};
  for(const f of ['captain-money.js','captain-payments.js'])w.eval(fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/core',f),'utf8'));
  await w.CaptainPayments.open('99');
  const enter=(selector,value)=>{const e=w.document.querySelector(selector);e.value=value;e.dispatchEvent(new w.Event('input',{bubbles:true}));};
@@ -119,7 +119,7 @@ for (const mode of ['browser', 'desktop', 'off', 'print-error']) test('payment a
  const records=[],prints=[],alerts=[];
  const plan={id:'plan',currency:'₹',totalMinor:10000,paidMinor:0,dueMinor:10000,enabled:true,version:0,methods:['Cash'],guests:[{name:'Bill',totalMinor:10000,paid:false}]};
  const doc={items_total:100,payment_mode:'Cash',receipt_settled:true};
- w.PosnicPro={local:{get:()=> 'branch'},alert:(...a)=>alerts.push(a),receiptDesigner:{printSale:async(...a)=>{prints.push(a);if(mode==='print-error')throw Error('Printer unavailable');}},post:(o,ok)=>{
+ w.LakenodePro={local:{get:()=> 'branch'},alert:(...a)=>alerts.push(a),receiptDesigner:{printSale:async(...a)=>{prints.push(a);if(mode==='print-error')throw Error('Printer unavailable');}},post:(o,ok)=>{
   const b=JSON.parse(o.data);if(o.url.endsWith('/record')){records.push(b);ok({...plan,dueMinor:0,confirmed:b.request_id,payments:[{...b,id:b.request_id}],...(mode==='browser'||mode==='print-error'?{browserReceipt:doc}:{})});}else ok(plan);
  }};
  for(const f of ['captain-money.js','captain-payments.js'])w.eval(fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/core',f),'utf8'));
@@ -141,7 +141,7 @@ test('desktop renders only server supplied payment methods and escapes custom na
  const dom = new JSDOM('<!doctype html><body></body>', {url:'https://shop.invalid',runScripts:'outside-only'}),w=dom.window;
  w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
  const custom='Hotel "account"';
- w.PosnicPro={local:{get:()=> 'branch'},post:(_o,done)=>done({id:'plan',table:'1',currency:'INR',totalMinor:10000,paidMinor:0,dueMinor:10000,enabled:true,version:0,methods:[custom],guests:[{name:'Guest',totalMinor:10000,paid:false}]})};
+ w.LakenodePro={local:{get:()=> 'branch'},post:(_o,done)=>done({id:'plan',table:'1',currency:'INR',totalMinor:10000,paidMinor:0,dueMinor:10000,enabled:true,version:0,methods:[custom],guests:[{name:'Guest',totalMinor:10000,paid:false}]})};
  for(const name of ['captain-money.js','captain-payments.js']) w.eval(fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/core',name),'utf8'));
  await w.CaptainPayments.open('1');
  const buttons=[...w.document.querySelectorAll('[data-method]')];assert.equal(buttons.length,1);assert.equal(buttons[0].dataset.method,custom);
@@ -154,7 +154,7 @@ test('room reference print choice survives reopening by branch and method withou
   w.HTMLDialogElement.prototype.close=function(){this.open=false;};
   const plan={id:'plan',currency:'₹',totalMinor:47300,paidMinor:0,dueMinor:47300,enabled:true,version:0,methods:['ROOM PENDING','Card'],guests:[{name:'Table 6A',totalMinor:47300,paid:false}]};
   const records=[];
-  w.PosnicPro={local:{get:()=> 'branch'},post:(o,ok)=>{const b=JSON.parse(o.data); if(o.url.endsWith('/record')) {records.push(b);ok({...plan,confirmed:b.request_id,dueMinor:0,payments:[{...b,id:b.request_id}]});} else ok(plan);}};
+  w.LakenodePro={local:{get:()=> 'branch'},post:(o,ok)=>{const b=JSON.parse(o.data); if(o.url.endsWith('/record')) {records.push(b);ok({...plan,confirmed:b.request_id,dueMinor:0,payments:[{...b,id:b.request_id}]});} else ok(plan);}};
   for(const f of ['captain-money.js','captain-payments.js'])w.eval(fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/core',f),'utf8'));
   await w.CaptainPayments.open('6A','branch');
   const checkbox=()=>w.document.querySelector('[data-print-reference]');

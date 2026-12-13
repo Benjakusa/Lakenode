@@ -44,7 +44,7 @@ const KOT = fs.readFileSync(
   'utf8'
 );
 const CORE = fs.readFileSync(
-  path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'),
+  path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'),
   'utf8'
 );
 

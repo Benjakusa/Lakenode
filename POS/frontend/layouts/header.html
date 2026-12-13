@@ -4,13 +4,13 @@
         <div class="col-md-12">
             <div class="mobile-logobar">
                 <a href="#" class="mobile-logo">
-                    <h1 class="title_h2"><lang class="lang_posnic">Posnic</lang></h1>
+                    <h1 class="title_h2"><lang class="lang_posnic">Lakenode</lang></h1>
                     <!--                    <img src="static/images/logo.svg" class="img-fluid" alt="logo" loading="lazy" decoding="async">-->
                 </a>
             </div>
             <div class="mobile-togglebar">
                 <ul class="list-inline mb-0">
-                    <li class="list-inline-item"><button type="button" id="posnic-mobile-search" class="global-search-trigger" aria-label="Search POSNIC" data-t-aria-label="lang_search_posnic" aria-haspopup="dialog"><i class="feather icon-search" aria-hidden="true"></i></button></li>
+                    <li class="list-inline-item"><button type="button" id="lakenode-mobile-search" class="global-search-trigger" aria-label="Search LAKENODE" data-t-aria-label="lang_search_posnic" aria-haspopup="dialog"><i class="feather icon-search" aria-hidden="true"></i></button></li>
                     <li class="list-inline-item">
                         <div class="topbar-toggle-icon">
                             <a class="topbar-toggle-hamburger" href="javascript:void(0)">
@@ -121,7 +121,7 @@
                 </ul>
             </div>
             <div class="header-search-slot">
-                <button type="button" id="posnic-header-search" class="global-search-trigger" aria-label="Search POSNIC" data-t-aria-label="lang_search_posnic" aria-haspopup="dialog"><i class="feather icon-search" aria-hidden="true"></i><span><lang class="lang_search_anything">Search anything</lang></span><kbd><lang class="lang_ctrl_k">Ctrl K</lang></kbd></button>
+                <button type="button" id="lakenode-header-search" class="global-search-trigger" aria-label="Search LAKENODE" data-t-aria-label="lang_search_posnic" aria-haspopup="dialog"><i class="feather icon-search" aria-hidden="true"></i><span><lang class="lang_search_anything">Search anything</lang></span><kbd><lang class="lang_ctrl_k">Ctrl K</lang></kbd></button>
             </div>
             <div class="infobar">
                 <ul class="list-inline mb-0">
@@ -166,7 +166,7 @@
                         title="fullscreen" data-t-title="lang_fullscreen">
                         <div class="fullscreenbar">
                             <a href="#" id="infobar-fullscreen-open" class="infobar-icon fullscreen-mode"
-                                onclick="PosnicPro.dashboard.toggleFullScreen();">
+                                onclick="LakenodePro.dashboard.toggleFullScreen();">
                                 <img src="static/images/svg-icon/fullscreenmaximise.svg" class="img-fluid"
                                     id="fullscreen" style="width: 19px !important;" alt="fullscreen" loading="lazy" decoding="async">
                             </a>
@@ -178,7 +178,7 @@
                     <li class="list-inline-item mobile-hide" id="shift_clock_li" data-toggle="tooltip" title="Clock In / Out" data-t-title="lang_clock_in_out">
                         <div class="clockbar">
                             <a href="javascript:void(0);" id="shift_clock_btn" class="infobar-icon"
-                                onclick="PosnicPro.shiftWidget.openWidget();">
+                                onclick="LakenodePro.shiftWidget.openWidget();">
                                 <svg class="shift-clock-ico" xmlns="http://www.w3.org/2000/svg" width="19" height="19"
                                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                      stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -205,7 +205,7 @@
                         <div class="offlinebar">
                             <a href="javascript:void(0)" id="shortcut" class="infobar-icon offline-mode"
                                 data-action="add" data-target="#shortcutpage" role="button"
-                                onclick="PosnicPro.settings.showShortcut();">
+                                onclick="LakenodePro.settings.showShortcut();">
                                 <img src="static/images/svg-icon/shortcut.svg" class="img-fluid icon-svg"
                                     alt="shortcut" loading="lazy" decoding="async">
                             </a>
@@ -226,64 +226,64 @@
                                     </div>
                                     <h6 class="dropdown-header" style="padding:4px 12px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;"><lang class="lang_light">Light</lang></h6>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="lakenode"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('lakenode');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('lakenode');">
                                         <span aria-hidden="true" style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid #CCCCCC;background:linear-gradient(135deg,#FFFFFF 50%,#0B5FFF 50%);"></span>
                                         <span class="flex-fill">Lakenode Light</span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="github"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('github');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('github');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(0,0,0,0.12);background:linear-gradient(135deg,#f6f8fa 50%,#506fe4 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_default">Default</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_clean_professional">Clean &amp; professional</lang></small></span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="comfort"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('comfort');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('comfort');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(0,0,0,0.12);background:linear-gradient(135deg,#F3ECDB 50%,#4F7A69 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_eye_comfort">Eye Comfort</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_best_for_long_sessions">Best for long sessions</lang></small></span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="cleanlight"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('cleanlight');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('cleanlight');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(0,0,0,0.12);background:linear-gradient(135deg,#fbfbfb 50%,#52525b 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_clean_light">Clean Light</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_neutral_greys">Neutral greys</lang></small></span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="brown"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('brown');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('brown');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(0,0,0,0.12);background:linear-gradient(135deg,#EFEBE9 50%,#795548 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_coffee">Coffee</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_warm_cozy">Warm &amp; cozy</lang></small></span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="macos"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('macos');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('macos');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(0,0,0,0.12);background:linear-gradient(135deg,#ececec 50%,#007aff 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_macos">macOS</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_bright_minimal">Bright &amp; minimal</lang></small></span>
                                     </a>
                                     <div class="dropdown-divider" style="margin:6px 0;"></div>
                                     <h6 class="dropdown-header" style="padding:2px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;"><lang class="lang_dark">Dark</lang></h6>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="lakenodeDark"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('lakenodeDark');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('lakenodeDark');">
                                         <span aria-hidden="true" style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid #3A3A3A;background:linear-gradient(135deg,#0A0A0A 50%,#155EC0 50%);"></span>
                                         <span class="flex-fill">Lakenode Dark</span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="dark"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('dark');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('dark');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(0,0,0,0.12);background:linear-gradient(135deg,#252526 50%,#569cd6 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_vs_code">VS Code</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_developer_dark">Developer dark</lang></small></span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="softdark"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('softdark');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('softdark');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(255,255,255,0.2);background:linear-gradient(135deg,#16181d 50%,#4aa3ff 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_soft_dark">Soft Dark</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_dimmed_all_day">Dimmed, all-day</lang></small></span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="warmnight"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('warmnight');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('warmnight');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(255,255,255,0.2);background:linear-gradient(135deg,#1c1a17 50%,#e0a458 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_warm_night">Warm Night</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_warm_late_night">Warm, late-night</lang></small></span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="terminal"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('terminal');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('terminal');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(255,255,255,0.2);background:linear-gradient(135deg,#0c0c0c 50%,#e8e8e8 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_terminal">Terminal</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_b_w_monospace">B&amp;W monospace</lang></small></span>
                                     </a>
                                     <a class="dropdown-item theme-item d-flex align-items-center" href="javascript:void(0)" data-preset="dosblue"
-                                        style="padding:7px 12px;" onclick="PosnicPro.themeManager.applyPreset('dosblue');">
+                                        style="padding:7px 12px;" onclick="LakenodePro.themeManager.applyPreset('dosblue');">
                                         <span style="width:18px;height:18px;border-radius:4px;margin-right:10px;flex:0 0 auto;border:1px solid rgba(255,255,255,0.2);background:linear-gradient(135deg,#0000aa 50%,#ffff55 50%);"></span>
                                         <span class="flex-fill"><lang class="lang_turbo_c">Turbo C</lang> <small class="text-muted d-block" style="font-size:10px;line-height:1.1;"><lang class="lang_dos_retro_blue">DOS retro blue</lang></small></span>
                                     </a>
@@ -336,7 +336,7 @@
                                         </ul>
                                     </div>
                                     <div id="bell_feed_foot"><button type="button" id="bell_feed_push"
-                                            style="display:none;" onclick="PosnicPro.bellFeed._pushClick();"></button>
+                                            style="display:none;" onclick="LakenodePro.bellFeed._pushClick();"></button>
                                     </div>
                                 </div>
                             </div>
@@ -360,14 +360,14 @@
                                         <ul class="list-unstyled mb-0">
                                             <li class="media dropdown-item">
                                                 <a href="javascript:void(0)" id="change_profile"
-                                                    onclick="PosnicPro.users.updateUserImageform();"
+                                                    onclick="LakenodePro.users.updateUserImageform();"
                                                     class="profile-icon"><img src="static/images/svg-icon/crm.svg"
                                                         class="img-fluid" alt="profile" loading="lazy" decoding="async">
                                                     <lang class="lang_myacc_title">My Profile</lang>
                                                 </a>
                                             </li>
                                             <!--
-                                                The shop's account with Posnic - the subscription, the bill,
+                                                The shop's account with Lakenode - the subscription, the bill,
                                                 the other tills - as opposed to "My Profile" just above, which
                                                 is this person's profile inside this shop. Two different
                                                 things, so two different words.
@@ -378,11 +378,11 @@
                                                 page that will tell them they have no account, so the default
                                                 for markup that ships to everybody is "not there".
                                             -->
-                                            <li class="media dropdown-item" id="posnic_account_item" style="display:none;">
+                                            <li class="media dropdown-item" id="lakenode_account_item" style="display:none;">
                                                 <a href="https://www.posnic.com/account" target="_blank" rel="noopener noreferrer"
-                                                    id="posnic_account" class="profile-icon"><img src="static/images/svg-icon/crm.svg"
+                                                    id="lakenode_account" class="profile-icon"><img src="static/images/svg-icon/crm.svg"
                                                         class="img-fluid" alt="account" loading="lazy" decoding="async">
-                                                    <lang class="lang_posnic_account_title">Posnic Cloud Account</lang>
+                                                    <lang class="lang_posnic_account_title">Lakenode Cloud Account</lang>
                                                 </a>
                                             </li>
                                             <li class="media dropdown-item">

@@ -16,7 +16,7 @@
  * with no file, or a file with no credit, is how attribution quietly stops
  * being true.
  *
- * AND A PRODUCT WITH NO PHOTOGRAPH IS A FINISHED STATE. PosnicPro.autoTile
+ * AND A PRODUCT WITH NO PHOTOGRAPH IS A FINISHED STATE. LakenodePro.autoTile
  * gives it a coloured tile from its own name, which is a real answer on a sale
  * grid. Four of the restaurant dishes have none, because the search returned a
  * leaf-wrapped parcel, a stack of flatbread and a close-up of ribbed plastic -

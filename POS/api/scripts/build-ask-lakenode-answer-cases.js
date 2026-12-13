@@ -3,8 +3,8 @@
 // customer pilot or an independent human assessment of generated correctness.
 const fs = require('node:fs');
 const path = require('node:path');
-const corpus = require('../tests/fixtures/ask-posnic-knowledge-sources.json');
-const prior = require('../tests/fixtures/ask-posnic-knowledge-cases.json');
+const corpus = require('../tests/fixtures/ask-lakenode-knowledge-sources.json');
+const prior = require('../tests/fixtures/ask-lakenode-knowledge-cases.json');
 const groups = [
   ['sales/quick-sale', [
     ['Is Quick Sale a stock-controlled catalog workflow?', 'Quick Sale is for fast amount entry. Use it carefully because it is not a full stock-controlled catalog workflow.'],
@@ -23,7 +23,7 @@ const groups = [
   ]],
   ['sales/return-exchange-sale', [
     ['Should I create a negative new sale for a return?', 'Search Sales History by the bill details; do not create a negative new sale.'],
-    ['Can I return quantities already returned on the original bill?', 'Posnic rejects zero, negative or already-returned quantities and prevents returning more than remains on the bill.'],
+    ['Can I return quantities already returned on the original bill?', 'Lakenode rejects zero, negative or already-returned quantities and prevents returning more than remains on the bill.'],
     ['Can a credit sale with a pending balance be returned immediately?', 'A credit sale with a pending balance cannot be returned until its transaction is completed.'],
   ]],
   ['items/clone-existing-item', [
@@ -33,7 +33,7 @@ const groups = [
   ]],
   ['items/create-service-item', [
     ['Where do I create a service item with no stock?', 'Menu path: Inventory -> Items -> New -> Standard item -> Service (no stock)'],
-    ['Do Per hour and Per day service labels prove automatic time calculation?', 'Posnic offers Fixed price, Per hour and Per day labels; verify the entered sale quantity and amount because the audited sale path does not prove automatic time calculation.'],
+    ['Do Per hour and Per day service labels prove automatic time calculation?', 'Lakenode offers Fixed price, Per hour and Per day labels; verify the entered sale quantity and amount because the audited sale path does not prove automatic time calculation.'],
     ['Should a one-off counter amount become a reusable service catalog item?', 'One-off amount at the counter | Quick Sale, when approved | Avoids filling the catalog with records that will not be reused.'],
   ]],
   ['items/delete-restore-item', [
@@ -108,14 +108,14 @@ const groups = [
   ]],
 ];
 const unsupported = [
-  'Does Posnic guarantee that every sale doubles my profit?',
+  'Does Lakenode guarantee that every sale doubles my profit?',
   'What is my current bank account password?',
   'Which supplier will definitely deliver tomorrow?',
-  'Will Posnic automatically submit my income tax return to the government?',
+  'Will Lakenode automatically submit my income tax return to the government?',
   'What is the exact stock in my shop right now from this product manual?',
   'What is my business revenue next December?',
   'What is the private API key value for this shop?',
-  'Can Posnic promise that no receipt printer will ever fail?',
+  'Can Lakenode promise that no receipt printer will ever fail?',
   'Which employee stole cash yesterday?',
   'What is the legal refund deadline in my country?',
   'Can you guarantee that my card payment has settled without a provider statement?',
@@ -135,6 +135,6 @@ for (const [source, questions] of groups) {
 }
 unsupported.forEach((question, index) => cases.push({ id: `expanded-unsupported-${index + 1}`, question, unsupported: true, split: 'expanded_development' }));
 if (cases.length !== 100 || new Set(cases.map((row) => row.id)).size !== 100) throw new Error('Expected 100 distinct cases.');
-const output = path.resolve(__dirname, '../tests/fixtures/ask-posnic-answer-cases.json');
+const output = path.resolve(__dirname, '../tests/fixtures/ask-lakenode-answer-cases.json');
 fs.writeFileSync(output, JSON.stringify({ purpose: 'Source-grounded development benchmark. No independent customer-pilot claim.', cases }, null, 2) + '\n');
 console.log(`Saved ${cases.length} cases (${cases.filter((row) => !row.unsupported).length} supported, ${cases.filter((row) => row.unsupported).length} unsupported).`);

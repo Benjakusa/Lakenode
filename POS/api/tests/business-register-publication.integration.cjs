@@ -10,8 +10,8 @@ const { readRegisterSummary } = require('../src/services/business-register-repor
 const at = Date.parse('2026-09-29T12:00:00Z'),
   now = () => at;
 const previous = {
-  desktop: process.env.POSNIC_DESKTOP,
-  local: process.env.POSNIC_BUSINESS_LOCAL_REPORTING,
+  desktop: process.env.LAKENODE_DESKTOP,
+  local: process.env.LAKENODE_BUSINESS_LOCAL_REPORTING,
 };
 let mongo, client;
 before(async () => {
@@ -21,15 +21,15 @@ before(async () => {
       : {},
   });
   client = await MongoClient.connect(mongo.getUri());
-  process.env.POSNIC_DESKTOP = '1';
-  delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
+  process.env.LAKENODE_DESKTOP = '1';
+  delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
 });
 after(async () => {
   await client?.close();
   await mongo?.stop();
   for (const [name, value] of [
-    ['POSNIC_DESKTOP', previous.desktop],
-    ['POSNIC_BUSINESS_LOCAL_REPORTING', previous.local],
+    ['LAKENODE_DESKTOP', previous.desktop],
+    ['LAKENODE_BUSINESS_LOCAL_REPORTING', previous.local],
   ]) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
@@ -122,13 +122,13 @@ async function publishedFixture() {
   await assert.rejects(readRegisterSummary(guardedReads(f.db), context, readQuery(f), { now }), {
     code: 'summary_unavailable',
   });
-  process.env.POSNIC_BUSINESS_LOCAL_REPORTING = '1';
+  process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = '1';
   const worker = createDesktopReportingWorker(f.db, { now });
   try {
     await worker.tick();
   } finally {
     worker.stop();
-    delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
+    delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
   }
   return { ...f, context };
 }
@@ -358,7 +358,7 @@ test('Community session publication recovers a reserved write without replacing 
   await f.db
     .collection('business_prepared_summaries')
     .insertOne({ _id: dailyKey, sentinel: 'daily remains separate' });
-  process.env.POSNIC_BUSINESS_LOCAL_REPORTING = '1';
+  process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = '1';
   let fail = true;
   const interrupted = {
     collection(name) {
@@ -436,13 +436,13 @@ test('Community session publication recovers a reserved write without replacing 
     );
   } finally {
     worker.stop();
-    delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
+    delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
   }
 });
 test('Community recovery rejects a source reopened after the reserved publication', async () => {
   const f = await fixture();
   await request(f);
-  process.env.POSNIC_BUSINESS_LOCAL_REPORTING = '1';
+  process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = '1';
   const interrupted = {
     collection(name) {
       return name !== 'business_prepared_summaries'
@@ -474,6 +474,6 @@ test('Community recovery rejects a source reopened after the reserved publicatio
     assert.equal(owner.lastPublicationError, 'close_changed');
   } finally {
     worker.stop();
-    delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
+    delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
   }
 });

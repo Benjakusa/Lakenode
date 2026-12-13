@@ -69,7 +69,7 @@ test('the payload actually carries it', () => {
   const fn = blockAt(branchesJs, 'branch: function () {');
   assert.match(
     fn,
-    /PosnicPro\.branches\.sharingChoice\(\)/,
+    /LakenodePro\.branches\.sharingChoice\(\)/,
     'sharingChoice is never merged into the request - the boxes do nothing',
   );
 });
@@ -128,9 +128,9 @@ test('Settings carries the switches the branch form promised', () => {
 test('the unified button keeps sharing on its own account-level endpoint', () => {
   assert.doesNotMatch(settingsHtml, /id="sharing_save_btn"/, 'duplicate save button');
   const submit = blockAt(settingsJs, '$("#tax_discount_add").submit(function (event) {');
-  assert.match(submit, /_sharingLoaded && PosnicPro.settings._sharingDirty/);
-  assert.match(submit, /PosnicPro.settings.saveSharing\(\)/);
-  const save = blockAt(settingsJs, 'PosnicPro.settings.saveSharing = function () {');
+  assert.match(submit, /_sharingLoaded && LakenodePro.settings._sharingDirty/);
+  assert.match(submit, /LakenodePro.settings.saveSharing\(\)/);
+  const save = blockAt(settingsJs, 'LakenodePro.settings.saveSharing = function () {');
   assert.match(save, /url: 'settings\/group\/sharing'/, 'it must use the sharing endpoint alone');
   assert.match(save, /level: 'account'/, 'writing at branch level would not share anything');
 });
@@ -138,12 +138,12 @@ test('the unified button keeps sharing on its own account-level endpoint', () =>
 test('it READS the account level, not what this branch resolves to', () => {
   /* resolveGroup answers "what is in force at THIS branch". Showing that and
      saving it back turns one branch's override into everybody's rule. */
-  const load = blockAt(settingsJs, 'PosnicPro.settings.loadSharing = function () {');
+  const load = blockAt(settingsJs, 'LakenodePro.settings.loadSharing = function () {');
   assert.match(load, /level: 'account'/, 'the read must ask for the account level');
 });
 
 test('every switch travels on save, including the ones left alone', () => {
-  const save = blockAt(settingsJs, 'PosnicPro.settings.saveSharing = function () {');
+  const save = blockAt(settingsJs, 'LakenodePro.settings.saveSharing = function () {');
   assert.match(save, /is\(':checked'\)/, 'the value must be stated, not implied');
   assert.ok(
     !/if \(\$\('#set_/.test(save),
@@ -152,7 +152,7 @@ test('every switch travels on save, including the ones left alone', () => {
 });
 
 test('"false" is read as false on the way in as well', () => {
-  const on = blockAt(settingsJs, 'PosnicPro.settings._sharingOn = function (v) {');
+  const on = blockAt(settingsJs, 'LakenodePro.settings._sharingOn = function (v) {');
   assert.match(on, /toLowerCase\(\)/, '"TRUE" from an older screen must still read as true');
   assert.match(on, /t === 'true'/, 'the string form is what a form actually writes');
   assert.ok(!/return !!v/.test(on), '!!"false" is true - the switch would show the opposite');
@@ -163,13 +163,13 @@ test('the panel loads on the way in, not only when the tab is clicked', () => {
      never fires on first open and the switches sit at their markup default -
      disagreeing with what is stored. */
   const entry = blockAt(settingsJs, 'showDataTablePage: function () {');
-  assert.match(entry, /PosnicPro\.settings\.loadSharing\(\)/, 'first open would show stale switches');
+  assert.match(entry, /LakenodePro\.settings\.loadSharing\(\)/, 'first open would show stale switches');
 });
 
 test('a refused save says WHY', () => {
   /* This is deliberately owner-class. A generic "could not save" turns a
      permission rule into a mystery. */
-  const save = blockAt(settingsJs, 'PosnicPro.settings.saveSharing = function () {');
+  const save = blockAt(settingsJs, 'LakenodePro.settings.saveSharing = function () {');
   assert.match(save, /xhr\.status === 403/, '403 is not distinguished');
   assert.match(save, /Only an owner/i, 'the reason is not said out loud');
 });
@@ -266,7 +266,7 @@ test('no request is fired for a feature that is not on screen', () => {
   /* One round trip per page load, discarded - and an error toast if it failed. */
   const code = stripComments(dashboardJs);
   assert.ok(
-    !/PosnicPro\.dashboard\.getDashboardCurrentWish\(\)/.test(code),
+    !/LakenodePro\.dashboard\.getDashboardCurrentWish\(\)/.test(code),
     'the greeting fetch is back, and the markup it writes to still does not exist',
   );
   assert.ok(

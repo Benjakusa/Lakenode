@@ -96,7 +96,7 @@
         return policy(
           JSON.parse(
             host.localStorage.getItem(
-              'posnic.money.' + (host.localStorage.getItem('branch_id') || '')
+              'lakenode.money.' + (host.localStorage.getItem('branch_id') || '')
             ) || '{"currency":"₹","currencyCode":"INR"}'
           )
         );
@@ -106,7 +106,7 @@
     };
     api.remember = (value, branchId) =>
       host.localStorage.setItem(
-        'posnic.money.' + (branchId || host.localStorage.getItem('branch_id') || ''),
+        'lakenode.money.' + (branchId || host.localStorage.getItem('branch_id') || ''),
         JSON.stringify(policy(value))
       );
     api.display = (value) =>

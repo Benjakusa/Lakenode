@@ -53,13 +53,13 @@ function capWith({ typed, cart, stored }) {
   const body = 'function () ' + SRC.slice(open, end + 1);
 
   const $ = () => ({ val: () => typed });
-  const PosnicPro = {
+  const LakenodePro = {
     sales: {
       extraDiscount: { sale_new_tot: cart },
       EditRecentSaleParams: { sales_total: stored },
     },
   };
-  return new Function('$', 'PosnicPro', 'return ' + body + ';')($, PosnicPro)();
+  return new Function('$', 'LakenodePro', 'return ' + body + ';')($, LakenodePro)();
 }
 
 test('the cashier typed a figure, so that is the cap', () => {
@@ -91,11 +91,11 @@ test('a stored total that arrives as a string still counts', () => {
 
 test('both validators ask the same question', () => {
   const live = SRC.slice(SRC.indexOf('initPaymentValidation: function () {'));
-  assert.match(live.slice(0, 400), /const payAmount = PosnicPro\.sales\.payableCap\(\);/,
+  assert.match(live.slice(0, 400), /const payAmount = LakenodePro\.sales\.payableCap\(\);/,
     'the tender screen works its cap out on its own again');
 
   const save = SRC.slice(SRC.indexOf('// Final validation: Check if multipayment total exceeds Pay amount'));
-  assert.match(save.slice(0, 800), /var payAmount = PosnicPro\.sales\.payableCap\(\);/,
+  assert.match(save.slice(0, 800), /var payAmount = LakenodePro\.sales\.payableCap\(\);/,
     'the save still reads Pay amount raw, so it can refuse what the screen allowed');
   assert.ok(!/var payAmount = parseFloat\(partial\) \|\| 0;/.test(SRC),
     'the bare fallback-free read is still in the file');
@@ -113,7 +113,7 @@ test('with no bill in front of it, the validator says nothing at all', () => {
 });
 
 test('the Pay amount box opens on what is due, not on what was already taken', () => {
-  assert.match(SRC, /var alreadyPaid = parseFloat\(PosnicPro\.sales\.EditRecentSaleParams\.partial_amounts\) \|\| 0;/,
+  assert.match(SRC, /var alreadyPaid = parseFloat\(LakenodePro\.sales\.EditRecentSaleParams\.partial_amounts\) \|\| 0;/,
     'partial_amounts is read raw again');
   assert.match(SRC, /\$\('#Partial_amount'\)\.val\(\(alreadyPaid > 0 \? alreadyPaid : saleNewTot\)\.toFixed\(2\)\);/,
     'an unpaid settlement still opens on 0.00');

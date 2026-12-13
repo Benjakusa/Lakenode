@@ -16,7 +16,7 @@ your Downloads folder: move it to the safe location you chose. Anyone with a
 code and your account name can reset your password. Do not send codes to support
 or put them in screenshots, tickets or shared shop documents.
 
-Each code works once. The codes are displayed only when issued; Posnic stores
+Each code works once. The codes are displayed only when issued; Lakenode stores
 their digests and cannot show the original codes again.
 
 ## An existing installation

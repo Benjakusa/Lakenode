@@ -5,7 +5,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-receipt-proof-'));
+const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-receipt-proof-'));
 const output = path.resolve(process.argv[2] || path.join(temporaryDirectory, 'result.json'));
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;

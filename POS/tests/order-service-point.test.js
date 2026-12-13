@@ -30,7 +30,7 @@ const SRC = fs.readFileSync(
 function pageAt(url, remembered) {
   const parsed = new URL(url, 'https://shop.example');
   const store = new Map();
-  if (remembered) store.set('posnic_service_point', JSON.stringify(remembered));
+  if (remembered) store.set('lakenode_service_point', JSON.stringify(remembered));
 
   const sessionStorage = {
     getItem: (k) => (store.has(k) ? store.get(k) : null),

@@ -2,14 +2,14 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
-const source=fs.readFileSync('frontend/static/script/js/core/PosnicPro.js','utf8');
+const source=fs.readFileSync('frontend/static/script/js/core/LakenodePro.js','utf8');
 function fixture(){
  const nodes=new Map();const $=selector=>{
   if(!nodes.has(selector)){const n={value:'',handlers:{},val(value){if(value===undefined)return this.value;this.value=value;return this;},off(){this.handlers={};return this;},on(name,fn){this.handlers[name]=fn;return this;},modal(action){if(action==='hide')this.handlers['hidden.bs.modal.orderApproval']?.();return this;},prop(){return this;},text(){return this;},addClass(){return this;},removeClass(){return this;},trigger(){return this;}};nodes.set(selector,n);}return nodes.get(selector);
  };
  let reply;const pro={posCan:()=>true,i18n:{t:(_,fallback)=>fallback},post:(_body,callback)=>reply=callback};
  const methods=source.slice(source.indexOf('    requireManagerApproval: function'),source.indexOf('    /* ----- Shift'));
- Object.assign(pro,vm.runInNewContext('({'+methods+'})',{PosnicPro:pro,$,setTimeout:()=>{}}));
+ Object.assign(pro,vm.runInNewContext('({'+methods+'})',{LakenodePro:pro,$,setTimeout:()=>{}}));
  return {pro,$,reply:value=>reply(value)};
 }
 test('forced server approval is cancellable and a late PIN response cannot save the order',()=>{

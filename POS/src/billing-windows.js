@@ -15,7 +15,7 @@ function register({ ipcMain, BrowserWindow }) {
       current.show(); current.focus(); return { opened: true };
     }
     if (windows.size >= 24) throw new Error('Close an unused billing window first.');
-    const title = String(input.name || 'Billing').replace(/[\r\n]/g, ' ').slice(0, 100) + ' — Posnic';
+    const title = String(input.name || 'Billing').replace(/[\r\n]/g, ' ').slice(0, 100) + ' — Lakenode';
     const win = new BrowserWindow({ title, width: 1280, height: 850, autoHideMenuBar: true, show: false,
       webPreferences: { preload: path.join(__dirname, 'preload.js'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true } });
     windows.set(key, win);

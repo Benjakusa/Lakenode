@@ -225,11 +225,11 @@ test('no default login credential is written anywhere', () => {
    * the installation wizard and the operator picks their own credentials - but
    * setup-mongodb.js ships inside the installer, so publishing this repository
    * would have published what reads like a working default login for every
-   * Posnic ever installed.
+   * Lakenode ever installed.
    *
    * Dead code is no defence. It needs one caller to become true.
    */
-  const CREDENTIALS = ['admin123', 'password123', 'Admin@123', 'posnic123'];
+  const CREDENTIALS = ['admin123', 'password123', 'Admin@123', 'lakenode123'];
 
   const files = [
     ...shippedJs(path.join(ROOT, 'api', 'src')),

@@ -6,7 +6,7 @@ const path = require('node:path');
 const os = require('node:os');
 const Module = require('node:module');
 const { WindowsPrintQueue } = require('../src/windows-print-queue');
-const base = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-windows-kot-'));
+const base = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-windows-kot-'));
 const load = Module._load;
 Module._load = function (name, ...args) {
   if (name === 'electron') return { app: { getPath: () => base }, BrowserWindow: class {} };

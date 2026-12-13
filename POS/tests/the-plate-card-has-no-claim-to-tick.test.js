@@ -137,14 +137,14 @@ test('what saves also loads, on both paths', () => {
    * a field comes to save on one screen and not the other. All four go
    * through one helper each so the four cannot drift.
    */
-  const saves = (ITEMS.match(/PosnicPro\.itemPlate\.payload\(\)\.nutrition/g) || []).length;
+  const saves = (ITEMS.match(/LakenodePro\.itemPlate\.payload\(\)\.nutrition/g) || []).length;
   assert.strictEqual(saves, 2, 'both save paths must send the plate');
 
-  const loads = (ITEMS.match(/PosnicPro\.itemPlate\.set\(data\)/g) || []).length;
+  const loads = (ITEMS.match(/LakenodePro\.itemPlate\.set\(data\)/g) || []).length;
   assert.strictEqual(loads, 2, 'both load paths must fill the plate');
 
   // New items use the separate creator; legacy plate fields cannot leak into it.
-  assert.match(ITEMS, /showAdd: function \(\) \{\s*PosnicPro\.items_v2\.showAdd\(\)/);
+  assert.match(ITEMS, /showAdd: function \(\) \{\s*LakenodePro\.items_v2\.showAdd\(\)/);
 });
 
 test('an empty box is not a zero, in either direction', () => {

@@ -4,10 +4,10 @@ $h = @{
     Accept = "application/vnd.github+json"
     "X-GitHub-Api-Version" = "2022-11-28"
 }
-$owner = "Posnic"; $repo = "installer"; $releaseId = 331394021
+$owner = "Lakenode"; $repo = "installer"; $releaseId = 331394021
 
-$file = "e:\projects\installer\dist\Posnic-Setup-1.0.2.exe"
-$name = "Posnic-Setup-1.0.2.exe"
+$file = "e:\projects\installer\dist\Lakenode-Setup-1.0.2.exe"
+$name = "Lakenode-Setup-1.0.2.exe"
 $sz   = [math]::Round((Get-Item $file).Length / 1MB, 1)
 
 Write-Host "Uploading $name ($sz MB) — may take a few minutes..." -ForegroundColor Cyan

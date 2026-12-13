@@ -17,7 +17,7 @@ test('saved sales reach the designer without legacy DOM or barcode canvas for ev
       get: (_url, done) => done({ type: 'success', data }),
       receiptDesigner: { printSale: (...args) => { sent = args; } } };
     const chain = { show() { return this; }, html() { return this; } };
-    const fn = vm.runInNewContext('({' + source.slice(start, end) + '}).printSale', { PosnicPro: p, $: () => chain });
+    const fn = vm.runInNewContext('({' + source.slice(start, end) + '}).printSale', { LakenodePro: p, $: () => chain });
     fn('id', 'sale', false, format);
     assert.equal(sent[0], data);
     assert.equal(sent[1], format || null);

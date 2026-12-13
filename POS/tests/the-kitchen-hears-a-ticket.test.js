@@ -217,9 +217,9 @@ test('THE CHIME AND THE READING ARE SEPARATE SWITCHES', () => {
    * the second. One switch would make somebody choose between hearing nothing
    * and hearing too much, and they would choose nothing.
    */
-  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-kitchen-'));
-  const before = process.env.POSNIC_USER_DATA;
-  process.env.POSNIC_USER_DATA = where;
+  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-kitchen-'));
+  const before = process.env.LAKENODE_USER_DATA;
+  process.env.LAKENODE_USER_DATA = where;
 
   try {
     delete require.cache[require.resolve('../src/kitchen-announce')];
@@ -236,7 +236,7 @@ test('THE CHIME AND THE READING ARE SEPARATE SWITCHES', () => {
     announce.set({ speak: false });
     assert.deepStrictEqual(switches(announce.settings()), { ting: true, speak: false });
   } finally {
-    process.env.POSNIC_USER_DATA = before;
+    process.env.LAKENODE_USER_DATA = before;
     fs.rmSync(where, { recursive: true, force: true });
   }
 });
@@ -247,9 +247,9 @@ test('a machine already set up in a kitchen does not fall silent', () => {
    * yesterday must not lose their announcements because the setting grew a
    * second half overnight.
    */
-  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-kitchen-'));
-  const before = process.env.POSNIC_USER_DATA;
-  process.env.POSNIC_USER_DATA = where;
+  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-kitchen-'));
+  const before = process.env.LAKENODE_USER_DATA;
+  process.env.LAKENODE_USER_DATA = where;
 
   try {
     delete require.cache[require.resolve('../src/kitchen-announce')];
@@ -260,7 +260,7 @@ test('a machine already set up in a kitchen does not fall silent', () => {
 
     assert.deepStrictEqual(switches(announce.settings()), { ting: true, speak: true });
   } finally {
-    process.env.POSNIC_USER_DATA = before;
+    process.env.LAKENODE_USER_DATA = before;
     fs.rmSync(where, { recursive: true, force: true });
   }
 });
@@ -270,9 +270,9 @@ test('a machine is SILENT until somebody says otherwise', () => {
    * A till that started announcing orders after an update, in a room with
    * customers at the counter, is a support call and an embarrassment.
    */
-  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-kitchen-'));
-  const before = process.env.POSNIC_USER_DATA;
-  process.env.POSNIC_USER_DATA = where;
+  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-kitchen-'));
+  const before = process.env.LAKENODE_USER_DATA;
+  process.env.LAKENODE_USER_DATA = where;
 
   try {
     delete require.cache[require.resolve('../src/kitchen-announce')];
@@ -287,15 +287,15 @@ test('a machine is SILENT until somebody says otherwise', () => {
     announce.set(false);
     assert.strictEqual(announce.wanted(), false, 'and off again');
   } finally {
-    process.env.POSNIC_USER_DATA = before;
+    process.env.LAKENODE_USER_DATA = before;
     fs.rmSync(where, { recursive: true, force: true });
   }
 });
 
 test('a settings file somebody broke by hand means silence, not noise', () => {
-  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-kitchen-'));
-  const before = process.env.POSNIC_USER_DATA;
-  process.env.POSNIC_USER_DATA = where;
+  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-kitchen-'));
+  const before = process.env.LAKENODE_USER_DATA;
+  process.env.LAKENODE_USER_DATA = where;
 
   try {
     delete require.cache[require.resolve('../src/kitchen-announce')];
@@ -304,7 +304,7 @@ test('a settings file somebody broke by hand means silence, not noise', () => {
     fs.writeFileSync(announce.settingsPath(), '{ not json', 'utf8');
     assert.strictEqual(announce.wanted(), false);
   } finally {
-    process.env.POSNIC_USER_DATA = before;
+    process.env.LAKENODE_USER_DATA = before;
     fs.rmSync(where, { recursive: true, force: true });
   }
 });

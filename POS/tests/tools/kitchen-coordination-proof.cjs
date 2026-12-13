@@ -62,7 +62,7 @@ app
     const loaded = dependencies();
     mongoose = loaded.mongoose;
     service = require('../../api/src/services/kitchen-board');
-    output = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-coordination-'));
+    output = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-coordination-'));
     app.setPath('userData', path.join(output, 'profile'));
     process.env.MONGOMS_SYSTEM_BINARY = path.join(root, 'mongodb/bin/mongod.exe');
     process.env.MONGOMS_VERSION = '7.0.14';
@@ -106,7 +106,7 @@ app
         if (url === '/proof-config.js') {
           res.setHeader('Content-Type', 'text/javascript');
           res.end(
-            `localStorage.setItem('kitchen.alert.mode','"silent"');window.POSNIC={session:{active:true,token:'test-only',shopKey:'isolated-proof'},server:{baseUrl:location.origin},api:{get:async p=>(await fetch(p)).json(),post:async(p,b)=>{const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const d=await r.json();if(!r.ok)throw Error(d.message);return d;}}};`,
+            `localStorage.setItem('kitchen.alert.mode','"silent"');window.LAKENODE={session:{active:true,token:'test-only',shopKey:'isolated-proof'},server:{baseUrl:location.origin},api:{get:async p=>(await fetch(p)).json(),post:async(p,b)=>{const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const d=await r.json();if(!r.ok)throw Error(d.message);return d;}}};`,
           );
           return;
         }

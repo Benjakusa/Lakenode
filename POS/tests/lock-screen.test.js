@@ -37,20 +37,20 @@ function boot(t, { enrolled = [], unlock } = {}) {
   dom.window.electronAPI = { lock: lockApi };
 
   const store = {};
-  const PosnicPro = {
+  const LakenodePro = {
     local: { get: (k) => (k in store ? store[k] : null), set: (k, v) => { store[k] = v; } },
     users: { createCookie: () => {} },
   };
 
-  new dom.window.Function('PosnicPro', 'window', 'document', 'localStorage', 'sessionStorage',
+  new dom.window.Function('LakenodePro', 'window', 'document', 'localStorage', 'sessionStorage',
     fs.readFileSync(path.join(ROOT, 'frontend/static/script/js/core/lock-screen.js'), 'utf8')
-  )(PosnicPro, dom.window, dom.window.document, dom.window.localStorage, dom.window.sessionStorage);
+  )(LakenodePro, dom.window, dom.window.document, dom.window.localStorage, dom.window.sessionStorage);
 
   // The lock screen keeps a clock on setInterval; without this teardown the
   // test runner's event loop never drains and the file hangs.
   if (t && typeof t.after === 'function') {
     t.after(() => {
-      if (PosnicPro.lockScreen) PosnicPro.lockScreen.destroy();
+      if (LakenodePro.lockScreen) LakenodePro.lockScreen.destroy();
       dom.window.close();
     });
   }
@@ -58,9 +58,9 @@ function boot(t, { enrolled = [], unlock } = {}) {
   // jsdom refuses real navigation, and the test only needs to know it was
   // asked for.
   const navigated = [];
-  PosnicPro.lockScreen.navigate = (url) => navigated.push(url);
+  LakenodePro.lockScreen.navigate = (url) => navigated.push(url);
 
-  return { dom, $, PosnicPro, calls, store, navigated, window: dom.window };
+  return { dom, $, LakenodePro, calls, store, navigated, window: dom.window };
 }
 
 // The keypad auto-submits 120ms after the last digit, so a tick has to
@@ -74,40 +74,40 @@ function tap(dom, digits) {
 }
 
 test('locking removes the session, not just the view', async (t) => {
-  const { dom, PosnicPro } = boot(t, { enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }] });
-  dom.window.localStorage.setItem('posnic_jwt_token', 'a-real-token');
+  const { dom, LakenodePro } = boot(t, { enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }] });
+  dom.window.localStorage.setItem('lakenode_jwt_token', 'a-real-token');
 
-  PosnicPro.lockScreen.lock();
+  LakenodePro.lockScreen.lock();
   await tick();
 
-  assert.strictEqual(dom.window.localStorage.getItem('posnic_jwt_token'), null,
+  assert.strictEqual(dom.window.localStorage.getItem('lakenode_jwt_token'), null,
     'the token survived the lock, so the lock is decorative');
-  assert.ok(dom.window.document.getElementById('posnic-lock').classList.contains('is-open'));
+  assert.ok(dom.window.document.getElementById('lakenode-lock').classList.contains('is-open'));
 });
 
 test('the right PIN puts the session back', async (t) => {
-  const { dom, PosnicPro } = boot(t, {
+  const { dom, LakenodePro } = boot(t, {
     enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }],
     unlock: () => ({ success: true, session: { token: 'restored-token' } }),
   });
-  dom.window.localStorage.setItem('posnic_jwt_token', 'a-real-token');
+  dom.window.localStorage.setItem('lakenode_jwt_token', 'a-real-token');
 
-  PosnicPro.lockScreen.lock();
+  LakenodePro.lockScreen.lock();
   await tick();
   tap(dom, '4829');
   await tick();
   await tick();
 
-  assert.strictEqual(dom.window.localStorage.getItem('posnic_jwt_token'), 'restored-token');
-  assert.ok(!dom.window.document.getElementById('posnic-lock').classList.contains('is-open'));
+  assert.strictEqual(dom.window.localStorage.getItem('lakenode_jwt_token'), 'restored-token');
+  assert.ok(!dom.window.document.getElementById('lakenode-lock').classList.contains('is-open'));
 });
 
 test('four digits submit on their own', async (t) => {
   // Nobody should reach for a confirm key when the length is already known.
-  const { dom, PosnicPro, calls } = boot(t, {
+  const { dom, LakenodePro, calls } = boot(t, {
     enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }],
   });
-  PosnicPro.lockScreen.lock();
+  LakenodePro.lockScreen.lock();
   await tick();
 
   tap(dom, '482');
@@ -122,8 +122,8 @@ test('four digits submit on their own', async (t) => {
 });
 
 test('the dots track what has been typed, and delete removes one', async (t) => {
-  const { dom, PosnicPro } = boot(t, { enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }] });
-  PosnicPro.lockScreen.lock();
+  const { dom, LakenodePro } = boot(t, { enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }] });
+  LakenodePro.lockScreen.lock();
   await tick();
 
   const filled = () => dom.window.document.querySelectorAll('.lock-dot.is-filled').length;
@@ -136,10 +136,10 @@ test('the dots track what has been typed, and delete removes one', async (t) => 
 
 test('a physical number pad works as well as the touchscreen', async (t) => {
   // Plenty of tills have a keyboard, and typing beats tapping every time.
-  const { dom, PosnicPro, calls } = boot(t, {
+  const { dom, LakenodePro, calls } = boot(t, {
     enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }],
   });
-  PosnicPro.lockScreen.lock();
+  LakenodePro.lockScreen.lock();
   await tick();
 
   for (const key of ['4', '8', '2', '9']) {
@@ -154,11 +154,11 @@ test('a physical number pad works as well as the touchscreen', async (t) => {
 });
 
 test('a wrong PIN says how many tries are left and clears the entry', async (t) => {
-  const { dom, PosnicPro } = boot(t, {
+  const { dom, LakenodePro } = boot(t, {
     enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }],
     unlock: () => ({ success: false, reason: 'wrong-pin', attemptsLeft: 3 }),
   });
-  PosnicPro.lockScreen.lock();
+  LakenodePro.lockScreen.lock();
   await tick();
 
   tap(dom, '1357');
@@ -168,32 +168,32 @@ test('a wrong PIN says how many tries are left and clears the entry', async (t) 
   const hint = dom.window.document.getElementById('lock_hint');
   assert.match(hint.textContent, /3 tries left/);
   assert.ok(hint.classList.contains('is-error'));
-  assert.ok(dom.window.document.getElementById('posnic-lock').classList.contains('is-open'),
+  assert.ok(dom.window.document.getElementById('lakenode-lock').classList.contains('is-open'),
     'a wrong PIN must not let anyone through');
 });
 
 test('being locked out sends the user to the password screen', async (t) => {
-  const { dom, PosnicPro, navigated } = boot(t, {
+  const { dom, LakenodePro, navigated } = boot(t, {
     enrolled: [{ username: 'sridhar', displayName: 'Sridhar' }],
     unlock: () => ({ success: false, reason: 'locked-out', attemptsLeft: 0 }),
   });
-  dom.window.localStorage.setItem('posnic_jwt_token', 'a-real-token');
-  PosnicPro.lockScreen.lock();
+  dom.window.localStorage.setItem('lakenode_jwt_token', 'a-real-token');
+  LakenodePro.lockScreen.lock();
   await tick();
 
   tap(dom, '1357');
   await tick();
   await tick();
 
-  assert.strictEqual(dom.window.localStorage.getItem('posnic_jwt_token'), null,
+  assert.strictEqual(dom.window.localStorage.getItem('lakenode_jwt_token'), null,
     'the token must not survive a lockout');
   assert.deepStrictEqual(navigated, ['login.html'],
     'a lockout must send the user to the password screen');
 });
 
 test('setting a PIN asks for it twice', async (t) => {
-  const { dom, PosnicPro, calls } = boot(t);
-  PosnicPro.lockScreen.setup(
+  const { dom, LakenodePro, calls } = boot(t);
+  LakenodePro.lockScreen.setup(
     { username: 'sridhar', displayName: 'Sridhar', session: { token: 't' } }, () => {});
   await tick();
 
@@ -210,8 +210,8 @@ test('setting a PIN asks for it twice', async (t) => {
 });
 
 test('a mismatched confirmation starts over rather than enrolling', async (t) => {
-  const { dom, PosnicPro, calls } = boot(t);
-  PosnicPro.lockScreen.setup(
+  const { dom, LakenodePro, calls } = boot(t);
+  LakenodePro.lockScreen.setup(
     { username: 'sridhar', displayName: 'Sridhar', session: { token: 't' } }, () => {});
   await tick();
 
@@ -226,11 +226,11 @@ test('a mismatched confirmation starts over rather than enrolling', async (t) =>
 });
 
 test('"Not now" keeps the session and is only asked once', async (t) => {
-  const { dom, PosnicPro, store } = boot(t);
-  dom.window.localStorage.setItem('posnic_jwt_token', 'a-real-token');
+  const { dom, LakenodePro, store } = boot(t);
+  dom.window.localStorage.setItem('lakenode_jwt_token', 'a-real-token');
 
   let declined = null;
-  PosnicPro.lockScreen.setup(
+  LakenodePro.lockScreen.setup(
     { username: 'sridhar', displayName: 'Sridhar', session: { token: 'a-real-token' } },
     (enrolled) => { declined = !enrolled; });
   await tick();
@@ -239,21 +239,21 @@ test('"Not now" keeps the session and is only asked once', async (t) => {
   await tick();
 
   assert.strictEqual(declined, true);
-  assert.strictEqual(dom.window.localStorage.getItem('posnic_jwt_token'), 'a-real-token',
+  assert.strictEqual(dom.window.localStorage.getItem('lakenode_jwt_token'), 'a-real-token',
     'skipping the PIN must not log the user out');
-  assert.ok(!dom.window.document.getElementById('posnic-lock').classList.contains('is-open'));
+  assert.ok(!dom.window.document.getElementById('lakenode-lock').classList.contains('is-open'));
 
   // start() is what records the refusal, so the offer does not come back.
-  PosnicPro.local.set('lock.declined', 'yes');
+  LakenodePro.local.set('lock.declined', 'yes');
   assert.strictEqual(store['lock.declined'], 'yes');
 });
 
 test('a till with nobody enrolled does not lock', async (t) => {
-  const { dom, PosnicPro } = boot(t, { enrolled: [] });
-  PosnicPro.lockScreen.start();
+  const { dom, LakenodePro } = boot(t, { enrolled: [] });
+  LakenodePro.lockScreen.start();
   await tick();
 
-  const overlay = dom.window.document.getElementById('posnic-lock');
+  const overlay = dom.window.document.getElementById('lakenode-lock');
   // Either no overlay at all, or the setup offer - never a PIN prompt for a
   // PIN that does not exist.
   if (overlay && overlay.classList.contains('is-open')) {
@@ -264,28 +264,28 @@ test('a till with nobody enrolled does not lock', async (t) => {
 test('locking a till where nobody has a PIN does nothing', async (t) => {
   // Otherwise "lock" would mean "log out", which is the opposite of what the
   // person pressing it wants.
-  const { dom, PosnicPro } = boot(t, { enrolled: [] });
-  dom.window.localStorage.setItem('posnic_jwt_token', 'a-real-token');
+  const { dom, LakenodePro } = boot(t, { enrolled: [] });
+  dom.window.localStorage.setItem('lakenode_jwt_token', 'a-real-token');
 
-  PosnicPro.lockScreen.lock();
+  LakenodePro.lockScreen.lock();
   await tick();
 
-  assert.strictEqual(dom.window.localStorage.getItem('posnic_jwt_token'), 'a-real-token');
-  const overlay = dom.window.document.getElementById('posnic-lock');
+  assert.strictEqual(dom.window.localStorage.getItem('lakenode_jwt_token'), 'a-real-token');
+  const overlay = dom.window.document.getElementById('lakenode-lock');
   assert.ok(!overlay || !overlay.classList.contains('is-open'));
 });
 
 test('a browser does nothing at all', (t) => {
   // No bridge, so nothing binds and nothing throws - the web app behaves
   // exactly as it did before this file existed.
-  const { dom, PosnicPro } = boot(t, { enrolled: [{ username: 'x', displayName: 'X' }] });
+  const { dom, LakenodePro } = boot(t, { enrolled: [{ username: 'x', displayName: 'X' }] });
   delete dom.window.electronAPI;
-  dom.window.localStorage.setItem('posnic_jwt_token', 'a-real-token');
+  dom.window.localStorage.setItem('lakenode_jwt_token', 'a-real-token');
 
-  assert.doesNotThrow(() => PosnicPro.lockScreen.start());
-  assert.doesNotThrow(() => PosnicPro.lockScreen.lock());
-  assert.strictEqual(dom.window.localStorage.getItem('posnic_jwt_token'), 'a-real-token');
-  assert.strictEqual(dom.window.document.getElementById('posnic-lock'), null);
+  assert.doesNotThrow(() => LakenodePro.lockScreen.start());
+  assert.doesNotThrow(() => LakenodePro.lockScreen.lock());
+  assert.strictEqual(dom.window.localStorage.getItem('lakenode_jwt_token'), 'a-real-token');
+  assert.strictEqual(dom.window.document.getElementById('lakenode-lock'), null);
 });
 
 /*
@@ -309,12 +309,12 @@ function withHeader(t, opts) {
 }
 
 test('the menu entry appears once the shop switches the lock on', async (t) => {
-  const { window, PosnicPro, store } = withHeader(t, { enrolled: [{ username: 'raj' }] });
+  const { window, LakenodePro, store } = withHeader(t, { enrolled: [{ username: 'raj' }] });
   store.general_settings = JSON.stringify({ till_lock_enable: true });
 
   assert.strictEqual(window.document.getElementById('lock_screen_item').style.display, 'none');
 
-  PosnicPro.lockScreen.start();
+  LakenodePro.lockScreen.start();
   await tick(20);
 
   assert.notStrictEqual(window.document.getElementById('lock_screen_item').style.display, 'none',
@@ -322,10 +322,10 @@ test('the menu entry appears once the shop switches the lock on', async (t) => {
 });
 
 test('the menu entry stays hidden when the lock is off', async (t) => {
-  const { window, PosnicPro, store } = withHeader(t, { enrolled: [{ username: 'raj' }] });
+  const { window, LakenodePro, store } = withHeader(t, { enrolled: [{ username: 'raj' }] });
   store.general_settings = JSON.stringify({ till_lock_enable: false });
 
-  PosnicPro.lockScreen.start();
+  LakenodePro.lockScreen.start();
   await tick(20);
 
   assert.strictEqual(window.document.getElementById('lock_screen_item').style.display, 'none',
@@ -333,25 +333,25 @@ test('the menu entry stays hidden when the lock is off', async (t) => {
 });
 
 test('clicking the menu entry locks the till', async (t) => {
-  const { window, PosnicPro, store } = withHeader(t, { enrolled: [{ username: 'raj' }] });
+  const { window, LakenodePro, store } = withHeader(t, { enrolled: [{ username: 'raj' }] });
   store.general_settings = JSON.stringify({ till_lock_enable: true });
 
-  PosnicPro.lockScreen.start();
+  LakenodePro.lockScreen.start();
   await tick(20);
   window.document.getElementById('lock_screen').click();
   await tick(20);
 
-  assert.strictEqual(PosnicPro.lockScreen.isOpen(), true);
+  assert.strictEqual(LakenodePro.lockScreen.isOpen(), true);
 });
 
 test('availability answers for the browser too', (t) => {
   // The web app has no bridge, so the header must never reveal the entry.
-  const { PosnicPro, window, store } = withHeader(t, {});
+  const { LakenodePro, window, store } = withHeader(t, {});
   store.general_settings = JSON.stringify({ till_lock_enable: true });
-  assert.strictEqual(PosnicPro.lockScreen.available(), true);
+  assert.strictEqual(LakenodePro.lockScreen.available(), true);
 
   delete window.electronAPI;
-  assert.strictEqual(PosnicPro.lockScreen.available(), false);
+  assert.strictEqual(LakenodePro.lockScreen.available(), false);
 });
 
 test('closing to the tray locks the till', async (t) => {
@@ -366,7 +366,7 @@ test('closing to the tray locks the till', async (t) => {
   booted.window.electronAPI.lock.onLockRequest = (fn) => handlers.push(fn);
   booted.store.general_settings = JSON.stringify({ till_lock_enable: true });
 
-  booted.PosnicPro.lockScreen.start();
+  booted.LakenodePro.lockScreen.start();
   await tick(20);
 
   // start() opens the lock itself when someone is enrolled; close it first so
@@ -380,7 +380,7 @@ test('a till with the lock switched off ignores the tray request', async (t) => 
   booted.window.electronAPI.lock.onLockRequest = (fn) => handlers.push(fn);
   booted.store.general_settings = JSON.stringify({ till_lock_enable: false });
 
-  booted.PosnicPro.lockScreen.start();
+  booted.LakenodePro.lockScreen.start();
   await tick(20);
 
   assert.strictEqual(handlers.length, 0, 'nothing should be bound when the lock is off');
@@ -399,7 +399,7 @@ test('a till with the lock switched off ignores the tray request', async (t) => 
 function bootCovered(t, opts) {
   const booted = withHeader(t, opts);
   booted.uncovered = [];
-  booted.window.__posnicUncover = () => booted.uncovered.push(true);
+  booted.window.__lakenodeUncover = () => booted.uncovered.push(true);
   return booted;
 }
 
@@ -407,7 +407,7 @@ test('the cover comes off when the shop has the lock switched off', async (t) =>
   const b = bootCovered(t, { enrolled: [{ username: 'raj' }] });
   b.store.general_settings = JSON.stringify({ till_lock_enable: false });
 
-  b.PosnicPro.lockScreen.start();
+  b.LakenodePro.lockScreen.start();
   await tick(20);
 
   assert.ok(b.uncovered.length > 0, 'a till with no lock must not stay blank');
@@ -420,7 +420,7 @@ test('the cover comes off when nobody is enrolled', async (t) => {
   b.store.general_settings = JSON.stringify({ till_lock_enable: true });
   b.store.username = 'raj';
 
-  b.PosnicPro.lockScreen.start();
+  b.LakenodePro.lockScreen.start();
   await tick(30);
 
   assert.ok(b.uncovered.length > 0, 'nobody can unlock it, so it must not stay covered');
@@ -433,9 +433,9 @@ test('the cover stays on while the lock is up, and comes off when it opens', asy
   });
   b.store.general_settings = JSON.stringify({ till_lock_enable: true });
 
-  b.PosnicPro.lockScreen.start();
+  b.LakenodePro.lockScreen.start();
   await tick(30);
-  assert.strictEqual(b.PosnicPro.lockScreen.isOpen(), true);
+  assert.strictEqual(b.LakenodePro.lockScreen.isOpen(), true);
   assert.strictEqual(b.uncovered.length, 0, 'the page stays hidden behind the lock');
 
   tap(b.dom, '4321');
@@ -448,7 +448,7 @@ test('a till remembers that somebody is enrolled, for the next start', async (t)
   const b = bootCovered(t, { enrolled: [{ username: 'raj' }] });
   b.store.general_settings = JSON.stringify({ till_lock_enable: true });
 
-  b.PosnicPro.lockScreen.start();
+  b.LakenodePro.lockScreen.start();
   await tick(30);
 
   assert.strictEqual(b.store['lock.enrolled'], 'yes',
@@ -469,7 +469,7 @@ test('three wrong PINs point at the password', async (t) => {
   });
   b.store.general_settings = JSON.stringify({ till_lock_enable: true });
 
-  b.PosnicPro.lockScreen.start();
+  b.LakenodePro.lockScreen.start();
   await tick(30);
 
   const link = () => b.window.document.getElementById('lock_password');
@@ -503,10 +503,10 @@ test('the clock, keypad and way out are siblings, not stacked on each other', as
   const b = withHeader(t, { enrolled: [{ username: 'raj', displayName: 'Raj' }] });
   b.store.general_settings = JSON.stringify({ till_lock_enable: true });
 
-  b.PosnicPro.lockScreen.start();
+  b.LakenodePro.lockScreen.start();
   await tick(30);
 
-  const root = b.window.document.getElementById('posnic-lock');
+  const root = b.window.document.getElementById('lakenode-lock');
   const children = Array.from(root.children).map((el) => el.className || el.id);
 
   assert.deepStrictEqual(children, ['lock-clock', 'lock-panel', 'lock-actions'],

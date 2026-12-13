@@ -184,7 +184,7 @@ class CampaignService {
       created_date: now,
       created_by: ctx.userName || '',
     };
-    const r = await require('./ask-posnic-action-identity').insertOnce(col, doc, ctx);
+    const r = await require('./ask-lakenode-action-identity').insertOnce(col, doc, ctx);
     return { status: true, data: { ...r.document, _id: r.insertedId }, message: MESSAGES.SAVED };
   }
 

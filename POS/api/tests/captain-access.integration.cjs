@@ -776,7 +776,7 @@ test('paired Captain reaches bill, kitchen and guest recovery routes with scoped
   }
   const events = [];
   const listener = (event, reply) => { events.push(event); reply(null, { accepted: true }); };
-  process.on('posnic:kitchen-audio', listener);
+  process.on('lakenode:kitchen-audio', listener);
   try {
     for (const action of ['start', 'cancel', 'voice', 'status']) {
       const response = await call('kitchen-audio/' + action, { id: 'recording-test', owner: 'forged', branchId: 'forged' });
@@ -787,7 +787,7 @@ test('paired Captain reaches bill, kitchen and guest recovery routes with scoped
       assert.equal(event.branchId, String(branch._id));
       assert.equal(event.owner, String(branch.license) + ':' + String(staff._id));
     }
-  } finally { process.removeListener('posnic:kitchen-audio', listener); }
+  } finally { process.removeListener('lakenode:kitchen-audio', listener); }
   for (const path of ['kitchen-audio/delete', 'tables/transfer/commit', 'tables/merge/delete', 'pair-codes']) {
     const response = await call(path, {});
     assert.equal(response.status, 403);

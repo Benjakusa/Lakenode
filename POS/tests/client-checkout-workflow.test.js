@@ -9,23 +9,23 @@ function fixture() {
   const w = dom.window;
   w.eval(jquery);
   w.$.expr.pseudos.visible = n => n.style.display !== 'none';
-  w.PosnicPro = { i18n: { t: (key, fallback) => fallback }, local: { get: () => '₹' }, alert() {}, sales: { SaleAction: 'add', quantity: { textOnChange() {} }, saleDoneTimer: { stop() {} } } };
-  w.PosnicPro.local.get = key => key === 'general_settings' ? '{}' : key === 'branch_id_set' ? 'branch-a' : '₹';
-  const weighStart = source.indexOf('PosnicPro.sales.weighEntry =');
-  w.eval(source.slice(weighStart, source.indexOf('PosnicPro.sales.askSearchQuantity =', weighStart)));
+  w.LakenodePro = { i18n: { t: (key, fallback) => fallback }, local: { get: () => '₹' }, alert() {}, sales: { SaleAction: 'add', quantity: { textOnChange() {} }, saleDoneTimer: { stop() {} } } };
+  w.LakenodePro.local.get = key => key === 'general_settings' ? '{}' : key === 'branch_id_set' ? 'branch-a' : '₹';
+  const weighStart = source.indexOf('LakenodePro.sales.weighEntry =');
+  w.eval(source.slice(weighStart, source.indexOf('LakenodePro.sales.askSearchQuantity =', weighStart)));
   return { dom, w };
 }
 test('tile entry asks for weight before creating a cart line', () => {
   const { dom, w } = fixture();
   try {
     let selected;
-    w.PosnicPro.sales.isWeighedItem = item => item.item_weight_machine_based === true;
-    w.PosnicPro.sales.askSearchQuantity = (item, id) => { selected = { item, id }; };
+    w.LakenodePro.sales.isWeighedItem = item => item.item_weight_machine_based === true;
+    w.LakenodePro.sales.askSearchQuantity = (item, id) => { selected = { item, id }; };
     const start = source.indexOf('    addSalesLineItems: function');
     assert.ok(start >= 0);
     const end = source.indexOf('        // Recency', start);
-    w.eval('PosnicPro.sales.addSalesLineItems = ' + source.slice(source.indexOf('function', start), end) + '};');
-    w.PosnicPro.sales.addSalesLineItems({ id: 'a', item_weight_machine_based: true });
+    w.eval('LakenodePro.sales.addSalesLineItems = ' + source.slice(source.indexOf('function', start), end) + '};');
+    w.LakenodePro.sales.addSalesLineItems({ id: 'a', item_weight_machine_based: true });
     assert.equal(selected.id, 'a');
     assert.equal(selected.item._searchDetailsLoaded, true);
     assert.equal(w.$('#touchsale_item_qtya').val(), '1');
@@ -34,7 +34,7 @@ test('tile entry asks for weight before creating a cart line', () => {
 for (const accept of [true, false]) test('nearby measured amount requires confirmation: ' + accept, async () => {
   const { dom, w } = fixture(); let calls = [], recalculated = 0;
   w.WeightBridge = { isAvailable: () => true, getCurrentWeight: async () => 1.9 };
-  w.PosnicPro.sales.quantity.textOnChange = () => recalculated++;
+  w.LakenodePro.sales.quantity.textOnChange = () => recalculated++;
   w.swal = async options => {
     calls.push(options);
     if (calls.length === 1) {
@@ -62,7 +62,7 @@ test('completed-sale return focuses search when already on New Sale', async () =
   w.$('.sale-done-primary').trigger('click');
   await new Promise(resolve => setTimeout(resolve, 10));
   assert.equal(w.document.activeElement.id, 'sales_new_item_name');
-  assert.equal(w.PosnicPro.sales._focusAfterCompletedSale, true);
+  assert.equal(w.LakenodePro.sales._focusAfterCompletedSale, true);
   dom.window.close();
 });
 test('bundled SweetAlert accepts Promise confirmation and applies its direct result', async () => {
@@ -91,16 +91,16 @@ test('restricted startup skips inventory requests, permitted staff still receive
   try {
     const code = fs.readFileSync('frontend/static/script/js/modules/js/stocklog.js', 'utf8');
     const start = code.indexOf('    viewLowStockDashboard: function () {');
-    w.eval('PosnicPro.stocklogs = {' + code.slice(start, code.indexOf('\n};', start)) + '\n};');
+    w.eval('LakenodePro.stocklogs = {' + code.slice(start, code.indexOf('\n};', start)) + '\n};');
     let loaded = false, permitted = false, requests = 0;
-    w.PosnicPro.aclLoaded = () => loaded;
-    w.PosnicPro.checkAccess = () => permitted;
-    w.PosnicPro.bellFeed = { setLowStock() {} };
-    w.PosnicPro.get = () => requests++;
-    w.PosnicPro.stocklogs.viewLowStockDashboard();
-    loaded = true; w.PosnicPro.stocklogs.viewLowStockDashboard();
+    w.LakenodePro.aclLoaded = () => loaded;
+    w.LakenodePro.checkAccess = () => permitted;
+    w.LakenodePro.bellFeed = { setLowStock() {} };
+    w.LakenodePro.get = () => requests++;
+    w.LakenodePro.stocklogs.viewLowStockDashboard();
+    loaded = true; w.LakenodePro.stocklogs.viewLowStockDashboard();
     assert.equal(requests, 0);
-    permitted = true; w.PosnicPro.stocklogs.viewLowStockDashboard();
+    permitted = true; w.LakenodePro.stocklogs.viewLowStockDashboard();
     assert.equal(requests, 1);
   } finally { dom.window.close(); }
 });
@@ -112,12 +112,12 @@ test('compact weighing popup defaults to scale, supports manual amount and confi
     Object.defineProperty(w.HTMLElement.prototype, 'offsetWidth', {get(){return 500;}});
     Object.defineProperty(w.HTMLElement.prototype, 'offsetHeight', {get(){return 400;}});
     w.eval(fs.readFileSync('frontend/static/style/plugins/sweet-alert2/sweetalert2.min.js','utf8'));
-    w.PosnicBillingSearch = require('../api/src/helpers/billing-search');
-    w.PosnicPro.local.get = key => key === 'general_settings' ? '{}' : key === 'branch_id_set' ? 'branch-a' : '₹';
+    w.LakenodeBillingSearch = require('../api/src/helpers/billing-search');
+    w.LakenodePro.local.get = key => key === 'general_settings' ? '{}' : key === 'branch_id_set' ? 'branch-a' : '₹';
     w.WeightBridge={isAvailable:()=>true,getCurrentWeight:async()=>1.9};
-    const start=source.indexOf('PosnicPro.sales.weighEntry =');
-    w.eval(source.slice(start,source.indexOf('PosnicPro.sales.askSearchQuantity =',start)));
-    const pending=w.PosnicPro.sales.weighEntry({name:'Onion',unit:'kg',selling_price:50});
+    const start=source.indexOf('LakenodePro.sales.weighEntry =');
+    w.eval(source.slice(start,source.indexOf('LakenodePro.sales.askSearchQuantity =',start)));
+    const pending=w.LakenodePro.sales.weighEntry({name:'Onion',unit:'kg',selling_price:50});
     await new Promise(r=>setTimeout(r,20));
     assert.equal(w.$('#weigh_quantity').prop('readOnly'),true);
     assert.equal(w.$('#weigh_quantity').val(),'1.900');

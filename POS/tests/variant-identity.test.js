@@ -133,7 +133,7 @@ test('both axis pickers apply the exclusion, and so does the first paint', () =>
    * Only guarding the second picker leaves the clash reachable from the other
    * direction: choose Colour then Size, then change the FIRST back to Size.
    */
-  const calls = itemsJs.split('PosnicPro.items.syncAxisExclusion()').length - 1;
+  const calls = itemsJs.split('LakenodePro.items.syncAxisExclusion()').length - 1;
   assert.ok(calls >= 3, `syncAxisExclusion is called ${calls} time(s), expected at least 3`);
 });
 
@@ -168,12 +168,12 @@ test('a row with no photo chosen is left exactly as it was', () => {
 test('a photo removed after being chosen is not saved as a name with no image', () => {
   /* Otherwise the variant comes back with a broken picture rather than none. */
   const save = between(itemsJs, 'saveVariantFamily: function', 'items/createFamily');
-  assert.match(save, /\$\.grep\(PosnicPro\.items\.imageParams/, 'the choice is trusted blindly');
+  assert.match(save, /\$\.grep\(LakenodePro\.items\.imageParams/, 'the choice is trusted blindly');
   assert.match(save, /if \(found\.length\)/, 'a missing photo is not checked for');
 });
 
 test('the strips repaint when photos are added or removed', () => {
-  const calls = itemsJs.split('PosnicPro.items.renderVariantPhotoPickers()').length - 1;
+  const calls = itemsJs.split('LakenodePro.items.renderVariantPhotoPickers()').length - 1;
   assert.ok(calls >= 4, `repainted from ${calls} place(s), expected at least 4`);
 });
 

@@ -150,7 +150,7 @@ app.whenReady().then(async () => {
   console.log('  printer: ' + PRINTER);
 
   const { HardwareManager } = require(path.join(ROOT, 'src', 'hardware-manager'));
-  const said = await new HardwareManager().sendRawToPrinter(PRINTER, bytes, 'Posnic glyph probe');
+  const said = await new HardwareManager().sendRawToPrinter(PRINTER, bytes, 'Lakenode glyph probe');
   console.log('  ' + JSON.stringify(said));
   console.log(said.success ? '\n  SENT - read the paper\n' : '\n  NOT SENT\n');
   app.exit(said.success ? 0 : 1);

@@ -4,10 +4,10 @@ const {JSDOM}=require('jsdom');
 function setup(status='cancelled') {
  const dom=new JSDOM('<body></body>',{runScripts:'outside-only'}),w=dom.window;
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
- const calls=[];w.PosnicPro={i18n:{t:(_k,v)=>v},request:p=>calls.push(p)};
+ const calls=[];w.LakenodePro={i18n:{t:(_k,v)=>v},request:p=>calls.push(p)};
  const source=fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/core/ajax.js'),'utf8');
- w.eval(source.slice(source.indexOf('PosnicPro.retryOrderApproval =')));
- w.PosnicPro.retryOrderApproval({url:'sales/order',data:JSON.stringify({order_id:'order-1',status,items:[]})},()=>{},()=>{},{message:'Enter a reason for this change.'});
+ w.eval(source.slice(source.indexOf('LakenodePro.retryOrderApproval =')));
+ w.LakenodePro.retryOrderApproval({url:'sales/order',data:JSON.stringify({order_id:'order-1',status,items:[]})},()=>{},()=>{},{message:'Enter a reason for this change.'});
  return {dom,w,calls};
 }
 test('cancellation reasons require an explicit submit and retain the original order payload',()=>{

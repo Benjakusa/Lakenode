@@ -1,5 +1,5 @@
 /*
- * Posnic service worker - TEMPLATE. The build (gulpfile.js/sw.js) writes the
+ * Lakenode service worker - TEMPLATE. The build (gulpfile.js/sw.js) writes the
  * real public/sw.js from this file, stamping __BUILD_HASH__ with a digest of
  * the built bundles. Do not edit public/sw.js by hand.
  *
@@ -20,7 +20,7 @@
  */
 'use strict';
 
-const CACHE = 'posnic-static-__BUILD_HASH__';
+const CACHE = 'lakenode-static-__BUILD_HASH__';
 
 /* Warmed at install so the first navigation after an update is already fast;
    everything else under the static prefixes is cached on first use. */
@@ -60,9 +60,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { /* show the default */ }
-  event.waitUntil(self.registration.showNotification(data.title || 'Posnic', {
+  event.waitUntil(self.registration.showNotification(data.title || 'Lakenode', {
     body: data.body || '',
-    tag: data.tag || 'posnic',
+    tag: data.tag || 'lakenode',
     /*
      * Same-tag notifications REPLACE each other, and a replacement is silent:
      * no sound, no banner, just the text swapping inside a notification
@@ -72,7 +72,7 @@ self.addEventListener('push', (event) => {
      * when it lands on an existing tag.
      */
     renotify: true,
-    icon: 'static/images/logo/posnic-logo.svg',
+    icon: 'static/images/logo/lakenode-logo.svg',
     data: { url: data.url || '/dashboard.html' },
   }));
 });
@@ -104,7 +104,7 @@ const REFERENCE = /^\/(api\/)?setting\/getJSON(Country|State|Currency|TimeZone|G
 /*
  * The shop's language pack.
  *
- * Pages ship in English and PosnicPro.i18n fetches languages/<code>.json to
+ * Pages ship in English and LakenodePro.i18n fetches languages/<code>.json to
  * translate them, so without this a Tamil shop that loses its connection
  * silently reverts to English - on a till, mid-sale.
  *

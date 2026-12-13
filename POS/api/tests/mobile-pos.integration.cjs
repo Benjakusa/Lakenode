@@ -212,7 +212,7 @@ test('mobile wording resolves the signed-in branch and refuses caller-selected t
     {
       name: 'Mobile shop wording',
       locale: 'en',
-      overrides: { 'posnic.lang_product': 'Item' },
+      overrides: { 'lakenode.lang_product': 'Item' },
       expectedRevision: 0,
     },
     String(user._id)

@@ -115,7 +115,7 @@ describe('InstallController.add', () => {
     svc.processInstallation.mockResolvedValue({
       status: true,
       data: '',
-      message: 'Posnic Account Created Successfully',
+      message: 'Lakenode Account Created Successfully',
     });
     const req = mockReq({ body: validInstallBody });
     const res = mockRes();
@@ -127,7 +127,7 @@ describe('InstallController.add', () => {
       expect.objectContaining({
         type: 'success',
         status: true,
-        message: 'Posnic Account Created Successfully',
+        message: 'Lakenode Account Created Successfully',
       })
     );
   });

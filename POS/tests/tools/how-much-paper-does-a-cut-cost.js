@@ -86,7 +86,7 @@ app.whenReady().then(async () => {
   for (const feed of [4, 1, 0]) {
     const bytes = strip(feed);
     /* eslint-disable-next-line no-await-in-loop -- printers are serial. */
-    const said = await hardware.sendRawToPrinter(PRINTER, bytes, 'Posnic cut test ' + feed);
+    const said = await hardware.sendRawToPrinter(PRINTER, bytes, 'Lakenode cut test ' + feed);
     console.log('  FEED ' + feed + ': ' + bytes.length + ' bytes -> ' + JSON.stringify(said));
     if (!said.success) bad += 1;
   }

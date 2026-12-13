@@ -33,7 +33,7 @@
                 <div class="col-lg-7">
                     <div class="card m-b-30">
                         <div class="card-body">
-                            <form id="qa_form" autocomplete="off" onsubmit="return PosnicPro.quickitems.save();">
+                            <form id="qa_form" autocomplete="off" onsubmit="return LakenodePro.quickitems.save();">
                                 <div class="form-group">
                                     <label for="qa_name"><lang class="lang_item_name">Item name</lang> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="qa_name" maxlength="100"
@@ -66,7 +66,7 @@
                                 -->
                                 <div class="form-group">
                                     <a href="javascript:void(0);" id="qa_more_toggle"
-                                       onclick="PosnicPro.quickitems.toggleMore();">
+                                       onclick="LakenodePro.quickitems.toggleMore();">
                                         <i class="feather icon-chevron-down mr-1"></i><lang class="lang_more_fields">More fields</lang>
                                     </a>
                                 </div>
@@ -177,14 +177,14 @@
                 </div>
                 <div class="col-lg-7 text-right">
                     <button type="button" class="btn btn-primary-rgba" id="bulk_columns_toggle"
-                            onclick="PosnicPro.bulkitems.toggleColumns();">
+                            onclick="LakenodePro.bulkitems.toggleColumns();">
                         <i class="feather icon-columns mr-2"></i><lang class="lang_more_columns">More columns</lang>
                     </button>
-                    <button type="button" class="btn btn-danger-rgba" onclick="PosnicPro.bulkitems.clear();">
+                    <button type="button" class="btn btn-danger-rgba" onclick="LakenodePro.bulkitems.clear();">
                         <i class="feather icon-trash-2 mr-2"></i><lang class="lang_clear_title">Clear</lang>
                     </button>
                     <button type="button" class="btn btn-primary" id="bulk_save"
-                            onclick="PosnicPro.bulkitems.saveAll();">
+                            onclick="LakenodePro.bulkitems.saveAll();">
                         <i class="feather icon-save mr-2"></i><lang class="lang_save_all">Save all</lang>
                     </button>
                 </div>
@@ -198,7 +198,7 @@
                         <lang class="lang_a_name_and_a_price_is_all_an_item_needs_ty">A name and a price is all an item needs. Type in the last row and the
                         grid grows another. You can also paste a block of cells straight from
                         a spreadsheet. If your list is already a file,</lang>
-                        <a href="#/items" onclick="PosnicPro.importTableFile('items');"><lang class="lang_import_the_csv">import
+                        <a href="#/items" onclick="LakenodePro.importTableFile('items');"><lang class="lang_import_the_csv">import
                         the CSV</lang></a> <lang class="lang_instead_that_takes_the_full_set_of_fields">instead - that takes the full set of fields.</lang>
                     </p>
 

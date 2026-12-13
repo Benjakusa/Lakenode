@@ -35,7 +35,7 @@ const settingModel = fs.readFileSync(
   path.join(ROOT, 'api', 'src', 'models', 'setting.model.js'), 'utf8');
 const groups = require(path.join(ROOT, 'api', 'src', 'services', 'settings-groups'));
 const sidebar = fs.readFileSync(path.join(ROOT, 'frontend', 'layouts', 'sidebar.html'), 'utf8');
-const core = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
+const core = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
 const itemsJs = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'modules', 'js', 'items.js'), 'utf8');
 
 test('a shopkeeper can find AI in the Features list', () => {
@@ -137,7 +137,7 @@ test('the sidebar has a way in, gated on the switch', () => {
      reachable only by scrolling the settings rail and hoping. */
   assert.match(sidebar, /id="manage_li_ai"/, 'the AI row is gone from the sidebar');
   assert.match(sidebar, /href="#\/settings\/ai"/, 'the AI row points nowhere');
-  assert.match(core, /\$\('#manage_li_ai'\)\.toggle\(s.ask_posnic_enabled === true\)/,
+  assert.match(core, /\$\('#manage_li_ai'\)\.toggle\(s.ask_lakenode_enabled === true\)/,
     'the AI sidebar row is not gated on the switch');
 });
 
@@ -147,7 +147,7 @@ test('following that row loads the page rather than opening it empty', () => {
    * pane directly without firing it. An empty card reads as broken, not as
    * unconfigured.
    */
-  assert.match(settingsJs, /if \(key === 'ai'\) \{ loadAssistShopModels\(\); PosnicPro\.askposnic\.showSettings\(\); \}/,
+  assert.match(settingsJs, /if \(key === 'ai'\) \{ loadAssistShopModels\(\); LakenodePro\.asklakenode\.showSettings\(\); \}/,
     'a deep link to the AI page opens it without loading it');
 });
 
@@ -184,6 +184,6 @@ test('saving a key makes the button appear without a reload', () => {
   /* The settings page clears the cached yes/no so the item screen asks
      again. Without it, a shopkeeper pastes a key and is quietly told to
      refresh by a button that never arrives. */
-  assert.match(settingsJs, /PosnicPro\.items\._aiAvailable = null/,
+  assert.match(settingsJs, /LakenodePro\.items\._aiAvailable = null/,
     'saving AI settings no longer invalidates the item screen cache');
 });

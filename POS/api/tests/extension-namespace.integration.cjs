@@ -27,7 +27,7 @@ function fixture() {
   const scope = { license: new ObjectId(), branchId: new ObjectId() };
   const actor = { userId: String(new ObjectId()), permissions: ['read', 'write', 'manage'] };
   const descriptor = {
-    id: 'posnic.example',
+    id: 'lakenode.example',
     version: '1.0.0',
     initialState: { records: [] },
     commands: { add: ['write'], clear: ['manage'] },

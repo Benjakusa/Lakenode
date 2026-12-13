@@ -8,7 +8,7 @@ and cancellation information should be preserved during a future order import.
 ## Files
 
 - `shipping-statuses.json` - synthetic shipped, cancelled, and unsupported-state examples.
-- `EXPECTED_MAPPING.md` - source-to-Posnic mapping and manual-review boundary.
+- `EXPECTED_MAPPING.md` - source-to-Lakenode mapping and manual-review boundary.
 
 ## Covered cases
 

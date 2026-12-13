@@ -137,7 +137,7 @@ async function rememberShop() {
     }
     /* Whoever draws from the shop - the header, the spark - hears it changed. */
     try {
-        document.dispatchEvent(new CustomEvent("posnic:shop", { detail: shop }));
+        document.dispatchEvent(new CustomEvent("lakenode:shop", { detail: shop }));
     } catch (e) {
         /* no document, no listeners */
     }
@@ -774,7 +774,7 @@ function updateKioskImageUI(data = {}) {
  * the row's `id` directly asks the server for "undefined" the day the
  * row is stale, and that is a 404 in front of a customer with a full cart.
  */
-const STORE_ADDRESS_KEY = "posnic_store";
+const STORE_ADDRESS_KEY = "lakenode_store";
 
 function storeAddressFromRow(row) {
     if (!row || typeof row !== "object") return "";
@@ -814,7 +814,7 @@ async function knownBranchId() {
  * placed it. Twenty is plenty: this is "what did I order", not an archive,
  * and the shop keeps the real record.
  */
-const ORDER_HISTORY_KEY = "posnic_orders";
+const ORDER_HISTORY_KEY = "lakenode_orders";
 const ORDER_HISTORY_KEEP = 20;
 
 function rememberedOrders() {
@@ -956,7 +956,7 @@ function forgetOrder(orderId) {
  * the browser knows. A random id kept in this browser makes the same device
  * recognisable across orders without knowing who is holding it.
  */
-const DEVICE_KEY = "posnic_device";
+const DEVICE_KEY = "lakenode_device";
 
 function deviceId() {
     try {
@@ -1218,9 +1218,9 @@ async function fetchAndStoreBranch(branchId, redirect = true, options = {}) {
             }
 
             // ✅ Validate cart
-            window.POSNIC_SILENT_REFRESH = silent;
+            window.LAKENODE_SILENT_REFRESH = silent;
             await validateCartWithProducts(products, !silent);
-            window.POSNIC_SILENT_REFRESH = false;
+            window.LAKENODE_SILENT_REFRESH = false;
             if (silent && productChanges?.structuralChange) {
                 await loadProducts();
             } else if (silent) {
@@ -1261,7 +1261,7 @@ async function fetchAndStoreBranch(branchId, redirect = true, options = {}) {
             return false;
         }
     } catch (error) {
-        window.POSNIC_SILENT_REFRESH = false;
+        window.LAKENODE_SILENT_REFRESH = false;
         console.error("❌ Error updating product data:", error);
         if (!options?.silent) {
             showAppErrorScreen(
@@ -1292,7 +1292,7 @@ async function validateCartWithProducts(updatedProducts, renderUI = true) {
                 return {
                     ...item,
                     name: updatedProduct.name,
-                    ...(window.PosnicItemText ? window.PosnicItemText.snapshot(updatedProduct) : {}),
+                    ...(window.LakenodeItemText ? window.LakenodeItemText.snapshot(updatedProduct) : {}),
                     img: updatedProduct.img,
                     icon: updatedProduct.icon || "",
                     diet: updatedProduct.diet || "",
@@ -1338,7 +1338,7 @@ async function validateCartWithProducts(updatedProducts, renderUI = true) {
 let orderJustPlaced = false;
 
 async function renderCart(cartData = null) {
-    if (window.POSNIC_SILENT_REFRESH) return;
+    if (window.LAKENODE_SILENT_REFRESH) return;
 
     try {
         if (!cartData) {
@@ -1395,7 +1395,7 @@ async function renderCart(cartData = null) {
             totalQty += quantity;
 
             const safeItemId = escapeHtml(itemId);
-            const safeItemName = escapeHtml(String(window.PosnicItemText ? window.PosnicItemText.name(item, window.i18n && window.i18n.lang) : item.name ?? "Unknown"));
+            const safeItemName = escapeHtml(String(window.LakenodeItemText ? window.LakenodeItemText.name(item, window.i18n && window.i18n.lang) : item.name ?? "Unknown"));
             const picture = item.img
                 ? `<img src="${escapeHtml(getSafeImageUrl(item.img))}" alt="" class="item-image">`
                 : `<span class="item-icon" aria-hidden="true">${escapeHtml(item.icon || "")}</span>`;
@@ -1413,7 +1413,7 @@ async function renderCart(cartData = null) {
              * that changes it is one tap away behind the request button, and
              * a basket is for checking rather than for fiddling.
              */
-            const spiceHtml = window.PosnicSpice ? window.PosnicSpice.chip(item.spice) : "";
+            const spiceHtml = window.LakenodeSpice ? window.LakenodeSpice.chip(item.spice) : "";
 
             const note = String(item.note || "").trim();
             const noteHtml = shop.notes
@@ -1543,7 +1543,7 @@ async function setCartItemSpice(id, level) {
     const cartData = await getCartData();
     const line = cartData.find(item => String(item.id) === String(id));
     if (!line) return;
-    line.spice = window.PosnicSpice ? window.PosnicSpice.levelOf(level) : 0;
+    line.spice = window.LakenodeSpice ? window.LakenodeSpice.levelOf(level) : 0;
     await saveCartData(cartData);
     renderCart(cartData);
 }
@@ -1615,7 +1615,7 @@ async function orderAgain(lines) {
             if (note) put.note = note.slice(0, 200);
             const spice = Number((line && line.spice) || 0);
             if (product.spice_choice === true && spice > 0) {
-                put.spice = window.PosnicSpice ? window.PosnicSpice.levelOf(spice) : spice;
+                put.spice = window.LakenodeSpice ? window.LakenodeSpice.levelOf(spice) : spice;
             }
         }
 
@@ -1663,7 +1663,7 @@ async function updateCartQuantity(id, change) {
     clearOrderAttemptId();
     const originals = await getData("products");
     if (window.i18n && window.i18n.registerItems) window.i18n.registerItems(originals);
-    const storedProducts = originals.map(product => window.PosnicItemText ? window.PosnicItemText.display(product, window.i18n && window.i18n.lang) : product);
+    const storedProducts = originals.map(product => window.LakenodeItemText ? window.LakenodeItemText.display(product, window.i18n && window.i18n.lang) : product);
     /* `id` here is the LINE key, which for a dish with extras is not the
        dish's id. The line says which dish it is; see optionKey. */
     const currentLines = await getCartData();
@@ -1691,7 +1691,7 @@ async function updateCartQuantity(id, change) {
 
 async function patchVisibleProductsFromData(updatedProducts = [], changedProductIds = []) {
     if (window.i18n && window.i18n.registerItems) window.i18n.registerItems(updatedProducts);
-    updatedProducts = updatedProducts.map(product => window.PosnicItemText ? window.PosnicItemText.display(product, window.i18n && window.i18n.lang) : product);
+    updatedProducts = updatedProducts.map(product => window.LakenodeItemText ? window.LakenodeItemText.display(product, window.i18n && window.i18n.lang) : product);
     if (!document.getElementById("product-list")) {
         return;
     }
@@ -1730,7 +1730,7 @@ async function loadProducts() {
     console.log("🔄 Loading products from IndexedDB...");
     const originals = await getData("products");
     if (window.i18n && window.i18n.registerItems) window.i18n.registerItems(originals);
-    const storedProducts = originals.map(product => window.PosnicItemText ? window.PosnicItemText.display(product, window.i18n && window.i18n.lang) : product);
+    const storedProducts = originals.map(product => window.LakenodeItemText ? window.LakenodeItemText.display(product, window.i18n && window.i18n.lang) : product);
 
     if (storedProducts.length === 0) {
         /*
@@ -2819,7 +2819,7 @@ function extrasFor(chosen) {
 async function addWithOptions(itemId, chosen, change) {
     const originals = await getData("products");
     if (window.i18n && window.i18n.registerItems) window.i18n.registerItems(originals);
-    const storedProducts = originals.map(product => window.PosnicItemText ? window.PosnicItemText.display(product, window.i18n && window.i18n.lang) : product);
+    const storedProducts = originals.map(product => window.LakenodeItemText ? window.LakenodeItemText.display(product, window.i18n && window.i18n.lang) : product);
     const product = storedProducts.find((one) => String(one.id) === String(itemId));
     if (!product) return null;
 
@@ -2844,7 +2844,7 @@ async function updateQuantity(id, change) {
     clearOrderAttemptId();
     const originals = await getData("products");
     if (window.i18n && window.i18n.registerItems) window.i18n.registerItems(originals);
-    const storedProducts = originals.map(product => window.PosnicItemText ? window.PosnicItemText.display(product, window.i18n && window.i18n.lang) : product);
+    const storedProducts = originals.map(product => window.LakenodeItemText ? window.LakenodeItemText.display(product, window.i18n && window.i18n.lang) : product);
     const storedProduct = storedProducts.find(item => String(item.id) === String(id));
     const currentCart = await getCartData();
     const result = KioskCore.changeCartQuantity(currentCart, storedProduct, id, change);
@@ -2879,7 +2879,7 @@ async function updateQuantity(id, change) {
     }
 
     /* Said out loud, so the open sheet can follow without reaching in. */
-    document.dispatchEvent(new CustomEvent("posnic:order-changed", {
+    document.dispatchEvent(new CustomEvent("lakenode:order-changed", {
         detail: { id: String(id), quantity: item.quantity }
     }));
 }
@@ -2909,7 +2909,7 @@ function renderOrderPanel(cartData) {
             const lineTotal = quantity * (Number(item.price) || 0);
             return `<div class="panel-line" data-item-id="${escapeHtml(String(item.id ?? ""))}">
                 <span class="panel-line-qty">${quantity}&times;</span>
-                <span class="panel-line-name">${escapeHtml(String(window.PosnicItemText ? window.PosnicItemText.name(item, window.i18n && window.i18n.lang) : item.name ?? "Unknown"))}</span>
+                <span class="panel-line-name">${escapeHtml(String(window.LakenodeItemText ? window.LakenodeItemText.name(item, window.i18n && window.i18n.lang) : item.name ?? "Unknown"))}</span>
                 <span class="panel-line-total">${escapeHtml(money(lineTotal))}</span>
             </div>`;
         }).join("");
@@ -3182,7 +3182,7 @@ async function performCheckout(transactionId, paymentStatus = "Upi", options = {
          */
         let couponCode = "";
         try {
-            couponCode = String(localStorage.getItem("posnic.promo-code") || "").trim();
+            couponCode = String(localStorage.getItem("lakenode.promo-code") || "").trim();
         } catch (e) {
             /* A browser that keeps nothing orders without a code. */
         }
@@ -3218,7 +3218,7 @@ async function performCheckout(transactionId, paymentStatus = "Upi", options = {
                  * the order was placed in, and can be counted afterwards. The
                  * server refuses anything that is not 1, 2 or 3.
                  */
-                spice_level: window.PosnicSpice ? window.PosnicSpice.levelOf(item.spice) : 0
+                spice_level: window.LakenodeSpice ? window.LakenodeSpice.levelOf(item.spice) : 0
             };
         });
 

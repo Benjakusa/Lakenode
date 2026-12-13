@@ -1,7 +1,7 @@
 /* Restaurant-only feedback, respecting saved preferences. Never intercepts input. */
 (function () {
     'use strict';
-    const P = PosnicPro;
+    const P = LakenodePro;
     let optedIn = false,
         loadedBranch = null,
         generation = 0,

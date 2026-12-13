@@ -290,8 +290,8 @@ class ConnectorSupervisor {
       CONNECTOR_TOKEN: cfg.token,
       CONNECTOR_SETTINGS: JSON.stringify(cfg.settings || {}),
       CONNECTOR_DATA_DIR: dataDir,
-      POSNIC_APP_VERSION: this.appVersion,
-      POSNIC_CONNECTOR_VERSION: engine.activeVersion(),
+      LAKENODE_APP_VERSION: this.appVersion,
+      LAKENODE_CONNECTOR_VERSION: engine.activeVersion(),
     };
 
     this.log(`[connector:${name}] starting ${engine.activeVersion()} from ${dir}`);

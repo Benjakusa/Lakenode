@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
-const output = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-kitchen-board-'));
+const output = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-kitchen-board-'));
 app.setPath('userData', path.join(output, 'profile'));
 app
   .whenReady()

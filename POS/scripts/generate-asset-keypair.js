@@ -10,7 +10,7 @@
  *                                    without it every till refuses updates.
  *   asset-signing-key.private.pem  - NEVER commit (gitignored). Add its
  *                                    contents as the GitHub Actions secret
- *                                    POSNIC_ASSET_SIGNING_KEY, keep an offline
+ *                                    LAKENODE_ASSET_SIGNING_KEY, keep an offline
  *                                    copy, then delete the file.
  *
  * Refuses to overwrite an existing public key: rotating the key orphans every
@@ -63,6 +63,6 @@ console.log('Wrote asset-signing-key.pub (commit this).');
 console.log('Wrote asset-signing-key.private.pem (DO NOT COMMIT).');
 console.log('');
 console.log('Next steps:');
-console.log('  1. gh secret set POSNIC_ASSET_SIGNING_KEY < asset-signing-key.private.pem');
+console.log('  1. gh secret set LAKENODE_ASSET_SIGNING_KEY < asset-signing-key.private.pem');
 console.log('  2. Store an offline copy of the private key somewhere safe.');
 console.log('  3. Delete asset-signing-key.private.pem from this machine.');

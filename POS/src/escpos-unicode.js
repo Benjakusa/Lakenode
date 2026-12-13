@@ -128,7 +128,7 @@ async function loadDocument(win, plan) {
   const { app } = require('electron');
   // Keep the document small and load fonts directly from the application.
   // Inlining several fonts exceeds Chromium's data-URL navigation limit.
-  const directory = fs.mkdtempSync(path.join(app.getPath('temp'), 'posnic-receipt-'));
+  const directory = fs.mkdtempSync(path.join(app.getPath('temp'), 'lakenode-receipt-'));
   try {
     const file = path.join(directory, 'receipt.html');
     fs.writeFileSync(file, plan.document || documentFor(plan), { mode: 0o600, flag: 'wx' });
@@ -185,9 +185,9 @@ async function captureReceiptStrip(contents, width, rows, y) {
   const frame = Math.floor(y / STRIP_ROWS) + 1;
   return waitForReceiptPaint(contents, 5000, image => stripFrame(image, width, rows, frame),
     () => contents.executeJavaScript(`(() => {
-      let marker = document.querySelector('#posnic-print-frame');
+      let marker = document.querySelector('#lakenode-print-frame');
       if (!marker) {
-        marker = document.createElement('canvas'); marker.id = 'posnic-print-frame';
+        marker = document.createElement('canvas'); marker.id = 'lakenode-print-frame';
         marker.width = 96; marker.height = ${FRAME_MARKER_ROWS};
         marker.style.cssText = 'position:fixed;left:0;top:0;width:96px;height:${FRAME_MARKER_ROWS}px;margin:0;padding:0;border:0;z-index:2147483647;';
         document.body.append(marker);

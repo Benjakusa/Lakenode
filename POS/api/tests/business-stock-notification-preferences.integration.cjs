@@ -8,9 +8,9 @@ const {
   saveStockPreference,
 } = require('../src/services/business-stock-notification-preferences');
 let mongo, client, db;
-const priorFlag = process.env.POSNIC_BUSINESS_STOCK_ALERTS;
+const priorFlag = process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
 before(async () => {
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   mongo = await MongoMemoryServer.create({
     binary: process.env.MONGOMS_SYSTEM_BINARY
       ? { systemBinary: process.env.MONGOMS_SYSTEM_BINARY }
@@ -22,8 +22,8 @@ before(async () => {
 after(async () => {
   await client?.close();
   await mongo?.stop();
-  if (priorFlag === undefined) delete process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-  else process.env.POSNIC_BUSINESS_STOCK_ALERTS = priorFlag;
+  if (priorFlag === undefined) delete process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+  else process.env.LAKENODE_BUSINESS_STOCK_ALERTS = priorFlag;
 });
 const fixture = () => {
   const branchId = String(new ObjectId());
@@ -141,13 +141,13 @@ test('denied ACL, branch scope and disabled rollout perform no preference I/O', 
       code: 'access_denied',
     });
   }
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '0';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '0';
   try {
     await assert.rejects(getStockPreference(guarded, f.context, f.branchId), {
       code: 'stock_alerts_disabled',
     });
   } finally {
-    process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+    process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   }
 });
 test('frequency, quiet hours, timezone injection and unknown fields are rejected before persistence', async () => {

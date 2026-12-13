@@ -72,10 +72,10 @@ test('approval materialization precedes push and one channel failure cannot supp
   expect(calls).toEqual(['approvals', 'daily', 'prepare', 'prepareCloses', 'push']);
 });
 
-const stockFlag = process.env.POSNIC_BUSINESS_STOCK_ALERTS;
+const stockFlag = process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
 afterEach(() => {
-  if (stockFlag === undefined) delete process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-  else process.env.POSNIC_BUSINESS_STOCK_ALERTS = stockFlag;
+  if (stockFlag === undefined) delete process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+  else process.env.LAKENODE_BUSINESS_STOCK_ALERTS = stockFlag;
 });
 const idleStages = {
   approvals: async () => {},
@@ -86,7 +86,7 @@ const idleStages = {
 };
 
 test('stock runtime is opt-in, caches tenant workers and retires removed or disabled databases', async () => {
-  delete process.env.POSNIC_BUSINESS_STOCK_ALERTS;
+  delete process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
   const one = { tenantDb: 'one', db: { databaseName: 'one' } };
   const two = { tenantDb: 'two', db: { databaseName: 'two' } };
   let rows = [one, one, two];
@@ -99,7 +99,7 @@ test('stock runtime is opt-in, caches tenant workers and retires removed or disa
   const worker = createNotificationWorker({ ...idleStages, tenants: () => rows, stockFactory });
   await worker.tick();
   expect(stockFactory).not.toHaveBeenCalled();
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   await worker.tick();
   await worker.tick();
   expect(stockFactory).toHaveBeenCalledTimes(2);
@@ -113,10 +113,10 @@ test('stock runtime is opt-in, caches tenant workers and retires removed or disa
   rows = [one];
   await worker.tick();
   expect(stockFactory).toHaveBeenCalledTimes(3);
-  delete process.env.POSNIC_BUSINESS_STOCK_ALERTS;
+  delete process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
   await worker.tick();
   expect(workers[2].stop).toHaveBeenCalledTimes(1);
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   await worker.tick();
   expect(stockFactory).toHaveBeenCalledTimes(4);
   worker.stop();
@@ -124,7 +124,7 @@ test('stock runtime is opt-in, caches tenant workers and retires removed or disa
 });
 
 test('stock runs before push and an unavailable stock pipeline does not suppress push', async () => {
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   const calls = [];
   const worker = createNotificationWorker({
     ...idleStages,
@@ -146,7 +146,7 @@ test('stock runs before push and an unavailable stock pipeline does not suppress
 });
 
 test('shutdown aborts a pending stock worker and skips subsequent push', async () => {
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   let release, started;
   const entered = new Promise((resolve) => {
     started = resolve;

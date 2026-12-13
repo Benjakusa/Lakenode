@@ -10,15 +10,15 @@ function setup() {
     const dom = new JSDOM('<div id="host"></div><input id="quote_default_signature"><img id="quote_signature_thumb"><button id="quote_signature_clear"></button>', { url: 'http://localhost', runScripts: 'outside-only' });
     const w = dom.window, $ = require('jquery')(w), cache = { branch_id_set: branch, quotesignature: pixel };
     w.$ = w.jQuery = $;
-    w.PosnicPro = { local: { get: key => cache[key], set: (key, val) => { cache[key] = val; } }, i18n: { t: (key, fallback) => fallback } };
+    w.LakenodePro = { local: { get: key => cache[key], set: (key, val) => { cache[key] = val; } }, i18n: { t: (key, fallback) => fallback } };
     for (const file of ['api/src/helpers/receipt-design.js', 'frontend/static/script/js/core/branch-signature.js']) w.eval(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
-    return { dom, w, $, cache, helper: w.PosnicPro.branchSignature };
+    return { dom, w, $, cache, helper: w.LakenodePro.branchSignature };
 }
 test('shared upload saves only the branch signature and refreshes document caches after success', async () => {
     const { dom, w, $, cache, helper } = setup();
     let request, done, calls = 0;
-    w.PosnicPro.put = (args, callback) => { request = args; done = callback; };
-    w.PosnicPro.quotes = { _ed: {}, _edSigSync: () => { calls++; }, edRecalc() {} };
+    w.LakenodePro.put = (args, callback) => { request = args; done = callback; };
+    w.LakenodePro.quotes = { _ed: {}, _edSigSync: () => { calls++; }, edRecalc() {} };
     const next = 'data:image/png;base64,BBBB';
     const saving = helper.save(branch, next);
     assert.equal(cache.quotesignature, pixel, 'No optimistic overwrite before the server accepts it');
@@ -33,15 +33,15 @@ test('shared upload saves only the branch signature and refreshes document cache
 });
 test('editing another branch does not replace the active branch invoice/quotation image', async () => {
     const { dom, w, cache, helper } = setup();
-    w.PosnicPro.put = (_args, done) => done({ type: 'success', data: { signature: '' } });
+    w.LakenodePro.put = (_args, done) => done({ type: 'success', data: { signature: '' } });
     await helper.save(other, '');
     assert.equal(cache.quotesignature, pixel);
     dom.window.close();
 });
 test('failed removal preserves the preview and is retryable; success clears shared caches', async () => {
     const { dom, w, $, cache, helper } = setup();
-    w.PosnicPro.get = (_args, done) => done({ type: 'success', data: { signature: pixel } });
-    w.PosnicPro.put = (_args, _done, fail) => fail();
+    w.LakenodePro.get = (_args, done) => done({ type: 'success', data: { signature: pixel } });
+    w.LakenodePro.put = (_args, _done, fail) => fail();
     helper.mount('#host', { branchId: branch });
     await flush();
     $('.branch-signature-remove').trigger('click');
@@ -50,7 +50,7 @@ test('failed removal preserves the preview and is retryable; success clears shar
     assert.equal(cache.quotesignature, pixel);
     assert.match($('.branch-signature-status').text(), /Check your connection/);
     assert.equal($('.branch-signature-remove').prop('disabled'), false);
-    w.PosnicPro.put = (_args, done) => done({ type: 'success', data: { signature: '' } });
+    w.LakenodePro.put = (_args, done) => done({ type: 'success', data: { signature: '' } });
     $('.branch-signature-remove').trigger('click');
     await flush();
     assert.equal(cache.quotesignature, '');
@@ -60,9 +60,9 @@ test('failed removal preserves the preview and is retryable; success clears shar
 test('a late read cannot restore a removed signature and replacing the host cannot overwrite another branch', async () => {
     const { dom, w, $, cache, helper } = setup();
     let firstRead;
-    w.PosnicPro.get = (_args, done) => { firstRead = done; };
+    w.LakenodePro.get = (_args, done) => { firstRead = done; };
     helper.mount('#host', { branchId: branch, source: pixel });
-    w.PosnicPro.put = (_args, done) => done({ type: 'success', data: { signature: '' } });
+    w.LakenodePro.put = (_args, done) => done({ type: 'success', data: { signature: '' } });
     await helper.save(branch, '');
     firstRead({ type: 'success', data: { signature: pixel } });
     await flush();

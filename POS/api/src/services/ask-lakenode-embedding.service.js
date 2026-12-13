@@ -4,7 +4,7 @@ const provider = require('./bedrock-provider');
 const credits = require('./managed-ai-credits.service');
 const budget = require('./ai-budget');
 
-async function embed(text, context, feature = 'ask_posnic_query_embedding') {
+async function embed(text, context, feature = 'ask_lakenode_query_embedding') {
   const ai = require('./ai.service');
   const settings = await ai.settingsFor(context);
   if (!settings.enabled || ai.modeFor(settings) !== 'managed' || settings.provider !== 'bedrock')
@@ -21,14 +21,14 @@ async function embed(text, context, feature = 'ask_posnic_query_embedding') {
       maxOutputTokens: 0,
     });
     if (!hold.ok) return { status: false, message: hold.message };
-    const result = await require('./ask-posnic-metrics.service').providerCall(
+    const result = await require('./ask-lakenode-metrics.service').providerCall(
       feature,
       context,
       () => provider.embed(text)
     );
     returned = true;
     await credits.reconcile(context, hold, result);
-    await budget.record({ feature, ...result, payer: 'posnic' }, context).catch(() => {});
+    await budget.record({ feature, ...result, payer: 'lakenode' }, context).catch(() => {});
     return { status: true, data: { vector: result.vector, model: result.model } };
   } catch (error) {
     const rejected =

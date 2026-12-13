@@ -57,10 +57,10 @@ router.post(
 // PHP: ssoAuth() - SSO authentication (public)
 router.get('/ssoAuth', bindController(userController.ssoAuth));
 
-// PHP: ssoToken() - Generate SSO token (internal, requires posnic keys)
+// PHP: ssoToken() - Generate SSO token (internal, requires lakenode keys)
 router.post('/ssoToken/:key/:secret', bindController(userController.ssoToken));
 
-// PHP: planUpdate() - Update user plan (internal, requires posnic keys)
+// PHP: planUpdate() - Update user plan (internal, requires lakenode keys)
 router.post('/planUpdate/:key/:secret', bindController(userController.planUpdate));
 
 // PHP: getUserKeyDetails() - Verify user key for password reset (public)

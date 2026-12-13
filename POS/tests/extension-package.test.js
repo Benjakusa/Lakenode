@@ -6,7 +6,7 @@ const { AssetUpdater } = require('../src/asset-updater');
 const { verifyExtensionPackage } = require('../src/extension-package');
 const keys = crypto.generateKeyPairSync('ed25519');
 function bundle(metadata = {}, extra = []) {
-  const extension = { id: 'posnic.example', version: '1.0.0', manifestVersion: 1,
+  const extension = { id: 'lakenode.example', version: '1.0.0', manifestVersion: 1,
     apiVersion: 1, entrypoint: 'worker.js', requiredCapabilities: ['stock.v1'], ...metadata };
   const contents = new Map([['extension.json', Buffer.from(JSON.stringify(extension))],
     ['worker.js', Buffer.from('export const version = 1;')], ...extra]);
@@ -17,7 +17,7 @@ function bundle(metadata = {}, extra = []) {
 }
 const options = { publicKey: keys.publicKey, capabilities: ['stock.v1'] };
 test('signed offline extension validates without network or activation', () => {
-  const b = bundle(); assert.equal(verifyExtensionPackage(b.manifest, b.contents, options).id, 'posnic.example');
+  const b = bundle(); assert.equal(verifyExtensionPackage(b.manifest, b.contents, options).id, 'lakenode.example');
 });
 test('tampered bytes, trust key, compatibility and installation scripts are rejected', () => {
   const b = bundle(); b.contents.set('worker.js', Buffer.from('changed'));
@@ -43,7 +43,7 @@ test('report extensions reject older hosts before installation', () => {
   const capabilities = require('../api/src/services/extension-runtime').capabilities;
   const requiredCapabilities = ['sales.paged-history.v1', 'sales.date-range-report.v1', 'reports.text-export.v1'];
   const b = bundle({ requiredCapabilities });
-  assert.equal(verifyExtensionPackage(b.manifest, b.contents, {publicKey: keys.publicKey, capabilities}).id, 'posnic.example');
+  assert.equal(verifyExtensionPackage(b.manifest, b.contents, {publicKey: keys.publicKey, capabilities}).id, 'lakenode.example');
   for (const missing of ['sales.date-range-report.v1', 'reports.text-export.v1']) {
     assert.throws(() => verifyExtensionPackage(b.manifest, b.contents, {
       publicKey: keys.publicKey, capabilities: capabilities.filter(value => value !== missing),

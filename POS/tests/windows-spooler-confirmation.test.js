@@ -23,7 +23,7 @@ const KOTManager = require('../src/kot-manager');
 Module._load = originalLoad;
 
 function directory(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-spool-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-spool-test-'));
   t.after(() => {
     for (const name of fs.readdirSync(dir)) fs.unlinkSync(path.join(dir, name));
     fs.rmdirSync(dir);
@@ -107,7 +107,7 @@ test('offline reconnect retries only the outstanding copy using the original job
 
 test('PDF retention and startup cleanup keep recent and foreign files', t => {
   const dir = directory(t);
-  const own = path.join(dir, 'posnic-kot-test.pdf');
+  const own = path.join(dir, 'lakenode-kot-test.pdf');
   const foreign = path.join(dir, 'customer.pdf');
   fs.writeFileSync(own, 'pdf'); fs.writeFileSync(foreign, 'private');
   temp.retain(own);

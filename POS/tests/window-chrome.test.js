@@ -125,11 +125,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const CORE = fs.readFileSync(
-  path.join(__dirname, '..', 'frontend/static/script/js/core/PosnicPro.js'), 'utf8');
+  path.join(__dirname, '..', 'frontend/static/script/js/core/LakenodePro.js'), 'utf8');
 
 /* The button definitions, as the page builds them. */
 function controlShapes() {
-  const block = CORE.slice(CORE.indexOf("controls.className = 'posnic-window-controls'"));
+  const block = CORE.slice(CORE.indexOf("controls.className = 'lakenode-window-controls'"));
   const defs = block.slice(0, block.indexOf('];'));
   const out = [];
   const rx = /\{\s*name:\s*'(\w+)'[\s\S]*?path:\s*'([^']+)'/g;

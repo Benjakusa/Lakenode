@@ -1,12 +1,12 @@
 name: Real deployment evidence report
-description: Report bounded, versioned experience from operating or evaluating Posnic
+description: Report bounded, versioned experience from operating or evaluating Lakenode
 title: "[Deployment evidence]: "
 labels: []
 body:
   - type: markdown
     attributes:
       value: |
-        Use this form for honest experience from a real deployment, pilot, installation, or sustained evaluation. Failures, workarounds, stopped trials, and reasons Posnic was not selected are as useful as successful use.
+        Use this form for honest experience from a real deployment, pilot, installation, or sustained evaluation. Failures, workarounds, stopped trials, and reasons Lakenode was not selected are as useful as successful use.
 
         GitHub issues are public. Do not include customer records, card or bank data, credentials, tokens, tax identifiers, staff identities, production database files, private logs, an exact shop address, or anything you are not authorised to publish.
 
@@ -18,10 +18,10 @@ body:
       label: Your relationship to this deployment
       options:
         - Business owner or operator
-        - Employee using Posnic at work
+        - Employee using Lakenode at work
         - Installer, consultant, or implementation partner
         - Independent evaluator or researcher
-        - Posnic employee, contractor, affiliate, or investor
+        - Lakenode employee, contractor, affiliate, or investor
         - Former user or stopped pilot
         - Other relationship explained below
     validations:
@@ -31,7 +31,7 @@ body:
     id: relationship_details
     attributes:
       label: Relationship and financial disclosure
-      description: State who selected, configured, paid for, supplied, or reviewed the software and disclose any payment, free service, discount, employment, referral, or other material connection to Posnic.
+      description: State who selected, configured, paid for, supplied, or reviewed the software and disclose any payment, free service, discount, employment, referral, or other material connection to Lakenode.
       placeholder: I operate the shop and used the free local edition; no payment or incentive was received for this report.
     validations:
       required: true
@@ -39,9 +39,9 @@ body:
   - type: input
     id: product_identity
     attributes:
-      label: Exact Posnic version or source commit
+      label: Exact Lakenode version or source commit
       description: Include the release tag, About-screen version, or full source commit. Add the package filename and SHA-256 when available.
-      placeholder: v1.3.0, Posnic-1.3.0-windows-x64-installer.exe, SHA-256 ...
+      placeholder: v1.3.0, Lakenode-1.3.0-windows-x64-installer.exe, SHA-256 ...
     validations:
       required: true
 
@@ -98,7 +98,7 @@ body:
         - label: Register, close, report, or export
         - label: Backup, restore, restart, or outage recovery
         - label: Printer, scanner, drawer, scale, or display
-        - label: Multi-till, branch, sync, or Posnic Cloud
+        - label: Multi-till, branch, sync, or Lakenode Cloud
         - label: Support, issue reporting, or update process
     validations:
       required: true
@@ -136,8 +136,8 @@ body:
       description: This choice can be changed later by commenting on the issue. Separate written approval is still required before publishing a named business case study, logo, quotation, or private evidence.
       options:
         - Do not use this as marketing; keep it as a public issue only
-        - Posnic may link to this public issue with my GitHub username only
-        - Posnic may summarise this public report after I approve the exact wording
+        - Lakenode may link to this public issue with my GitHub username only
+        - Lakenode may summarise this public report after I approve the exact wording
     validations:
       required: true
 

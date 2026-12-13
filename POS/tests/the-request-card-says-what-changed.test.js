@@ -46,7 +46,7 @@ function dockPage(orders) {
     runScripts: 'outside-only',
   });
   const { window } = dom;
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (key, fallback) => fallback },
     local: { get: () => 'b1' },
     get: (opts, ok) => ok({ type: 'success', data: orders }),
@@ -67,7 +67,7 @@ function dockPage(orders) {
  */
 function card(order) {
   const window = dockPage([order]);
-  const html = window.PosnicRequestDock.card(order);
+  const html = window.LakenodeRequestDock.card(order);
   assert.ok(html, 'the dock built no card at all');
   const host = window.document.createElement('ul');
   host.innerHTML = html;

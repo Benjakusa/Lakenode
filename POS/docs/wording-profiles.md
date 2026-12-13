@@ -25,7 +25,7 @@ from the license ID. Drafts, immutable published revisions and branch/locale
 assignments are changed atomically with revision-based compare-and-swap.
 Concurrent saves fail with 409 rather than overwrite another administrator.
 
-Overrides are keyed by stable IDs (`posnic.lang_takeaway`), not by translated
+Overrides are keyed by stable IDs (`lakenode.lang_takeaway`), not by translated
 text. Shipped JSON files remain the defaults; installers never write tenant
 overrides into them. New labels inherit standard wording, removed labels keep
 their saved overrides, and reintroduced IDs reuse their overrides. Never reuse
@@ -206,7 +206,7 @@ offline issuance and cloud/till conflict resolution before enabling it.
 ### Business consumer adapter, 2026-10-20
 
 Business now has a local translator adapter on `feature/wording-profile-consumer`
-in `C:/Users/Kayal/posnic-business`. It applies published exact-source wording,
+in `C:/Users/Kayal/lakenode-business`. It applies published exact-source wording,
 preserves interpolation and plural fallback, clears on scope/locale changes and
 rejects delayed responses using request generations. React text subscribers now
 observe a version snapshot so profile updates can refresh without remounting.

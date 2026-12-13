@@ -13,7 +13,7 @@
  *
  * IT PROXIES THE API RATHER THAN POINTING AT ONE. order/config.js expects the
  * API on the page's own origin, which is true everywhere the bundle really
- * runs. Pointing the page at develop.posnic.io instead would mean a cross
+ * runs. Pointing the page at develop.lakenode.io instead would mean a cross
  * origin request, which means CORS, which means the phone quietly fails on the
  * first fetch. So everything under /api goes through here to the sandbox and
  * comes back as though it were local. Same origin, nothing to configure, and
@@ -204,7 +204,7 @@ function certificate(host) {
      process pre-create or replace the key files. A private, unique directory
      gives this development-only certificate the same ownership boundary as a
      production secret without leaving a reusable path behind. */
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-dev-cert-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-dev-cert-'));
   const key = path.join(dir, 'key.pem');
   const crt = path.join(dir, 'cert.pem');
   try {

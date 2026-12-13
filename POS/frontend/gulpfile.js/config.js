@@ -36,7 +36,7 @@ const s = path.sep; // Separator short form to reduce line
  * beside it, and docs/TRANSLATING.md asks speakers to review exactly those
  * first. Flip it to true when a speaker has been through the common screens.
  *
- * POSNIC_REVIEWED_LANGUAGES_ONLY=1 builds with just the reviewed ones, for an
+ * LAKENODE_REVIEWED_LANGUAGES_ONLY=1 builds with just the reviewed ones, for an
  * installer that wants the older, narrower menu.
  */
 const LANGUAGES = [
@@ -109,7 +109,7 @@ const LANGUAGES = [
 
 /* Whether this build restricts the menu to reviewed languages. Off unless
    asked for: the default build offers everything, honestly labelled. */
-const reviewedOnly = process.env.POSNIC_REVIEWED_LANGUAGES_ONLY === '1';
+const reviewedOnly = process.env.LAKENODE_REVIEWED_LANGUAGES_ONLY === '1';
 
 /* What this build actually offers. */
 const shippedLanguages = LANGUAGES.filter((l) => !reviewedOnly || l.reviewed);

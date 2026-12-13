@@ -21,7 +21,7 @@
  * limited to falling back to the poll that still runs underneath.
  */
 
-const KOT_EVENT = 'posnic:kot-created';
+const KOT_EVENT = 'lakenode:kot-created';
 
 /**
  * Announce that a kitchen ticket is ready to print.

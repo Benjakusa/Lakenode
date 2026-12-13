@@ -49,7 +49,7 @@ test('the desktop-app pitch is an inline card below the form, never a wall', () 
      smoke, not by review). Now it must be a card inserted after login_form,
      and nothing in its block may take over the screen. */
   const login = read('frontend/login.html');
-  const start = login.indexOf('posnic_app_card');
+  const start = login.indexOf('lakenode_app_card');
   assert.ok(start !== -1, 'the inline app card vanished from login.html');
   const block = login.slice(login.lastIndexOf('<script>', start), login.indexOf('</script>', start));
   assert.match(block, /insertAdjacentElement\('afterend'/);
@@ -57,14 +57,14 @@ test('the desktop-app pitch is an inline card below the form, never a wall', () 
   assert.ok(!login.includes('appNudge'), 'the old blocking appNudge modal is back');
   /* owner: every WEB login carries it; the desktop shell alone skips it */
   assert.match(block, /Electron.*return/);
-  assert.ok(!/posnic\.io.*\.test\(location\.hostname\)/.test(block), 'the card is hostname-gated again - it belongs on every web login');
+  assert.ok(!/lakenode\.io.*\.test\(location\.hostname\)/.test(block), 'the card is hostname-gated again - it belongs on every web login');
 });
 
 test('the signup nudge fires once per browser and sells the no-commitment path', () => {
   const face = read('frontend/static/script/js/core/demo-mode.js');
   /* once EVER: the done-flag is written before the modal is built, so no
      code path can show it twice */
-  assert.match(face, /posnic_demo_nudge_done/);
+  assert.match(face, /lakenode_demo_nudge_done/);
   assert.match(face, /no commitment/i);
   assert.match(face, /Community Edition/);
 });

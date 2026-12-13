@@ -6,9 +6,9 @@
  * Owner: "print bill from desktop not working. thermal printer not taking
  * bills?" It was printing perfectly, and his own receipt log proves it:
  *
- *   19:25:44  BILL  545  source: Till  ->  "Posnic Reception"  success 910 bytes
+ *   19:25:44  BILL  545  source: Till  ->  "Lakenode Reception"  success 910 bytes
  *   19:32:23  BILL  400  source: Floor bill -> POS-80C         success 796 bytes
- *   19:36:03  BILL  660  source: Till  ->  "Posnic Reception"  success 861 bytes
+ *   19:36:03  BILL  660  source: Till  ->  "Lakenode Reception"  success 861 bytes
  *
  * Every desktop bill went to a printer on the other side of the shop while he
  * watched the thermal one. The handset's floor bill, which resolves its
@@ -33,13 +33,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const CORE = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
+const CORE = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
 const NL = String.fromCharCode(10);
 
-/** The body of one PosnicPro method, by name. */
+/** The body of one LakenodePro method, by name. */
 function methodSource(name) {
   const at = CORE.indexOf(name + ': function');
-  assert.ok(at > 0, name + ' is gone from PosnicPro.js');
+  assert.ok(at > 0, name + ' is gone from LakenodePro.js');
   const next = CORE.indexOf(NL + '    ', CORE.indexOf('{', at));
   /* Far enough to cover the method; the assertions below are specific. */
   return CORE.slice(at, at + 4000);
@@ -59,8 +59,8 @@ test('a receipt resolves its printer AFTER refreshing the setting', () => {
    * first reads a value cached at boot, which is what sent his bills to the
    * wrong printer.
    */
-  const syncAt = CORE.indexOf('PosnicPro.syncPrinterPreferences())');
-  const resolveAt = CORE.indexOf('return PosnicPro.resolveReceiptPrinter();');
+  const syncAt = CORE.indexOf('LakenodePro.syncPrinterPreferences())');
+  const resolveAt = CORE.indexOf('return LakenodePro.resolveReceiptPrinter();');
   assert.ok(syncAt > 0, 'the print path no longer refreshes the printer setting');
   assert.ok(resolveAt > 0, 'the print path no longer resolves a receipt printer');
   assert.ok(syncAt < resolveAt,
@@ -73,7 +73,7 @@ test('a failed refresh still prints, rather than losing the sale', () => {
    * standing at the counter must still get a bill on the last known printer -
    * a receipt that never came out is worse than one on yesterday's queue.
    */
-  const at = CORE.indexOf('PosnicPro.syncPrinterPreferences())');
+  const at = CORE.indexOf('LakenodePro.syncPrinterPreferences())');
   const chain = CORE.slice(at, at + 260);
   assert.match(chain, /\.catch\(/,
     'a failed settings refresh would reject the whole print chain');
@@ -85,7 +85,7 @@ test('the mirror is not left with a single call site again', () => {
    * now the second, and that is what this counts - if somebody removes it,
    * the bug returns exactly as it was and nothing else fails.
    */
-  const calls = CORE.match(/PosnicPro\.syncPrinterPreferences\(\)/g) || [];
+  const calls = CORE.match(/LakenodePro\.syncPrinterPreferences\(\)/g) || [];
   assert.ok(calls.length >= 2,
     'syncPrinterPreferences has ' + calls.length + ' call site(s); the print path must be one of them');
 });

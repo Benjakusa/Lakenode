@@ -5,7 +5,7 @@ const fs = require('node:fs'),
   os = require('node:os'),
   path = require('node:path');
 const root = path.resolve(__dirname, '../..');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-audio-proof-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-audio-proof-'));
 app.setPath('userData', dir);
 let task,
   complete = false;

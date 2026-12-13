@@ -10,14 +10,14 @@
  *
  * Fields:
  *   version          root package.json - the only version users see
- *   channel          'stable' | 'beta' (from POSNIC_PRERELEASE, mirroring the
+ *   channel          'stable' | 'beta' (from LAKENODE_PRERELEASE, mirroring the
  *                    release workflow's prerelease decision)
  *   apiSchema        api/src/constants/runtime.constants.js - bumps with
  *                    migrations
  *   syncProtocol     same file - the gateway supports N and N-1
  *   minClientVersion oldest app version this release's API still accepts;
  *                    defaults to the current major's floor, overridable via
- *                    POSNIC_MIN_CLIENT_VERSION when a deliberate break ships
+ *                    LAKENODE_MIN_CLIENT_VERSION when a deliberate break ships
  *
  * Deliberately no timestamp: two runs over the same commit produce identical
  * bytes, so the manifest can be diffed and cached like any other artifact.
@@ -45,7 +45,7 @@ if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) {
 }
 
 const major = pkg.version.split('.')[0];
-const minClient = process.env.POSNIC_MIN_CLIENT_VERSION || `${major}.0.0`;
+const minClient = process.env.LAKENODE_MIN_CLIENT_VERSION || `${major}.0.0`;
 if (!/^\d+\.\d+\.\d+$/.test(minClient)) {
   console.error(`release-manifest: minClientVersion "${minClient}" is not a plain semver`);
   process.exit(1);
@@ -53,7 +53,7 @@ if (!/^\d+\.\d+\.\d+$/.test(minClient)) {
 
 const manifest = {
   version: pkg.version,
-  channel: process.env.POSNIC_PRERELEASE === 'no' ? 'stable' : 'beta',
+  channel: process.env.LAKENODE_PRERELEASE === 'no' ? 'stable' : 'beta',
   apiSchema: API_SCHEMA_VERSION,
   syncProtocol: SYNC_PROTOCOL_VERSION,
   minClientVersion: minClient,

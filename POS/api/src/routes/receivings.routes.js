@@ -73,7 +73,7 @@ router.get(
 router.post('/receivedReceiving', bindController(receivingsController.receivedReceiving));
 
 // PHP: returnReceiving() - Process return
-// Legacy frontend issues a PUT request via PosnicPro.put(), so support
+// Legacy frontend issues a PUT request via LakenodePro.put(), so support
 // both POST and PUT methods for compatibility.
 router.post('/returnReceiving', bindController(receivingsController.returnReceiving));
 router.put('/returnReceiving', bindController(receivingsController.returnReceiving));
@@ -103,7 +103,7 @@ router.delete('/:id/attachments/:attId', bindController(receivingsController.rem
 // PHP: exportReceivings() - Excel export
 router.post('/exportReceivings', bindController(receivingsController.exportReceivings));
 
-// Frontend POSTs to lowercase /exportreceivings (from PosnicPro.getExportValue)
+// Frontend POSTs to lowercase /exportreceivings (from LakenodePro.getExportValue)
 router.post('/exportreceivings', bindController(receivingsController.exportReceivings));
 
 // PHP: supplierReceivingDetails() - Supplier details

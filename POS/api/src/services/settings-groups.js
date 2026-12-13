@@ -34,7 +34,7 @@ const FEATURES = [
      silence. See services/ai.service.js. */
   'ai_enabled',
   // AI Assist is opt-in, independent of AI used by other modules.
-  'ask_posnic_enabled',
+  'ask_lakenode_enabled',
   'module_messaging_enable',
   /* The parent: whether this shop sells anywhere but the counter at all. */
   'module_channels_enable',
@@ -229,7 +229,7 @@ const SECRETS = [
 /* Now that an empty value means "leave the saved credential alone", clearing
    one has to be sayable. This sentinel is that word - deliberate, and
    impossible to send by accident from an empty input. */
-const CLEAR_SECRET = '__posnic_clear__';
+const CLEAR_SECRET = '__lakenode_clear__';
 
 /*
  * 'false' is not false, and the day that mattered it switched a shop ON.

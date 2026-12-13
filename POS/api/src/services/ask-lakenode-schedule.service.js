@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const { isEmail } = require('validator');
 const BaseModel = require('../models/base.model');
 
-const COLLECTION = 'ask_posnic_schedules';
+const COLLECTION = 'ask_lakenode_schedules';
 const FREQUENCIES = new Set(['daily', 'weekly', 'monthly']);
 const REPORTS = new Set(['sales', 'profit', 'low_stock']);
 const bounded = (value, fallback, maximum) =>
@@ -157,7 +157,7 @@ async function runDue(context, buildReport, deliver, at = new Date()) {
         $set: {
           running_at: at,
           running_claim: crypto.randomUUID(),
-          execution_owner: require('./ask-posnic-execution-owner').current(),
+          execution_owner: require('./ask-lakenode-execution-owner').current(),
         },
         $inc: { run_attempts: 1 },
       },

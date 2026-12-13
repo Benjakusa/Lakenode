@@ -51,10 +51,10 @@ describe('install.validation', () => {
     expect(installValidation.validateCleanup.length).toBeGreaterThan(0);
   });
 
-  test('unconfigured means CLOSED: no POSNIC_KEY/SECRET answers 503, never lets anyone in', () => {
+  test('unconfigured means CLOSED: no LAKENODE_KEY/SECRET answers 503, never lets anyone in', () => {
     const config = require('../../../src/config/config');
-    delete config.posnic_key;
-    delete config.posnic_secret;
+    delete config.lakenode_key;
+    delete config.lakenode_secret;
     const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
     const next = jest.fn();
     installValidation.verifyInstallationCredentials({ body: {}, headers: {} }, res, next);
@@ -64,8 +64,8 @@ describe('install.validation', () => {
 
   test('configured + wrong credentials answers 401', () => {
     const config = require('../../../src/config/config');
-    config.posnic_key = 'right-key';
-    config.posnic_secret = 'right-secret';
+    config.lakenode_key = 'right-key';
+    config.lakenode_secret = 'right-secret';
     const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
     const next = jest.fn();
     installValidation.verifyInstallationCredentials(
@@ -75,8 +75,8 @@ describe('install.validation', () => {
     );
     expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
-    delete config.posnic_key;
-    delete config.posnic_secret;
+    delete config.lakenode_key;
+    delete config.lakenode_secret;
   });
 
   test('custom objectId validation is wired', () => {

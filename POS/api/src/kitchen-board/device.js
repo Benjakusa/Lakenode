@@ -36,13 +36,13 @@
   });
   $('device-pair').onclick = run('device-result', async () => {
     const result = await deviceRequest('/pair', { code: $('device-code').value });
-    localStorage.setItem('posnic.kitchen.device', result.token);
+    localStorage.setItem('lakenode.kitchen.device', result.token);
     $('device-code').value = '';
     location.reload();
   });
   $('device-forget').onclick = () => {
     if (demo) return;
-    localStorage.removeItem('posnic.kitchen.device');
+    localStorage.removeItem('lakenode.kitchen.device');
     location.reload();
   };
   $('device-list').onclick = run('device-manager-result', async () => {

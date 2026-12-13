@@ -459,7 +459,7 @@ describe('InstallService', () => {
     test('handles E11000 duplicate key error with descriptive message', async () => {
       spyAllPrivateMethods(service);
       const dupError = Object.assign(
-        new Error('E11000 duplicate key ... collection: posnic.users ...'),
+        new Error('E11000 duplicate key ... collection: lakenode.users ...'),
         {
           code: 11000,
           keyPattern: { username: 1 },

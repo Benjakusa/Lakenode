@@ -14,7 +14,7 @@
         return (10 - sum % 10) % 10 === Number(code.at(-1));
     }
     if (typeof module === 'object' && module.exports) { module.exports = { list: list, combinations: combinations, validGtin: validGtin }; return; }
-    var P = root.PosnicPro, photos = [], reading = 0, generation = 0, initialized = false, variants = [], signature = '', caps = {};
+    var P = root.LakenodePro, photos = [], reading = 0, generation = 0, initialized = false, variants = [], signature = '', caps = {};
     var nutrients = ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'sat_fat_g', 'fibre_g', 'sugar_g', 'sodium_mg'];
     var foodTags = ['gluten_free', 'dairy_free', 'lactose_free', 'nut_free', 'organic', 'no_added_sugar'];
     var marks = ['signature', 'chefs_pick', 'house_special', 'new'];
@@ -71,7 +71,7 @@
         function close() { window.removeEventListener('message', receive); dialog.remove(); }
         function receive(event) {
             var message = event.data, row = message && message.selection;
-            if (event.origin !== origin || event.source !== frame.contentWindow || !message || message.type !== 'posnic.hsn.selected' || message.version !== 1 || message.requestId !== requestId) return;
+            if (event.origin !== origin || event.source !== frame.contentWindow || !message || message.type !== 'lakenode.hsn.selected' || message.version !== 1 || message.requestId !== requestId) return;
             if (!row || !['HSN', 'SAC'].includes(row.kind) || !/^\d{4,8}$/.test(row.code) || typeof row.description !== 'string' || row.description.length > 1000) return;
             el('hsn').value = row.code;
             el('hsn-description').value = [row.context, row.description].filter(Boolean).join(' — ').slice(0, 1000);

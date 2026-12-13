@@ -2,7 +2,7 @@
 
 Follow [AGENTS.md](AGENTS.md).
 
-Posnic credits human contributors only. Do not add this assistant or any other
+Lakenode credits human contributors only. Do not add this assistant or any other
 AI tool to author, contributor, co-author, reviewer, maintainer, credit, DCO
 sign-off, changelog, release-note, README, package metadata, issue, or
 pull-request attribution.

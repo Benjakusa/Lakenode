@@ -2,7 +2,7 @@
  * No charts. Anywhere. Owner order, 2026-08-26: "delete all chart related
  * code" - after the iPhone tab-kill saga (amCharts relayout-per-resize,
  * OWNER_QUEUE rows 193-200) the decision moved from "no charts on mobile"
- * to none at all. The libraries, the PosnicPro.chart namespace, the lazy
+ * to none at all. The libraries, the LakenodePro.chart namespace, the lazy
  * chunks and the vendor shelf are gone; this pins the door shut so a
  * future feature cannot quietly wheel one back in.
  */
@@ -58,8 +58,8 @@ test('the chart vendor directories stay deleted', () => {
   assert.deepStrictEqual(present, [], 'chart vendor directory came back: ' + present.join(', '));
 });
 
-test('PosnicPro.chart namespace stays deleted', () => {
+test('LakenodePro.chart namespace stays deleted', () => {
   const core = fs.readFileSync(
-    path.join(FRONTEND, 'static/script/js/core/PosnicPro.js'), 'utf8');
-  assert.ok(!/chart:\s*\{/.test(core), 'a chart: namespace reappeared in PosnicPro core');
+    path.join(FRONTEND, 'static/script/js/core/LakenodePro.js'), 'utf8');
+  assert.ok(!/chart:\s*\{/.test(core), 'a chart: namespace reappeared in LakenodePro core');
 });

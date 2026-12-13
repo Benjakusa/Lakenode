@@ -28,7 +28,7 @@ const settingsHtml = fs.readFileSync(
   path.join(ROOT, 'frontend', 'modules', 'settings_write.html'), 'utf8');
 
 const suggest = (() => {
-  const at = settingsJs.indexOf('PosnicPro.settings.suggestPartner = function');
+  const at = settingsJs.indexOf('LakenodePro.settings.suggestPartner = function');
   assert.ok(at > -1, 'suggestPartner is missing');
   return settingsJs.slice(at, settingsJs.indexOf('\n};', at));
 })();
@@ -40,7 +40,7 @@ test('both switches exist to be paired', () => {
 });
 
 test('each switch offers the other, in both directions', () => {
-  const pairs = settingsJs.slice(settingsJs.indexOf('PosnicPro.settings._partners = {'));
+  const pairs = settingsJs.slice(settingsJs.indexOf('LakenodePro.settings._partners = {'));
   assert.match(pairs, /quotes_enable: \{[\s\S]*?other: 'invoices_enable'/);
   assert.match(pairs, /invoices_enable: \{[\s\S]*?other: 'quotes_enable'/);
 });
@@ -105,6 +105,6 @@ test('turning the partner on cannot start a loop', () => {
 test('the change handler actually calls it', () => {
   /* A suggestion nothing invokes is the shape of bug this repository keeps
      finding. */
-  assert.match(settingsJs, /PosnicPro\.settings\.suggestPartner\(this\);/,
+  assert.match(settingsJs, /LakenodePro\.settings\.suggestPartner\(this\);/,
     'nothing calls suggestPartner, so no offer is ever made');
 });

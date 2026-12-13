@@ -34,9 +34,9 @@
 (function () {
     'use strict';
 
-    var STORAGE_KEY = 'posnic_online_channel';
-    var BROWSE_CLASS = 'posnic-browse-only';
-    var BANNER_ID = 'posnic-channel-banner';
+    var STORAGE_KEY = 'lakenode_online_channel';
+    var BROWSE_CLASS = 'lakenode-browse-only';
+    var BANNER_ID = 'lakenode-channel-banner';
 
     /* Pages that exist only to place an order. With ordering off they have
        nothing to show, so they hand the customer back to the menu. */

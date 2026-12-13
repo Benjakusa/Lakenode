@@ -14,7 +14,7 @@
  *   settings.js      fills <span class="footer-content"> in BOTH stored
  *                    templates on every page load, from branch.footer_print
  *   sales_view.js    shows the block, takes .print-modal-body's HTML
- *   PosnicPro.js     hands that HTML to the ESC/POS path
+ *   LakenodePro.js     hands that HTML to the ESC/POS path
  *   receipt-data.js  reads the sale back OUT of that HTML
  *
  * The last step gathered its footer from `.print-sale-notes` (a note typed on
@@ -62,7 +62,7 @@ const SHOP_FOOTER = ['No exchange without this bill.', 'Open 7am - 11pm, all day
  * whether to trust a host - but a rule cannot know that, and the fix is
  * better testing rather than an exemption.
  *
- * An exact line is the stronger claim anyway. "the footer mentions posnic
+ * An exact line is the stronger claim anyway. "the footer mentions lakenode
  * somewhere" would pass on a shop whose own footer said it; "one of these
  * lines IS the brand URL" is the thing the switch actually controls.
  */
@@ -91,7 +91,7 @@ function till({ printUrl }) {
   );
 
   const win = dom.window;
-  win.PosnicPro = {
+  win.LakenodePro = {
     BRAND_URL: 'https://www.posnic.com',
     local: {
       get(key) {
@@ -121,7 +121,7 @@ function till({ printUrl }) {
 
 test('the extractor finds the footer the shop typed', () => {
   const { jq, win } = till({ printUrl: false });
-  const sale = win.PosnicPro.receiptData(jq('.print-modal-body').html());
+  const sale = win.LakenodePro.receiptData(jq('.print-modal-body').html());
 
   assert.ok(
     sale.footer.includes('No exchange without this bill.'),
@@ -137,7 +137,7 @@ test('and keeps the lines the shop laid out, rather than running them together',
   /* `clean` collapses every run of whitespace, which is right for an amount
      and wrong for a footer somebody wrote over two lines. */
   const { jq, win } = till({ printUrl: false });
-  const sale = win.PosnicPro.receiptData(jq('.print-modal-body').html());
+  const sale = win.LakenodePro.receiptData(jq('.print-modal-body').html());
 
   assert.ok(
     sale.footer.split(NL).filter(Boolean).length >= 2,
@@ -147,14 +147,14 @@ test('and keeps the lines the shop laid out, rather than running them together',
 
 test('the brand URL follows its switch, on the roll as on the sheet', () => {
   const off = till({ printUrl: false });
-  const saleOff = off.win.PosnicPro.receiptData(off.jq('.print-modal-body').html());
+  const saleOff = off.win.LakenodePro.receiptData(off.jq('.print-modal-body').html());
   assert.ok(
     !lineIs(saleOff.footer, BRAND_LINE),
     'the brand URL printed with the switch off: ' + JSON.stringify(saleOff.footer)
   );
 
   const on = till({ printUrl: true });
-  const saleOn = on.win.PosnicPro.receiptData(on.jq('.print-modal-body').html());
+  const saleOn = on.win.LakenodePro.receiptData(on.jq('.print-modal-body').html());
   assert.ok(
     lineIs(saleOn.footer, BRAND_LINE),
     'the brand URL did not reach the roll with the switch on: ' + JSON.stringify(saleOn.footer)
@@ -268,7 +268,7 @@ function paper(buf) {
 
 test('what comes off the printer says what the shop wrote, and not the canned line', () => {
   const { jq, win } = till({ printUrl: true });
-  const sale = win.PosnicPro.receiptData(jq('.print-modal-body').html());
+  const sale = win.LakenodePro.receiptData(jq('.print-modal-body').html());
   const out = paper(renderSale(sale, { cut: true }));
 
   assert.ok(
@@ -306,22 +306,22 @@ test('the brand URL is spelled once, not once per print path', () => {
    * to add it. Five literals is four chances for one of them to be wrong, and
    * that is how the thermal path came to be missing it.
    */
-  const core = read('frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js');
-  assert.match(core, /BRAND_URL: 'https:\/\/www\.posnic\.com'/, 'the one spelling is gone');
+  const core = read('frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js');
+  assert.match(core, /BRAND_URL: 'https:\/\/www\.lakenode\.com'/, 'the one spelling is gone');
 
   for (const file of [
-    ['frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'],
+    ['frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'],
     ['frontend', 'static', 'script', 'js', 'core', 'receipt-data.js'],
     ['frontend', 'static', 'script', 'js', 'modules', 'js', 'registers.js'],
     ['frontend', 'static', 'script', 'js', 'modules', 'js', 'sales.js'],
   ]) {
     const src = read(...file);
-    const literals = (src.match(/https:\/\/www\.posnic\.com/g) || []).length;
-    const allowed = file[file.length - 1] === 'PosnicPro.js' ? 1 : 0;
+    const literals = (src.match(/https:\/\/www\.lakenode\.com/g) || []).length;
+    const allowed = file[file.length - 1] === 'LakenodePro.js' ? 1 : 0;
     assert.strictEqual(
       literals,
       allowed,
-      file.join('/') + ' spells the brand URL itself instead of reading PosnicPro.BRAND_URL'
+      file.join('/') + ' spells the brand URL itself instead of reading LakenodePro.BRAND_URL'
     );
   }
 });
@@ -562,7 +562,7 @@ test('the shop logo becomes dots, and reaches the printer as GS v 0', () => {
   fakeCanvas(win);
   withLogo(win);
 
-  const logo = win.PosnicPro.receiptLogo('80');
+  const logo = win.LakenodePro.receiptLogo('80');
   assert.ok(logo, 'no raster was produced for a shop with Print Logo on');
   assert.strictEqual(logo.width, 576, '80mm is 576 dots at 203dpi');
   assert.strictEqual(logo.height, 120, 'a 300x120 logo fits without being scaled');
@@ -588,7 +588,7 @@ test('and it is centred in the bitmap, not left to the printer', () => {
   fakeCanvas(win);
   withLogo(win, { natural: [288, 40] });
 
-  const logo = win.PosnicPro.receiptLogo('80');
+  const logo = win.LakenodePro.receiptLogo('80');
   const bytes = Buffer.from(logo.data, 'base64');
   const perRow = 72;
 
@@ -609,7 +609,7 @@ test('a logo taller than the paper is worth is scaled down, never up', () => {
   fakeCanvas(win);
   withLogo(win, { natural: [2000, 1600] });
 
-  const big = win.PosnicPro.receiptLogo('80');
+  const big = win.LakenodePro.receiptLogo('80');
   assert.ok(big.height <= 240, 'a logo ran past 30mm of roll: ' + big.height + ' dot rows');
 
   /* And a small one stays small: enlarged then dithered is mud, and a shop
@@ -617,7 +617,7 @@ test('a logo taller than the paper is worth is scaled down, never up', () => {
   const second = till({ printUrl: false });
   fakeCanvas(second.win);
   withLogo(second.win, { natural: [64, 64] });
-  const small = second.win.PosnicPro.receiptLogo('80');
+  const small = second.win.LakenodePro.receiptLogo('80');
   assert.strictEqual(small.height, 64, 'a small logo was enlarged');
 });
 
@@ -626,7 +626,7 @@ test('Print Logo off means no logo, and no bytes spent on one', () => {
   fakeCanvas(win);
   withLogo(win, { shown: false });
 
-  assert.strictEqual(win.PosnicPro.receiptLogo('80'), null, 'the logo printed with the switch off');
+  assert.strictEqual(win.LakenodePro.receiptLogo('80'), null, 'the logo printed with the switch off');
 
   const out = renderSale({ storeName: 'S', total: 8 }, { cut: true });
   assert.strictEqual(out.indexOf(GS_RASTER), -1, 'a raster command with nothing to raster');
@@ -661,7 +661,7 @@ test('a logo the page cannot read is handed on, not dropped', () => {
      branch a tainted one takes. */
   win.document.createElement = () => ({ getContext: () => null });
 
-  const said = win.PosnicPro.receiptLogo('80');
+  const said = win.LakenodePro.receiptLogo('80');
   assert.ok(said, 'the logo was dropped instead of handed on');
   assert.ok(said.src, 'nothing was handed on for the main process to fetch');
   assert.strictEqual(said.data, undefined, 'it claimed to carry dots it never made');
@@ -692,7 +692,7 @@ test('a tainted canvas is handed on too, and does not throw', () => {
 
   let said;
   assert.doesNotThrow(() => {
-    said = win.PosnicPro.receiptLogo('80');
+    said = win.LakenodePro.receiptLogo('80');
   }, 'a tainted canvas must not throw out of the print path');
   assert.ok(said && said.src, 'a tainted canvas dropped the logo instead of handing it on');
   assert.strictEqual(said.data, undefined);
@@ -720,7 +720,7 @@ test('the receipt says which money it counted', () => {
   const { jq, win } = till({ printUrl: false });
   jq('.print-subtotal').html('€&nbsp;<span class="number">8.00</span>');
 
-  const sale = win.PosnicPro.receiptData(jq('.print-modal-body').html());
+  const sale = win.LakenodePro.receiptData(jq('.print-modal-body').html());
   assert.strictEqual(sale.currency, '€', 'the symbol was not read off the total');
 
   /* Spelled, not drawn: see NOTHING ABOVE 0x7E above. The symbol is read off
@@ -738,7 +738,7 @@ test('and a receipt that never showed one still does not', () => {
   /* Most shops are in one country and the symbol is noise on a 48-column
      line. Whatever the template shows is what prints, and nothing invents. */
   const { jq, win } = till({ printUrl: false });
-  const sale = win.PosnicPro.receiptData(jq('.print-modal-body').html());
+  const sale = win.LakenodePro.receiptData(jq('.print-modal-body').html());
   assert.strictEqual(sale.currency, '', 'a symbol appeared from nowhere');
 });
 
@@ -749,7 +749,7 @@ test('a quantity is not a currency', () => {
   jq('.total-noof-item').html('<span class="number">1.00</span>');
   jq('.print-subtotal').html('€&nbsp;<span class="number">8.00</span>');
 
-  const sale = win.PosnicPro.receiptData(jq('.print-modal-body').html());
+  const sale = win.LakenodePro.receiptData(jq('.print-modal-body').html());
   assert.strictEqual(sale.currency, '€', 'a quantity answered for the currency');
 });
 

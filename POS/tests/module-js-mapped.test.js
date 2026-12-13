@@ -70,9 +70,9 @@ test('no function is defined by two different modules', () => {
   const defs = new Map();
   for (const file of moduleFiles) {
     const code = stripComments(fs.readFileSync(path.join(MODULES, file), 'utf8'));
-    const pattern = /PosnicPro\.([a-zA-Z_$][\w$]*)\.([a-zA-Z_$][\w$]*)\s*=\s*(?:function|async)/g;
+    const pattern = /LakenodePro\.([a-zA-Z_$][\w$]*)\.([a-zA-Z_$][\w$]*)\s*=\s*(?:function|async)/g;
     for (const m of code.matchAll(pattern)) {
-      const key = `PosnicPro.${m[1]}.${m[2]}`;
+      const key = `LakenodePro.${m[1]}.${m[2]}`;
       if (!defs.has(key)) defs.set(key, new Set());
       defs.get(key).add(file);
     }

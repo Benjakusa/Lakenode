@@ -51,5 +51,5 @@
         return html + '</details></details>';
     }
     if (typeof module === 'object' && module.exports) module.exports = { render:render };
-    else root.PosnicPro.restaurantSaleDetails = { render:function (sale) { return render(sale.restaurant_details, root.PosnicPro.local.get('table_options') === 'enable', function (key, fallback) { return root.PosnicPro.i18n.t(key, fallback); }); } };
+    else root.LakenodePro.restaurantSaleDetails = { render:function (sale) { return render(sale.restaurant_details, root.LakenodePro.local.get('table_options') === 'enable', function (key, fallback) { return root.LakenodePro.i18n.t(key, fallback); }); } };
 }(typeof window === 'undefined' ? globalThis : window));

@@ -20,7 +20,7 @@ const handler = router.stack.find((l) => l.route && l.route.path === '/').route.
 function call(body, ip) {
   let status = null;
   let ended = false;
-  const req = { body, ip: ip || '1.2.3.4', headers: { host: 'shop.posnic.io' } };
+  const req = { body, ip: ip || '1.2.3.4', headers: { host: 'shop.lakenode.io' } };
   const res = {
     status(c) {
       status = c;

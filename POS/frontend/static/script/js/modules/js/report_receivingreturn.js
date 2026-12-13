@@ -1,14 +1,14 @@
-PosnicPro.returnreceivingreport = {
+LakenodePro.returnreceivingreport = {
     showModuleDetails: function (id) {
         $(".infobar-settings-sidebar-overlay").css({"background": "rgba(0,0,0,0.4)", "position": "fixed"});
         $("#infobar-settings-sidebar-returnreceivingreport-details").addClass("sidebarview");
-        PosnicPro.record_id = id;
-        PosnicPro.returnreceivingproductdetails.returnproductdetailsTable();
+        LakenodePro.record_id = id;
+        LakenodePro.returnreceivingproductdetails.returnproductdetailsTable();
     },
     showDetails: function (id) {
         var loader = $(".loader-return-receiving_product");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.returnreceivingproductreport.viewReturnDetail(id);
+        LakenodePro.returnreceivingproductreport.viewReturnDetail(id);
     },
     showDataTablePage: function () {
         var loader = $(".loader-return-report");
@@ -16,20 +16,20 @@ PosnicPro.returnreceivingreport = {
         var host = $('#return-report-search');
         var toggle = host.find('button');
         var panel = $('#return-report-filters');
-        PosnicPro.listFilter.reportPopup(host, panel, $('#return-report-query'), toggle);
+        LakenodePro.listFilter.reportPopup(host, panel, $('#return-report-query'), toggle);
         var pending;
         function reload() {
             clearTimeout(pending);
             pending = setTimeout(function () {
                 $('.view_return_receiving_report_daterange').triggerHandler('reportPeriodChanged');
                 $('#view_returnreceivingreport').data('current_page', 1);
-                PosnicPro.returnreceivingreport.returnreceivingreportTable();
+                LakenodePro.returnreceivingreport.returnreceivingreportTable();
             }, 220);
         }
         $('#return-report-query,#return-report-sort').off('.returnFilter').on('input.returnFilter change.returnFilter', reload);
-        PosnicPro.listFilter.reportParty($('#return-report-party'), reload);
-        PosnicPro.dashboard.datePicker();
-        PosnicPro.HideSideBarModal();
+        LakenodePro.listFilter.reportParty($('#return-report-party'), reload);
+        LakenodePro.dashboard.datePicker();
+        LakenodePro.HideSideBarModal();
         $(".vertical-layout").removeClass("toggle-menu");
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-menu li a").removeClass("active");
@@ -39,11 +39,11 @@ PosnicPro.returnreceivingreport = {
         $('#v-pills-report-tab,#viewreturnreceivingreport_page').addClass('active');
         $('#v-pills-report').addClass('show active');
         if ($('a#return-receiving-tab-line').hasClass('active')) {
-            PosnicPro.returnreceivingreport.returnTableTabClick();
+            LakenodePro.returnreceivingreport.returnTableTabClick();
         } else {
-            PosnicPro.returnreceivingproductreport.returnProductTabClick();
+            LakenodePro.returnreceivingproductreport.returnProductTabClick();
         }
-        if (PosnicPro.local.get('userplan') === 'free') {
+        if (LakenodePro.local.get('userplan') === 'free') {
             $('#return-receiving-line,#return-receiving-product-line').css('filter', 'blur(2px)');
             $('#returnreport_exportbtn,#returnproductreport_exportbtn').attr('disabled', true).css({
                 'pointer-events': 'none',
@@ -66,7 +66,7 @@ PosnicPro.returnreceivingreport = {
         if (branchId !== '') {
             var loader = $(".loader-return-report");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.appendReportTableBody('returnreceivingreport');
+            LakenodePro.appendReportTableBody('returnreceivingreport');
             var daterange = $(".view_return_receiving_report_daterange").val();
             var fields = daterange.split('-');
             var table = $('#view_returnreceivingreport');
@@ -91,7 +91,7 @@ PosnicPro.returnreceivingreport = {
             };
             var requestTag = type === 'returnreceivingreportexport' ? 0 : (table.data('filterRequest') || 0) + 1;
             if (requestTag) table.data('filterRequest', requestTag);
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 if (requestTag && table.data('filterRequest') !== requestTag) {
                     loader.find('.loadingSpinner:first').remove();
                     return;
@@ -103,7 +103,7 @@ PosnicPro.returnreceivingreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_returnreceivingreport_total').text(response.data.total);
                         var rowTotal = response.data.total;
@@ -121,7 +121,7 @@ PosnicPro.returnreceivingreport = {
                         $('#view_returnreceivingreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_returnreceivingreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             var row = response.data.list[i];
                             var row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -143,17 +143,17 @@ PosnicPro.returnreceivingreport = {
                             returnreport.push({ReceivingId: id, Date: date, SupplierName: supplier, PaymentMethod: mode, NoofItem: count, ReturnAmount: amount});
 
                         });
-                        PosnicPro.JSONToCSVConvertor(returnreport, 'return-reports', true);
-                        PosnicPro.returnreceivingproductreport.returnreceivingproductreportTable();
-                        PosnicPro.returnreceivingreport.returnreceivingreportTable();
+                        LakenodePro.JSONToCSVConvertor(returnreport, 'return-reports', true);
+                        LakenodePro.returnreceivingproductreport.returnreceivingproductreportTable();
+                        LakenodePro.returnreceivingreport.returnreceivingreportTable();
                     }
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
                 loader.find(".loadingSpinner:first").remove();
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#return_receiving_branch_value").focus();
@@ -161,15 +161,15 @@ PosnicPro.returnreceivingreport = {
     },
     returnReportExport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.returnreceivingreport.returnreceivingreportTable(type);
+        LakenodePro.returnreceivingreport.returnreceivingreportTable(type);
     },
     returnTableTabClick: function () {
         $('#change_returnreceiving_view').data('id', 'tableView');
-        PosnicPro.returnreceivingreport.returnreceivingreportTable();
+        LakenodePro.returnreceivingreport.returnreceivingreportTable();
     }
 };
 
-PosnicPro.returnreceivingproductreport = {
+LakenodePro.returnreceivingproductreport = {
     viewReturnDetail: function (id) {
         var loader = $(".loader-return-receiving_product");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
@@ -181,15 +181,15 @@ PosnicPro.returnreceivingproductreport = {
             url: 'receivings/returnReceivingProductView',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
-                PosnicPro.record_id = id;
+                LakenodePro.record_id = id;
                 $('.tax-print-hideshow,.discount-print-hideshow').hide();
                 $('#return_receiving_product_table tbody').children("tr").remove();
                 var data = response.data;
                 $(data).each(function (key, val) {
                     var timeStamp_value = parseInt(val.return_date.$date.$numberLong);
-                    var timeZone = PosnicPro.timeZone();
+                    var timeZone = LakenodePro.timeZone();
                     var updateDate = moment(timeStamp_value).tz(timeZone).format('YYYY/MM/DD LT');
                     $('#return_receiving_product_id_view').html(val.return_id);
                     $('#return_receiving_product_date_view').html(updateDate);
@@ -206,7 +206,7 @@ PosnicPro.returnreceivingproductreport = {
                     } else {
                         var price = val.item_price / ((val.tax / 100) + 1);
                     }
-                    var currency = PosnicPro.local.get('currencySign');
+                    var currency = LakenodePro.local.get('currencySign');
 
                     var addrowHTMLLine = ' <tr id="return_col"> ' +
                             '<td data-toggle="tooltip" title="' + val.item_name + '">' + val.item_name + '</td>' +
@@ -234,11 +234,11 @@ PosnicPro.returnreceivingproductreport = {
                 });
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     returnreceivingproductreportTable: function (type) {
@@ -266,7 +266,7 @@ PosnicPro.returnreceivingproductreport = {
                 url: 'receivings/productBasedReceivingReturnDetails',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 if (response.type === 'success') {
                     loader.find(".loadingSpinner:first").remove();
                     (response.data.total > 0) ? $('#returnreceivingproductreport_exportbtn').removeAttr('disabled') : $('#returnreceivingproductreport_exportbtn').attr('disabled', 'disabled');
@@ -275,7 +275,7 @@ PosnicPro.returnreceivingproductreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_returnreceivingproductreport_total').text(response.data.total);
                         var rowTotal = response.data.total;
@@ -304,7 +304,7 @@ PosnicPro.returnreceivingproductreport = {
                         $('#view_returnreceivingproductreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_returnreceivingproductreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             var row = response.data.list[i];
                             var row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -324,17 +324,17 @@ PosnicPro.returnreceivingproductreport = {
                             var total = val.total_amount;
                             returnproductreport.push({ReturnId: id, Date: date, ItemName: name, SupplierName: supplier, NoofReturn: noofreturn, ReturnTotal: total});
                         });
-                        PosnicPro.JSONToCSVConvertor(returnproductreport, 'return-product-reports', true);
-                        PosnicPro.returnreceivingproductreport.returnreceivingproductreportTable();
-                        PosnicPro.returnreceivingreport.returnreceivingreportTable();
+                        LakenodePro.JSONToCSVConvertor(returnproductreport, 'return-product-reports', true);
+                        LakenodePro.returnreceivingproductreport.returnreceivingproductreportTable();
+                        LakenodePro.returnreceivingreport.returnreceivingreportTable();
                     }
                 } else {
                     loader.find(".loadingSpinner:first").remove();
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#return_receiving_branch_value").focus();
@@ -342,19 +342,19 @@ PosnicPro.returnreceivingproductreport = {
     },
     returnproductreportexport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.returnreceivingproductreport.returnreceivingproductreportTable(type);
+        LakenodePro.returnreceivingproductreport.returnreceivingproductreportTable(type);
     },
     returnProductTabClick: function () {
         $('#change_returnreceiving_view').data('id', 'returnView');
-        PosnicPro.returnreceivingproductreport.returnreceivingproductreportTable();
+        LakenodePro.returnreceivingproductreport.returnreceivingproductreportTable();
     }
 };
 
-PosnicPro.returnreceivingproductdetails = {
+LakenodePro.returnreceivingproductdetails = {
 
     returnproductdetailsTable: function () {
 
-        PosnicPro.appendReportTableBody('returndetails', '#view_returnreceivingproductdetails');
+        LakenodePro.appendReportTableBody('returndetails', '#view_returnreceivingproductdetails');
         var table = $('#view_returnreceivingproductdetails');
         var current_page = table.data('current_page');
         var per_page = table.data('per_page');
@@ -370,20 +370,20 @@ PosnicPro.returnreceivingproductdetails = {
             url: 'receivings/returnReceivingProductDetails',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 table.data('total', response.data.total);
                 table.data('total_pages', response.data.total_pages);
                 table.data('current_page', response.data.current_page);
                 table.data('per_page', response.data.per_page);
-                PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                LakenodePro.paging(response.data.total_pages, response.data.current_page);
                 table.children('tbody').text('');
                 $('#view_returnreceivingproductdetails_total,.product_details_noofsale').text(response.data.total);
                 var row_total = (table.data('current_page') - 1) * table.data('per_page') + 1;
                 $('#view_returnreceivingproductdetails_page_total').text(row_total);
                 var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                 $('#view_returnreceivingproductdetails_page_perpage_total').text(page_totals + response.data.list.length);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
 
                 for (var i = 0; i < response.data.list.length; i++) {
                     var row = response.data.list[i];
@@ -414,18 +414,18 @@ PosnicPro.returnreceivingproductdetails = {
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     }
 };
 
-PosnicPro.returnreceivingroot = {
+LakenodePro.returnreceivingroot = {
     viewPage: function (index) {
         var type = $(index).data('id');
         if (type === 'tableView') {
-            PosnicPro.returnreceivingreport.returnreceivingreportTable();
+            LakenodePro.returnreceivingreport.returnreceivingreportTable();
         } else {
-            PosnicPro.returnreceivingproductreport.returnreceivingproductreportTable();
+            LakenodePro.returnreceivingproductreport.returnreceivingproductreportTable();
         }
 
     }
@@ -436,6 +436,6 @@ $(document).ready(function () {
     if (hash === '/returnreceivingreport') {
         var loader = $(".loader-return-report,.loader-return-receiving-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.returnreceivingreport.returnreceivingreportTable();
+        LakenodePro.returnreceivingreport.returnreceivingreportTable();
     }
 });

@@ -67,7 +67,7 @@ async function start(req) {
     const sent = await messaging.sendSms(
       c.branchId,
       phone,
-      'Your Posnic verification code is ' + code + '. It expires in 10 minutes.'
+      'Your Lakenode verification code is ' + code + '. It expires in 10 minutes.'
     );
     if (!sent?.ok) throw new Error('sms_failed');
     const ready = await collection.updateOne(

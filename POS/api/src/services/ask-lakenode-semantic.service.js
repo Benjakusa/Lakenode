@@ -2,9 +2,9 @@
 
 const crypto = require('node:crypto');
 const { ObjectId } = require('mongodb');
-const store = require('./ask-posnic-vector-store');
-const embeddings = require('./ask-posnic-embedding.service');
-const { chunks, contextForChunk } = require('./ask-posnic-retrieval');
+const store = require('./ask-lakenode-vector-store');
+const embeddings = require('./ask-lakenode-embedding.service');
+const { chunks, contextForChunk } = require('./ask-lakenode-retrieval');
 const pageMap = require('./knowledge-page-map');
 const { EMBEDDING_MODEL } = require('./bedrock-provider');
 const hash = (value) => crypto.createHash('sha256').update(value).digest('hex');
@@ -35,7 +35,7 @@ async function indexBatch(db, dependencies = {}) {
   db = db || (await require('../models/base.model').getDb());
   const embed = dependencies.embed || embeddings.embed,
     vectors = dependencies.store || store;
-  const documents = db.collection('ask_posnic_documents');
+  const documents = db.collection('ask_lakenode_documents');
   const retired = await documents.findOne({
     'semantic.state': { $ne: 'processing' },
     $and: [
@@ -110,7 +110,7 @@ async function indexBatch(db, dependencies = {}) {
         'semantic.state': 'processing',
         'semantic.claim': operation,
         'semantic.operation': operation,
-        'semantic.execution_owner': require('./ask-posnic-execution-owner').current(),
+        'semantic.execution_owner': require('./ask-lakenode-execution-owner').current(),
         'semantic.started_at': new Date(),
       },
     },
@@ -159,13 +159,13 @@ async function indexBatch(db, dependencies = {}) {
     const ai = require('./ai.service');
     if (!dependencies.embed) {
       const preferences = await db
-        .collection('ask_posnic_preferences')
+        .collection('ask_lakenode_preferences')
         .findOne({ license: String(doc.license) });
       if (preferences?.help_enabled === false) throw new Error('AI Assist help is disabled.');
       const settings = await ai.settingsFor(context);
       if (
         !settings.enabled ||
-        !settings.askPosnicEnabled ||
+        !settings.askLakenodeEnabled ||
         ai.modeFor(settings) !== 'managed' ||
         settings.provider !== 'bedrock'
       )
@@ -206,7 +206,7 @@ async function indexBatch(db, dependencies = {}) {
           const result = await embed(
             `${doc.title}\n\n${passages[next]}`,
             context,
-            'ask_posnic_document_embedding'
+            'ask_lakenode_document_embedding'
           );
           if (!result.status)
             throw Object.assign(new Error(result.message), { uncertain: result.uncertain });
@@ -268,7 +268,7 @@ async function retrieve(db, license, question, context, dependencies = {}) {
     throw new Error('Semantic query scope does not match its authenticated shop.');
   const vectors = dependencies.store || store,
     embed = dependencies.embed || embeddings.embed;
-  const documents = db.collection('ask_posnic_documents');
+  const documents = db.collection('ask_lakenode_documents');
   const filter = {
     license: String(license),
     status: 'published',
@@ -350,9 +350,9 @@ function start({ tenants, everyMs = 60000 } = {}) {
   let running = false;
   const run = async (db) => {
     try {
-      await require('./ask-posnic-own-key-semantic.service').indexBatch(db);
+      await require('./ask-lakenode-own-key-semantic.service').indexBatch(db);
     } catch (_error) {
-      console.warn('[ask-posnic] own-key semantic indexing unavailable');
+      console.warn('[ask-lakenode] own-key semantic indexing unavailable');
     }
     return indexBatch(db);
   };
@@ -368,12 +368,12 @@ function start({ tenants, everyMs = 60000 } = {}) {
           try {
             await require('../db/tenant-context').runWithTenant(tenant, () => run(tenant.db));
           } catch (_error) {
-            console.warn('[ask-posnic] tenant semantic indexing unavailable');
+            console.warn('[ask-lakenode] tenant semantic indexing unavailable');
           }
         }
       } else await run(await require('../models/base.model').getDb());
     } catch (_error) {
-      console.warn('[ask-posnic] semantic indexing unavailable');
+      console.warn('[ask-lakenode] semantic indexing unavailable');
     } finally {
       running = false;
     }

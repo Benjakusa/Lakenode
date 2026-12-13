@@ -616,7 +616,7 @@
       var items = category.items || [];
       if (window.i18n && window.i18n.registerItems) window.i18n.registerItems(items);
       return Object.assign({}, category, { items: items.map(function (item) {
-        return window.PosnicItemText ? window.PosnicItemText.display(item, window.i18n && window.i18n.lang) : item;
+        return window.LakenodeItemText ? window.LakenodeItemText.display(item, window.i18n && window.i18n.lang) : item;
       }) });
     });
     state.currency = (data.store && data.store.currency) || "";

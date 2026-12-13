@@ -2,7 +2,7 @@
 /*
  * A note the closing process leaves for the next one.
  *
- * Closing Posnic is not instant. mongod has to flush its journal and checkpoint
+ * Closing Lakenode is not instant. mongod has to flush its journal and checkpoint
  * before it can exit, and until it has, the process is still alive and still
  * holding the single-instance lock.
  *
@@ -18,7 +18,7 @@
  * "the last one is still closing" - wait, say so, then start.
  *
  * The note is a file rather than anything cleverer because it has to survive
- * the writer being killed. If Posnic is force-quit halfway through, no `finally`
+ * the writer being killed. If Lakenode is force-quit halfway through, no `finally`
  * runs and no port stays open, but the file is still there - so every reader
  * checks whether the pid is actually alive rather than trusting the file to
  * have been cleaned up.

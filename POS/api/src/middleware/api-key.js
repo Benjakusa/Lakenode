@@ -33,7 +33,7 @@ const { createHash, timingSafeEqual } = require('crypto');
  */
 const MODULE_BY_PREFIX = {
   extensions: 'extensions',
-  'ask-posnic': 'dashboard',
+  'ask-lakenode': 'dashboard',
   branches: 'branch',
   categories: 'category',
   customercategory: 'customer',

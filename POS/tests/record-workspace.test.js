@@ -10,7 +10,7 @@ function fixture() {
   const dom = new JSDOM(files.map(p => read('frontend/' + p)).join('\n'), { runScripts: 'outside-only' });
   const w = dom.window;
   w.eval(read('frontend/static/script/js/jquery.min.js'));
-  w.PosnicPro = { i18n: { t: (key, text) => text } };
+  w.LakenodePro = { i18n: { t: (key, text) => text } };
   return { dom, w, d: w.document };
 }
 test('reorganizing retains every control, form owner, current value and submit handler', () => {
@@ -20,7 +20,7 @@ test('reorganizing retains every control, form owner, current value and submit h
   let saves = 0;
   form.addEventListener('submit', e => { e.preventDefault(); saves++; });
   w.eval(read('frontend/static/script/js/core/record-workspace.js'));
-  w.PosnicPro.recordWorkspace.init();
+  w.LakenodePro.recordWorkspace.init();
   for (const { node, owner, name, value } of controls) {
     assert.equal(node.isConnected, true, node.id);
     assert.equal(node.form, owner, node.id + ' form owner');
@@ -37,14 +37,14 @@ test('reorganizing retains every control, form owner, current value and submit h
     assert.ok(b.querySelector('.record-shape-' + b.dataset.shape));
     assert.ok(b.textContent.trim());
   }
-  w.PosnicPro.recordWorkspace.init();
+  w.LakenodePro.recordWorkspace.init();
   assert.equal(d.querySelectorAll('#core-tab-sale .record-tabs').length, 1);
   dom.window.close();
 });
 test('sales sections switch locally without changing saved values or control availability', () => {
   const { w, d, dom } = fixture();
   w.eval(read('frontend/static/script/js/core/record-workspace.js'));
-  w.PosnicPro.recordWorkspace.init();
+  w.LakenodePro.recordWorkspace.init();
   assert.ok(d.querySelector('#sales_search_custom_fields').closest('#record-sales-panel-1'));
   assert.ok(d.querySelector('#allow_payment_correction').closest('#record-sales-panel-3'));
   assert.ok(d.querySelector('#sales_sms').closest('#record-sales-panel-2'));
@@ -59,7 +59,7 @@ test('sales sections switch locally without changing saved values or control ava
 test('user sections reveal all inputs before the existing save handler validates', () => {
   const { w, d, dom } = fixture();
   w.eval(read('frontend/static/script/js/core/record-workspace.js'));
-  w.PosnicPro.recordWorkspace.init();
+  w.LakenodePro.recordWorkspace.init();
   const form = d.querySelector('#user_form_upload');
   const access = d.querySelector('#branchtype').closest('.record-form-panel');
   assert.equal(access.hidden, true);
@@ -87,7 +87,7 @@ for (const kind of ['customer', 'supplier', 'branch']) {
     w.eval(read('frontend/static/script/js/jquery.min.js'));
     const callbacks = [];
     const saved = { state_setting: 'Tamil Nadu', ['edit_' + kind + '_state']: 'Karnataka' };
-    w.PosnicPro = { local: { get: k => saved[k] }, get: (params, done) => callbacks.push(done), [plural]: {} };
+    w.LakenodePro = { local: { get: k => saved[k] }, get: (params, done) => callbacks.push(done), [plural]: {} };
     const method = w.eval('({' + source.slice(start, end) + '})')['loadSelect' + cap + 'State'];
     const result = states => ({ data: { stateJsonArray: states, countrySortName: 'in' } });
     method('IN', 'add'); callbacks.shift()(result(['Andaman', 'Tamil Nadu', 'Karnataka']));
@@ -106,7 +106,7 @@ for (const kind of ['customer', 'supplier', 'branch']) {
 test('small editors and account choices preserve controls in their appropriate layouts', () => {
   const {w,d,dom}=fixture();
   w.eval(read('frontend/static/script/js/core/record-workspace.js'));
-  w.PosnicPro.recordWorkspace.init();
+  w.LakenodePro.recordWorkspace.init();
   assert.ok(d.querySelector('#infobar-settings-sidebar-customercategory').classList.contains('record-dialog-small'));
   assert.ok(d.querySelector('#apiMethod').closest('.record-account-types'));
   assert.equal(d.querySelector('#customer_shared_phone').checked,false);
@@ -125,7 +125,7 @@ test('email validation accepts plus addressing and long domains', () => {
 
 test('new branch exposes regional inputs and Units use a compact dialog', () => {
   const {w,d,dom}=fixture();
-  w.eval(read('frontend/static/script/js/core/record-workspace.js')); w.PosnicPro.recordWorkspace.init();
+  w.eval(read('frontend/static/script/js/core/record-workspace.js')); w.LakenodePro.recordWorkspace.init();
   for (const id of ['branch_currency','branch_timezone','branch_dateformat','branch_tax_number']) {
     const input=d.getElementById(id); assert.equal(input.form.id,'branch_add_form');
     assert.equal(input.closest('.record-form-panel').id,'branch_add_form-section-1');
@@ -136,22 +136,22 @@ test('new branch exposes regional inputs and Units use a compact dialog', () => 
 });
 test('unrelated checked settings cannot grant user permissions; error opens Access tab', () => {
   const {w,d,dom}=fixture();
-  w.eval(read('frontend/static/script/js/core/record-workspace.js')); w.PosnicPro.recordWorkspace.init();
+  w.eval(read('frontend/static/script/js/core/record-workspace.js')); w.LakenodePro.recordWorkspace.init();
   w.HTMLElement.prototype.scrollIntoView=function(){};
   w.jQuery.fn.validate=function(){return this;}; w.jQuery.fn.valid=()=>true;
   w.jQuery.validator={addMethod:()=>{}};
   const source=read('frontend/static/script/js/modules/js/users.js');
   const start=source.indexOf('    showPermissionError: function');
   const end=source.indexOf('    clickApiForm:',start);
-  w.PosnicPro.users=w.eval('({' + source.slice(start,end) + '})');
-  let saves=0; w.PosnicPro.users.userForm=()=>saves++;
+  w.LakenodePro.users=w.eval('({' + source.slice(start,end) + '})');
+  let saves=0; w.LakenodePro.users.userForm=()=>saves++;
   d.querySelectorAll('#user_form_upload input[type=checkbox]').forEach(n=>n.checked=false);
   const outside=d.createElement('input'); outside.type='checkbox';outside.checked=true;outside.className='onoffswitch-checkbox';d.body.append(outside);
-  w.PosnicPro.users.clickNormalForm();
+  w.LakenodePro.users.clickNormalForm();
   assert.equal(saves,0);
   const error=d.getElementById('checkbox_error');
   assert.match(error.textContent,/Permission/);assert.equal(error.closest('.record-form-panel').hidden,false);
-  d.getElementById('sales_read').checked=true;w.PosnicPro.users.clickNormalForm();assert.equal(saves,1);
+  d.getElementById('sales_read').checked=true;w.LakenodePro.users.clickNormalForm();assert.equal(saves,1);
   dom.window.close();
 });
 test('optional branch registration validates using the selected country profile', () => {

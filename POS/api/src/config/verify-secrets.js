@@ -2,7 +2,7 @@
 /*
  * Refuse to start without the secrets this installation signs with.
  *
- * These used to be constants in config.js, so every Posnic in the world signed
+ * These used to be constants in config.js, so every Lakenode in the world signed
  * its tokens with the same string and guarded its kiosk endpoints with the
  * same key. Anyone who read the source could mint a session for any till, and
  * publishing the repository would have made that public knowledge.

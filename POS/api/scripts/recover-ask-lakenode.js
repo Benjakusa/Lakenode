@@ -3,9 +3,9 @@
 // --apply is required for a transition. This tool never calls an AI provider,
 // sends a message, or writes a purchase order/inventory/business record.
 require('dotenv').config({ quiet: true });
-const { readEvidence } = require('./ask-posnic-evidence');
+const { readEvidence } = require('./ask-lakenode-evidence');
 const { MongoClient } = require('mongodb');
-const recovery = require('../src/services/ask-posnic-recovery.service');
+const recovery = require('../src/services/ask-lakenode-recovery.service');
 
 async function main() {
   const args = process.argv.slice(2), command = args.shift() || 'inspect', values = {};

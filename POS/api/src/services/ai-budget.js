@@ -36,8 +36,8 @@
 const { ObjectId } = require('mongodb');
 const BaseModel = require('../models/base.model');
 const { parseCurrencyLabel } = require('../utils/currency-label');
-const BEDROCK_PRICE = require('../../infra/ask-posnic-bedrock-pricing.json');
-const EMBEDDING_PRICE = require('../../infra/ask-posnic-embedding-pricing.json');
+const BEDROCK_PRICE = require('../../infra/ask-lakenode-bedrock-pricing.json');
+const EMBEDDING_PRICE = require('../../infra/ask-lakenode-embedding-pricing.json');
 
 /*
  * List prices per million tokens, in US dollars, as published September 2026.
@@ -375,8 +375,8 @@ async function record({ feature, model, tokensIn, tokensOut, payer, seconds, cal
     },
     { upsert: true }
   );
-  if (String(feature).startsWith('ask_posnic_')) {
-    void require('./ask-posnic-metrics.service').record(
+  if (String(feature).startsWith('ask_lakenode_')) {
+    void require('./ask-lakenode-metrics.service').record(
       context,
       'cost',
       {

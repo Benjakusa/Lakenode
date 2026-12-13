@@ -1,5 +1,5 @@
 /**
- * Backup Manager for Posnic
+ * Backup Manager for Lakenode
  * 
  * Features:
  *   - Daily/Hourly/Weekly scheduled backups
@@ -12,7 +12,7 @@
  * Storage:
  *   - Config:  <userData>/backup-config.json
  *   - History: <userData>/backup-history.json
- *   - Backups: <user-chosen-path>/posnic-backup-YYYY-MM-DD-HHmmss/
+ *   - Backups: <user-chosen-path>/lakenode-backup-YYYY-MM-DD-HHmmss/
  *     - manifest.json (metadata)
  *     - <collection>.json.gz (one file per collection)
  */
@@ -25,8 +25,8 @@ const crypto = require('crypto');
 class BackupManager {
   constructor(options = {}) {
     this.userDataPath = options.userDataPath || process.cwd();
-    this.getMongoUri = options.getMongoUri || (() => process.env.MONGODB_URI || `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro`);
-    this.dbName = options.dbName || 'PosnicPro';
+    this.getMongoUri = options.getMongoUri || (() => process.env.MONGODB_URI || `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro`);
+    this.dbName = options.dbName || 'LakenodePro';
     
     this.configPath = path.join(this.userDataPath, 'backup-config.json');
     this.historyPath = path.join(this.userDataPath, 'backup-history.json');
@@ -55,7 +55,7 @@ class BackupManager {
   _getDefaultBackupPath() {
     try {
       const homeDir = require('os').homedir();
-      return path.join(homeDir, 'Documents', 'Posnic-Backups');
+      return path.join(homeDir, 'Documents', 'Lakenode-Backups');
     } catch (e) {
       return path.join(this.userDataPath, 'backups');
     }
@@ -161,7 +161,7 @@ class BackupManager {
         fs.mkdirSync(config.path, { recursive: true });
       }
       
-      const backupFolderName = `posnic-backup-${timestamp}`;
+      const backupFolderName = `lakenode-backup-${timestamp}`;
       // Reserve a distinct directory even when two runs share a timestamp.
       const backupFolder = fs.mkdtempSync(path.join(config.path, backupFolderName + '-'));
       
@@ -674,7 +674,7 @@ class BackupManager {
     
     const backups = [];
     const folders = fs.readdirSync(backupRoot).filter(name => 
-      name.startsWith('posnic-backup-')
+      name.startsWith('lakenode-backup-')
     );
     
     for (const folder of folders) {
@@ -814,7 +814,7 @@ class BackupManager {
     
     try {
       const cutoff = Date.now() - (retentionDays * 24 * 60 * 60 * 1000);
-      const folders = fs.readdirSync(rootPath).filter(n => n.startsWith('posnic-backup-'));
+      const folders = fs.readdirSync(rootPath).filter(n => n.startsWith('lakenode-backup-'));
       
       let removedCount = 0;
       for (const folder of folders) {
@@ -947,8 +947,8 @@ class BackupManager {
        * path, not by comparing the strings.
        *
        * This was normalize().startsWith(), which passes for any sibling whose
-       * name merely begins with the root's: with a root of PosnicBackups, the
-       * separate folder PosnicBackups-OLD reads as "inside" and gets deleted.
+       * name merely begins with the root's: with a root of LakenodeBackups, the
+       * separate folder LakenodeBackups-OLD reads as "inside" and gets deleted.
        * path.relative answers the question actually being asked - it returns a
        * path starting with ".." when the target is somewhere else, and an
        * absolute path when the two are on different drives.
@@ -970,7 +970,7 @@ class BackupManager {
         return { success: false, error: 'Invalid backup path (outside backup root or root itself)' };
       }
       const manifest = JSON.parse(fs.readFileSync(path.join(target, 'manifest.json'), 'utf8'));
-      if (!path.basename(target).startsWith('posnic-backup-') || !Array.isArray(manifest.collections) || !manifest.timestamp) {
+      if (!path.basename(target).startsWith('lakenode-backup-') || !Array.isArray(manifest.collections) || !manifest.timestamp) {
         return { success: false, error: 'Invalid backup manifest' };
       }
       this._deleteFolder(target);

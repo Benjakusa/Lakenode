@@ -1,6 +1,6 @@
 # Private extension library boundary
 
-Implemented as registry-side services and a dependency-injected Express router. Not mounted in the Community till API or deployed as an account service. It must use a dedicated registry database and verified Posnic account authentication; a local till administrator/session is not authority to download another customer's private software.
+Implemented as registry-side services and a dependency-injected Express router. Not mounted in the Community till API or deployed as an account service. It must use a dedicated registry database and verified Lakenode account authentication; a local till administrator/session is not authority to download another customer's private software.
 
 ## Read/download contract
 
@@ -22,7 +22,7 @@ An entitlement names exact release IDs already granted. Maintenance expiry does 
 
 `publishPrivateRelease` is an internal runtime-package publication gate. It requires a server-authenticated publisher role, a configured trusted signing key and capability list, verifies the bounded signed ZIP before storage, and publishes an immutable private release with a fixed audience. Concurrent identical retries converge; a different package, changed audience or withdrawn release cannot be overwritten by retry. Publication does not grant download rights. A failed database write may leave an unreferenced content object; it is not downloadable through the library. Three real MongoDB/filesystem tests cover publication-to-authorized-download, concurrent retries, denied actors/keys/archives and immutable/withdrawn releases.
 
-There is no public publishing or purchase endpoint. Invitations, actual Posnic account login, publication/admin tools, the customer library UI and deployment remain to implement. Runtime executability is still checked by the installer; publication verifies the signed archive without executing customer code. Do not expose database writes as an upload API. Paid order/event processing is M4, not part of these routes.
+There is no public publishing or purchase endpoint. Invitations, actual Lakenode account login, publication/admin tools, the customer library UI and deployment remain to implement. Runtime executability is still checked by the installer; publication verifies the signed archive without executing customer code. Do not expose database writes as an upload API. Paid order/event processing is M4, not part of these routes.
 
 ## Signed source handover
 

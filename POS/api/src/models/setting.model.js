@@ -25,9 +25,9 @@ class SettingModel extends BaseModel {
       __dirname,
       '..',
       '..',
-      'posnicprodb',
-      'PosnicPro',
-      'PosnicPro.grouptax.json'
+      'lakenodeprodb',
+      'LakenodePro',
+      'LakenodePro.grouptax.json'
     );
     this.cachedFallbackTax = null;
   }
@@ -266,7 +266,7 @@ class SettingModel extends BaseModel {
           const seed = {
             branch_id: branchIdNorm,
             name: 'General Supplier',
-            email: `anonymous-supplier-${branchIdNorm}@posnic.local`,
+            email: `anonymous-supplier-${branchIdNorm}@lakenode.local`,
             phone: '',
             address: '',
             sortname: '',
@@ -411,7 +411,7 @@ class SettingModel extends BaseModel {
             branch_id: branchIdNorm,
             name: 'General Supplier',
             // suppliers carries a unique index on email - unique per branch.
-            email: `anonymous-supplier-${branchIdNorm}@posnic.local`,
+            email: `anonymous-supplier-${branchIdNorm}@lakenode.local`,
             phone: '',
             address: '',
             sortname: '',
@@ -1685,7 +1685,7 @@ class SettingModel extends BaseModel {
            module here uses. The provider and key live on the AI page; this
            is only the switch, which is all a Features card may carry. */
         ai_enabled: offOnly,
-        ask_posnic_enabled: onOnly,
+        ask_lakenode_enabled: onOnly,
       };
       for (const [key, parse] of Object.entries(TOGGLES)) {
         if (data[key] !== undefined) {
@@ -1867,7 +1867,7 @@ class SettingModel extends BaseModel {
       table_options: { parse: onOnly, dflt: false },
       hardware_weight_machine_enable: { parse: onOnly, dflt: false },
       ai_enabled: { parse: offOnly, dflt: true },
-      ask_posnic_enabled: { parse: onOnly, dflt: false },
+      ask_lakenode_enabled: { parse: onOnly, dflt: false },
       staff_tips_enable: { parse: onOnly, dflt: false },
       staff_roster_enable: { parse: offOnly, dflt: true },
       cash_register_enable: { parse: offOnly, dflt: true },
@@ -2073,7 +2073,7 @@ class SettingModel extends BaseModel {
       const tax_data = []; // Empty array initially
       const currentDate = new Date();
 
-      // PHP line 1231: Get branch_name from session (trim($_SESSION['PosnicPro']['settings']['branch_name']))
+      // PHP line 1231: Get branch_name from session (trim($_SESSION['LakenodePro']['settings']['branch_name']))
       const branchName = await this.getBranchName();
 
       const insertData = {

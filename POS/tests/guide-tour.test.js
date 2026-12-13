@@ -113,7 +113,7 @@ test('the tour starts only after a SUCCESSFUL save, and only when asked', () => 
   const tourButton = between(settingsJs, "on('click', '#feature_intro_tour'", '});');
   assert.match(tourButton, /_tourAfterSave = true;/,
     'the tour button does not raise the flag the save-success handler reads');
-  assert.match(tourButton, /PosnicPro\.features\.saveIntro\(\)/,
+  assert.match(tourButton, /LakenodePro\.features\.saveIntro\(\)/,
     'the tour button does not save');
   assert.ok(
     tourButton.indexOf('_tourAfterSave = true;') < tourButton.indexOf('saveIntro()'),
@@ -121,12 +121,12 @@ test('the tour starts only after a SUCCESSFUL save, and only when asked', () => 
   );
   /* The message is translated now, so anchor on the sentence rather than on
      the call that carries it. */
-  const success = between(settingsJs, "'Feature switches saved'))", 'PosnicPro.alert(response.type');
-  assert.match(success, /if \(PosnicPro\.features\._tourAfterSave\)/);
-  assert.match(success, /PosnicPro\.tour\.firstRun\(\)/);
+  const success = between(settingsJs, "'Feature switches saved'))", 'LakenodePro.alert(response.type');
+  assert.match(success, /if \(LakenodePro\.features\._tourAfterSave\)/);
+  assert.match(success, /LakenodePro\.tour\.firstRun\(\)/);
   // the failure path clears the flag, or the NEXT save inherits the wish
   const fail = between(settingsJs, "Could not save - you can set these later", '};');
-  assert.match(settingsJs, /_tourAfterSave = false;\s*\n\s*PosnicPro\.alert\('error'/);
+  assert.match(settingsJs, /_tourAfterSave = false;\s*\n\s*LakenodePro\.alert\('error'/);
   assert.ok(fail.length >= 0);
 });
 
@@ -136,7 +136,7 @@ test('leaving is remembered per shop, and a silent restart is not "seen"', () =>
   assert.match(key, /'feature_tour_done:' \+ branch/);
   const close = between(tourJs, 'close: function (silent)', '};');
   assert.match(close, /if \(!silent && \w+\._steps\.length\)/);
-  assert.match(close, /local\.set\(PosnicPro\.tour\.seenKey\(\), 'true'\)/);
+  assert.match(close, /local\.set\(LakenodePro\.tour\.seenKey\(\), 'true'\)/);
 });
 
 test('Escape leaves, arrows move, and the listeners leave with the tour', () => {
@@ -144,9 +144,9 @@ test('Escape leaves, arrows move, and the listeners leave with the tour', () => 
   assert.match(tourJs, /ArrowRight|ArrowLeft/);
   /* Namespaced handlers, removed in close(): a dead tour still eating
      Escape and Enter is a keyboard bug on the SALE screen. */
-  assert.match(tourJs, /\.posnictour/);
+  assert.match(tourJs, /\.lakenodetour/);
   const close = between(tourJs, 'close: function (silent)', '};');
-  assert.match(close, /off\('\.posnictour'\)/);
+  assert.match(close, /off\('\.lakenodetour'\)/);
   assert.match(close, /removeEventListener\('resize'/);
   assert.match(close, /removeEventListener\('scroll', \w+\._reposition, true\)/);
 });
@@ -175,11 +175,11 @@ test('the welcome offers it and the Features page can re-run it', () => {
   assert.match(modalHtml, /id="feature_intro_tour"/);
   const settings = read('frontend/modules/settings_write.html');
   assert.match(settings, /id="features_take_tour"/);
-  assert.match(settings, /PosnicPro\.tour\.firstRun\(\)/);
+  assert.match(settings, /LakenodePro\.tour\.firstRun\(\)/);
 });
 
 test('the tour is styled from theme tokens', () => {
-  const block = customCss.slice(customCss.indexOf('#posnic_tour'));
+  const block = customCss.slice(customCss.indexOf('#lakenode_tour'));
   assert.match(block, /var\(--theme-card-bg/);
   assert.match(block, /var\(--theme-primary-color/);
   assert.match(block, /prefers-reduced-motion/);

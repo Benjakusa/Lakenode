@@ -14,7 +14,7 @@ for (const [digits, amount, expected] of [[0, 95, '95'], [2, 31.67, '31.67'], [3
         const dom = new JSDOM('<div id="sales_list_rows"></div><div id="sales_list_paging"></div>', { runScripts: 'outside-only' });
         const win = dom.window;
         win.$ = require('jquery')(win);
-        win.PosnicPro = {
+        win.LakenodePro = {
             local: { get: () => 'Currency' },
             i18n: { t: (_key, fallback) => fallback },
             listSort: { value: () => '' },
@@ -26,9 +26,9 @@ for (const [digits, amount, expected] of [[0, 95, '95'], [2, 31.67, '31.67'], [3
                 }] } })
             }
         };
-        win.eval('PosnicPro.sales = {' + method + '};');
-        Object.assign(win.PosnicPro.sales, { mountHistoryFilters() {}, mountProvenanceHistory() {}, paintHistoryFilters() {}, renderHistoryPager() {}, HIST_PAGE_SIZE: 25 });
-        win.PosnicPro.sales.loadHistory(1);
+        win.eval('LakenodePro.sales = {' + method + '};');
+        Object.assign(win.LakenodePro.sales, { mountHistoryFilters() {}, mountProvenanceHistory() {}, paintHistoryFilters() {}, renderHistoryPager() {}, HIST_PAGE_SIZE: 25 });
+        win.LakenodePro.sales.loadHistory(1);
         const total = win.document.querySelector('#sales_list_rows tbody .sl-col-items + td');
         assert.equal(total.textContent, 'Currency\u00a0' + expected);
         dom.window.close();
@@ -41,7 +41,7 @@ for (const digits of [2, 3, 4, undefined, 99]) {
         const win = dom.window;
         win.$ = win.jQuery = require('jquery')(win);
         win.eval(fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/jquery.number.min.js'), 'utf8'));
-        win.PosnicPro = {
+        win.LakenodePro = {
             local: { get: () => 'KWD' },
             get: (_params, success) => success({ type: 'success', data: { currencyDigits: digits,
                 payment: [{ sales_payment_mode: 'Cash', sales_payment: 95.005, sales_count: 2 }] } })
@@ -49,8 +49,8 @@ for (const digits of [2, 3, 4, undefined, 99]) {
         const script = fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/report_payment.js'), 'utf8');
         const first = script.indexOf('    paymentSaleReportView: function');
         const last = script.indexOf('    paymentTableTabClick:', first);
-        win.eval('PosnicPro.paymentreport = {' + script.slice(first, last).trim().replace(/,$/, '') + '};');
-        win.PosnicPro.paymentreport.paymentSaleReportView();
+        win.eval('LakenodePro.paymentreport = {' + script.slice(first, last).trim().replace(/,$/, '') + '};');
+        win.LakenodePro.paymentreport.paymentSaleReportView();
         const expected = digits === 3 ? '95.005' : digits === 4 ? '95.0050' : '95.01';
         assert.equal(win.document.querySelector('#salePaymentType .number').textContent, expected);
         assert.equal(win.document.querySelector('#other').textContent, '1.234');
@@ -73,7 +73,7 @@ for (const exporting of [false, true]) {
         ];
         let exported;
         win.moment = () => ({ tz: () => ({ format: () => '2026/09/30 12:00 PM' }) });
-        win.PosnicPro = {
+        win.LakenodePro = {
             appendReportTableBody() {}, paging() {}, timeZone: () => 'UTC', convertDate: value => value,
             local: { get: () => 'Currency' },
             i18n: { t: (_key, fallback) => fallback },
@@ -84,13 +84,13 @@ for (const exporting of [false, true]) {
         };
         const script = fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/report_payment.js'), 'utf8');
         const helper = script.indexOf('    recordedUser: function');
-        win.eval('PosnicPro.paymentreport = {' + script.slice(helper, script.indexOf('    showDataTablePage:', helper)) + '};');
+        win.eval('LakenodePro.paymentreport = {' + script.slice(helper, script.indexOf('    showDataTablePage:', helper)) + '};');
         const first = script.indexOf('    paymentransactionTable: function');
         const last = script.indexOf('    paymentransactionexport:', first);
-        win.eval('PosnicPro.paymentransaction = {' + script.slice(first, last).trim().replace(/,$/, '') + '};');
-        const run = win.PosnicPro.paymentransaction.paymentransactionTable;
+        win.eval('LakenodePro.paymentransaction = {' + script.slice(first, last).trim().replace(/,$/, '') + '};');
+        const run = win.LakenodePro.paymentransaction.paymentransactionTable;
         // Export refreshes the table afterwards; isolate the exported rows.
-        if (exporting) win.PosnicPro.paymentransaction.paymentransactionTable = () => {};
+        if (exporting) win.LakenodePro.paymentransaction.paymentransactionTable = () => {};
         run(exporting ? 'paymentransactionexport' : undefined);
         if (exporting) assert.deepEqual(Array.from(exported, row => row.Amount), [95.005, 25.01, 18.5, 0]);
         else assert.deepEqual(Array.from(win.document.querySelectorAll('#view_paymentransaction .number'), node => node.textContent), ['95.005', '25.01', '18.50', '0']);
@@ -126,12 +126,12 @@ test('staff activity preserves bill precision and keeps different currencies sep
     {currencyCode:'KWD',currencyDigits:3,items_total:63.336},
     {currencyCode:'JPY',currencyDigits:0,items_total:95},
     {items_total:7.5}, {currencyCode:'<script>',currencyDigits:99,items_total:2.25}];
-  win.PosnicPro={local:{get:()=>'$'},i18n:{t:(_key,text)=>text},convertDate:date=>date,
+  win.LakenodePro={local:{get:()=>'$'},i18n:{t:(_key,text)=>text},convertDate:date=>date,
     get:(_options,success)=>success({data:{table:{data:{list:rows,total:8}}}})};
   const script=fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/modules/js/users.js'),'utf8');
   const first=script.indexOf('    loadRecentSales:');const last=script.indexOf('    /* The name',first);
-  win.eval('PosnicPro.users={'+script.slice(first,last).trim().replace(/,$/,'')+'};');
-  win.PosnicPro.users.loadRecentSales('staff');
+  win.eval('LakenodePro.users={'+script.slice(first,last).trim().replace(/,$/,'')+'};');
+  win.LakenodePro.users.loadRecentSales('staff');
   const amounts=[...win.document.querySelectorAll('#u_doc_sales tbody td:last-child')].map(cell=>cell.textContent);
   assert.deepEqual(amounts,['KWD\u00a031.669','KWD\u00a063.336','JPY\u00a095','$\u00a07.50','$\u00a02.25']);
   const totals=[...win.document.querySelectorAll('#u_doc_stats .s-stat-value > div')].map(el=>el.textContent);
@@ -148,7 +148,7 @@ for (const file of ['items', 'categories', 'customers', 'customer_categories']) 
     const line = source.split('\n').find(line => line.includes('salesreport.push('));
     assert.ok(line);
     const variable = /([a-z]+salesreport)\.push/.exec(line)[1];
-    const exportRow = new Function('val', 'PosnicPro', `const ${variable}=[];
+    const exportRow = new Function('val', 'LakenodePro', `const ${variable}=[];
       const saleId='B1',date='Today',process='KOT',returnQty=1,returnTotal=1.003,salesQty=2,saleTotal=95.005;
       ${line}
       return ${variable}[0];`);
@@ -191,13 +191,13 @@ test('category activity panel renders saved row precision and complete currency 
     const dom = new JSDOM('<div id="cg_doc_stats"></div><div id="cg_doc_sales"></div>', {runScripts:'outside-only'});
     const win=dom.window;
     win.$=require('jquery')(win);
-    win.PosnicPro={local:{get:()=>'<Shop>'},i18n:{t:(_key,text)=>text},convertDate:v=>v,
+    win.LakenodePro={local:{get:()=>'<Shop>'},i18n:{t:(_key,text)=>text},convertDate:v=>v,
         get:(_request,success)=>success({data:{sale_amount:0,currency_totals:[
             {currencyCode:'KWD',currencyDigits:3,total:95.005},
             {currencyCode:'JPY',currencyDigits:0,total:95}],
             table:{data:{total:10,list:[{_id:'bill',sales_id:'B1',items_total:31.669,currencyCode:'KWD',currencyDigits:3}]}}}})};
-    win.eval('PosnicPro.categories={'+script.slice(start,end)+'};');
-    win.PosnicPro.categories.loadActivity('category');
+    win.eval('LakenodePro.categories={'+script.slice(start,end)+'};');
+    win.LakenodePro.categories.loadActivity('category');
     assert.equal(win.$('#cg_doc_sales td').last().text(),'KWD\u00a031.669');
     assert.ok(win.$('#cg_doc_stats').text().includes('KWD 95.005 · JPY 95'));
     dom.window.close();

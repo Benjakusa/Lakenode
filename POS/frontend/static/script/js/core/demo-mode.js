@@ -37,15 +37,15 @@
                  */
                 var signupHref = function (surface) {
                     try {
-                        if (window.PosnicSignupLink) {
-                            return window.PosnicSignupLink.signupUrl(info, surface);
+                        if (window.LakenodeSignupLink) {
+                            return window.LakenodeSignupLink.signupUrl(info, surface);
                         }
                     } catch (e) { /* fall through */ }
                     return 'https://www.posnic.com/signup.html';
                 };
 
                 var bar = document.createElement('div');
-                bar.id = 'posnic_demo_bar';
+                bar.id = 'lakenode_demo_bar';
                 bar.setAttribute('style',
                     'position:fixed;left:0;right:0;bottom:0;z-index:2147482000;' +
                     'background:#16203a;color:#fff;font:12.5px/1.4 system-ui,Segoe UI,Arial,sans-serif;' +
@@ -91,11 +91,11 @@
                    never a broken page. */
                 if (!user && !pass) {
                     try {
-                        if (!localStorage.getItem('posnic_demo_nudge_done')) {
-                            var first = parseInt(localStorage.getItem('posnic_demo_first_seen'), 10);
+                        if (!localStorage.getItem('lakenode_demo_nudge_done')) {
+                            var first = parseInt(localStorage.getItem('lakenode_demo_first_seen'), 10);
                             if (!first || first > Date.now()) {
                                 first = Date.now();
-                                localStorage.setItem('posnic_demo_first_seen', String(first));
+                                localStorage.setItem('lakenode_demo_first_seen', String(first));
                             }
                             var waited = Date.now() - first;
                             /* however long they have explored, let the page
@@ -103,10 +103,10 @@
                             var delay = Math.max(180000 - waited, 30000);
                             setTimeout(function () {
                                 try {
-                                    if (localStorage.getItem('posnic_demo_nudge_done')) { return; }
-                                    localStorage.setItem('posnic_demo_nudge_done', '1');
+                                    if (localStorage.getItem('lakenode_demo_nudge_done')) { return; }
+                                    localStorage.setItem('lakenode_demo_nudge_done', '1');
                                     var veil = document.createElement('div');
-                                    veil.id = 'posnic_demo_nudge';
+                                    veil.id = 'lakenode_demo_nudge';
                                     veil.setAttribute('style',
                                         'position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,25,.55);' +
                                         'display:flex;align-items:center;justify-content:center;padding:20px;');
@@ -122,7 +122,7 @@
                                         '<a href="' + signupHref('demo_nudge') + '" target="_blank" rel="noopener" style="display:block;' +
                                         'background:#16203a;color:#fff;text-decoration:none;font-weight:600;padding:11px;border-radius:7px;margin-bottom:10px;">' +
                                         'Create my free shop</a>' +
-                                        '<button type="button" id="posnic_demo_nudge_close" style="background:none;border:none;color:#5a6478;' +
+                                        '<button type="button" id="lakenode_demo_nudge_close" style="background:none;border:none;color:#5a6478;' +
                                         'cursor:pointer;font-size:13px;padding:6px;">Keep exploring</button>';
                                     veil.appendChild(card);
                                     var close = function () {
@@ -133,7 +133,7 @@
                                     veil.onclick = function (ev) { if (ev.target === veil) { close(); } };
                                     document.addEventListener('keydown', onKey);
                                     document.body.appendChild(veil);
-                                    card.querySelector('#posnic_demo_nudge_close').onclick = close;
+                                    card.querySelector('#lakenode_demo_nudge_close').onclick = close;
                                 } catch (e) { /* no nudge over a broken page, ever */ }
                             }, delay);
                         }

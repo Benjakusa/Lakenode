@@ -18,8 +18,8 @@ async function load() {
     const status = document.getElementById('status');
     title.textContent = shop ? 'Open ' + shop.name : 'Add another shop';
     const nextStep = shop
-      ? 'Posnic will restart and open ' + shop.name + '.'
-      : 'Posnic will restart and open cloud setup for the additional shop.';
+      ? 'Lakenode will restart and open ' + shop.name + '.'
+      : 'Lakenode will restart and open cloud setup for the additional shop.';
     document.getElementById('description').textContent =
       nextStep + ' Your sales and other saved records stay in ' + current.name +
       '. You can open it again from Shops on this computer.';

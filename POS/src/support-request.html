@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Contact Support | Posnic</title>
+  <title>Contact Support | Lakenode</title>
   <link rel="stylesheet" href="window-theme.css">
   <script src="window-theme.js"></script>
   <style>
@@ -68,7 +68,7 @@
         details already filled in. Use <b>Copy log</b> and paste it into the issue as well —
         it is usually the thing that identifies the cause.</p>
       <p style="font-size:12.5px;color:#5b6b82;margin:10px 0 0;">
-        Subscribed to Posnic Cloud? Connect this till to your account and this window will email
+        Subscribed to Lakenode Cloud? Connect this till to your account and this window will email
         support directly instead.</p>
     </div>
 
@@ -143,7 +143,7 @@
         CTX = await window.electronAPI.support.context();
         const s = CTX.system;
         $('sysSummary').textContent =
-          `Posnic ${s.app} · ${s.osName} ${s.platform} · ${s.memoryGB} GB · `
+          `Lakenode ${s.app} · ${s.osName} ${s.platform} · ${s.memoryGB} GB · `
           + (s.cloud ? `cloud ${new URL(s.cloud.gatewayUrl).hostname}` : 'no cloud connected');
         $('logPeek').textContent = CTX.logTail.length
           ? CTX.logTail.slice(-40).join('\n')
@@ -152,7 +152,7 @@
            supplier, not us, and they should be able to see that. */
         if (CTX.isCloud) {
           $('destination').textContent = 'This goes to ' + CTX.baseUrl
-            + (CTX.baseUrl.includes('posnic.com') ? ' (Posnic support)' : ' — your Posnic provider');
+            + (CTX.baseUrl.includes('posnic.com') ? ' (Lakenode support)' : ' — your Lakenode provider');
         } else {
           /* No cloud: the email route is not offered at all, because nobody
              has undertaken to answer it. */
@@ -164,7 +164,7 @@
           $('copyLog').style.display = 'inline-block';
           /* The email fields are for a reply we will not be sending. */
           for (const id of ['name', 'email', 'phone']) $(id).closest('div').style.display = 'none';
-          $('destination').textContent = 'This opens github.com/Posnic/POS/issues in your browser.';
+          $('destination').textContent = 'This opens github.com/Lakenode/POS/issues in your browser.';
         }
       } catch (e) {
         say('Could not gather the details: ' + e.message, 'err');

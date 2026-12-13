@@ -1,7 +1,7 @@
-# Posnic Theme System Documentation
+# Lakenode Theme System Documentation
 
 ## Overview
-The Posnic POS application supports multiple light and dark themes with full customization. Themes are applied via CSS variables and `data-theme` attributes on the `<body>` element.
+The Lakenode POS application supports multiple light and dark themes with full customization. Themes are applied via CSS variables and `data-theme` attributes on the `<body>` element.
 
 ---
 

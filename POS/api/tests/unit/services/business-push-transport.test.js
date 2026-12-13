@@ -19,7 +19,7 @@ test('all 18 recipient languages use fixed private wording and unknown stored lo
     const payload = payloads.at(-1);
     expect(payload.body).toBe(body);
     expect(body).not.toMatch(/[{}]|https?:|\d/);
-    expect(payload.title).toBe('Posnic Business');
+    expect(payload.title).toBe('Lakenode Business');
     expect(payload.data).toEqual({ kind: 'business-inbox', eventId: 'a'.repeat(24) });
     if (locale !== 'en') expect(body).not.toBe(messages.en);
   }

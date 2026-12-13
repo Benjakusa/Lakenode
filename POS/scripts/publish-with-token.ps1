@@ -1,4 +1,4 @@
-# Posnic Publish Script with GitHub Token
+# Lakenode Publish Script with GitHub Token
 # This script sets the GH_TOKEN environment variable and publishes to GitHub
 
 param(
@@ -7,7 +7,7 @@ param(
 )
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "Posnic Publish to GitHub" -ForegroundColor Cyan
+Write-Host "Lakenode Publish to GitHub" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 

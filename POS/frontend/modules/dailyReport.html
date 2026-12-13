@@ -21,7 +21,7 @@
                 </div>
                 <div class="col-md-1 col-lg-1 hide-button-action" style="display:none;">
                     <button type="button" class="btn btn-primary-rgba"
-                        onclick="PosnicPro.quickreport.salereportTable();">
+                        onclick="LakenodePro.quickreport.salereportTable();">
                         <lang class="lang_filter_title">Apply</lang>
                     </button>
                 </div>
@@ -37,15 +37,15 @@
                 <div class="report-export-bar dropdown">
                     <button type="button" class="btn btn-secondary-rgba btn-sm report-export-toggle dropdown-toggle" data-toggle="dropdown" aria-expanded="false"><lang class="lang_export">Export</lang></button>
                     <div class="dropdown-menu dropdown-menu-right report-export-options">
-                        <button type="button" disabled class="btn btn-danger-rgba btn-sm" onclick="return PosnicPro.quickreport.dailyReportPdf();"><i class="fa fa-file-pdf-o mr-1" aria-hidden="true"></i><lang class="lang_pdf">PDF</lang></button>
-                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return PosnicPro.quickreport.exportCsv();"><i class="fa fa-file-text-o mr-1" aria-hidden="true"></i><lang class="lang_csv">CSV</lang></button>
-                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return PosnicPro.quickreport.exportXls();"><i class="fa fa-file-excel-o mr-1" aria-hidden="true"></i><lang class="lang_excel">Excel</lang></button>
-                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return PosnicPro.quickreport.dailyReportEmail();"><i class="fa fa-envelope-o mr-1" aria-hidden="true"></i><lang class="lang_email_title">Email</lang></button>
+                        <button type="button" disabled class="btn btn-danger-rgba btn-sm" onclick="return LakenodePro.quickreport.dailyReportPdf();"><i class="fa fa-file-pdf-o mr-1" aria-hidden="true"></i><lang class="lang_pdf">PDF</lang></button>
+                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return LakenodePro.quickreport.exportCsv();"><i class="fa fa-file-text-o mr-1" aria-hidden="true"></i><lang class="lang_csv">CSV</lang></button>
+                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return LakenodePro.quickreport.exportXls();"><i class="fa fa-file-excel-o mr-1" aria-hidden="true"></i><lang class="lang_excel">Excel</lang></button>
+                        <button type="button" disabled class="btn btn-secondary-rgba btn-sm" onclick="return LakenodePro.quickreport.dailyReportEmail();"><i class="fa fa-envelope-o mr-1" aria-hidden="true"></i><lang class="lang_email_title">Email</lang></button>
                         <details class="day-end-print position-relative">
                             <summary class="btn btn-secondary-rgba btn-sm" onclick="event.stopPropagation()"><i class="fa fa-print mr-1" aria-hidden="true"></i><lang class="lang_printed">Print</lang></summary>
                             <div class="dropdown-menu dropdown-menu-right show">
-                                <button type="button" disabled class="dropdown-item" onclick="return PosnicPro.quickreport.printDailyReport();"><lang class="lang_print_report">Print report</lang></button>
-                                <button type="button" disabled class="dropdown-item" onclick="return PosnicPro.quickreport.printDaySlip();"><lang class="lang_day_close_slip">Day-close slip</lang></button>
+                                <button type="button" disabled class="dropdown-item" onclick="return LakenodePro.quickreport.printDailyReport();"><lang class="lang_print_report">Print report</lang></button>
+                                <button type="button" disabled class="dropdown-item" onclick="return LakenodePro.quickreport.printDaySlip();"><lang class="lang_day_close_slip">Day-close slip</lang></button>
                             </div>
                         </details>
                     </div>
@@ -112,16 +112,16 @@
                     <div class="card-body loader-dailysale-report">
                         <!-- <ul class="nav nav-tabs custom-tab-line mb-3" id="defaultTabLine" role="tablist">                            
                             <li class="nav-item">
-                                <a class="nav-link active report_tab_font custom-daily-sale-nav-menu" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="PosnicPro.quickreport.salereportTable('Daily');"><i class="feather icon-list mr-1"></i>Daily</a>
+                                <a class="nav-link active report_tab_font custom-daily-sale-nav-menu" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="LakenodePro.quickreport.salereportTable('Daily');"><i class="feather icon-list mr-1"></i>Daily</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="PosnicPro.quickreport.salereportTable('Weekly');"><i class="feather icon-list mr-1"></i>Weekly</a>
+                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="LakenodePro.quickreport.salereportTable('Weekly');"><i class="feather icon-list mr-1"></i>Weekly</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="PosnicPro.quickreport.salereportTable('Monthly');"><i class="feather icon-list mr-1"></i>Monthly</a>
+                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="LakenodePro.quickreport.salereportTable('Monthly');"><i class="feather icon-list mr-1"></i>Monthly</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="PosnicPro.quickreport.salereportTable('Yearly');"><i class="feather icon-list mr-1"></i>Yearly</a>
+                                <a class="nav-link report_tab_font" id="dailysale-view-tab-line" data-toggle="tab" href="#dailysale-view-line" role="tab" aria-controls="dailysale-view-line" aria-selected="true" onClick="LakenodePro.quickreport.salereportTable('Yearly');"><i class="feather icon-list mr-1"></i>Yearly</a>
                             </li>
                         </ul> -->
                         <div class="tab-content" id="defaultTabContentLine">
@@ -129,7 +129,7 @@
                                 <p class="font-weight-bold"><lang class="lang_you_re_currently_on_the_free_plan_upgrade">You're currently on the Free Plan. Upgrade to Premium for
                                     full access to all features.</lang></p>
                                 <a href="javascript:void(0)"
-                                    onclick="return PosnicPro.users.accountGoToWebsiteURL(this);"
+                                    onclick="return LakenodePro.users.accountGoToWebsiteURL(this);"
                                     class="btn btn-primary"><lang class="lang_upgrade_to_premium">Upgrade to Premium</lang></a>
                             </div>
                             <div class="tab-pane fade show active" id="dailysale-view-line" role="tabpanel"

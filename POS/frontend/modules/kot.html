@@ -10,7 +10,7 @@
                 </div>
                 <div class="col-lg-6 col-xl-6">
                     <div class="widgetbar text-right">
-                        <button type="button" class="btn btn-primary-rgba mr-2" onclick="PosnicPro.kot.refreshTables()">
+                        <button type="button" class="btn btn-primary-rgba mr-2" onclick="LakenodePro.kot.refreshTables()">
                             <i class="feather icon-refresh-cw mr-2"></i>
                             <lang class="lang_wf_refresh">Refresh</lang>
                         </button>
@@ -19,7 +19,7 @@
                             <i class="feather icon-list mr-2"></i>
                             <lang class="lang_kothistory_title">KOT History</lang>
                         </button>
-                        <button type="button" class="btn btn-success" onclick="PosnicPro.kot.openBlankKOT()">
+                        <button type="button" class="btn btn-success" onclick="LakenodePro.kot.openBlankKOT()">
                             <i class="feather icon-plus mr-2"></i>
                             <lang class="lang_add_kot">Add KOT</lang>
                         </button>
@@ -96,7 +96,7 @@
                     <i class="feather icon-x-circle mr-2"></i>
                     <lang class="lang_cancel_title">Cancel</lang>
                 </button>
-                <button type="button" class="btn btn-primary" onclick="PosnicPro.kot.proceedToSales()">
+                <button type="button" class="btn btn-primary" onclick="LakenodePro.kot.proceedToSales()">
                     <i class="feather icon-arrow-right mr-2"></i>
                     <lang class="lang_proceed_title">Proceed</lang>
                 </button>
@@ -121,7 +121,7 @@
             <div class="modal-body">
                 <div class="row mb-3">
                     <div class="col-12 text-right">
-                        <button type="button" class="btn btn-success-rgba" onclick="PosnicPro.kot.startNewKOT()">
+                        <button type="button" class="btn btn-success-rgba" onclick="LakenodePro.kot.startNewKOT()">
                             <i class="feather icon-plus mr-2"></i>
                             <lang class="lang_addnewkot_title">Add New KOT</lang>
                         </button>
@@ -222,11 +222,11 @@
                     <i class="feather icon-x-circle mr-2"></i>
                     <lang class="lang_close_title">Close</lang>
                 </button>
-                <button type="button" class="btn btn-success" onclick="PosnicPro.kot.saveDiscount()">
+                <button type="button" class="btn btn-success" onclick="LakenodePro.kot.saveDiscount()">
                     <i class="feather icon-save mr-2"></i>
                     <lang class="lang_save_title">Save</lang>
                 </button>
-                <button type="button" class="btn btn-primary" onclick="PosnicPro.kot.saveAndPrintBill()">
+                <button type="button" class="btn btn-primary" onclick="LakenodePro.kot.saveAndPrintBill()">
                     <i class="feather icon-printer mr-2"></i>
                     <lang class="lang_proceedbillprint_title">Proceed to Bill Print</lang>
                 </button>
@@ -305,27 +305,27 @@
                     <i class="feather icon-x-circle mr-2"></i>
                     <lang class="lang_close_title">Close</lang>
                 </button>
-                <button type="button" class="btn btn-success" onclick="PosnicPro.kot.showAddItemFromView()">
+                <button type="button" class="btn btn-success" onclick="LakenodePro.kot.showAddItemFromView()">
                     <i class="feather icon-plus mr-2"></i>
                     <lang class="lang_additem_title">Add Item</lang>
                 </button>
-                <button type="button" class="btn btn-warning" onclick="PosnicPro.kot.addDiscountFromView()">
+                <button type="button" class="btn btn-warning" onclick="LakenodePro.kot.addDiscountFromView()">
                     <i class="feather icon-percent mr-2"></i>
                     <lang class="lang_adddiscount_title">Add Discount</lang>
                 </button>
-                <button type="button" class="btn btn-info" onclick="PosnicPro.kot.editKOT()">
+                <button type="button" class="btn btn-info" onclick="LakenodePro.kot.editKOT()">
                     <i class="feather icon-edit mr-2"></i>
                     <lang class="lang_edit_title">Edit</lang>
                 </button>
-                <button type="button" class="btn btn-danger" onclick="PosnicPro.kot.cancelKOT()">
+                <button type="button" class="btn btn-danger" onclick="LakenodePro.kot.cancelKOT()">
                     <i class="feather icon-x mr-2"></i>
                     <lang class="lang_cancel_title">Cancel</lang>
                 </button>
-                <button type="button" class="btn btn-primary" onclick="PosnicPro.kot.printKOT()">
+                <button type="button" class="btn btn-primary" onclick="LakenodePro.kot.printKOT()">
                     <i class="feather icon-printer mr-2"></i>
                     <lang class="lang_print_bill">Print Bill</lang>
                 </button>
-                <button type="button" class="btn btn-outline-primary" onclick="PosnicPro.kot.printKOTSlip($('#kot_view_modal').data('sale-id'))">
+                <button type="button" class="btn btn-outline-primary" onclick="LakenodePro.kot.printKOTSlip($('#kot_view_modal').data('sale-id'))">
                     <i class="feather icon-printer mr-2"></i>
                     <lang class="lang_kot_print_button">Print KOT</lang>
                 </button>
@@ -354,7 +354,7 @@
                 <button type="button" class="btn btn-outline-danger" data-dismiss="modal">
                     <i class="feather icon-x mr-2"></i> <lang class="lang_close_title">Close</lang>
                 </button>
-                <button type="button" class="btn btn-outline-primary" onclick="PosnicPro.kot.confirmClearDiscount()">
+                <button type="button" class="btn btn-outline-primary" onclick="LakenodePro.kot.confirmClearDiscount()">
                     <i class="feather icon-send mr-2"></i> <lang class="lang_proceed_title">Proceed</lang>
                 </button>
             </div>
@@ -383,7 +383,7 @@
                 <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
                     <i class="feather icon-x mr-2"></i> <lang class="lang_close_title">Close</lang>
                 </button>
-                <button type="button" class="btn btn-danger" onclick="PosnicPro.kot.confirmDeleteItem()">
+                <button type="button" class="btn btn-danger" onclick="LakenodePro.kot.confirmDeleteItem()">
                     <i class="feather icon-trash-2 mr-2"></i> <lang class="lang_delete">Delete</lang>
                 </button>
             </div>

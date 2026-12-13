@@ -1,7 +1,7 @@
 'use strict';
 
 const { names } = require('./ai-assist-languages');
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const access = require('./ai-assist-access');
 const Base = require('../models/base.model');
 const { ObjectId } = require('mongodb');
@@ -67,7 +67,7 @@ async function quotedFooter(req, question, preferences) {
     return null;
   const db = await Base.getDb();
   const saved = await db
-    .collection('ask_posnic_conversations')
+    .collection('ask_lakenode_conversations')
     .findOne(
       { ...platform.scope(req), _id: new ObjectId(chat) },
       { projection: { messages: { $slice: -1 } } }

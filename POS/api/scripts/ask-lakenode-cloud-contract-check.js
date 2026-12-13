@@ -11,9 +11,9 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
 
 async function main() {
-  const intranet = process.env.POSNIC_INTRANET_ROOT;
-  const billingRoot = process.env.POSNIC_WEB_API_ROOT;
-  if (!intranet || !billingRoot) throw new Error('Set POSNIC_INTRANET_ROOT and POSNIC_WEB_API_ROOT to the release checkouts.');
+  const intranet = process.env.LAKENODE_INTRANET_ROOT;
+  const billingRoot = process.env.LAKENODE_WEB_API_ROOT;
+  if (!intranet || !billingRoot) throw new Error('Set LAKENODE_INTRANET_ROOT and LAKENODE_WEB_API_ROOT to the release checkouts.');
   const savedEnvironment = { ...process.env };
   const realFetch = global.fetch;
   const memory = await MongoMemoryServer.create();
@@ -26,12 +26,12 @@ async function main() {
   try {
     process.env.NODE_ENV = 'test';
     process.env.MONGODB_URI = memory.getUri(shop.databaseName);
-    process.env.ASK_POSNIC_KNOWLEDGE_TOKEN = crypto.randomBytes(24).toString('hex');
-    process.env.ASK_POSNIC_BILLING_TOKEN = crypto.randomBytes(24).toString('hex');
-    process.env.ASK_POSNIC_KNOWLEDGE_URL = 'https://knowledge.example.test/api/ask-posnic/published-bundle';
-    process.env.ASK_POSNIC_BILLING_URL = 'https://billing.example.test/api/managed-ai/entitlement';
-    process.env.POSNIC_MANAGED_AI_PROVIDER = 'off';
-    process.env.ASK_POSNIC_VECTOR_BUCKET = '';
+    process.env.ASK_LAKENODE_KNOWLEDGE_TOKEN = crypto.randomBytes(24).toString('hex');
+    process.env.ASK_LAKENODE_BILLING_TOKEN = crypto.randomBytes(24).toString('hex');
+    process.env.ASK_LAKENODE_KNOWLEDGE_URL = 'https://knowledge.example.test/api/ask-lakenode/published-bundle';
+    process.env.ASK_LAKENODE_BILLING_URL = 'https://billing.example.test/api/managed-ai/entitlement';
+    process.env.LAKENODE_MANAGED_AI_PROVIDER = 'off';
+    process.env.ASK_LAKENODE_VECTOR_BUCKET = '';
     const BaseModel = require('../src/models/base.model');
     BaseModel.mongoClient = client;
     BaseModel.database = shop;
@@ -44,7 +44,7 @@ async function main() {
       next();
     };
     const knowledgeApp = express(); knowledgeApp.use(express.json());
-    await require(path.join(intranet, 'ask-posnic-knowledge')).mount(knowledgeApp, { control, requireAuth, requireAdmin: (_request, _response, next) => next(), audit: async () => {} });
+    await require(path.join(intranet, 'ask-lakenode-knowledge')).mount(knowledgeApp, { control, requireAuth, requireAdmin: (_request, _response, next) => next(), audit: async () => {} });
     const billingApp = express(); billingApp.use(express.json());
     require(path.join(billingRoot, 'managed-ai')).mount(billingApp, { db: control, requireAuth, user: async () => ({ _id: owner }), payments: {}, checkoutRateLimit: (_request, response) => response.status(429).json({ error: 'No provider calls in this check.' }) });
     for (const app of [knowledgeApp, billingApp]) servers.push(await new Promise(resolve => { const server = app.listen(0, '127.0.0.1', () => resolve(server)); }));
@@ -55,14 +55,14 @@ async function main() {
       return realFetch(origins[url.origin] + url.pathname + url.search, options);
     };
     const request = async (route, body, method = 'POST') => {
-      const response = await realFetch(origins['https://knowledge.example.test'] + '/api/ask-posnic/' + route, { method, headers: { 'Content-Type': 'application/json', 'x-synthetic-owner': 'yes' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+      const response = await realFetch(origins['https://knowledge.example.test'] + '/api/ask-lakenode/' + route, { method, headers: { 'Content-Type': 'application/json', 'x-synthetic-owner': 'yes' }, ...(body ? { body: JSON.stringify(body) } : {}) });
       assert.ok(response.ok, route + ': ' + response.status);
       return response.json();
     };
     const source = await request('knowledge', { title: 'How do I open the synthetic register?', content: 'Open Registers, enter the opening float and confirm.', kind: 'faq', visibility: 'customer' });
     await request('knowledge', { title: 'Private officer note', content: 'This must never reach the shop.', visibility: 'internal' });
-    const sync = require('../src/services/ask-posnic-knowledge-sync.service');
-    const platform = require('../src/services/ask-posnic-platform.service');
+    const sync = require('../src/services/ask-lakenode-knowledge-sync.service');
+    const platform = require('../src/services/ask-lakenode-platform.service');
     assert.equal((await sync.sync(req, { force: true })).imported, 0);
     await request(`knowledge/${source._id}/status`, { status: 'review' }, 'PATCH');
     await request(`knowledge/${source._id}/status`, { status: 'published' }, 'PATCH');
@@ -70,7 +70,7 @@ async function main() {
     const matches = await platform.retrieve(req, source.title);
     assert.equal(matches.length, 1);
     assert.equal(matches[0].text, source.content);
-    assert.equal(await shop.collection('ask_posnic_documents').countDocuments({ title: 'Private officer note' }), 0);
+    assert.equal(await shop.collection('ask_lakenode_documents').countDocuments({ title: 'Private officer note' }), 0);
     await request(`knowledge/${source._id}/status`, { status: 'retired' }, 'PATCH');
     await sync.sync(req, { force: true });
     assert.deepEqual(await platform.currentMatches(req, matches), []);

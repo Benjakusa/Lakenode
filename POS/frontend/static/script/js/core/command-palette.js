@@ -3,7 +3,7 @@
   'use strict';
 
   function aclCan(module, perm) {
-    var u = PosnicPro.userACL;
+    var u = LakenodePro.userACL;
     return !!(u && u[module] && u[module][perm] === true);
   }
 
@@ -52,40 +52,40 @@
       nameKey: 'lang_help_feedback',
       keywords: 'help feedback complaint suggestion customization customisation custom work request support contact email problem',
       visible: function () {
-        return !!document.getElementById('posnic_feedback_dialog');
+        return !!document.getElementById('lakenode_feedback_dialog');
       },
       run: function () {
-        $('#posnic_feedback_dialog').modal('show');
+        $('#lakenode_feedback_dialog').modal('show');
       },
     },
     {
       name: 'Clock In / Out',
       keywords: 'shift attendance tips',
       visible: function () {
-        return !!(PosnicPro.shiftWidget && PosnicPro.shiftWidget.openWidget);
+        return !!(LakenodePro.shiftWidget && LakenodePro.shiftWidget.openWidget);
       },
       run: function () {
-        PosnicPro.shiftWidget.openWidget();
+        LakenodePro.shiftWidget.openWidget();
       },
     },
     {
       name: 'Labour / Payout Report',
       keywords: 'payroll wages hours staff',
       visible: function () {
-        return aclCan('user', 'read') && !!(PosnicPro.shiftWidget && PosnicPro.shiftWidget.openReport);
+        return aclCan('user', 'read') && !!(LakenodePro.shiftWidget && LakenodePro.shiftWidget.openReport);
       },
       run: function () {
-        PosnicPro.shiftWidget.openReport();
+        LakenodePro.shiftWidget.openReport();
       },
     },
     {
-      name: 'About Posnic',
+      name: 'About Lakenode',
       keywords: 'version build cache info support help about this till',
       visible: function () {
-        return !!PosnicPro.versionBadge;
+        return !!LakenodePro.versionBadge;
       },
       run: function () {
-        PosnicPro.versionBadge.show();
+        LakenodePro.versionBadge.show();
       },
     },
     {
@@ -320,7 +320,7 @@
       if (
         !hash.includes('/') &&
         aclCan(link.dataset.module, 'write') &&
-        typeof PosnicPro[hash]?.showAdd === 'function' &&
+        typeof LakenodePro[hash]?.showAdd === 'function' &&
         !list.has(hash + '/new')
       ) {
         list.set(hash + '/new', {
@@ -351,7 +351,7 @@
     if (pagesOnly) return [...list.values()];
     for (const action of ACTIONS)
       if (action.visible()) list.set(action.name, { ...action,
-        name: action.nameKey ? PosnicPro.i18n.t(action.nameKey, action.name) : action.name,
+        name: action.nameKey ? LakenodePro.i18n.t(action.nameKey, action.name) : action.name,
         group: 'Settings' });
     for (const label of document.querySelectorAll('#v-pills-tabContent label[for]')) {
       const pane = label.closest('[role=tabpanel][id^="v-pills-"]');
@@ -389,7 +389,7 @@
   }
   const node = (id) => document.getElementById(id);
   const scope = () =>
-    [PosnicPro.local.get('username'), PosnicPro.local.get('branch_id_set'), location.origin].join('|');
+    [LakenodePro.local.get('username'), LakenodePro.local.get('branch_id_set'), location.origin].join('|');
   let sequence = 0,
     opened = false,
     tab = 'All',
@@ -431,8 +431,8 @@
         entry.back ? '' : kindLabels[entry.kind] ||
         entry.kind ||
         (entry.create
-          ? PosnicPro.i18n.t('lang_action', 'Action')
-          : PosnicPro.i18n.t(groupKeys[entry.group], entry.group));
+          ? LakenodePro.i18n.t('lang_action', 'Action')
+          : LakenodePro.i18n.t(groupKeys[entry.group], entry.group));
       row.append(kind);
       row.addEventListener('click', () => pick(entry));
       list.append(row);
@@ -492,7 +492,7 @@
   function recordPage(q, page) {
     clearTimeout(timer);
     const version = ++sequence;
-    PosnicPro.post(
+    LakenodePro.post(
       { url: 'search', data: JSON.stringify({ q, page, group: tab === 'All' ? '' : tab }) },
       (r) => {
         if (!opened || version !== sequence || searchScope !== scope()) return;
@@ -534,7 +534,7 @@
       function current() {
         return opened && version === sequence && searchScope === scope();
       }
-      PosnicPro.post(
+      LakenodePro.post(
         { url: 'search', data: JSON.stringify({ q, group: tab === 'All' ? '' : tab }) },
         (r) => {
           if (!current()) return;
@@ -604,11 +604,11 @@
       if (location.hash === '#/' + route) ready(takeItem(route));
       else hasher.setHash(route);
     }
-    action('Make sale', 'sales/new', () => go('sales/new', item => PosnicPro.sales.itemsMenu.addToLineItemsList(item.id)));
+    action('Make sale', 'sales/new', () => go('sales/new', item => LakenodePro.sales.itemsMenu.addToLineItemsList(item.id)));
     action('View item details', 'items', () => hasher.setHash(entry.hash));
     action('Stock details', 'items', () => {
       const context = scope();
-      PosnicPro.get('items/' + id, response => {
+      LakenodePro.get('items/' + id, response => {
         if (scope() !== context) return;
         const item = response.data;
         if (!item) return;
@@ -617,11 +617,11 @@
         if (tracked && item.low_stock != null) lines.push('Low-stock alert: ' + item.low_stock);
         if (item.stock_locations?.length) lines.push('Locations: ' + item.stock_locations.join(', '));
         swal({ titleText: item.name, text: lines.join(' · '), confirmButtonText: 'Done' });
-      }, () => PosnicPro.alert('warning', PosnicPro.i18n.t('lang_item_unavailable', 'Item unavailable')));
+      }, () => LakenodePro.alert('warning', LakenodePro.i18n.t('lang_item_unavailable', 'Item unavailable')));
     });
-    action('Stock logs', 'stocklogs', () => go('stocklogs', item => PosnicPro.stocklogs.filterItem(item)));
-    action('Make purchase', 'receivings/new', () => go('receivings/new', item => PosnicPro.receivings.addPickedItem(item.id)));
-    action('Show item report', 'itemreport', () => go('itemreport', item => PosnicPro.itemreport.selectItem(item)));
+    action('Stock logs', 'stocklogs', () => go('stocklogs', item => LakenodePro.stocklogs.filterItem(item)));
+    action('Make purchase', 'receivings/new', () => go('receivings/new', item => LakenodePro.receivings.addPickedItem(item.id)));
+    action('Show item report', 'itemreport', () => go('itemreport', item => LakenodePro.itemreport.selectItem(item)));
     actions.push({ name: 'Back to search results', back: true });
     renderList(actions);
     node('cmdk-status').textContent = '';
@@ -652,7 +652,7 @@
         return;
       if (entry.kind && /^[a-z]+\/[a-f0-9]{24}$/.test(entry.hash) && !entry.resolved) {
         const version = sequence;
-        PosnicPro.post(
+        LakenodePro.post(
           {
             url: 'search/resolve',
             data: JSON.stringify({ ref: entry.hash }),
@@ -670,7 +670,7 @@
         return;
       }
       if (!entry.kind && !entry.control) rememberTerm(node('cmdk-input').value);
-      PosnicPro.post(
+      LakenodePro.post(
         {
           url: 'search/history',
           data: JSON.stringify({
@@ -719,16 +719,16 @@
     if (node('cmdk-overlay')) return;
     const dialog = document.createElement('dialog');
     dialog.id = 'cmdk-overlay';
-    dialog.setAttribute('aria-label', 'Search POSNIC');
+    dialog.setAttribute('aria-label', 'Search LAKENODE');
     dialog.innerHTML =
-      '<div id="cmdk-box"><div class="cmdk-field"><input id="cmdk-input" type="search" maxlength="96" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-label="Search POSNIC" data-t-aria-label="lang_search_posnic" placeholder="Search anything" data-t-placeholder="lang_search_anything"><button type="button" id="cmdk-close" aria-label="Close search" data-t-aria-label="lang_close_search" title="Close search" data-t-title="lang_close_search"><i class="feather icon-x" aria-hidden="true"></i></button></div><div id="cmdk-tabs"></div><div id="cmdk-list" role="listbox"></div><div id="cmdk-status" role="status"></div><div id="cmdk-hint">↑ ↓ Select · Enter Open · Esc Close <button type="button" id="cmdk-clear"><lang class="lang_clear_history">Clear history</lang></button></div></div>';
+      '<div id="cmdk-box"><div class="cmdk-field"><input id="cmdk-input" type="search" maxlength="96" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-label="Search LAKENODE" data-t-aria-label="lang_search_posnic" placeholder="Search anything" data-t-placeholder="lang_search_anything"><button type="button" id="cmdk-close" aria-label="Close search" data-t-aria-label="lang_close_search" title="Close search" data-t-title="lang_close_search"><i class="feather icon-x" aria-hidden="true"></i></button></div><div id="cmdk-tabs"></div><div id="cmdk-list" role="listbox"></div><div id="cmdk-status" role="status"></div><div id="cmdk-hint">↑ ↓ Select · Enter Open · Esc Close <button type="button" id="cmdk-clear"><lang class="lang_clear_history">Clear history</lang></button></div></div>';
     document.body.append(dialog);
     for (const name of groupNames) {
       if (name === 'Employees' && !aclCan('user', 'read')) continue;
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.group = name;
-      b.textContent = PosnicPro.i18n.t(groupKeys[name], name);
+      b.textContent = LakenodePro.i18n.t(groupKeys[name], name);
       b.onclick = () => {
         itemMenu = false;
         tab = name;
@@ -748,7 +748,7 @@
     node('cmdk-close').onclick = dismiss;
     node('cmdk-clear').onclick = () => {
       const owner = searchScope;
-      PosnicPro.delete({ url: 'search/history' }, (r) => {
+      LakenodePro.delete({ url: 'search/history' }, (r) => {
         if (opened && searchScope === owner) {
           requestedSearches.length = 0;
           historyData = { events: [], records: [], generation: r.data?.generation || 0 };
@@ -777,7 +777,7 @@
   }
   let session = 0;
   function open() {
-    if (PosnicPro.lockScreen?.isOpen()) return;
+    if (LakenodePro.lockScreen?.isOpen()) return;
     ensureDom();
     if (opened) return;
     if (scope() !== searchScope) resetSession();
@@ -794,7 +794,7 @@
     catalog = commands();
     actionsByPhrase = actionIndex(catalog);
     render();
-    PosnicPro.get(
+    LakenodePro.get(
       { url: 'extensions/v1', quietStatuses: [403, 404] },
       (r) => {
         if (!opened || token !== session || scope() !== searchScope) return;
@@ -830,7 +830,7 @@
       },
       () => {},
     );
-    PosnicPro.get(
+    LakenodePro.get(
       { url: 'search/history' },
       (r) => {
         if (!opened || token !== session || scope() !== searchScope) return;
@@ -877,14 +877,14 @@
     }
     if (end) { result.append(text.slice(end)); element.replaceChildren(result); }
   }
-  PosnicPro.palette = { linkPageMentions, open, close, takeItem, resetSession, toggle: () => (opened ? close() : open()) };
+  LakenodePro.palette = { linkPageMentions, open, close, takeItem, resetSession, toggle: () => (opened ? close() : open()) };
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#posnic-header-search, #posnic-mobile-search')) open();
+    if (e.target.closest('#lakenode-header-search, #lakenode-mobile-search')) open();
   });
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      if (!e.repeat) PosnicPro.palette.toggle();
+      if (!e.repeat) LakenodePro.palette.toggle();
     }
   });
   window.addEventListener('hashchange', () => {

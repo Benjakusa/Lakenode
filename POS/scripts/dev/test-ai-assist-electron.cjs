@@ -32,7 +32,7 @@ function syntheticAudio() {
 }
 
 async function test() {
-  const root=await fs.mkdtemp(path.join(os.tmpdir(),'posnic-test-dictation-'));
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'lakenode-test-dictation-'));
   const file=path.join(root,'mic.wav');
   let app;
   try{
@@ -46,7 +46,7 @@ async function test() {
     const till=await app.firstWindow();
     await till.evaluate(()=>{
       window.clips=[];window.sent=[];
-      window.PosnicPro={local:{get:()=>null},request(options,success){
+      window.LakenodePro={local:{get:()=>null},request(options,success){
         if(options.url.endsWith('/access'))success({type:'success',data:{cloud:true,voice:true,mode:'ask'}});
         if(options.url.endsWith('/dictate')){
           window.clips.push(JSON.parse(options.data).pcm);

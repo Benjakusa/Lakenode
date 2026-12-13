@@ -29,11 +29,11 @@
                 </div>
                 <div class="col-md-2 col-lg-2 adjuce_left hide-button-action" style="display:none;">
                     <button type="button" class="btn btn-danger-rgba" data-id="sale"
-                        onclick="PosnicPro.dateRangeAllfilterClear(this)">
+                        onclick="LakenodePro.dateRangeAllfilterClear(this)">
                         <lang class="lang_clear_title">Clear</lang>
                     </button>
                     <button type="button" class="btn btn-primary-rgba" id="change_sale_view" data-id='tableView'
-                        onclick="PosnicPro.saleroot.viewPage(this);">
+                        onclick="LakenodePro.saleroot.viewPage(this);">
                         <lang class="lang_filter_title">Apply</lang>
                     </button>
                 </div>
@@ -79,7 +79,7 @@
                             <li class="nav-item">
                                 <a class="nav-link active report_tab_font" id="sale-view-tab-line" data-toggle="tab"
                                     href="#sale-view-line" role="tab" aria-controls="sale-view-line"
-                                    aria-selected="true" onClick="PosnicPro.salereport.saleTableTabClick();">
+                                    aria-selected="true" onClick="LakenodePro.salereport.saleTableTabClick();">
                                     <i class="feather icon-shopping-cart mr-1"></i>
                                     <lang class="lang_salereport_title"> Detailed Sales </lang>
                                 </a>
@@ -87,14 +87,14 @@
                             <li class="nav-item">
                                 <a class="nav-link report_tab_font" id="instant-tab-line" data-toggle="tab"
                                     href="#instant-line" role="tab" aria-controls="instant-line" aria-selected="false"
-                                    onClick="PosnicPro.instantreport.instantTableTabClick();"><i class="feather icon-shopping-cart mr-1"></i>
+                                    onClick="LakenodePro.instantreport.instantTableTabClick();"><i class="feather icon-shopping-cart mr-1"></i>
                                     <lang class="lang_instancesale_title">Quick sales</lang>
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link report_tab_font" id="sale-summary-tab-line" data-toggle="tab"
                                     href="#sale-summary-line" role="tab" aria-controls="sale-summary-line"
-                                    aria-selected="false" onClick="PosnicPro.salesummaryreport.saleSummaryTabClick();"><i class="feather icon-list mr-1"></i>
+                                    aria-selected="false" onClick="LakenodePro.salesummaryreport.saleSummaryTabClick();"><i class="feather icon-list mr-1"></i>
                                     <lang class="lang_summaryreport_title">Summary Details</lang>
                                 </a>
                             </li>
@@ -105,7 +105,7 @@
                                 <p class="font-weight-bold"><lang class="lang_you_re_currently_on_the_free_plan_upgrade">You're currently on the Free Plan. Upgrade to Premium for
                                     full access to all features.</lang></p>
                                 <a href="javascript:void(0)"
-                                    onclick="return PosnicPro.users.accountGoToWebsiteURL(this);"
+                                    onclick="return LakenodePro.users.accountGoToWebsiteURL(this);"
                                     class="btn btn-primary"><lang class="lang_upgrade_to_premium">Upgrade to Premium</lang></a>
                             </div>
                             <div class="tab-pane fade show active" id="sale-view-line" role="tabpanel"
@@ -168,7 +168,7 @@
                                         <div class="row align-items-center">
                                             <div class="col-8">
                                                 <div class="hint-text"><label class="d-inline-flex align-items-center mr-2 mb-0"><lang class="lang_rows">Rows</lang> <select class="form-control form-control-sm w-auto ml-1 select_page" id="view_salereport_per_page"
-                                            data-id="salereport" onChange="PosnicPro.setPerPage(this, 'Table');" aria-label="View salereport per page">
+                                            data-id="salereport" onChange="LakenodePro.setPerPage(this, 'Table');" aria-label="View salereport per page">
                                             <option value="5" selected>5</option>
                                             <option value="10">10</option>
                                             <option value="25">25</option>
@@ -189,11 +189,11 @@
                                                     <ul class="pagination mb-0">
                                                         <button class="btn previous page-item text-dark-gradient f-w-7"
                                                             data-id="salereport"
-                                                            onclick="PosnicPro.previousPage(this, 'Table')"> <i
+                                                            onclick="LakenodePro.previousPage(this, 'Table')"> <i
                                                                 class="fa fa-angle-left font-20"></i> </button>
                                                         <button class="btn next page-item text-dark-gradient f-w-7"
                                                             data-id="salereport"
-                                                            onclick="PosnicPro.nextPage(this, 'Table')"> <i
+                                                            onclick="LakenodePro.nextPage(this, 'Table')"> <i
                                                                 class="fa fa-angle-right font-20"></i> </button>
                                                     </ul>
                                                 </nav>
@@ -246,7 +246,7 @@
                                         <div class="row align-items-center">
                                             <div class="col-8">
                                                 <div class="hint-text"><label class="d-inline-flex align-items-center mr-2 mb-0"><lang class="lang_rows">Rows</lang> <select class="form-control form-control-sm w-auto ml-1 select_page" id="view_instantreport_per_page"
-                                            data-id="instantreport" onChange="PosnicPro.setPerPage(this, 'Table');" aria-label="View instantreport per page">
+                                            data-id="instantreport" onChange="LakenodePro.setPerPage(this, 'Table');" aria-label="View instantreport per page">
                                             <option value="5" selected>5</option>
                                             <option value="10">10</option>
                                             <option value="25">25</option>
@@ -267,11 +267,11 @@
                                                     <ul class="pagination mb-0">
                                                         <button class="btn previous page-item text-dark-gradient f-w-7"
                                                             data-id="instantreport"
-                                                            onclick="PosnicPro.previousPage(this, 'Table')"> <i
+                                                            onclick="LakenodePro.previousPage(this, 'Table')"> <i
                                                                 class="fa fa-angle-left font-20"></i> </button>
                                                         <button class="btn next page-item text-dark-gradient f-w-7"
                                                             data-id="instantreport"
-                                                            onclick="PosnicPro.nextPage(this, 'Table')"> <i
+                                                            onclick="LakenodePro.nextPage(this, 'Table')"> <i
                                                                 class="fa fa-angle-right font-20"></i> </button>
                                                     </ul>
                                                 </nav>

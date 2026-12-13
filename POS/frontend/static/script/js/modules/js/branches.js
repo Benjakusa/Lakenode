@@ -1,14 +1,14 @@
-PosnicPro.branches = {
+LakenodePro.branches = {
     branchAction: 'add',
     branch_phone: null,
     applyCurrentBranchIdentity: function (branch) {
-        if (String(branch.id) !== String(PosnicPro.local.get('branch_id_set'))) return false;
+        if (String(branch.id) !== String(LakenodePro.local.get('branch_id_set'))) return false;
         $('.branch-name,#header_current_branch').text(branch.branch_name || '');
-        PosnicPro.local.set('branchname', branch.branch_name);
-        PosnicPro.local.set('branchemail', branch.store_email);
-        PosnicPro.local.setVolatile('branchphone', branch.store_telephone);
-        PosnicPro.local.set('branchaddress', branch.store_address);
-        PosnicPro.local.set('branchgstin', branch.branch_gstin_number || '');
+        LakenodePro.local.set('branchname', branch.branch_name);
+        LakenodePro.local.set('branchemail', branch.store_email);
+        LakenodePro.local.setVolatile('branchphone', branch.store_telephone);
+        LakenodePro.local.set('branchaddress', branch.store_address);
+        LakenodePro.local.set('branchgstin', branch.branch_gstin_number || '');
         db.customerDisplay.put({id: '2', clear: 'no', get: 'no', branch: [{
             name: branch.branch_name, phone: branch.store_telephone, email: branch.store_email,
             address: branch.store_address, image: branch.branch_image
@@ -16,11 +16,11 @@ PosnicPro.branches = {
         return true;
     },
     showAdd: function () {
-        PosnicPro.branches.loadSelectBranchState(PosnicPro.local.get('countryid'), 'add');
+        LakenodePro.branches.loadSelectBranchState(LakenodePro.local.get('countryid'), 'add');
         var loader = $(".loader-branch");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.HideSideBarModal();
-        PosnicPro.showAddModal('branch');
+        LakenodePro.HideSideBarModal();
+        LakenodePro.showAddModal('branch');
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-menu li a").removeClass("active");
         $(".vertical-layout").removeClass("toggle-menu");
@@ -33,28 +33,28 @@ PosnicPro.branches = {
             $(this).tooltip('dispose');
         });
         $('#branch_id').val('');
-        $('#branch_country').val(PosnicPro.local.get("country_setting")).trigger('change.select2');
-        PosnicPro.local.set('edit_branch_state', PosnicPro.local.get("state_setting"));
-        $('#branch_city').val(PosnicPro.local.get("city_setting") || "");
+        $('#branch_country').val(LakenodePro.local.get("country_setting")).trigger('change.select2');
+        LakenodePro.local.set('edit_branch_state', LakenodePro.local.get("state_setting"));
+        $('#branch_city').val(LakenodePro.local.get("city_setting") || "");
         var countryDetail = $('#branch_country').select2("data");
-        if (PosnicPro.branches.branchAction === 'edit') {
-            PosnicPro.branches.branchClearform();
+        if (LakenodePro.branches.branchAction === 'edit') {
+            LakenodePro.branches.branchClearform();
         }
-        PosnicPro.branches.branchAction = 'add';
-        PosnicPro.branches.loadRegionalDefaults();
+        LakenodePro.branches.branchAction = 'add';
+        LakenodePro.branches.loadRegionalDefaults();
     },
     loadRegionalDefaults: function () {
         var generation = (this.regionalRequest || 0) + 1;
         this.regionalRequest = generation;
         $('#branchSubmitForm').prop('disabled', true);
         var get = function (url, data) {
-            return new Promise(function (resolve, reject) { PosnicPro.get({ url: url, data: data || {} }, resolve, reject); });
+            return new Promise(function (resolve, reject) { LakenodePro.get({ url: url, data: data || {} }, resolve, reject); });
         };
         Promise.all([
-            get('branches/getBranchDetails', { id: PosnicPro.local.get('branch_id_set') }),
+            get('branches/getBranchDetails', { id: LakenodePro.local.get('branch_id_set') }),
             get('setting/getJSONCurrency'), get('setting/getJSONTimeZone')
         ]).then(function (responses) {
-            if (PosnicPro.branches.regionalRequest !== generation) return;
+            if (LakenodePro.branches.regionalRequest !== generation) return;
             var shop = responses[0].data;
             var currencies = responses[1].data.currency;
             var select = $('#branch_currency').empty();
@@ -74,11 +74,11 @@ PosnicPro.branches = {
             timezone.val(shop.time_zone);
             $('#branch_dateformat').val(shop.client_dateformat || 'dd/mm/yyyy');
             $('#branch_tax_number,#branch_printing_address,#branch_website,#branch_pincode').val('');
-            PosnicPro.settings.applyTaxProfile($('#branch_country').val(), '#branch_tax_number');
+            LakenodePro.settings.applyTaxProfile($('#branch_country').val(), '#branch_tax_number');
             $('#branchSubmitForm').prop('disabled', false);
         }).catch(function () {
-            if (PosnicPro.branches.regionalRequest !== generation) return;
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_load_settings_please_retry', 'Could not load settings. Please retry.'));
+            if (LakenodePro.branches.regionalRequest !== generation) return;
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_load_settings_please_retry', 'Could not load settings. Please retry.'));
         });
     },
     /*
@@ -87,7 +87,7 @@ PosnicPro.branches = {
      * the logo - one page, one save, any branch of the license.
      */
     showEdit: function (id) {
-        PosnicPro.HideSideBarModal();
+        LakenodePro.HideSideBarModal();
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
@@ -97,33 +97,33 @@ PosnicPro.branches = {
         $('#v-pills-manage').addClass('show active');
         $('.vertical-menu li a#view_branches_page').addClass('active');
         $('.mobile_tooltip').tooltip('hide');
-        PosnicPro.branches.branchAction = 'edit';
-        PosnicPro.branches.loadFullEdit(id);
+        LakenodePro.branches.branchAction = 'edit';
+        LakenodePro.branches.loadFullEdit(id);
     },
     loadFullEdit: function (id) {
         var request = (this.editRequest || 0) + 1; this.editRequest = request;
         $('#branchedit_new .india-only').prop('hidden', true).hide();
         var save = $('#setting_add button[type=submit]').prop('disabled', true);
         $('#setting_add').validate().resetForm();
-        PosnicPro.settings.stateRequest = (PosnicPro.settings.stateRequest || 0) + 1;
-        PosnicPro.branchSignature.mount('#branch-signature-settings', { branchId: id });
+        LakenodePro.settings.stateRequest = (LakenodePro.settings.stateRequest || 0) + 1;
+        LakenodePro.branchSignature.mount('#branch-signature-settings', { branchId: id });
         // Option lists first (idempotent - they repopulate by id wherever the
         // controls live), then this branch's values over them.
-        $.when(PosnicPro.settings.loadSelectSettingCountry(),
-            PosnicPro.settings.loadSelectSettingCurrency(), PosnicPro.settings.timeZone()).done(function () {
-            if (PosnicPro.branches.editRequest !== request) return;
-            PosnicPro.get({ url: 'branches/getBranchDetails', data: { id: id } }, function (response) {
-                if (PosnicPro.branches.editRequest !== request) return;
-                if (response.type !== 'success') { PosnicPro.alert(response.type, response.message); return; }
+        $.when(LakenodePro.settings.loadSelectSettingCountry(),
+            LakenodePro.settings.loadSelectSettingCurrency(), LakenodePro.settings.timeZone()).done(function () {
+            if (LakenodePro.branches.editRequest !== request) return;
+            LakenodePro.get({ url: 'branches/getBranchDetails', data: { id: id } }, function (response) {
+                if (LakenodePro.branches.editRequest !== request) return;
+                if (response.type !== 'success') { LakenodePro.alert(response.type, response.message); return; }
                 var d = response.data;
-                PosnicPro.record_id = id;
+                LakenodePro.record_id = id;
                 $('#edit_branch_target,#be_logo_target').val(id);
                 $('#be_page_branch_name').text(d.branch_name || '');
                 $('#store_name').val(d.branch_name);
                 $('#store_email').val(d.store_email);
                 $('#branch_upi_id').val(d.branch_upi_id || '');
                 $('#branch_upi_name').val(d.branch_upi_name || '');
-                PosnicPro.settings.store_telephone.setNumber(d.store_telephone || '');
+                LakenodePro.settings.store_telephone.setNumber(d.store_telephone || '');
                 $('#store_alternativephone').val(d.store_alternativephone);
                 $('#store_address').val(d.store_address);
                 $('#printing_address').val(d.printing_address);
@@ -133,8 +133,8 @@ PosnicPro.branches = {
                 $('#branch_gstin_number').val(d.branch_gstin_number);
                 // All reference lists are ready before selecting saved values.
                 $('#setting_country').val(d.country).trigger('change.select2');
-                PosnicPro.settings.loadSelectSettingState(d.country_id, d.state || '');
-                PosnicPro.settings.applyTaxProfile(d.country || '');
+                LakenodePro.settings.loadSelectSettingState(d.country_id, d.state || '');
+                LakenodePro.settings.applyTaxProfile(d.country || '');
                 $('#currency_setting').val(d.currency_text).trigger('change.select2');
                 var cv = (d.currency_value && d.currency_value[0]) || { currency_text: 'INR', currency_sign: '₹' };
                 $('#currencyText').val(cv.currency_sign);
@@ -154,11 +154,11 @@ PosnicPro.branches = {
                 save.prop('disabled', false);
                 $.each(d.register || [], function (i, r) {
                     var name = (r && (r.register_name || r.name)) || (typeof r === 'string' ? r : '');
-                    if (name) { PosnicPro.branches.beAddRegisterRow(name); }
+                    if (name) { LakenodePro.branches.beAddRegisterRow(name); }
                 });
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         });
     },
@@ -172,35 +172,35 @@ PosnicPro.branches = {
         $('#be_register_rows').append(row);
     },
     showDelete: function (id) {
-        PosnicPro.deleteTableRowData(id, 'branches');
+        LakenodePro.deleteTableRowData(id, 'branches');
     },
     /* Deep link #/branches/<id>: the list with that branch open in the
        right pane; switching and editing are the deliberate acts inside.
        Recognises its own setHash echo. */
     showDetails: function (id) {
-        if (PosnicPro.listDoc.activeId('branches') === String(id)
+        if (LakenodePro.listDoc.activeId('branches') === String(id)
             && $('#branches_detail_card').is(':visible')) { return; }
-        PosnicPro.branches.showDataTablePage();
-        PosnicPro.branches.openDoc(id);
+        LakenodePro.branches.showDataTablePage();
+        LakenodePro.branches.openDoc(id);
     },
     openDoc: function (id) {
         var esc = function (t) { return $('<span>').text(t == null ? '' : t).html(); };
-        var current = PosnicPro.local.get('branch_id_set') === String(id);
+        var current = LakenodePro.local.get('branch_id_set') === String(id);
         var pills = current ? '<span class="badge badge-success-inverse"><lang class="lang_current">Current</lang></span>' : '';
         /* The branch you are STANDING in cannot be deleted from under you. */
         var actions = '<button type="button" class="btn btn-sm btn-light" data-module="branch" data-access="write" data-toggle="tooltip" title="Edit this branch" data-t-title="lang_edit_this_branch" aria-label="Edit" data-t-aria-label="lang_edit_title"'
             + ' onclick="hasher.setHash(\'branches/' + esc(id) + '/edit\');"><i class="feather icon-edit-2"></i></button>'
             + (current ? '' : '<button type="button" class="btn btn-sm btn-light" data-module="branch" data-access="delete" data-toggle="tooltip" title="Delete this branch" data-t-title="lang_delete_this_branch" aria-label="Delete" data-t-aria-label="lang_delete"'
-                + ' onclick="PosnicPro.listDoc.close(\'branches\'); hasher.setHash(\'branches/' + esc(id) + '/delete\');"><i class="feather icon-trash-2"></i></button>');
-        PosnicPro.listDoc.open({ key: 'branches', id: id, title: PosnicPro.i18n.t('lang_newbranch_title', 'Branch'), pills: pills, actions: actions });
-        PosnicPro.ACLForModule('branch');
-        PosnicPro.get({ url: 'branches/getBranchDetails', data: { id: id } }, function (response) {
+                + ' onclick="LakenodePro.listDoc.close(\'branches\'); hasher.setHash(\'branches/' + esc(id) + '/delete\');"><i class="feather icon-trash-2"></i></button>');
+        LakenodePro.listDoc.open({ key: 'branches', id: id, title: LakenodePro.i18n.t('lang_newbranch_title', 'Branch'), pills: pills, actions: actions });
+        LakenodePro.ACLForModule('branch');
+        LakenodePro.get({ url: 'branches/getBranchDetails', data: { id: id } }, function (response) {
             var d = response && response.data;
             if (response.type !== 'success' || !d) {
-                PosnicPro.listDoc.body('branches', '<div class="text-danger p-3"><lang class="lang_could_not_open_this_branch">Could not open this branch.</lang></div>');
+                LakenodePro.listDoc.body('branches', '<div class="text-danger p-3"><lang class="lang_could_not_open_this_branch">Could not open this branch.</lang></div>');
                 return;
             }
-            PosnicPro.listDoc.title('branches', d.branch_name || 'Branch');
+            LakenodePro.listDoc.title('branches', d.branch_name || 'Branch');
             var registers = $.map(d.register || [], function (r) {
                 return (r && (r.register_name || r.name)) || (typeof r === 'string' ? r : null);
             }).filter(Boolean);
@@ -210,71 +210,71 @@ PosnicPro.branches = {
             var logo = (d.logo && d.logo !== 'store.png')
                 ? '<img src="' + esc(d.logo) + '" style="width:84px; height:84px; object-fit:contain; border-radius:8px; flex:0 0 84px; border:1px solid var(--theme-border-color, #e3e7ee); background:#fff;" alt="">'
                 : '';
-            PosnicPro.listDoc.body('branches',
+            LakenodePro.listDoc.body('branches',
                 '<div style="display:flex; gap:20px; align-items:flex-start;">'
                 + logo
                 + '<div style="flex:1 1 auto; min-width:0;">'
-                + PosnicPro.listDoc.stats([
-                    { v: String(registers.length || 1), l: registers.length === 1 ? PosnicPro.i18n.t('lang_records_title', 'Register') : PosnicPro.i18n.t('lang_registers_title', 'Registers') },
-                    { v: esc(currency || '\u2014'), l: PosnicPro.i18n.t('lang_currency_title', 'Currency') },
-                    { v: d.branch_gstin_number ? 'GST' : '\u2014', l: d.branch_gstin_number ? PosnicPro.i18n.t('lang_registered', 'Registered') : PosnicPro.i18n.t('lang_no_gstin', 'No GSTIN') }
+                + LakenodePro.listDoc.stats([
+                    { v: String(registers.length || 1), l: registers.length === 1 ? LakenodePro.i18n.t('lang_records_title', 'Register') : LakenodePro.i18n.t('lang_registers_title', 'Registers') },
+                    { v: esc(currency || '\u2014'), l: LakenodePro.i18n.t('lang_currency_title', 'Currency') },
+                    { v: d.branch_gstin_number ? 'GST' : '\u2014', l: d.branch_gstin_number ? LakenodePro.i18n.t('lang_registered', 'Registered') : LakenodePro.i18n.t('lang_no_gstin', 'No GSTIN') }
                 ])
                 + '</div></div>'
-                + PosnicPro.listDoc.grid([
-                    { label: PosnicPro.i18n.t('lang_contact', 'Contact'), lines: [
+                + LakenodePro.listDoc.grid([
+                    { label: LakenodePro.i18n.t('lang_contact', 'Contact'), lines: [
                         d.store_telephone ? '<div><a href="tel:' + esc(d.store_telephone) + '">' + esc(d.store_telephone) + '</a></div>' : '',
                         d.store_alternativephone ? '<div class="q-muted">Alt: ' + esc(d.store_alternativephone) + '</div>' : '',
                         d.store_email ? '<div><a href="mailto:' + esc(d.store_email) + '">' + esc(d.store_email) + '</a></div>' : '',
                         d.website ? '<div class="q-muted">' + esc(d.website) + '</div>' : ''
                     ] },
-                    { label: PosnicPro.i18n.t('lang_location', 'Location'), lines: [
+                    { label: LakenodePro.i18n.t('lang_location', 'Location'), lines: [
                         d.store_address ? '<div>' + esc(d.store_address) + '</div>' : '',
                         (d.city || d.pincode) ? '<div class="q-muted">' + esc([d.city, d.pincode].filter(Boolean).join(' - ')) + '</div>' : '',
                         (d.state || d.country) ? '<div class="q-muted">' + esc([d.state, d.country].filter(Boolean).join(', ')) + '</div>' : ''
                     ] },
-                    { label: PosnicPro.i18n.t('lang_module_tax', 'Tax'), lines: [
+                    { label: LakenodePro.i18n.t('lang_module_tax', 'Tax'), lines: [
                         d.branch_gstin_number ? '<div>GSTIN ' + esc(d.branch_gstin_number) + '</div>' : '<div class="q-muted"><lang class="lang_no_gstin_configured">No GSTIN configured</lang></div>'
                     ] },
-                    { label: PosnicPro.i18n.t('lang_locale', 'Locale'), lines: [
+                    { label: LakenodePro.i18n.t('lang_locale', 'Locale'), lines: [
                         currency ? '<div>' + esc(currency) + '</div>' : '',
                         d.time_zone ? '<div class="q-muted">' + esc(d.time_zone) + '</div>' : '',
                         d.client_dateformat ? '<div class="q-muted">Dates: ' + esc(d.dateformat_text || d.client_dateformat) + '</div>' : ''
                     ] },
-                    { label: PosnicPro.i18n.t('lang_printing', 'Printing'), lines: [
+                    { label: LakenodePro.i18n.t('lang_printing', 'Printing'), lines: [
                         d.printing_address ? '<div class="q-muted">' + esc(d.printing_address) + '</div>' : ''
                     ] },
-                    { label: PosnicPro.i18n.t('lang_registers_title', 'Registers'), lines: [
+                    { label: LakenodePro.i18n.t('lang_registers_title', 'Registers'), lines: [
                         registers.length
                             ? ['<div>' + registers.map(function (r) { return '<span class="badge badge-secondary-inverse mr-1">' + esc(r) + '</span>'; }).join(' ') + '</div>']
                             : '<div class="q-muted"><lang class="lang_one_unnamed_register">One unnamed register</lang></div>'
                     ] }
                 ])
-                + (current ? '' : PosnicPro.listDoc.link('Switch to this branch', "PosnicPro.branches.showChange('" + esc(id) + "');")));
+                + (current ? '' : LakenodePro.listDoc.link('Switch to this branch', "LakenodePro.branches.showChange('" + esc(id) + "');")));
         }, function () {
-            PosnicPro.listDoc.body('branches', '<div class="text-danger p-3"><lang class="lang_could_not_open_this_branch">Could not open this branch.</lang></div>');
+            LakenodePro.listDoc.body('branches', '<div class="text-danger p-3"><lang class="lang_could_not_open_this_branch">Could not open this branch.</lang></div>');
         });
     },
     showChange: function (id) {
-        if (!id || String(id) === String(PosnicPro.local.get('branch_id_set'))) { return; }
+        if (!id || String(id) === String(LakenodePro.local.get('branch_id_set'))) { return; }
         if (typeof billingWindowId !== 'undefined' && billingWindowId) {
-            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_this_window_belongs_to_one_branch_open_ano', 'This window belongs to one branch. Open another outlet from the main window.'));
+            LakenodePro.alert('warning', LakenodePro.i18n.t('lang_this_window_belongs_to_one_branch_open_ano', 'This window belongs to one branch. Open another outlet from the main window.'));
             return;
         }
-        PosnicPro.local.set('changebranchid', id);
+        LakenodePro.local.set('changebranchid', id);
         return db.currentregister.get('1').then(function (record) {
-            if ((record && record.register_status === 'open') || PosnicPro.local.get('userRegisterStatus') === 'Open') {
+            if ((record && record.register_status === 'open') || LakenodePro.local.get('userRegisterStatus') === 'Open') {
                 $('#branch_register_swipe').modal('show');
                 return;
             }
-            PosnicPro.settings.listBranchName(id);
+            LakenodePro.settings.listBranchName(id);
         }, function () {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_check_the_current_register_pleas', 'Could not check the current register. Please retry before switching branches.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_check_the_current_register_pleas', 'Could not check the current register. Please retry before switching branches.'));
         });
     },
     /* The name the OLD table machinery answered to - settings flows still
        call it after branch saves. */
     branchesTable: function () {
-        PosnicPro.branches.loadList(1);
+        LakenodePro.branches.loadList(1);
     },
     _page: 1,
     PAGE_SIZE: 25,
@@ -283,31 +283,31 @@ PosnicPro.branches = {
         if (!$('#branches_filter_panel').length) { return; }
         if (!force && $('#branches_filter_panel').data('mounted')) { return; }
         $('#branches_filter_panel').data('mounted', true);
-        PosnicPro.listFilter.mount({
+        LakenodePro.listFilter.mount({
             key: 'branches',
             rows: '#branches_list_rows',
-            onRefresh: function () { return PosnicPro.branches.loadList(); },
+            onRefresh: function () { return LakenodePro.branches.loadList(); },
             container: '#branches_filter_panel',
             button: '#branches_filter_btn',
-            dateField: PosnicPro.i18n.t('lang_created_date', 'Created date'),
-            searchPlaceholder: PosnicPro.i18n.t('lang_search_branch_records', 'Search branches by name, phone, email or address'),
+            dateField: LakenodePro.i18n.t('lang_created_date', 'Created date'),
+            searchPlaceholder: LakenodePro.i18n.t('lang_search_branch_records', 'Search branches by name, phone, email or address'),
             searchFields: [
-                { value: 'all', label: PosnicPro.i18n.t('lang_all_fields', 'All fields') },
-                { value: 'branch_name', label: PosnicPro.i18n.t('lang_name_title', 'Name') },
-                { value: 'store_telephone', label: PosnicPro.i18n.t('lang_phone_title', 'Phone') },
-                { value: 'store_email', label: PosnicPro.i18n.t('lang_email_title', 'Email') },
-                { value: 'store_address', label: PosnicPro.i18n.t('lang_address_title', 'Address') }
+                { value: 'all', label: LakenodePro.i18n.t('lang_all_fields', 'All fields') },
+                { value: 'branch_name', label: LakenodePro.i18n.t('lang_name_title', 'Name') },
+                { value: 'store_telephone', label: LakenodePro.i18n.t('lang_phone_title', 'Phone') },
+                { value: 'store_email', label: LakenodePro.i18n.t('lang_email_title', 'Email') },
+                { value: 'store_address', label: LakenodePro.i18n.t('lang_address_title', 'Address') }
             ],
-            onChange: function () { PosnicPro.branches.loadList(1); }
+            onChange: function () { LakenodePro.branches.loadList(1); }
         });
     },
     loadList: function (page) {
-        PosnicPro.branches.mountFilters();
-        var self = PosnicPro.branches;
+        LakenodePro.branches.mountFilters();
+        var self = LakenodePro.branches;
         if (page) { self._page = page; }
-        var filters = PosnicPro.listFilter.legacyFilters('branches', { dateKey:'created_date' });
+        var filters = LakenodePro.listFilter.legacyFilters('branches', { dateKey:'created_date' });
         var esc = function (t) { return $('<span>').text(t == null ? '' : t).html(); };
-        PosnicPro.listFilter.request('branches', {
+        LakenodePro.listFilter.request('branches', {
             url: 'branches',
             data: { page: self._page, limit: self.PAGE_SIZE, filters: JSON.stringify(filters) }
         }, function (response) {
@@ -315,13 +315,13 @@ PosnicPro.branches = {
             var list = data.list || [];
             self._lastRows = list;
             if (!list.length) {
-                var filtered = PosnicPro.listFilter.activeCount('branches') > 0;
+                var filtered = LakenodePro.listFilter.activeCount('branches') > 0;
                 $('#branches_list_rows').html('<div class="text-center text-muted p-t-20 p-b-20">'
-                    + (filtered ? PosnicPro.i18n.t('lang_no_branches_match_this_filter', 'No branches match this filter.') : PosnicPro.i18n.t('lang_no_branches_yet_press_new_to_add_the_first', 'No branches yet - press New to add the first.')) + '</div>');
+                    + (filtered ? LakenodePro.i18n.t('lang_no_branches_match_this_filter', 'No branches match this filter.') : LakenodePro.i18n.t('lang_no_branches_yet_press_new_to_add_the_first', 'No branches yet - press New to add the first.')) + '</div>');
                 $('#branches_list_paging').html('');
                 return;
             }
-            var current = PosnicPro.local.get('branch_id_set');
+            var current = LakenodePro.local.get('branch_id_set');
             var html = '<div class="table-responsive"><table class="table table-borderless">'
                 + '<thead><tr><th><lang class="lang_name_title">Name</lang></th><th class="br-col-phone"><lang class="lang_phone_title">Phone</lang></th><th class="br-col-email"><lang class="lang_email_title">Email</lang></th>'
                 + '<th class="br-col-address"><lang class="lang_address_title">Address</lang></th><th class="br-col-state"><lang class="lang_state_title">State</lang></th></tr></thead><tbody>';
@@ -329,10 +329,10 @@ PosnicPro.branches = {
                 var isCurrent = current === String(r._id);
                 if (isCurrent) {
                     $('.branch-name,#header_current_branch').text(r.branch_name || '');
-                    PosnicPro.local.set('branchname', r.branch_name || '');
+                    LakenodePro.local.set('branchname', r.branch_name || '');
                 }
                 html += '<tr class="md-row branches-row highlight-select'
-                    + (PosnicPro.listDoc.activeId('branches') === String(r._id) ? ' is-active' : '') + '" data-id="' + esc(r._id) + '" style="cursor:pointer;">'
+                    + (LakenodePro.listDoc.activeId('branches') === String(r._id) ? ' is-active' : '') + '" data-id="' + esc(r._id) + '" style="cursor:pointer;">'
                     + '<td>' + esc(r.branch_name)
                     + (isCurrent ? ' <span class="badge badge-success-inverse"><lang class="lang_current">Current</lang></span>' : '') + '</td>'
                     + '<td class="br-col-phone">' + esc(r.store_telephone || '-') + '</td>'
@@ -343,21 +343,21 @@ PosnicPro.branches = {
             });
             html += '</tbody></table></div>';
             $('#branches_list_rows').html(html);
-            PosnicPro.ACLForModule('branch');
+            LakenodePro.ACLForModule('branch');
             self.renderPager(Number(data.total) || list.length);
         }, function () {
             $('#branches_list_rows').html('<div class="text-center text-muted p-t-20 p-b-20"><lang class="lang_could_not_load_branches_try_again">Could not load branches - try again.</lang></div>');
         });
     },
     renderPager: function (total) {
-        var self = PosnicPro.branches;
+        var self = LakenodePro.branches;
         var p = self._page, size = self.PAGE_SIZE;
         var pages = Math.ceil(total / size) || 1;
-        var label = total + ' ' + (total === 1 ? PosnicPro.i18n.t('lang_branch_4', 'branch') : PosnicPro.i18n.t('lang_branches', 'branches'));
+        var label = total + ' ' + (total === 1 ? LakenodePro.i18n.t('lang_branch_4', 'branch') : LakenodePro.i18n.t('lang_branches', 'branches'));
         if (pages > 1) { label = 'Page ' + p + ' of ' + pages + ' \u00b7 ' + label; }
         var btn = function (to, text, off, cls) {
             return '<button type="button" class="btn btn-sm ' + (cls || 'btn-secondary-rgba') + ' q-pg-btn"' + (off ? ' disabled' : '')
-                + ' onclick="PosnicPro.branches.goPage(' + to + ');">' + text + '</button>';
+                + ' onclick="LakenodePro.branches.goPage(' + to + ');">' + text + '</button>';
         };
         var html = '';
         if (pages > 1) {
@@ -374,12 +374,12 @@ PosnicPro.branches = {
     },
     goPage: function (n) {
         if (!n || n < 1) { return; }
-        PosnicPro.branches._page = n;
-        PosnicPro.branches.loadList();
+        LakenodePro.branches._page = n;
+        LakenodePro.branches.loadList();
     },
     exportCsv: function () {
         var rows = [['Name', 'Phone', 'Email', 'Address', 'State', 'Country']];
-        (PosnicPro.branches._lastRows || []).forEach(function (r) {
+        (LakenodePro.branches._lastRows || []).forEach(function (r) {
             rows.push([r.branch_name, r.store_telephone || '', r.store_email || '', r.store_address || '', r.state || '', r.country || '']);
         });
         var csv = rows.map(function (r) {
@@ -393,7 +393,7 @@ PosnicPro.branches = {
         URL.revokeObjectURL(a.href);
     },
     showDataTablePage: function () {
-        PosnicPro.HideSideBarModal();
+        LakenodePro.HideSideBarModal();
         $('.page_loader,#osk-container').hide();
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $('.vertical-menu li a').removeClass('active');
@@ -402,22 +402,22 @@ PosnicPro.branches = {
         $('#v-pills-manage').addClass('show active');
         $('.dashboard_img_menu').hide();
         $('#image_sidebar_branch').show();
-        PosnicPro.branches.loadList(1);
+        LakenodePro.branches.loadList(1);
     },
     triggerAddNew: function (module) {
-        PosnicPro.getAddNewPage(module + '_new');
+        LakenodePro.getAddNewPage(module + '_new');
     },
     /*This Branches Function Used To Add & Edit */
     branch: function () {
 
-        if ($('#name_branch').val() !== '' && $('#branch_email').val() !== '' && PosnicPro.validateEmail($('#branch_email').val()) && $('#branch_phone').val() !== '' && $('#branch_address').val() !== '' && $('#branch_country').val() !== '' && $('#branch_state').val() !== '') {
+        if ($('#name_branch').val() !== '' && $('#branch_email').val() !== '' && LakenodePro.validateEmail($('#branch_email').val()) && $('#branch_phone').val() !== '' && $('#branch_address').val() !== '' && $('#branch_country').val() !== '' && $('#branch_state').val() !== '') {
             var loader = $(".loader-branch");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.action = 'add';
+            LakenodePro.action = 'add';
             var method = 'POST';
             var url = 'branches';
             if ($('#branch_id').val() !== '') {
-                PosnicPro.action = 'edit';
+                LakenodePro.action = 'edit';
                 method = 'PUT';
                 url += '/' + $('#branch_id').val();
             }
@@ -435,23 +435,23 @@ PosnicPro.branches = {
                 country_id: countryValue[0].element.attributes['data-setting-id'].value
             };
 
-            var formData = PosnicPro.getFormData($('#branch_add_form'));
+            var formData = LakenodePro.getFormData($('#branch_add_form'));
             delete formData.full;
-            formData.phone = PosnicPro.branches.branch_phone.getNumber();
+            formData.phone = LakenodePro.branches.branch_phone.getNumber();
             var params = {
                 method: method,
                 url: url,
                 data: JSON.stringify(
-                    Object.assign(formData, registerType, countryId, PosnicPro.branches.sharingChoice())
+                    Object.assign(formData, registerType, countryId, LakenodePro.branches.sharingChoice())
                 )
             };
 
-            PosnicPro.request(params, function (response) {
+            LakenodePro.request(params, function (response) {
                 if (response.type === 'success') {
-                    if (PosnicPro.action === 'add') {
+                    if (LakenodePro.action === 'add') {
                         var branchList = response.data['branchList'];
-                        PosnicPro.setBranchDropdownOption(branchList);
-                        PosnicPro.branches.branchesTable('branches');
+                        LakenodePro.setBranchDropdownOption(branchList);
+                        LakenodePro.branches.branchesTable('branches');
                         $('#show_last_created_branch').show();
                         var path = '#/branches/' + response.data['insertId'];
                         $('#last_created_branch').attr('href', path);
@@ -459,8 +459,8 @@ PosnicPro.branches = {
                     }
                     $('.branch-trigger').val('');
                     $('.register-wrapper .register-fields .register-input:nth-child(n+2)').remove();
-                    PosnicPro.alert(response.type, response.message);
-                    PosnicPro.getBranchDropdownOption();
+                    LakenodePro.alert(response.type, response.message);
+                    LakenodePro.getBranchDropdownOption();
                     loader.find(".loadingSpinner:first").remove();
                     var hash = window.location.hash.slice(1);
                     if (hash === '/branches/new/addbranch') {
@@ -468,20 +468,20 @@ PosnicPro.branches = {
                         history.back();
                         return false;
                     }
-                    if (PosnicPro.action === 'edit') {
+                    if (LakenodePro.action === 'edit') {
                         $('#branch_name option[value="' + response.data['id'] + '"]').text(response.data['branch_name']);
                         $(".infobar-settings-sidebar-overlay").css({"background": "transparent", "position": "initial"});
                         $("#infobar-settings-sidebar-branch").removeClass("sidebarshow");
-                        PosnicPro.branches.applyCurrentBranchIdentity(response.data);
+                        LakenodePro.branches.applyCurrentBranchIdentity(response.data);
                         hasher.setHash('branches');
                     }
 
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
             return false;
         }
@@ -492,17 +492,17 @@ PosnicPro.branches = {
         var loader = $(".loader-view-branch");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
 
-        PosnicPro.get('branches/' + id, function (response) {
+        LakenodePro.get('branches/' + id, function (response) {
             if (response.type === 'success') {
-                PosnicPro.record_id = id;
-                PosnicPro.branches.viewBranchData(response);
+                LakenodePro.record_id = id;
+                LakenodePro.branches.viewBranchData(response);
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     viewBranchData: function (response) {
@@ -515,7 +515,7 @@ PosnicPro.branches = {
         let image_path = (data.logo !== "store.png") ? data.logo : 'static/images/default/' + data.logo;
         $('.branchimageview').attr('src', image_path);
         $('.branchimageview').attr('id', data.logo);
-        $('.branchimageview').attr('onClick', 'PosnicPro.viewImage(this.id,\'branch\')');
+        $('.branchimageview').attr('onClick', 'LakenodePro.viewImage(this.id,\'branch\')');
         $.each(data, function (key, val) {
             if (val === '') {
                 $('#branch_view_' + key).text('');
@@ -547,9 +547,9 @@ PosnicPro.branches = {
         $('#branch_view_theme_value').text(data.theme);
         $('#branch_view_notification_range_value').text(data.notification_range);
         $('#branch_view_register_value').text(register.length ? register.join(', ') : 'None');
-        var updateCreateDate = PosnicPro.convertDate(data.created_date);
+        var updateCreateDate = LakenodePro.convertDate(data.created_date);
         $('#branch_view_created_date').text(updateCreateDate);
-        var updateUpdateDate = PosnicPro.convertDate(data.updated_date);
+        var updateUpdateDate = LakenodePro.convertDate(data.updated_date);
         $('#branch_view_updated_date').text(updateUpdateDate);
     },
     /*Edit the branch details*/
@@ -564,27 +564,27 @@ PosnicPro.branches = {
                 id: id
             }
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 $('#branches_new').modal('show');
                 data = response.data;
-                PosnicPro.local.set('edit_branch_state', data.state);
-                PosnicPro.branches.loadSelectBranchState(data.country_id, 'edit');
-                PosnicPro.record_id = id;
-                $('#branch_id').val(PosnicPro.record_id);
+                LakenodePro.local.set('edit_branch_state', data.state);
+                LakenodePro.branches.loadSelectBranchState(data.country_id, 'edit');
+                LakenodePro.record_id = id;
+                $('#branch_id').val(LakenodePro.record_id);
                 $('#branch_logo').val(data.logo);
                 $('#name_branch').val(data.branch_name);
-                PosnicPro.branches.branch_phone.setNumber(data.store_telephone || '');
+                LakenodePro.branches.branch_phone.setNumber(data.store_telephone || '');
                 $('#branch_email').val(data.store_email);
                 $('#branch_address').val(data.store_address);
                 $('#branch_city').val(data.city || '');
                 $('#branch_country').val(data.country).trigger('change.select2');
-                PosnicPro.local.set('edit_branch_state', data.state);
-                $('#branch_title').text(PosnicPro.i18n.t('lang_action_edit', 'Edit'));
-                $('#branch_button_title').text(PosnicPro.i18n.t('lang_updatebtn_title', 'Update'));
+                LakenodePro.local.set('edit_branch_state', data.state);
+                $('#branch_title').text(LakenodePro.i18n.t('lang_action_edit', 'Edit'));
+                $('#branch_button_title').text(LakenodePro.i18n.t('lang_updatebtn_title', 'Update'));
 
                 $('.update-button').attr('disabled', 'disabled').removeClass('btn-outline-success');
-                PosnicPro.branches.sharingRow(false);
+                LakenodePro.branches.sharingRow(false);
                 $('.register-wrapper .register-fields .register-input:nth-child(n+2)').remove();
                 let $test = $('.register-input:parent');
                 $('.add-field', $test).hide();
@@ -605,15 +605,15 @@ PosnicPro.branches = {
                 $('.register-wrapper .register-fields .register-input:nth-child(1)').remove();
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     resetEditButton: function (id) {
-        PosnicPro.branches.editBranch(id);
+        LakenodePro.branches.editBranch(id);
         let $firstChild = $('.register-input:first-child');
         $('.add-field', $firstChild).show();
     },
@@ -644,7 +644,7 @@ PosnicPro.branches = {
     /* Shown while creating, hidden while editing - see sharingChoice. */
     sharingRow: function (creating) {
         $('#branch_sharing_row').toggle(!!creating);
-        if (creating) { PosnicPro.branches.fillCopyFrom(); }
+        if (creating) { LakenodePro.branches.fillCopyFrom(); }
     },
     /*
      * The shops a new one can copy its products from.
@@ -668,24 +668,24 @@ PosnicPro.branches = {
     addbranchButton: function () {
         var loader = $(".loader-branch");
         loader.find(".loadingSpinner:first").remove();
-        $('#branch_title').text(PosnicPro.i18n.t('lang_new_title', 'Add'));
-//        $('#branch_button_title').text(PosnicPro.i18n.t('lang_save_title', 'Save'));
-        $('#branch_button_title').text(PosnicPro.i18n.t('lang_save_title', 'Save'));
+        $('#branch_title').text(LakenodePro.i18n.t('lang_new_title', 'Add'));
+//        $('#branch_button_title').text(LakenodePro.i18n.t('lang_save_title', 'Save'));
+        $('#branch_button_title').text(LakenodePro.i18n.t('lang_save_title', 'Save'));
 
         $('.update-button').attr('disabled', 'disabled').removeClass('btn-outline-success');
         $('#branch_id').val('');
         $('#branches_new .alert').remove();
         $('#show_last_created_branch').hide();
-        PosnicPro.branches.sharingRow(true);
+        LakenodePro.branches.sharingRow(true);
     },
     branchClearform: function () {
-        PosnicPro.branches.loadRegionalDefaults();
-        PosnicPro.branches.loadSelectBranchState(PosnicPro.local.get('countryid'), 'clear');
+        LakenodePro.branches.loadRegionalDefaults();
+        LakenodePro.branches.loadSelectBranchState(LakenodePro.local.get('countryid'), 'clear');
         $('#branch_add_form')[0].reset();
         $('.register-wrapper .register-fields .register-input:nth-child(n+2)').remove();
-        $('#branch_country').val(PosnicPro.local.get("country_setting")).trigger('change.select2');
-        PosnicPro.local.set('edit_branch_state', PosnicPro.local.get("state_setting"));
-        $('#branch_city').val(PosnicPro.local.get("city_setting") || "");
+        $('#branch_country').val(LakenodePro.local.get("country_setting")).trigger('change.select2');
+        LakenodePro.local.set('edit_branch_state', LakenodePro.local.get("state_setting"));
+        $('#branch_city').val(LakenodePro.local.get("city_setting") || "");
         $('#branch_address').html('');
         $('.error_branch').css('display', 'none');
         var $lastChild = $('.register-input:last-child');
@@ -693,16 +693,16 @@ PosnicPro.branches = {
     },
     loadSelectBranchState: function (id, action) {
         var stateSelect = $('#branch_state');
-        var request = (PosnicPro.branches.stateRequest || 0) + 1;
-        PosnicPro.branches.stateRequest = request;
-        var selectedState = action === 'edit' ? PosnicPro.local.get('edit_branch_state') :
-            (action === 'add' || action === 'clear') ? PosnicPro.local.get('state_setting') : '';
+        var request = (LakenodePro.branches.stateRequest || 0) + 1;
+        LakenodePro.branches.stateRequest = request;
+        var selectedState = action === 'edit' ? LakenodePro.local.get('edit_branch_state') :
+            (action === 'add' || action === 'clear') ? LakenodePro.local.get('state_setting') : '';
         var params = {
             url: 'setting/getJSONState',
             data: {id: id}
         };
-        PosnicPro.get(params, function (response) {
-            if (PosnicPro.branches.stateRequest !== request) return;
+        LakenodePro.get(params, function (response) {
+            if (LakenodePro.branches.stateRequest !== request) return;
             stateSelect.empty();
             stateSelect.append(new Option('', ''));
             (response.data.stateJsonArray || []).forEach(function (state) {
@@ -711,7 +711,7 @@ PosnicPro.branches = {
             var match = Array.from(stateSelect[0].options).find(function (option) { return option.value.trim().toLowerCase() === String(selectedState || '').trim().toLowerCase(); });
             if (!match && selectedState) stateSelect.append(new Option(selectedState, selectedState));
             stateSelect.val(match ? match.value : (selectedState || '')).trigger('change.select2');
-            (PosnicPro.branches.branch_phone || { setCountry: function () {} }).setCountry(response.data.countrySortName);
+            (LakenodePro.branches.branch_phone || { setCountry: function () {} }).setCountry(response.data.countrySortName);
         });
     },
     validForm: function () {
@@ -794,7 +794,7 @@ PosnicPro.branches = {
             }
         });
         jQuery.validator.addMethod("branch_phone_number", function (phone_number, element) {
-            let valid = PosnicPro.branches.branch_phone.isValidNumber();
+            let valid = LakenodePro.branches.branch_phone.isValidNumber();
             if (valid === true) {
                 // Keep the national number visible; serialize the international number on save.
                 return true;
@@ -807,7 +807,7 @@ PosnicPro.branches = {
         $("#branch_add_form").submit(function (event) {
             event.preventDefault();
             if ($('#branch_add_form').valid()) {            // checks form for validity
-                PosnicPro.branches.branch();
+                LakenodePro.branches.branch();
             }
         });
     }
@@ -868,7 +868,7 @@ $('.register-wrapper').each(function () {
 });
 
 $("#branchSubmitForm").one('click', function () {
-    PosnicPro.branches.validForm();
+    LakenodePro.branches.validForm();
     var $firstChild = $('.register-input:first-child');
     $('.add-field', $firstChild).show();
 });
@@ -882,12 +882,12 @@ $('#branch_country').one('change', function () {
     var countrySelect = $('#branch_country');
     countrySelect.on('select2:select', function (e) {
         var data = e.params.data;
-        PosnicPro.settings.applyTaxProfile(countrySelect.val(), '#branch_tax_number');
-        PosnicPro.branches.loadSelectBranchState(data.element.attributes['data-setting-id'].value, 'onChange');
+        LakenodePro.settings.applyTaxProfile(countrySelect.val(), '#branch_tax_number');
+        LakenodePro.branches.loadSelectBranchState(data.element.attributes['data-setting-id'].value, 'onChange');
     });
 });
 $(function () {
-    PosnicPro.lazyPhoneInput('#branch_phone', PosnicPro.branches, 'branch_phone', {
+    LakenodePro.lazyPhoneInput('#branch_phone', LakenodePro.branches, 'branch_phone', {
         separateDialCode: true,
         initialCountry: 'in',
         preferredCountries: ['in'],
@@ -899,9 +899,9 @@ $(function () {
 /* Standard list wiring: Filter button, row click peeks the branch in
    place, row action buttons never also open the row. */
 $(document).on('click', '#branches_filter_btn', function () {
-    PosnicPro.branches.mountFilters(true);
-    PosnicPro.listFilter.toggle('branches');
+    LakenodePro.branches.mountFilters(true);
+    LakenodePro.listFilter.toggle('branches');
 });
 $(document).on('click', '#branches_list_rows tr.branches-row', function () {
-    PosnicPro.branches.openDoc($(this).data('id'));
+    LakenodePro.branches.openDoc($(this).data('id'));
 });

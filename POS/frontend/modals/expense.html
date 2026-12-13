@@ -22,7 +22,7 @@
                             <lang class="lang_amount_title"> Amount </lang>
                             <span class="text-danger">*</span>
                         </label>
-                        <input type="number" class="form-control border-control text-right"  id="expenses_amount" name="amount" onkeypress="return PosnicPro.isNumber(event)" min="0" minlength="1" maxlength="10" placeholder="Enter the Amount" data-t-placeholder="lang_enter_the_amount">
+                        <input type="number" class="form-control border-control text-right"  id="expenses_amount" name="amount" onkeypress="return LakenodePro.isNumber(event)" min="0" minlength="1" maxlength="10" placeholder="Enter the Amount" data-t-placeholder="lang_enter_the_amount">
                     </div>
                     <div class="form-group col-md-6">
                         <label for="expenses_type">
@@ -86,8 +86,8 @@
                 <div class="form-row">
                     <div class="form-group col-md-12">
                         <div class="pull-right">
-                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset" id="expense_reset" onclick="PosnicPro.expenses.expenseClearForm();"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang></button>
-                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset expense_edit_reset" id="expense_edit_reset" onclick="PosnicPro.expenses.resetEditButton(this.id);"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_reset_title"> Reset</lang></button>
+                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset" id="expense_reset" onclick="LakenodePro.expenses.expenseClearForm();"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang></button>
+                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset expense_edit_reset" id="expense_edit_reset" onclick="LakenodePro.expenses.resetEditButton(this.id);"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_reset_title"> Reset</lang></button>
                             <button type="button" class="btn btn-outline-danger infobar-settings-close" data-id="expense">
                                 <i class="feather icon-x-circle mr-2"></i>
                                 <lang class="lang_close_title"> Close</lang>

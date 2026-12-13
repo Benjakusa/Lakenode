@@ -71,7 +71,7 @@ const path = require('path');
 const os = require('os');
 const RING_FILE = path.join(
   os.tmpdir(),
-  'posnic-client-errors-' + String(process.env.PORT || 'default') + '.log'
+  'lakenode-client-errors-' + String(process.env.PORT || 'default') + '.log'
 );
 try {
   const kept = fs.readFileSync(RING_FILE, 'utf8').split('\n').filter(Boolean).slice(-RING_MAX);

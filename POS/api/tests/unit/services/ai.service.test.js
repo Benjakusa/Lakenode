@@ -102,7 +102,7 @@ describe('AI Assist models shared with application workflows', () => {
     }
     await expect(service.realtimeCapable(context)).resolves.toBe(true);
     expect(lookup).toHaveBeenCalledWith(context.licenseId, id);
-    await expect(service.settingsFor(context, 'ask_posnic_help')).resolves.toMatchObject({
+    await expect(service.settingsFor(context, 'ask_lakenode_help')).resolves.toMatchObject({
       key: 'legacy',
     });
   });
@@ -178,7 +178,7 @@ describe('off by default', () => {
          either way, and absent means on for every switch in that list. It
          is still unusable: no provider and no key. */
       enabled: true,
-      askPosnicEnabled: false,
+      askLakenodeEnabled: false,
     });
   });
 });
@@ -330,7 +330,7 @@ describe('every provider keeps the same shape', () => {
       openai: { choices: [{ message: { content: 'said' } }] },
       google: { candidates: [{ content: { parts: [{ text: 'said' }] } }] },
     };
-    // IAM-backed Bedrock is covered by ask-posnic-bedrock.test.js; these
+    // IAM-backed Bedrock is covered by ask-lakenode-bedrock.test.js; these
     // providers use the shop's API key and the HTTP fetch contract below.
     for (const name of Object.keys(replies)) {
       configured(name, 'sk-live');

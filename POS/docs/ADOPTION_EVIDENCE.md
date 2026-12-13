@@ -1,7 +1,7 @@
 # Adoption evidence
 
 Public claims about real use need more care than a star count, download count, or
-private compliment. This policy explains how Posnic accepts deployment reports,
+private compliment. This policy explains how Lakenode accepts deployment reports,
 what they can establish, and when any part may be cited outside its GitHub issue.
 
 ## Submit a report
@@ -10,7 +10,7 @@ Use the
 [real deployment evidence form](https://github.com/Posnic/POS/issues/new?template=deployment_evidence.yml)
 for a live deployment, pilot, installation attempt, former deployment, or
 production-like evaluation. Reports that identify failures, stopped trials,
-workarounds, or reasons Posnic was not selected are welcome.
+workarounds, or reasons Lakenode was not selected are welcome.
 
 Use other channels for different purposes:
 
@@ -25,7 +25,7 @@ Use other channels for different purposes:
 A useful deployment report names:
 
 - the reporter's relationship to the deployment and any material connection to
-  Posnic;
+  Lakenode;
 - exact release, source commit, package identity, and hash when available;
 - whether the system was live, piloted, evaluated, stopped, or retired;
 - a bounded observation window;
@@ -71,7 +71,7 @@ links to existing public issues. Security findings never belong in this form.
 
 ## No bought proof
 
-Posnic does not buy favorable deployment reports, exchange discounts for
+Lakenode does not buy favorable deployment reports, exchange discounts for
 positive wording, suppress a report because it is unfavorable, or convert
 downloads and GitHub stars into customer counts. Any free service, discount,
 referral, employment, contract, investment, or other material connection must
@@ -83,7 +83,7 @@ accurate. Marketing reuse is optional and secondary.
 ## Corrections and withdrawal
 
 The issue author can add a correction or change citation permission by
-commenting on the issue. Posnic must update or remove any external summary that
+commenting on the issue. Lakenode must update or remove any external summary that
 no longer matches the source. The original public discussion may remain in
 GitHub's history, so private information should never be posted in the first
 place.

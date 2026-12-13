@@ -9,10 +9,10 @@ The verse number and QR caption are omitted from printed output. No sale, custom
 place it beside the verse. Thermal scan reliability still needs a physical check.
 
 Saving Thirukkural settings attempts to download the static reviewed 5 MB JSON from
-Posnic. A fixed HTTPS URL, no redirects, 12-second timeout, 8 MB limit, pinned SHA256,
+Lakenode. A fixed HTTPS URL, no redirects, 12-second timeout, 8 MB limit, pinned SHA256,
 1,330-item validation and exact bundled verse/QR comparison protect installation.
 An atomic file replacement stores the verified edition in the operating-system
-user's Posnic/public-content directory. Failed downloads preserve prior files and
+user's Lakenode/public-content directory. Failed downloads preserve prior files and
 return a bundled-offline warning. New offline tills can use the bundled verses and
 QR images without waiting for the website. Downloaded commentary is not put in each
 shop database. Public website content is authoritative and versioned; installing an

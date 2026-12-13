@@ -33,7 +33,7 @@ test.afterEach(() => {
 });
 
 /**
- * The shell, with a sidebar and a PosnicPro that answers with one queue.
+ * The shell, with a sidebar and a LakenodePro that answers with one queue.
  *
  * The real file is evaluated - not a copy of its logic - so a change to it
  * that stops the badge appearing fails here.
@@ -52,7 +52,7 @@ function till({ queue = [], ringing = [], fails = false } = {}) {
   let answer = queue;
   /* The calls ride in their own key, the way the server sends them. */
   let calling = ringing;
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (key, fallback) => fallback },
     get(_request, ok, no) {
       calls.asked += 1;
@@ -89,7 +89,7 @@ test('the queue is counted on the menu, from wherever the person is standing', (
 
   /* An empty queue takes the badge away rather than showing a zero. */
   till1.say([]);
-  till1.window.PosnicOnlineOrderWatch.look();
+  till1.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(till1.document.querySelector('.online-orders-badge'), null);
   till1.window.close();
 });
@@ -110,7 +110,7 @@ test('a cancellation the customer asked for is said, once, and said differently'
   ]);
 
   /* Polled again, the same order says nothing a second time. */
-  asked.window.PosnicOnlineOrderWatch.look();
+  asked.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(asked.calls.toasts.length, 1, 'the same order was announced twice');
 
   /* A new one waiting for approval is the quieter sound. */
@@ -118,7 +118,7 @@ test('a cancellation the customer asked for is said, once, and said differently'
     { sale_id: 's1', sales_id: 'S-Q43L-000018', token_id: '101', cancel_requested: true },
     { sale_id: 's2', sales_id: 'S-Q43L-000019', token_id: '102' },
   ]);
-  asked.window.PosnicOnlineOrderWatch.look();
+  asked.window.LakenodeOnlineOrderWatch.look();
   assert.deepStrictEqual(asked.calls.toasts[1], [
     'Information',
     'New online order - S-Q43L-000019 · Token 102',
@@ -126,7 +126,7 @@ test('a cancellation the customer asked for is said, once, and said differently'
 
   /* An order with no bill number yet still says what it can. */
   asked.say([{ sale_id: 's3', token_id: '103' }]);
-  asked.window.PosnicOnlineOrderWatch.look();
+  asked.window.LakenodeOnlineOrderWatch.look();
   assert.deepStrictEqual(asked.calls.toasts[2], ['Information', 'New online order - Token 103']);
   asked.window.close();
 });
@@ -136,7 +136,7 @@ test('an order that starts waiting for a DIFFERENT reason is said again', () => 
   assert.strictEqual(till2.calls.toasts.length, 1);
   /* The same order, now with a cancellation asked about it. That is news. */
   till2.say([{ sale_id: 's1', token_id: '101', cancel_requested: true }]);
-  till2.window.PosnicOnlineOrderWatch.look();
+  till2.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(till2.calls.toasts.length, 2);
   assert.strictEqual(till2.calls.toasts[1][0], 'Alert');
   till2.window.close();
@@ -148,8 +148,8 @@ test('a till that cannot reach the server does not claim the queue is clear', ()
 
   /* The next poll fails. A shop that cannot be reached is not a shop with
      nothing waiting, so the count stays rather than going to zero. */
-  till3.window.PosnicPro.get = (_r, _ok, no) => no({});
-  till3.window.PosnicOnlineOrderWatch.look();
+  till3.window.LakenodePro.get = (_r, _ok, no) => no({});
+  till3.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(
     till3.document.querySelector('.online-orders-badge').textContent,
     '1',
@@ -160,7 +160,7 @@ test('a till that cannot reach the server does not claim the queue is clear', ()
 
 test('the toast heading stays English, because it is the icon', () => {
   /*
-   * PosnicPro.alert reads the heading to choose the icon:
+   * LakenodePro.alert reads the heading to choose the icon:
    *   icon = heading === 'Information' || heading === 'Alert' ? 'info' : heading
    *   icon = icon.toLowerCase()
    * so a translated heading becomes a CSS class in that language. The
@@ -171,7 +171,7 @@ test('the toast heading stays English, because it is the icon', () => {
   /* Written Alert-then-Information, in that order, because the auto-tagger's
      DENY list is keyed on the pair as it is spelled: reversing the two would
      make the sweep offer to translate the icon again. */
-  assert.match(src, /PosnicPro\.alert\(why !== 'new' \? 'Alert' : 'Information', line\)/);
+  assert.match(src, /LakenodePro\.alert\(why !== 'new' \? 'Alert' : 'Information', line\)/);
   assert.ok(!/i18n\.t\('lang_alert'/.test(src), 'the toast icon was translated');
   assert.match(read('tests', 'tools', 'i18n-tag-js.js'), /'Alert\|Information'/);
 
@@ -215,12 +215,12 @@ test('a new order makes a noise, and a cancellation makes a louder one', () => {
     });
   };
 
-  assert.strictEqual(page.window.PosnicOnlineOrderWatch.sound('received'), true, 'a new order was silent');
+  assert.strictEqual(page.window.LakenodeOnlineOrderWatch.sound('received'), true, 'a new order was silent');
   const quiet = played.length;
   assert.ok(quiet > 0, 'nothing was sounded');
 
   played.length = 0;
-  assert.strictEqual(page.window.PosnicOnlineOrderWatch.sound('waiting'), true);
+  assert.strictEqual(page.window.LakenodeOnlineOrderWatch.sound('waiting'), true);
   /* Three notes rather than two, and louder: this one has to carry. */
   assert.ok(played.length > quiet, 'a cancellation sounds the same as an ordinary order');
   assert.ok(Math.max(...played) > 0.35, 'the cancellation is no louder than a new order');
@@ -235,9 +235,9 @@ test('the desktop app keeps its own sound, and is not rung twice', () => {
    */
   const page = till({ queue: [] });
   page.window.electronAPI = { orderAlert: { on() {}, resolve() {}, clear() {} } };
-  assert.strictEqual(page.window.PosnicOnlineOrderWatch.hasDesktopAlert(), true);
+  assert.strictEqual(page.window.LakenodeOnlineOrderWatch.hasDesktopAlert(), true);
   assert.strictEqual(
-    page.window.PosnicOnlineOrderWatch.sound('received'),
+    page.window.LakenodeOnlineOrderWatch.sound('received'),
     false,
     'the web sound played on top of the desktop alarm'
   );
@@ -314,19 +314,19 @@ test('a call with no table still says what it can', () => {
 test('a call is said once, and the same table calling again is said again', () => {
   const floor = till({ queue: [], ringing: [] });
   floor.rings([{ call_id: 'c1', table_number: '7' }]);
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(floor.calls.toasts.length, 1);
 
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(floor.calls.toasts.length, 1, 'the same call was announced twice');
 
   /* Somebody went, so it leaves the queue. */
   floor.rings([]);
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodeOnlineOrderWatch.look();
 
   /* And table seven wants something else. A new call, and news again. */
   floor.rings([{ call_id: 'c2', table_number: '7' }]);
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(
     floor.calls.toasts.length,
     2,
@@ -343,13 +343,13 @@ test('the call opens the panel that answers it, rather than a toast that vanishe
    */
   const floor = till({ queue: [], ringing: [] });
   let opened = 0;
-  floor.window.PosnicRequestDock = {
+  floor.window.LakenodeRequestDock = {
     show() {
       opened += 1;
     },
   };
   floor.rings([{ call_id: 'c1', table_number: '7' }]);
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(opened, 1, 'the call was announced with nowhere to go');
   floor.window.close();
 });
@@ -359,14 +359,14 @@ test('a call is the louder pattern, because a person is sitting there waiting', 
   const notes = listenTo(floor);
 
   floor.rings([{ call_id: 'c1', table_number: '7' }]);
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodeOnlineOrderWatch.look();
   const forACall = notes.length;
   assert.ok(forACall > 0, 'a call made no sound at all');
 
   notes.length = 0;
   floor.rings([]);
   floor.say([{ sale_id: 's1', token_id: '101' }]);
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodeOnlineOrderWatch.look();
   assert.ok(
     forACall > notes.length,
     'a call sounds exactly like an ordinary new order, so it carries no further'
@@ -391,7 +391,7 @@ test('a call is NOT counted on the Online orders menu, because it is not on that
 
   /* And a real order still counts, with the call still standing. */
   floor.say([{ sale_id: 's1', token_id: '101' }]);
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(floor.document.querySelector('.online-orders-badge').textContent, '1');
 
   /* The queue page it leads to DRAWS `data`, which is why the above is right.
@@ -411,8 +411,8 @@ test('a call is NOT counted on the Online orders menu, because it is not on that
 test('a shop whose server says nothing about calls is unaffected', () => {
   /* An older API answers with `data` alone. Nothing may throw on that. */
   const floor = till({ queue: [{ sale_id: 's1', token_id: '101' }] });
-  floor.window.PosnicPro.get = (_r, ok) => ok({ type: 'success', data: [] });
-  floor.window.PosnicOnlineOrderWatch.look();
+  floor.window.LakenodePro.get = (_r, ok) => ok({ type: 'success', data: [] });
+  floor.window.LakenodeOnlineOrderWatch.look();
   assert.strictEqual(floor.document.querySelector('.online-orders-badge'), null);
   floor.window.close();
 });

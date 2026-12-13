@@ -51,7 +51,7 @@ test('power guidance covers AC/DC and preserves unknowns without claiming settin
   assert.match(bad,/Hibernate \(On battery\).*Never/);
   assert.match(bad,/USB selective suspend \(Plugged in\).*temporarily test.*Disabled/);
   assert.match(bad,/On battery\): could not verify/);
-  assert.match(bad,/separate Posnic printer keep-alive/);
+  assert.match(bad,/separate Lakenode printer keep-alive/);
 });
 test('power parser accepts localized labels and reports command failure as unknown', {skip:!windows}, () => {
   const fn=script.slice(script.indexOf('function Read-PowerSetting'),script.indexOf('try {\n    $request'));

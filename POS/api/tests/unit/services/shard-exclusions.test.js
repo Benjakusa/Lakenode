@@ -3,11 +3,11 @@ test('default leaves every tenant eligible', () => {
   expect(isExcluded({ subdomain: 'shop' }, '')).toBe(false);
 });
 test('isolated tenant is excluded by its public host without excluding neighbours', () => {
-  const setting = ' SRIDHARBALASUBRAMANI.POSNIC.IO ';
-  expect(isExcluded({ subdomain: 'sridharbalasubramani', webDomain: 'posnic.io' }, setting)).toBe(
+  const setting = ' SRIDHARBALASUBRAMANI.LAKENODE.IO ';
+  expect(isExcluded({ subdomain: 'sridharbalasubramani', webDomain: 'lakenode.io' }, setting)).toBe(
     true
   );
-  expect(isExcluded({ subdomain: 'another', webDomain: 'posnic.io' }, setting)).toBe(false);
+  expect(isExcluded({ subdomain: 'another', webDomain: 'lakenode.io' }, setting)).toBe(false);
 });
 test('exclusion of a custom alias excludes the tenant rather than just one route', () => {
   expect(

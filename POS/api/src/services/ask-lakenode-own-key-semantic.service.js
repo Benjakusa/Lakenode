@@ -1,10 +1,10 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { chunks, contextForChunk, privateCredentialQuestion } = require('./ask-posnic-retrieval');
+const { chunks, contextForChunk, privateCredentialQuestion } = require('./ask-lakenode-retrieval');
 const pageMap = require('./knowledge-page-map');
-const embeddings = require('./ask-posnic-own-key-embedding.service');
-const vectorCollection = 'ask_posnic_local_vectors';
+const embeddings = require('./ask-lakenode-own-key-embedding.service');
+const vectorCollection = 'ask_lakenode_local_vectors';
 const CAPACITY = 5000;
 const hash = (value) => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const sourceHash = (doc) =>
@@ -25,13 +25,13 @@ const published = (license) => ({
 
 async function eligible(db, context, dependencies = {}) {
   const preferences = await db
-    .collection('ask_posnic_preferences')
+    .collection('ask_lakenode_preferences')
     .findOne({ license: String(context.licenseId) });
   if (preferences?.own_key_semantic !== true || preferences.help_enabled === false) return null;
   const ai = require('./ai.service');
   const settings = await (dependencies.settingsFor || ai.settingsFor)(context);
   return settings.enabled &&
-    settings.askPosnicEnabled === true &&
+    settings.askLakenodeEnabled === true &&
     settings.provider === 'openai' &&
     ai.modeFor(settings) === 'own_key'
     ? preferences
@@ -40,7 +40,7 @@ async function eligible(db, context, dependencies = {}) {
 
 async function withinCapacity(db, license) {
   const rows = await db
-    .collection('ask_posnic_documents')
+    .collection('ask_lakenode_documents')
     .aggregate([
       { $match: published(license) },
       {
@@ -86,7 +86,7 @@ async function cachedVector(db, doc, text, context, preferences, dependencies) {
           state: 'processing',
           claim,
           operation_id: context.operationId,
-          execution_owner: require('./ask-posnic-execution-owner').current(),
+          execution_owner: require('./ask-lakenode-execution-owner').current(),
           updated_at: new Date(),
         },
       },
@@ -128,16 +128,16 @@ async function cachedVector(db, doc, text, context, preferences, dependencies) {
 
 async function indexBatch(db, dependencies = {}) {
   db = db || (await require('../models/base.model').getDb());
-  const documents = db.collection('ask_posnic_documents');
+  const documents = db.collection('ask_lakenode_documents');
   // Iterate enabled shops so an unconfigured shop cannot monopolize the worker.
   const preferences = db
-    .collection('ask_posnic_preferences')
+    .collection('ask_lakenode_preferences')
     .find({ own_key_semantic: true, help_enabled: { $ne: false } })
     .sort({ own_key_index_checked_at: 1 })
     .limit(20);
   for await (const pref of preferences) {
     await db
-      .collection('ask_posnic_preferences')
+      .collection('ask_lakenode_preferences')
       .updateOne({ _id: pref._id }, { $set: { own_key_index_checked_at: new Date() } });
     const doc = await documents.findOne(
       {
@@ -175,7 +175,7 @@ async function indexBatch(db, dependencies = {}) {
           'own_semantic.state': 'processing',
           'own_semantic.claim': claim,
           'own_semantic.operation': claim,
-          'own_semantic.execution_owner': require('./ask-posnic-execution-owner').current(),
+          'own_semantic.execution_owner': require('./ask-lakenode-execution-owner').current(),
           'own_semantic.started_at': new Date(),
         },
       }
@@ -275,7 +275,7 @@ async function retrieve(db, license, question, context, dependencies = {}) {
   if (privateCredentialQuestion(question)) return [];
   const preferences = await eligible(db, context, dependencies);
   if (!preferences || !(await withinCapacity(db, license))) return [];
-  const documents = db.collection('ask_posnic_documents');
+  const documents = db.collection('ask_lakenode_documents');
   const filter = { ...published(license), 'own_semantic.state': 'ready' };
   if (!(await documents.findOne(filter, { projection: { _id: 1 } }))) return [];
   const query = await (dependencies.embed || embeddings.embed)(

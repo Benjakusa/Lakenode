@@ -11,10 +11,10 @@ function setup(overrides = {}) {
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
   const calls = [];
-  w.PosnicPro = {escapeHtml: s => s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),i18n:{t:(_,s)=>s},local:{get:()=> 'branch'},alert:(_type,message)=>calls.push({error:message}),kot:{editLine:line=>({...line}),currentTableNumber:'6',loadTableDetails:()=>{},loadTables:()=>{}}, ...overrides};
-  for (const method of ['get','post','put']) if (!w.PosnicPro[method]) w.PosnicPro[method] = (options,done) => {calls.push({method,...options,body:typeof options.data==='string'?JSON.parse(options.data):options.data});done({type:'success',data:{}});};
+  w.LakenodePro = {escapeHtml: s => s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),i18n:{t:(_,s)=>s},local:{get:()=> 'branch'},alert:(_type,message)=>calls.push({error:message}),kot:{editLine:line=>({...line}),currentTableNumber:'6',loadTableDetails:()=>{},loadTables:()=>{}}, ...overrides};
+  for (const method of ['get','post','put']) if (!w.LakenodePro[method]) w.LakenodePro[method] = (options,done) => {calls.push({method,...options,body:typeof options.data==='string'?JSON.parse(options.data):options.data});done({type:'success',data:{}});};
   w.eval(source);
-  return {dom,w,calls,app:w.PosnicPro.kotWorkspace};
+  return {dom,w,calls,app:w.LakenodePro.kotWorkspace};
 }
 const flush = () => new Promise(resolve=>setImmediate(resolve));
 test('individual serving uses the exact KOT round line and absolute quantity; held items fire separately',async()=>{
@@ -108,7 +108,7 @@ test('merge empty state explains missing destinations and cannot submit',async()
 test('saved merge can be retried when the target no longer appears in the current choices',async()=>{
  const {dom,w,calls,app}=setup({get:(o,done)=>done({type:'success',data:o.url==='sales'?{list:[]}:o.url.includes('tables')?{canMerge:true,tables:[]}:{_id:'source',table_number:'66'}})});
  const intent={request_id:'same-request',orderId:'source',primaryId:'destination',tableIds:['destination'],targetOrderId:'target'};
- w.localStorage.setItem('posnic.kot.merge:https://shop.invalid:branch:source',JSON.stringify(intent));
+ w.localStorage.setItem('lakenode.kot.merge:https://shop.invalid:branch:source',JSON.stringify(intent));
  await app.move('source',true);assert.equal(w.document.querySelector('[type=submit]').disabled,false);
  w.document.querySelector('form').dispatchEvent(new w.Event('submit',{cancelable:true}));await flush();
  assert.equal(calls[0].body.request_id,'same-request');assert.equal(calls[0].body.targetOrderId,'target');dom.window.close();

@@ -49,7 +49,7 @@ function screen() {
 
   /* Only what the channels block touches. The settings module is 8,000 lines
      of screens this test has no opinion about. */
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (key, fallback) => fallback || key },
     local: { get: () => '', set: () => {} },
     dayparts: { render: () => {}, collect: () => [] },
@@ -61,7 +61,7 @@ function screen() {
 
   const src = fs.readFileSync(path.join(ROOT, 'static/script/js/modules/js/settings.js'), 'utf8');
   const block = extractChannels(src);
-  window.eval('PosnicPro.salesChannels = ' + block + ';');
+  window.eval('LakenodePro.salesChannels = ' + block + ';');
 
   return window;
 }
@@ -88,8 +88,8 @@ function extractChannels(source) {
      end of the file and finds nothing. */
   const src = stripComments(source);
 
-  const start = src.indexOf('PosnicPro.salesChannels = {');
-  assert.ok(start !== -1, 'PosnicPro.salesChannels is gone or was renamed');
+  const start = src.indexOf('LakenodePro.salesChannels = {');
+  assert.ok(start !== -1, 'LakenodePro.salesChannels is gone or was renamed');
 
   const from = src.indexOf('{', start);
   let depth = 0;
@@ -166,8 +166,8 @@ const ROYAL = {
 
 test('a venue drawn on the screen is the venue that gets saved', () => {
   const window = screen();
-  window.PosnicPro.salesChannels.renderVenues([ROYAL]);
-  const saved = window.PosnicPro.salesChannels.collect().partner_venues;
+  window.LakenodePro.salesChannels.renderVenues([ROYAL]);
+  const saved = window.LakenodePro.salesChannels.collect().partner_venues;
 
   assert.strictEqual(saved.length, 1, 'the row rendered but the save could not read it');
   /* Every field, because each one that fails to round-trip fails silently and
@@ -179,35 +179,35 @@ test('the markup and the commission stay two different numbers', () => {
   /* The failure this guards: one field read into both, so a shop that marks up
      12 and pays 10 quietly starts paying 12. */
   const window = screen();
-  window.PosnicPro.salesChannels.renderVenues([
+  window.LakenodePro.salesChannels.renderVenues([
     { ...ROYAL, price_adjust_percent: 12, commission_percent: 10 },
   ]);
-  const saved = window.PosnicPro.salesChannels.collect().partner_venues[0];
+  const saved = window.LakenodePro.salesChannels.collect().partner_venues[0];
   assert.strictEqual(saved.price_adjust_percent, 12);
   assert.strictEqual(saved.commission_percent, 10);
 });
 
 test('a code is normalised the way a printed QR carries it', () => {
   const window = screen();
-  window.PosnicPro.salesChannels.renderVenues([{ ...ROYAL, code: 'Royal-Club' }]);
+  window.LakenodePro.salesChannels.renderVenues([{ ...ROYAL, code: 'Royal-Club' }]);
   /* Same normalisation the server does, or "RC " and "rc" become two venues
      and a hotel's month arrives as two half-totals. */
-  assert.strictEqual(window.PosnicPro.salesChannels.collect().partner_venues[0].code, 'royalclub');
+  assert.strictEqual(window.LakenodePro.salesChannels.collect().partner_venues[0].code, 'royalclub');
 });
 
 test('a half-filled row is dropped rather than saved as a nameless venue', () => {
   const window = screen();
-  window.PosnicPro.salesChannels.renderVenues([ROYAL, { code: '', name: '' }]);
-  assert.strictEqual(window.PosnicPro.salesChannels.collect().partner_venues.length, 1);
+  window.LakenodePro.salesChannels.renderVenues([ROYAL, { code: '', name: '' }]);
+  assert.strictEqual(window.LakenodePro.salesChannels.collect().partner_venues.length, 1);
 });
 
 test('every fulfilment gets a fee row, and each row saves its own numbers', () => {
   const window = screen();
-  window.PosnicPro.salesChannels.renderCharges({
+  window.LakenodePro.salesChannels.renderCharges({
     delivery: { fee: 40, free_above: 500, min_order: 150 },
   });
 
-  const charges = window.PosnicPro.salesChannels.collect().channel_charges;
+  const charges = window.LakenodePro.salesChannels.collect().channel_charges;
   assert.deepStrictEqual(Object.keys(charges).sort(), [
     'delivery',
     'dine_in',
@@ -223,8 +223,8 @@ test('every fulfilment gets a fee row, and each row saves its own numbers', () =
 test('the approval mode saves as one of exactly two words', () => {
   const window = screen();
   window.$('#online_order_approval').val('manual');
-  assert.strictEqual(window.PosnicPro.salesChannels.collect().online_order_approval, 'manual');
+  assert.strictEqual(window.LakenodePro.salesChannels.collect().online_order_approval, 'manual');
 
   window.$('#online_order_approval').val('auto');
-  assert.strictEqual(window.PosnicPro.salesChannels.collect().online_order_approval, 'auto');
+  assert.strictEqual(window.LakenodePro.salesChannels.collect().online_order_approval, 'auto');
 });

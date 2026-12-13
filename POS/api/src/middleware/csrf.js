@@ -36,7 +36,7 @@ const jwtSecret = () => {
 const secret = () => {
   if (process.env.CSRF_SECRET) return process.env.CSRF_SECRET;
   const base = jwtSecret();
-  if (base) return crypto.createHmac('sha256', String(base)).update('posnic:csrf').digest('hex');
+  if (base) return crypto.createHmac('sha256', String(base)).update('lakenode:csrf').digest('hex');
   return ephemeralSecret('CSRF_SECRET');
 };
 

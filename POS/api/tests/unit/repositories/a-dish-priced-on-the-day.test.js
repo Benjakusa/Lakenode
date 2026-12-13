@@ -35,7 +35,7 @@ const BRANCH = new mongoose.Types.ObjectId();
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   /*
    * Mongoose's own connection, not BaseModel.getDb().
    *

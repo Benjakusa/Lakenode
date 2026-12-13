@@ -1,7 +1,7 @@
 param([string]$Token)
 $h = @{ Authorization = "token $Token"; Accept = "application/vnd.github+json" }
 
-Write-Host "=== Tags in Posnic/installer ===" -ForegroundColor Cyan
+Write-Host "=== Tags in Lakenode/installer ===" -ForegroundColor Cyan
 try {
     $tags = Invoke-RestMethod -Uri "https://api.github.com/repos/Posnic/installer/tags" -Headers $h -ErrorAction Stop
     if ($tags.Count -eq 0) { Write-Host "  No tags found" -ForegroundColor Yellow }

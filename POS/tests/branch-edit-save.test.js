@@ -21,7 +21,7 @@ function fixture() {
     return this;
   };
   const calls = [];
-  w.PosnicPro = {
+  w.LakenodePro = {
     i18n: { t: (key, text) => text }, local: { get: () => 'session-branch' },
     settings: { _refLoaded: {}, _refPending: {}, store_telephone: {
       setNumber: value => $('#store_telephone').val(value),
@@ -30,12 +30,12 @@ function fixture() {
     getFormData: form => Object.fromEntries(form.serializeArray().map(x => [x.name, x.value])),
     put: params => calls.push(params), timeZone: () => 'Asia/Calcutta'
   };
-  w.PosnicPro.settings.generalSetting = method(w, settings, 'generalSetting', 'emailPhpStoreSettings');
+  w.LakenodePro.settings.generalSetting = method(w, settings, 'generalSetting', 'emailPhpStoreSettings');
   w.eval(settings.slice(settings.indexOf('$("#setting_add").validate({'), settings.indexOf('$("#setting_image_add").submit')));
   // Avoid jQuery visibility-based focus in the layout-free DOM; validation still runs fully.
   $('#setting_add').validate().settings.focusInvalid = false;
   w.eval(read('frontend/static/script/js/core/record-workspace.js'));
-  w.PosnicPro.recordWorkspace.init();
+  w.LakenodePro.recordWorkspace.init();
   const values = { store_name: 'Shop', store_email: 'shop+123@example.technology', store_telephone: '9008427482', store_address: 'Shop address', printing_address: 'Receipt address', edit_branch_target: 'edited-branch' };
   for (const [id, value] of Object.entries(values)) $('#' + id).val(value);
   for (const [id, value] of Object.entries({ setting_country: 'India', setting_state: 'Tamil Nadu', currency_setting: 'Indian Rupee', currency_type: 'INR', time_zone: 'Asia/Calcutta' })) {
@@ -76,13 +76,13 @@ for (const [field, tab] of [['printing_address', 2], ['currency_setting', 1], ['
 test('slow reference lists complete before branch hydration; earlier branch responses cannot overwrite it', () => {
   const { dom, w, $ } = fixture();
   const pending = [];
-  w.PosnicPro.get = (params, done) => pending.push({ params, done });
-  const s = w.PosnicPro.settings;
+  w.LakenodePro.get = (params, done) => pending.push({ params, done });
+  const s = w.LakenodePro.settings;
   s.loadSelectSettingCountry = method(w, settings, 'loadSelectSettingCountry', 'loadSelectSettingState');
   s.loadSelectSettingCurrency = method(w, settings, 'loadSelectSettingCurrency', 'timeZone');
   s.timeZone = method(w, settings, 'timeZone', 'paymentKey');
   s.loadSelectSettingState = method(w, settings, 'loadSelectSettingState', 'loadSelectSettingCurrency');
-  const b = w.PosnicPro.branches;
+  const b = w.LakenodePro.branches;
   b.loadFullEdit = method(w, branches, 'loadFullEdit', 'beAddRegisterRow');
   b.beAddRegisterRow = () => {};
   b.loadFullEdit('first'); b.loadFullEdit('second');
@@ -113,11 +113,11 @@ test('state option refresh preserves the saved phone with the real phone widget'
   w.eval(read('frontend/static/script/js/utils.js'));
   w.eval(read('frontend/static/script/js/intlTelInput.min.js'));
   const phone = w.intlTelInput($('#store_telephone')[0], { initialCountry: 'in' });
-  w.PosnicPro.settings.store_telephone = phone;
+  w.LakenodePro.settings.store_telephone = phone;
   phone.setNumber('+919008427482');
   let respond;
-  w.PosnicPro.get = (params, done) => { respond = done; };
-  const s = w.PosnicPro.settings;
+  w.LakenodePro.get = (params, done) => { respond = done; };
+  const s = w.LakenodePro.settings;
   s.loadSelectSettingState = method(w, settings, 'loadSelectSettingState', 'loadSelectSettingCurrency');
   s.loadSelectSettingState('101', 'Tamil Nadu');
   respond({ data: { stateJsonArray: ['Tamil Nadu'], countrySortName: 'in' } });

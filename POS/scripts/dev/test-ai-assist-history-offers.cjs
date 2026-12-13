@@ -17,11 +17,11 @@ async function main() {
     }
     await post('/beta/edition', {cloud:false});
     const prompt = 'Add History Test Cola Rs70';
-    const original = (await post('/api/ask-posnic/ask', {question:prompt})).data;
+    const original = (await post('/api/ask-lakenode/ask', {question:prompt})).data;
     assert.equal(original.cloud_offer, 'signup');
     let resetAfter;
     for (let index=0; index<20; index++) {
-      const seed=await page.request.post(invitation.origin+'/api/ask-posnic/ask',{data:{question:'How do I import items?'}});
+      const seed=await page.request.post(invitation.origin+'/api/ask-lakenode/ask',{data:{question:'How do I import items?'}});
       assert.equal(seed.status(),200);
       resetAfter=Number(seed.headers()['ratelimit-reset']);
     }
@@ -49,7 +49,7 @@ async function main() {
     const attachments=page.getByRole('group',{name:'File attachments'});
     const microphone=page.getByRole('group',{name:'Voice input'});
     await attachments.hover();
-    await attachments.getByRole('tooltip').filter({hasText:'Attach files and photos with Posnic Cloud'}).waitFor();
+    await attachments.getByRole('tooltip').filter({hasText:'Attach files and photos with Lakenode Cloud'}).waitFor();
     await page.getByRole('textbox',{name:'Message AI Assist'}).focus();
     await page.keyboard.press('Tab');
     assert.equal(await attachments.evaluate(node=>document.activeElement===node),true);
@@ -66,25 +66,25 @@ async function main() {
     const input=page.getByRole('textbox',{name:'Message AI Assist'});
     await input.fill('What was my profit today?');
     await input.press('Enter');
-    await page.getByText(/With Posnic Cloud, you can run live shop reports/).waitFor();
+    await page.getByText(/With Lakenode Cloud, you can run live shop reports/).waitFor();
     assert.equal(new URL(await offer.getAttribute('href')).pathname,'/signup.html');
     await post('/beta/edition', {cloud:false,expired:true});
     await reopen();
     const renewal = new URL(await offer.getAttribute('href'));
     await microphone.focus();
-    assert.match(await microphone.getByRole('tooltip').innerText(),/Renew Posnic Cloud/);
+    assert.match(await microphone.getByRole('tooltip').innerText(),/Renew Lakenode Cloud/);
     assert.equal(renewal.pathname,'/account.html');
     assert.equal(renewal.hash,'#subscription');
-    const expired=(await post('/api/ask-posnic/ask',{question:'Show my top 2 receipts today'})).data;
+    const expired=(await post('/api/ask-lakenode/ask',{question:'Show my top 2 receipts today'})).data;
     assert.equal(expired.cloud_offer,'renew');
     await post('/beta/edition', {cloud:true});
     await page.waitForFunction(async id=>{
-      const r=await fetch('/api/ask-posnic/archive?offer=renew&edition=Expired&field=exchange&value='+encodeURIComponent(id));
+      const r=await fetch('/api/ask-lakenode/archive?offer=renew&edition=Expired&field=exchange&value='+encodeURIComponent(id));
       return r.ok && (await r.json()).rows[0]?.reportedEdition==='Expired';
     },expired.exchange_id,{timeout:75000,polling:500});
     const staff=await page.context().newPage();
-    await staff.goto(invitation.origin+'/ask-posnic.html#insights');
-    const signup=await staff.request.get(invitation.origin+'/api/ask-posnic/archive?offer=signup&field=exchange&value='+original.exchange_id);
+    await staff.goto(invitation.origin+'/ask-lakenode.html#insights');
+    const signup=await staff.request.get(invitation.origin+'/api/ask-lakenode/archive?offer=signup&field=exchange&value='+original.exchange_id);
     assert.deepEqual((await signup.json()).rows.map(row=>row.cloudOffer),['signup']);
     await staff.getByLabel('Cloud offer',{exact:true}).selectOption('renew');
     await staff.getByRole('button',{name:'Review questions and issues'}).click();
@@ -95,12 +95,12 @@ async function main() {
     await staff.locator('#archive-rows > details').filter({hasText:expired.exchange_id}).waitFor();
     await staff.close();
     const [activeAccess]=await Promise.all([
-      page.waitForResponse(r=>r.url().endsWith('/ask-posnic/access')&&r.status()===200),
+      page.waitForResponse(r=>r.url().endsWith('/ask-lakenode/access')&&r.status()===200),
       reopen(),
     ]);
     assert.equal(await offer.count(),0);
     await page.getByRole('button',{name:'Close chat'}).click();
-    const accessRoute='**/ask-posnic/access';
+    const accessRoute='**/ask-lakenode/access';
     await page.route(accessRoute,route=>route.fulfill({status:503,json:{message:'Access service unavailable'}}));
     await page.getByRole('button',{name:'Open AI Assist'}).click();
     await page.getByText('Access service unavailable',{exact:true}).waitFor();
@@ -122,8 +122,8 @@ async function main() {
     // Use the shipped French labels for the next review, as on a translated till.
     const fr=require('../../languages/fr.json');
     await page.evaluate(labels=>{
-      window.originalAssistWording=PosnicPro.i18n;
-      PosnicPro.i18n={...PosnicPro.i18n,t:(key,english)=>labels[key]||english};
+      window.originalAssistWording=LakenodePro.i18n;
+      LakenodePro.i18n={...LakenodePro.i18n,t:(key,english)=>labels[key]||english};
     },{lang_yes:fr.lang_yes,lang_no:fr.lang_no,lang_cancel:fr.lang_cancel});
     await input.fill('cancel');await input.press('Enter');
     await page.getByText('Checkout cancelled.',{exact:true}).waitFor();
@@ -136,7 +136,7 @@ async function main() {
       input.press('Enter')
     ]);
     const saved=(await confirmed.json()).data;
-    await page.evaluate(()=>{PosnicPro.i18n=window.originalAssistWording;delete window.originalAssistWording;});
+    await page.evaluate(()=>{LakenodePro.i18n=window.originalAssistWording;delete window.originalAssistWording;});
     await page.getByText(/Cash sale recorded\. Receipt/).waitFor();
     await page.getByRole('button',{name:'New chat',exact:true}).click();
     await page.getByRole('button',{name:'Chat history',exact:true}).click();
@@ -154,7 +154,7 @@ async function main() {
     async function askFromChat(question){
       await input.fill(question);
       const [response]=await Promise.all([
-        page.waitForResponse(r=>r.url().endsWith('/ask-posnic/ask') && r.request().method()==='POST'),
+        page.waitForResponse(r=>r.url().endsWith('/ask-lakenode/ask') && r.request().method()==='POST'),
         input.press('Enter'),
       ]);
       assert.equal(response.status(),200);
@@ -177,7 +177,7 @@ async function main() {
     await page.getByRole('dialog').getByRole('button',{name:'Close'}).click();
     const mode=page.getByRole('combobox',{name:'AI Assist access'});
     await Promise.all([
-      page.waitForResponse(r=>r.url().endsWith('/ask-posnic/access') && r.request().method()==='PUT'),
+      page.waitForResponse(r=>r.url().endsWith('/ask-lakenode/access') && r.request().method()==='PUT'),
       mode.selectOption('auto'),
     ]);
     await askFromChat(ranking);
@@ -186,18 +186,18 @@ async function main() {
     assert.deepEqual(printed,[{id:saved.sales_id,confirmed:true},{id:list.ranked_receipts[0],confirmed:false}]);
     await page.getByRole('dialog').getByRole('button',{name:'Close'}).click();
     await Promise.all([
-      page.waitForResponse(r=>r.url().endsWith('/ask-posnic/access') && r.request().method()==='PUT'),
+      page.waitForResponse(r=>r.url().endsWith('/ask-lakenode/access') && r.request().method()==='PUT'),
       mode.selectOption('ask'),
     ]);
     const createPrompt='Add History Lookup Tea Rs50';
-    const create=(await post('/api/ask-posnic/ask',{question:createPrompt})).data;
-    await post('/api/ask-posnic/reviews/'+create.proposal+'/confirm',{});
-    const edit=(await post('/api/ask-posnic/ask',{question:'Edit History Lookup Tea to Rs75'})).data;
-    await post('/api/ask-posnic/reviews/'+edit.proposal+'/confirm',{});
+    const create=(await post('/api/ask-lakenode/ask',{question:createPrompt})).data;
+    await post('/api/ask-lakenode/reviews/'+create.proposal+'/confirm',{});
+    const edit=(await post('/api/ask-lakenode/ask',{question:'Edit History Lookup Tea to Rs75'})).data;
+    await post('/api/ask-lakenode/reviews/'+edit.proposal+'/confirm',{});
     await page.getByRole('button',{name:'Chat history',exact:true}).click();
     await page.locator('#assist-drawer').getByRole('button',{name:createPrompt,exact:true}).click();
     const [itemDetail]=await Promise.all([
-      page.waitForResponse(r=>/\/ask-posnic\/catalog\/[a-f\d]{24}$/.test(r.url())),
+      page.waitForResponse(r=>/\/ask-lakenode\/catalog\/[a-f\d]{24}$/.test(r.url())),
       page.getByRole('button',{name:'View item',exact:true}).click()
     ]);
     assert.equal(itemDetail.status(),200);

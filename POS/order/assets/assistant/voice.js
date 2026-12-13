@@ -478,7 +478,7 @@
    * and that choice is remembered for the visit - the flag would otherwise
    * be lost the moment the page walks from the arrival URL to products.html.
    */
-  var TRANSCRIPT_KEY = "posnic_show_transcript";
+  var TRANSCRIPT_KEY = "lakenode_show_transcript";
 
   function showingTranscript() {
     try {
@@ -1516,7 +1516,7 @@
   /** The button, held. Nothing measured beats a thumb. */
   /* Once they have held it, the fingertip hint has done its job and never
      comes back. Owner: "like finger press and hold first time." */
-  var HELD_ONCE = "posnic_held_to_talk";
+  var HELD_ONCE = "lakenode_held_to_talk";
 
   function heldBefore() {
     try {
@@ -2335,7 +2335,7 @@
     paintTalk();
   }
 
-  document.addEventListener("posnic:shop", paintTalk);
+  document.addEventListener("lakenode:shop", paintTalk);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
   else wire();
 

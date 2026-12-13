@@ -1,6 +1,6 @@
 # Contributor quickstart
 
-This guide is the shortest path from "I want to help Posnic" to a pull request
+This guide is the shortest path from "I want to help Lakenode" to a pull request
 that a maintainer can review. It is written for contributors who may be new to
 the codebase, not necessarily new to programming.
 
@@ -46,7 +46,7 @@ A useful acceptance criterion is specific and testable:
 - npm
 - About 3 GB of free disk space
 
-You do not need to install MongoDB. Posnic downloads and runs its own local
+You do not need to install MongoDB. Lakenode downloads and runs its own local
 MongoDB for development. The first launch can take a few minutes while it
 unpacks.
 
@@ -97,9 +97,9 @@ Development defaults:
 |---|---|
 | Local API | `http://127.0.0.1:42590` |
 | Local MongoDB | `mongodb://127.0.0.1:47590` |
-| Windows log | `%APPDATA%\posnic\app.log` |
-| macOS log | `~/Library/Application Support/posnic/app.log` |
-| Linux log | `~/.config/posnic/app.log` |
+| Windows log | `%APPDATA%\lakenode\app.log` |
+| macOS log | `~/Library/Application Support/lakenode/app.log` |
+| Linux log | `~/.config/lakenode/app.log` |
 
 If the app does not open, read the log before changing code. It usually names
 the failing file, port, or dependency.
@@ -277,7 +277,7 @@ Your change lands on `develop` and is labelled `ready for QA`, and a comment
 says where to try it. Anyone can test it - including you, and including people
 without write access.
 
-### About develop.posnic.io
+### About develop.lakenode.io
 
 `develop` is deployed to **https://develop.posnic.io** on every merge, so you
 can try a change without checking anything out.
@@ -328,7 +328,7 @@ through [SECURITY.md](../.github/SECURITY.md), not public issues.
 ## When you are stuck
 
 - Setup problem: open a bug with your OS, Node version, command, and log.
-- "How do I do this in Posnic?": ask in
+- "How do I do this in Lakenode?": ask in
   [Discussions](https://github.com/Posnic/POS/discussions).
 - Unsure whether a change belongs in the offline app or Cloud: comment on the
   linked feature issue first.

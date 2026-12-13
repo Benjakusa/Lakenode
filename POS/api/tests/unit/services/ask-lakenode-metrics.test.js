@@ -1,7 +1,7 @@
 'use strict';
 jest.mock('../../../src/models/base.model', () => ({ getDb: jest.fn() }));
 const BaseModel = require('../../../src/models/base.model');
-const metrics = require('../../../src/services/ask-posnic-metrics.service');
+const metrics = require('../../../src/services/ask-lakenode-metrics.service');
 
 beforeEach(() => jest.clearAllMocks());
 
@@ -38,13 +38,13 @@ test('provider failure keeps its original error and successful calls preserve th
   });
   const error = new Error('sensitive provider response');
   await expect(
-    metrics.providerCall('ask_posnic_help', { licenseId: 'shop' }, async () => {
+    metrics.providerCall('ask_lakenode_help', { licenseId: 'shop' }, async () => {
       throw error;
     })
   ).rejects.toBe(error);
   const answer = { text: 'private answer' };
   await expect(
-    metrics.providerCall('ask_posnic_help', { licenseId: 'shop' }, async () => answer)
+    metrics.providerCall('ask_lakenode_help', { licenseId: 'shop' }, async () => answer)
   ).resolves.toBe(answer);
   await new Promise((resolve) => setImmediate(resolve));
   expect(updateOne.mock.calls.map((call) => call[1].$inc)).toEqual([
@@ -62,7 +62,7 @@ test('telemetry failure cannot fail an answer and invalid inputs never enter cou
   await expect(
     metrics.record({ licenseId: 'shop' }, 'request', { requests: 1 })
   ).resolves.toBeUndefined();
-  expect(warn).toHaveBeenCalledWith('[ask-posnic] operational counters unavailable');
+  expect(warn).toHaveBeenCalledWith('[ask-lakenode] operational counters unavailable');
   warn.mockRestore();
   const db = { collection: jest.fn() };
   await metrics.write(db, {}, 'request', { requests: 1 });

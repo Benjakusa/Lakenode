@@ -53,9 +53,9 @@ test('it acts only when the switch actually MOVED', () => {
    * there, and - since the owner made off a deletion - purge on on->off, but
    * only when the person consented at the moment of unchecking.
    */
-  const fn = blockAt(settingsJs, 'PosnicPro.settings.syncDemoDataAfterSave = function (nowOnArg)');
-  assert.doesNotMatch(fn, /PosnicPro\.post|installIntroSamples|_seed/, 'saving Features must never install samples');
-  assert.match(fn, /if \(!on && was !== false && PosnicPro\.settings\._demoPurgeArmed\)/,
+  const fn = blockAt(settingsJs, 'LakenodePro.settings.syncDemoDataAfterSave = function (nowOnArg)');
+  assert.doesNotMatch(fn, /LakenodePro\.post|installIntroSamples|_seed/, 'saving Features must never install samples');
+  assert.match(fn, /if \(!on && was !== false && LakenodePro\.settings\._demoPurgeArmed\)/,
     'the purge must need BOTH the on->off transition AND the consent');
 });
 
@@ -68,7 +68,7 @@ test('switching off deletes only with consent, and a failed save deletes nothing
    * is, as far as the server knows, still on. Cancel re-checks the box and
    * leaves no trace.
    */
-  const confirm = blockAt(settingsJs, 'PosnicPro.settings.confirmDemoOff = function (checkbox, alsoRevert)');
+  const confirm = blockAt(settingsJs, 'LakenodePro.settings.confirmDemoOff = function (checkbox, alsoRevert)');
   assert.match(confirm, /_demoPurgeArmed = true/);
   assert.match(confirm, /prop\('checked', true\)/);
   assert.match(confirm, /\}, function \(\) \{/, 'SweetAlert v6 rejects on cancel - both handlers required');
@@ -79,8 +79,8 @@ test('switching off deletes only with consent, and a failed save deletes nothing
   assert.match(confirm, /Nothing you created yourself is removed/);
   assert.match(confirm, /kept/);
 
-  const sync = blockAt(settingsJs, 'PosnicPro.settings.syncDemoDataAfterSave = function (nowOnArg)');
-  assert.match(sync, /PosnicPro\.delete\(\{ url: 'items\/demo'/);
+  const sync = blockAt(settingsJs, 'LakenodePro.settings.syncDemoDataAfterSave = function (nowOnArg)');
+  assert.match(sync, /LakenodePro\.delete\(\{ url: 'items\/demo'/);
 });
 
 test('the demo switch asks at the moment of unchecking, in every doorway', () => {
@@ -117,7 +117,7 @@ test('"already here" is not reported as a failure', () => {
    * there. The shop asked to see the samples and is about to - telling them
    * something went wrong would be false.
    */
-  const fn = blockAt(settingsJs, 'PosnicPro.settings.installIntroSamples = function (options)');
+  const fn = blockAt(settingsJs, 'LakenodePro.settings.installIntroSamples = function (options)');
   assert.match(fn, /\/already\/i\.test/, 'an already-seeded shop is shown an error');
 });
 
@@ -131,7 +131,7 @@ test('the bar never reaches the end on its own', () => {
    * A bar that marches to 100% and then sits there says the work is finished
    * when it is not, which is worse than showing no bar at all.
    */
-  const mod = blockAt(settingsJs, 'PosnicPro.settings.demoProgress = {');
+  const mod = blockAt(settingsJs, 'LakenodePro.settings.demoProgress = {');
   assert.match(mod, /Math\.min\(90/, 'the crawl is not capped below 100');
   const close = blockAt(settingsJs, 'close: function (message, ok)');
   assert.match(close, /_set\(100/, 'the end is never reached even on the answer');
@@ -145,7 +145,7 @@ test('the ticker is stopped when the work finishes', () => {
 });
 
 test('the steps say what is being added, not just that something is', () => {
-  const mod = blockAt(settingsJs, 'PosnicPro.settings.demoProgress = {');
+  const mod = blockAt(settingsJs, 'LakenodePro.settings.demoProgress = {');
   for (const word of ['products', 'sales', 'quotes']) {
     assert.match(mod, new RegExp(word, 'i'), `the steps never mention ${word}`);
   }

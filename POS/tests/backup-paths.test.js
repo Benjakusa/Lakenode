@@ -10,7 +10,7 @@
  *     path.normalize(target).startsWith(path.normalize(root))
  *
  * which compares the spelling of two paths rather than their position. A root
- * of PosnicBackups makes the separate folder PosnicBackups-OLD read as inside
+ * of LakenodeBackups makes the separate folder LakenodeBackups-OLD read as inside
  * it, and it would be deleted.
  *
  * restoreBackup had no boundary at all: any folder containing a manifest.json
@@ -39,7 +39,7 @@ function manager(configuredRoot) {
   return m;
 }
 
-const ROOT = path.resolve('C:/Users/Kayal/PosnicBackups');
+const ROOT = path.resolve('C:/Users/Kayal/LakenodeBackups');
 
 /* ---- the boundary itself ---------------------------------------------- */
 
@@ -55,7 +55,7 @@ test('the root is inside itself', () => {
 });
 
 test('a sibling that merely starts with the same letters is not inside', () => {
-  /* The bug, stated exactly. PosnicBackups-OLD is a different folder. */
+  /* The bug, stated exactly. LakenodeBackups-OLD is a different folder. */
   const m = manager(ROOT);
   assert.strictEqual(m._isInside(ROOT, ROOT + '-OLD'), false);
   assert.strictEqual(m._isInside(ROOT, ROOT + '-OLD' + path.sep + 'anything'), false);
@@ -126,7 +126,7 @@ test('restore accepts what the user picked in the dialog', async () => {
   const m = manager(ROOT);
   m.isRunning = false;
 
-  const usbStick = 'E:/PosnicBackup';
+  const usbStick = 'E:/LakenodeBackup';
   let out = await m.restoreBackup(usbStick);
   assert.match(String(out.error), /file picker|Browse/, 'should be refused before granting');
 
@@ -141,18 +141,18 @@ test('a granted folder also allows the dated folders inside it', async () => {
   /* The dialog selects the parent; the backups sit in dated folders below. */
   const m = manager(ROOT);
   m.isRunning = false;
-  m.grantRestorePath('E:/PosnicBackup');
+  m.grantRestorePath('E:/LakenodeBackup');
 
-  const out = await m.restoreBackup('E:/PosnicBackup/2026-08-03');
+  const out = await m.restoreBackup('E:/LakenodeBackup/2026-08-03');
   assert.doesNotMatch(String(out.error), /file picker|Browse/);
 });
 
 test('granting one folder does not grant its neighbours', async () => {
   const m = manager(ROOT);
   m.isRunning = false;
-  m.grantRestorePath('E:/PosnicBackup');
+  m.grantRestorePath('E:/LakenodeBackup');
 
-  const out = await m.restoreBackup('E:/PosnicBackup-OTHER');
+  const out = await m.restoreBackup('E:/LakenodeBackup-OTHER');
   assert.match(String(out.error), /file picker|Browse/);
 });
 

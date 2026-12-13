@@ -6,18 +6,18 @@
  *   <th>Bill #</th>                 -> <th><lang class="key">Bill #</lang></th>
  *   <option value="x">All</option>  -> <option value="x" data-t="key">All</option>
  *   title="Sort the list"           -> title="Sort the list" data-t-title="key"
- *   .text('Sort')                   -> .text(PosnicPro.i18n.t('key', 'Sort'))
- *   PosnicPro.alert('error', 'Msg') -> PosnicPro.alert('error', PosnicPro.i18n.t('key', 'Msg'))
+ *   .text('Sort')                   -> .text(LakenodePro.i18n.t('key', 'Sort'))
+ *   LakenodePro.alert('error', 'Msg') -> LakenodePro.alert('error', LakenodePro.i18n.t('key', 'Msg'))
  *   cond ? 'Paid' : 'Unpaid'        -> cond ? t('k1', 'Paid') : t('k2', 'Unpaid')
- *   label: 'Customer'               -> label: PosnicPro.i18n.t('key', 'Customer')
+ *   label: 'Customer'               -> label: LakenodePro.i18n.t('key', 'Customer')
  *
  * Only pure literals are touched: anything concatenated, quoted or templated
  * inside the text is left alone, and a tag whose attributes are built by
  * concatenation is skipped (wrap those by hand). The markup forms are
- * translated by PosnicPro.i18n.watch() as they land; the t() forms need
+ * translated by LakenodePro.i18n.watch() as they land; the t() forms need
  * nothing - but a t() evaluated when the module LOADS runs before any pack
  * has arrived, so a top-level object literal should carry <lang> markup
- * instead (see PosnicPro.dashboard.SETUP_CARDS). Ternaries that pick a VALUE
+ * instead (see LakenodePro.dashboard.SETUP_CARDS). Ternaries that pick a VALUE
  * rather than a label are listed in DENY.
  *
  *   node tests/tools/i18n-tag-js.js            dry run, per-file counts
@@ -71,7 +71,7 @@ const isWords = (t) => /[A-Za-z]{2,}/.test(t) && !/[{}'"+`]/.test(t);
    type the API stores, an HTTP method, a date format, a CSV export cell. */
 const DENY = new Set(['Add|Edit', 'Received|Open', 'Take away|Dine-in', 'Active|Inactive', 'PUT|POST',
   'FullReturn|PartialReturn', 'MM/DD/YYYY|DD/MM/YYYY',
-  /* PosnicPro.alert picks its ICON from the heading - 'Information' and
+  /* LakenodePro.alert picks its ICON from the heading - 'Information' and
      'Alert' mean info, anything else is used as the class name itself and
      lowercased. Translating these makes the icon a Tamil word. */
   'Alert|Information']);
@@ -89,14 +89,14 @@ const DENY = new Set(['Add|Edit', 'Received|Open', 'Take away|Dine-in', 'Active|
  */
 const BRANDS = new Set([
   'Swiggy', 'Zomato', 'ONDC', 'magicpin', 'OpenCart', 'WooCommerce', 'Shopify',
-  'Posnic', 'WhatsApp', 'Razorpay', 'PhonePe', 'Google', 'Windows', 'Android',
+  'Lakenode', 'WhatsApp', 'Razorpay', 'PhonePe', 'Google', 'Windows', 'Android',
 ]);
 
 const TAGS = 'th|td|label|h[1-6]|small|strong|b|em|span|button|a|p|li|legend|div';
 
 function codemod(src) {
   let n = 0;
-  const t = (en) => "PosnicPro.i18n.t('" + keyFor(en) + "', '" + en + "')";
+  const t = (en) => "LakenodePro.i18n.t('" + keyFor(en) + "', '" + en + "')";
 
   /* markup with plain text content */
   src = src.replace(new RegExp('<(' + TAGS + ')(\\s[^<>\']*)?>(' + TXT + ')</\\1>', 'g'), (m, tag, attrs, text) => {
@@ -124,8 +124,8 @@ function codemod(src) {
     if (!isWords(text)) return m; n++; return ".attr('" + attr + "', " + t(text) + ')';
   });
   /* toasts */
-  src = src.replace(new RegExp("PosnicPro\\.alert\\('(error|success|warning|info)',\\s*['\"](" + TXT + ")['\"]\\)", 'g'), (m, kind, text) => {
-    if (!isWords(text)) return m; n++; return "PosnicPro.alert('" + kind + "', " + t(text) + ')';
+  src = src.replace(new RegExp("LakenodePro\\.alert\\('(error|success|warning|info)',\\s*['\"](" + TXT + ")['\"]\\)", 'g'), (m, kind, text) => {
+    if (!isWords(text)) return m; n++; return "LakenodePro.alert('" + kind + "', " + t(text) + ')';
   });
   /* object-literal labels: sort options (l), filter fields (label), page and
      modal titles, placeholders, onboarding hints. All consumed at mount time,

@@ -2475,7 +2475,7 @@ receivingSchema.statics.receivingInsertUpdate = async function (data, id) {
       });
 
       // Update item quantities and create stock logs if status is 'Received'
-      // PHP: if ($_SESSION['PosnicPro']['settings']['stock_management'] === true && $documents['track_inventory'] === true && $data['status'] === 'Received')
+      // PHP: if ($_SESSION['LakenodePro']['settings']['stock_management'] === true && $documents['track_inventory'] === true && $data['status'] === 'Received')
       if (data.status === 'Received' && stockManagement) {
         for (const item of items) {
           const itemId = new ObjectId(item.item_id);

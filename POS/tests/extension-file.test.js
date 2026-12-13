@@ -7,7 +7,7 @@ const path = require('node:path');
 const { readExtensionFile } = require('../src/extension-file');
 
 test('extension reads reject oversized files, directories and links', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-read-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-read-'));
   try {
     const file = path.join(directory, 'data');
     fs.writeFileSync(file, 'signed');
@@ -23,7 +23,7 @@ test('extension reads reject oversized files, directories and links', () => {
 });
 
 test('growth after descriptor inspection cannot escape the read limit', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-read-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-read-'));
   const file = path.join(directory, 'data');
   fs.writeFileSync(file, 'signed');
   const original = fs.fstatSync;

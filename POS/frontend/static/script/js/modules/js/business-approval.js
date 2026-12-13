@@ -1,10 +1,10 @@
 (function () {
     'use strict';
     var active = null;
-    var api = PosnicPro.businessApproval = {};
+    var api = LakenodePro.businessApproval = {};
     function request(method, path, body) {
         return new Promise(function (resolve, reject) {
-            PosnicPro[method]({ url: 'sales/business-decisions' + path, data: body ? JSON.stringify(body) : undefined, timeout: 20000 },
+            LakenodePro[method]({ url: 'sales/business-decisions' + path, data: body ? JSON.stringify(body) : undefined, timeout: 20000 },
                 function (response) { resolve(response.data); }, function (xhr) { reject(xhr); });
         });
     }
@@ -12,13 +12,13 @@
         var body = error && error.responseJSON;
         if (!body && error && error.responseText) { try { body = JSON.parse(error.responseText); } catch (_) {} }
         var code = body && body.error && body.error.code;
-        if (code === 'decision_revision_changed' || code === 'bill_changed') return PosnicPro.i18n.t('lang_business_bill_changed', 'The bill has changed. Cancel this request and review the updated bill before asking again.');
-        if (code === 'unsupported_discount_combination' || code === 'unsupported_discount_currency') return PosnicPro.i18n.t('lang_business_unsupported_bill', 'This bill needs an on-site manager. Remote approval is not available for this combination yet.');
-        if (error && (error.status === 401 || error.status === 403)) return PosnicPro.i18n.t('lang_business_access_changed', 'Your access has changed. Sign in again and check this request before continuing.');
-        return PosnicPro.i18n.t('lang_business_status_unconfirmed', 'We could not confirm the current status. Keep this bill pending and check again. Do not create a second sale.');
+        if (code === 'decision_revision_changed' || code === 'bill_changed') return LakenodePro.i18n.t('lang_business_bill_changed', 'The bill has changed. Cancel this request and review the updated bill before asking again.');
+        if (code === 'unsupported_discount_combination' || code === 'unsupported_discount_currency') return LakenodePro.i18n.t('lang_business_unsupported_bill', 'This bill needs an on-site manager. Remote approval is not available for this combination yet.');
+        if (error && (error.status === 401 || error.status === 403)) return LakenodePro.i18n.t('lang_business_access_changed', 'Your access has changed. Sign in again and check this request before continuing.');
+        return LakenodePro.i18n.t('lang_business_status_unconfirmed', 'We could not confirm the current status. Keep this bill pending and check again. Do not create a second sale.');
     }
     function release() {
-        PosnicPro.sales.submissionInProgress = false;
+        LakenodePro.sales.submissionInProgress = false;
         $('#save_btn').prop('disabled', false);
         $('#save_submit').removeClass('disabled');
         $('.loadingSpinner').remove();
@@ -34,7 +34,7 @@
             });
     }
     function storageKey(capabilities) {
-        return 'posnic_business_approval:' + API_URL + ':' + capabilities.branchId + ':' + capabilities.requesterId;
+        return 'lakenode_business_approval:' + API_URL + ':' + capabilities.branchId + ':' + capabilities.requesterId;
     }
     function stored(key) {
         try {
@@ -98,70 +98,70 @@
         var record = flow.record;
         var checkout = record && record.checkout;
         var saved = checkout && (checkout.state === 'saved' || checkout.state === 'applied');
-        var title = PosnicPro.i18n.t('lang_business_ask_owner', 'Ask an owner');
-        var message = PosnicPro.i18n.t('lang_business_request_explanation', 'Send this bill and a short reason to an owner in Posnic Business. Approval applies only to this exact bill.');
+        var title = LakenodePro.i18n.t('lang_business_ask_owner', 'Ask an owner');
+        var message = LakenodePro.i18n.t('lang_business_request_explanation', 'Send this bill and a short reason to an owner in Lakenode Business. Approval applies only to this exact bill.');
         if (flow.reference) {
-            title = PosnicPro.i18n.t('lang_business_waiting_owner', 'Waiting for an owner');
-            message = PosnicPro.i18n.t('lang_business_keep_pending', 'Keep the bill pending. You can save it after an owner approves.');
+            title = LakenodePro.i18n.t('lang_business_waiting_owner', 'Waiting for an owner');
+            message = LakenodePro.i18n.t('lang_business_keep_pending', 'Keep the bill pending. You can save it after an owner approves.');
             if (!record) {
-                title = PosnicPro.i18n.t('lang_business_checking_request', 'Checking your request');
-                message = PosnicPro.i18n.t('lang_business_request_unknown', 'The request may still be on its way. Check its status before starting another request.');
+                title = LakenodePro.i18n.t('lang_business_checking_request', 'Checking your request');
+                message = LakenodePro.i18n.t('lang_business_request_unknown', 'The request may still be on its way. Check its status before starting another request.');
             } else if (saved) {
-                title = PosnicPro.i18n.t('lang_business_bill_saved', 'Bill saved');
-                message = checkout.state === 'applied' ? PosnicPro.i18n.t('lang_business_receipt_confirmed', 'The receipt is confirmed. Recover the saved bill to finish this screen.') : PosnicPro.i18n.t('lang_business_receipt_sync_pending', 'The sale is saved on this till. Cloud confirmation is still pending. Do not charge the customer again.');
+                title = LakenodePro.i18n.t('lang_business_bill_saved', 'Bill saved');
+                message = checkout.state === 'applied' ? LakenodePro.i18n.t('lang_business_receipt_confirmed', 'The receipt is confirmed. Recover the saved bill to finish this screen.') : LakenodePro.i18n.t('lang_business_receipt_sync_pending', 'The sale is saved on this till. Cloud confirmation is still pending. Do not charge the customer again.');
             } else if (record.state === 'approved' && (!checkout || checkout.state !== 'reconciling')) {
-                title = PosnicPro.i18n.t('lang_business_approved_ready', 'Approved, ready to save');
-                message = PosnicPro.i18n.t('lang_business_approved_not_saved', 'Approval is confirmed. The sale has not been saved yet. Review the amount, then save this bill.');
+                title = LakenodePro.i18n.t('lang_business_approved_ready', 'Approved, ready to save');
+                message = LakenodePro.i18n.t('lang_business_approved_not_saved', 'Approval is confirmed. The sale has not been saved yet. Review the amount, then save this bill.');
             } else if (record.state === 'applying' || record.state === 'applied' || (checkout && checkout.state === 'reconciling')) {
-                title = PosnicPro.i18n.t('lang_business_checking_receipt', 'Checking the sale receipt');
-                message = PosnicPro.i18n.t('lang_business_receipt_unknown', 'The save attempt is being checked. Do not charge again or create another sale. Check saved sales or ask the owner for help if this does not resolve.');
+                title = LakenodePro.i18n.t('lang_business_checking_receipt', 'Checking the sale receipt');
+                message = LakenodePro.i18n.t('lang_business_receipt_unknown', 'The save attempt is being checked. Do not charge again or create another sale. Check saved sales or ask the owner for help if this does not resolve.');
             } else if (['declined', 'cancelled', 'expired'].indexOf(record.state) !== -1) {
-                title = record.state === 'declined' ? PosnicPro.i18n.t('lang_business_request_declined', 'Request declined') : record.state === 'cancelled' ? PosnicPro.i18n.t('lang_business_request_cancelled', 'Request cancelled') : PosnicPro.i18n.t('lang_business_request_expired', 'Request expired');
-                message = PosnicPro.i18n.t('lang_business_review_bill_again', 'This request cannot be used. Return to the bill and review the discount before asking again.');
+                title = record.state === 'declined' ? LakenodePro.i18n.t('lang_business_request_declined', 'Request declined') : record.state === 'cancelled' ? LakenodePro.i18n.t('lang_business_request_cancelled', 'Request cancelled') : LakenodePro.i18n.t('lang_business_request_expired', 'Request expired');
+                message = LakenodePro.i18n.t('lang_business_review_bill_again', 'This request cannot be used. Return to the bill and review the discount before asking again.');
             }
         }
-        if (flow.saving) { title = PosnicPro.i18n.t('lang_business_saving_bill', 'Saving the approved bill'); message = PosnicPro.i18n.t('lang_business_saving_once', 'Please wait while this till saves the bill and records its approval.'); }
+        if (flow.saving) { title = LakenodePro.i18n.t('lang_business_saving_bill', 'Saving the approved bill'); message = LakenodePro.i18n.t('lang_business_saving_once', 'Please wait while this till saves the bill and records its approval.'); }
         if (flow.recoveryOnly) message = recoveryHelp();
         flow.title.textContent = title; flow.message.textContent = message;
         if (record) {
-            [[PosnicPro.i18n.t('lang_business_before_discount', 'Before discount'), 'beforeDiscountMinor'], [PosnicPro.i18n.t('lang_business_discount', 'Discount'), 'discountMinor'], [PosnicPro.i18n.t('lang_business_customer_pays', 'Customer pays'), 'payableMinor']].forEach(function (entry) {
+            [[LakenodePro.i18n.t('lang_business_before_discount', 'Before discount'), 'beforeDiscountMinor'], [LakenodePro.i18n.t('lang_business_discount', 'Discount'), 'discountMinor'], [LakenodePro.i18n.t('lang_business_customer_pays', 'Customer pays'), 'payableMinor']].forEach(function (entry) {
                 var row = element('div', '', 'business-approval-amount');
                 row.append(element('span', entry[0]), element('strong', money(record, entry[1]))); flow.details.appendChild(row);
             });
             flow.details.appendChild(element('p', record.summary.reason, 'business-approval-reason'));
             if (flow.recoveryOnly) {
-                flow.details.appendChild(element('p', PosnicPro.i18n.t('lang_reference_title', 'Reference') + ': ' + record.id, 'business-approval-reason'));
-                if (saved) flow.details.appendChild(element('p', PosnicPro.i18n.t('lang_sale_id', 'Sale Id') + ': ' + checkout.saleId, 'business-approval-reason'));
+                flow.details.appendChild(element('p', LakenodePro.i18n.t('lang_reference_title', 'Reference') + ': ' + record.id, 'business-approval-reason'));
+                if (saved) flow.details.appendChild(element('p', LakenodePro.i18n.t('lang_sale_id', 'Sale Id') + ': ' + checkout.saleId, 'business-approval-reason'));
             }
             var expiry = new Date(record.expiresAt);
-            if (['pending', 'approved'].indexOf(record.state) !== -1) flow.details.appendChild(element('p', PosnicPro.i18n.t('lang_business_valid_until', 'Valid until') + ' ' + expiry.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 'business-approval-meta'));
+            if (['pending', 'approved'].indexOf(record.state) !== -1) flow.details.appendChild(element('p', LakenodePro.i18n.t('lang_business_valid_until', 'Valid until') + ' ' + expiry.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), 'business-approval-meta'));
         }
         if (!flow.reference) {
             if (flow.scope.recoveryVersion === 1) button(flow, recoveryTitle(), function () { loadRecoveries(flow); });
-            var send = button(flow, PosnicPro.i18n.t('lang_business_send_request', 'Send request'), function () { sendRequest(flow); }, true);
+            var send = button(flow, LakenodePro.i18n.t('lang_business_send_request', 'Send request'), function () { sendRequest(flow); }, true);
             send.disabled = flow.busy || !flow.reason.value.trim();
-            button(flow, PosnicPro.i18n.t('lang_business_use_manager_pin', 'Use manager PIN'), function () { close(flow); flow.local(); });
+            button(flow, LakenodePro.i18n.t('lang_business_use_manager_pin', 'Use manager PIN'), function () { close(flow); flow.local(); });
         } else {
-            if (!flow.recoveryOnly && (saved || (record && record.state === 'approved' && (!checkout || checkout.state !== 'reconciling')))) button(flow, saved ? PosnicPro.i18n.t('lang_business_recover_bill', 'Recover saved bill') : PosnicPro.i18n.t('lang_business_save_approved_bill', 'Save approved bill'), function () { save(flow); }, true);
-            button(flow, PosnicPro.i18n.t('lang_business_check_status', 'Check status'), function () { refresh(flow); });
-            if (!flow.recoveryOnly && record && (!checkout || checkout.state === 'not_started') && ['pending', 'approved'].indexOf(record.state) !== -1) button(flow, PosnicPro.i18n.t('lang_business_cancel_request', 'Cancel request'), function () { cancel(flow); });
+            if (!flow.recoveryOnly && (saved || (record && record.state === 'approved' && (!checkout || checkout.state !== 'reconciling')))) button(flow, saved ? LakenodePro.i18n.t('lang_business_recover_bill', 'Recover saved bill') : LakenodePro.i18n.t('lang_business_save_approved_bill', 'Save approved bill'), function () { save(flow); }, true);
+            button(flow, LakenodePro.i18n.t('lang_business_check_status', 'Check status'), function () { refresh(flow); });
+            if (!flow.recoveryOnly && record && (!checkout || checkout.state === 'not_started') && ['pending', 'approved'].indexOf(record.state) !== -1) button(flow, LakenodePro.i18n.t('lang_business_cancel_request', 'Cancel request'), function () { cancel(flow); });
             if (flow.recoveryOnly) button(flow, recoveryTitle(), function () { loadRecoveries(flow); });
-            if (!flow.recoveryOnly && record && ['declined', 'cancelled', 'expired'].indexOf(record.state) !== -1) button(flow, PosnicPro.i18n.t('lang_business_back_to_bill', 'Back to bill'), function () { try { sessionStorage.removeItem(flow.key); } catch (_) {} close(flow); });
+            if (!flow.recoveryOnly && record && ['declined', 'cancelled', 'expired'].indexOf(record.state) !== -1) button(flow, LakenodePro.i18n.t('lang_business_back_to_bill', 'Back to bill'), function () { try { sessionStorage.removeItem(flow.key); } catch (_) {} close(flow); });
         }
     }
-    function recoveryTitle() { return PosnicPro.i18n.t('lang_business_recovery_list', 'Earlier checkout attempts'); }
-    function recoveryHelp() { return PosnicPro.i18n.t('lang_business_recovery_help', 'Review only. Check saved sales with the owner before taking any payment. These references do not authorize another sale.'); }
+    function recoveryTitle() { return LakenodePro.i18n.t('lang_business_recovery_list', 'Earlier checkout attempts'); }
+    function recoveryHelp() { return LakenodePro.i18n.t('lang_business_recovery_help', 'Review only. Check saved sales with the owner before taking any payment. These references do not authorize another sale.'); }
     function renderRecoveries(flow) {
         flow.title.textContent = recoveryTitle(); flow.message.textContent = recoveryHelp();
         var page = flow.recoveryPage;
-        if (page && !page.references.length) flow.details.appendChild(element('p', PosnicPro.i18n.t('lang_business_recovery_empty', 'No unconfirmed checkout references on this page.')));
+        if (page && !page.references.length) flow.details.appendChild(element('p', LakenodePro.i18n.t('lang_business_recovery_empty', 'No unconfirmed checkout references on this page.')));
         if (page) page.references.forEach(function (row) {
             var label = new Date(row.startedAt).toLocaleString(document.documentElement.lang || 'en') + ' · ' + (row.requestId || row.operationId).slice(-8);
             var item = button(flow, label, function () { selectRecovery(flow, row); });
             item.classList.add('business-approval-recovery-row'); item.dir = 'auto';
         });
-        button(flow, PosnicPro.i18n.t('lang_business_check_status', 'Check status'), function () { loadRecoveries(flow, flow.recoveryCursor); });
-        if (page && page.nextCursor) button(flow, PosnicPro.i18n.t('lang_business_recovery_next', 'More references'), function () { loadRecoveries(flow, page.nextCursor); });
+        button(flow, LakenodePro.i18n.t('lang_business_check_status', 'Check status'), function () { loadRecoveries(flow, flow.recoveryCursor); });
+        if (page && page.nextCursor) button(flow, LakenodePro.i18n.t('lang_business_recovery_next', 'More references'), function () { loadRecoveries(flow, page.nextCursor); });
     }
     async function loadRecoveries(flow, cursor) {
         if (active !== flow || flow.busy || flow.scope.recoveryVersion !== 1) return;
@@ -241,7 +241,7 @@
             flow.record = record;
             flow.reference.requestId = flow.record.id; remember(flow);
         } catch (error) {
-            if (!persisted) { flow.reference = null; flow.errorMessage = PosnicPro.i18n.t('lang_business_reference_storage_failed', 'This browser cannot keep the approval reference. Use a manager PIN or enable session storage before sending a request.'); }
+            if (!persisted) { flow.reference = null; flow.errorMessage = LakenodePro.i18n.t('lang_business_reference_storage_failed', 'This browser cannot keep the approval reference. Use a manager PIN or enable session storage before sending a request.'); }
             else flow.errorMessage = errorText(error);
         }
         finally { flow.busy = false; render(flow); schedule(flow); }
@@ -272,12 +272,12 @@
         var title = element('h2'); title.id = 'business-approval-title'; title.tabIndex = -1;
         var message = element('p', '', 'business-approval-message'); message.id = 'business-approval-message';
         message.setAttribute('aria-live', 'polite');
-        var closeButton = element('button', '×', 'business-approval-close'); closeButton.type = 'button'; closeButton.setAttribute('aria-label', PosnicPro.i18n.t('lang_close', 'Close'));
-        var reasonLabel = element('label', PosnicPro.i18n.t('lang_business_reason_label', 'Why is this discount needed?')); reasonLabel.htmlFor = 'business-approval-reason';
+        var closeButton = element('button', '×', 'business-approval-close'); closeButton.type = 'button'; closeButton.setAttribute('aria-label', LakenodePro.i18n.t('lang_close', 'Close'));
+        var reasonLabel = element('label', LakenodePro.i18n.t('lang_business_reason_label', 'Why is this discount needed?')); reasonLabel.htmlFor = 'business-approval-reason';
         var reason = element('textarea'); reason.id = 'business-approval-reason'; reason.maxLength = 500; reason.rows = 3; reason.value = String(data.discount_description || '').slice(0, 500);
         var details = element('div', '', 'business-approval-details'), error = element('p', '', 'business-approval-error'); error.setAttribute('role', 'alert');
         var actions = element('div', '', 'business-approval-actions');
-        dialog.append(closeButton, element('p', 'POSNIC BUSINESS', 'business-approval-eyebrow'), title, message, details, reasonLabel, reason, error, actions);
+        dialog.append(closeButton, element('p', 'LAKENODE BUSINESS', 'business-approval-eyebrow'), title, message, details, reasonLabel, reason, error, actions);
         var key = storageKey(capabilities);
         var flow = active = { dialog: dialog, title: title, message: message, closeButton: closeButton, reason: reason, reasonLabel: reasonLabel, details: details, error: error, actions: actions,
             key: key, scope: capabilities, reference: stored(key), payload: data, params: params, proceed: proceed, local: local, busy: false, focus: document.activeElement };
@@ -288,7 +288,7 @@
         if (flow.reference) refresh(flow); else reason.focus();
     }
     api.hasPending = function () {
-        try { for (var n = 0; n < sessionStorage.length; n++) if (sessionStorage.key(n).indexOf('posnic_business_approval:' + API_URL + ':') === 0) return true; } catch (_) {}
+        try { for (var n = 0; n < sessionStorage.length; n++) if (sessionStorage.key(n).indexOf('lakenode_business_approval:' + API_URL + ':') === 0) return true; } catch (_) {}
         return false;
     };
     api.offer = async function (params, proceed, local, onlyExisting) {
@@ -299,10 +299,10 @@
             if (onlyExisting && !existing) { local(); return; }
             if (!existing && (!capabilities || !capabilities.enabled || capabilities.currencyDigits !== 2 || !eligible(data))) { local(); return; }
             open(capabilities, params, data, proceed, local);
-        } catch (error) { release(); PosnicPro.alert('error', errorText(error)); }
+        } catch (error) { release(); LakenodePro.alert('error', errorText(error)); }
     };
     api.editOrLocal = async function (openEditor, local) {
-        if (PosnicPro.sales.SaleAction !== 'add' || PosnicPro.sales.saleProcess === 'KOT') { local(); return; }
+        if (LakenodePro.sales.SaleAction !== 'add' || LakenodePro.sales.saleProcess === 'KOT') { local(); return; }
         try {
             var capabilities = await request('get', '/capabilities');
             if (capabilities && capabilities.enabled && capabilities.currencyDigits === 2) { openEditor(); return; }

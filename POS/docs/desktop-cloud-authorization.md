@@ -1,4 +1,4 @@
-# Connecting Desktop to Posnic Cloud
+# Connecting Desktop to Lakenode Cloud
 
 The setup screen recommends a 14-day cloud trial. **Start cloud trial** opens
 signup in the system browser. Existing customers choose **Sign in to an existing
@@ -36,7 +36,7 @@ backup; creating a new trial does not import an existing local shop.
 ## Authorization and rollout
 
 The main process generates PKCE S256 proof and state, opens an IPv4 loopback
-listener on a random port, and opens the approved Posnic website URL. Browser
+listener on a random port, and opens the approved Lakenode website URL. Browser
 approval requires a signed-in owner, CSRF validation and explicit consent.
 Requests expire after 15 minutes; approval codes expire after one minute and
 can be consumed once. Only token hashes are stored on the cloud service.

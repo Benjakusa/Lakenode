@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const output = process.argv[2] || path.join(os.tmpdir(), 'posnic-diagnostic-proof');
+const output = process.argv[2] || path.join(os.tmpdir(), 'lakenode-diagnostic-proof');
 if (!require('electron').app) {
   const { spawnSync } = require('node:child_process');
   const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;

@@ -10,10 +10,10 @@ jest.mock(
       }
     }
 );
-jest.mock('../../../src/services/ask-posnic-platform.service', () => ({
+jest.mock('../../../src/services/ask-lakenode-platform.service', () => ({
   scope: () => ({ license: 'shop', branch_id: 'outlet', user_id: 'owner' }),
 }));
-const feature = require('../../../src/services/ask-posnic-feature');
+const feature = require('../../../src/services/ask-lakenode-feature');
 const context = { licenseId: 'shop', branchId: 'outlet' };
 
 test.each([undefined, false, 'false', 1, 'yes', null])(
@@ -21,7 +21,7 @@ test.each([undefined, false, 'false', 1, 'yes', null])(
   async (value) => {
     mockResolve.mockResolvedValue({
       status: true,
-      data: { values: { ask_posnic_enabled: value, ai_enabled: true } },
+      data: { values: { ask_lakenode_enabled: value, ai_enabled: true } },
     });
     expect(await feature.enabled(context)).toBe(false);
     expect(mockResolve).toHaveBeenLastCalledWith('features', context);
@@ -33,7 +33,7 @@ test.each([true, 'true'])(
   async (value) => {
     mockResolve.mockResolvedValue({
       status: true,
-      data: { values: { ask_posnic_enabled: value, ai_enabled: false } },
+      data: { values: { ask_lakenode_enabled: value, ai_enabled: false } },
     });
     expect(await feature.enabled(context)).toBe(true);
   }
@@ -46,8 +46,8 @@ test('off blocks requests before their handler can run and allows them after ena
   await feature.requireEnabled({}, res, next);
   expect(next).not.toHaveBeenCalled();
   expect(res.status).toHaveBeenCalledWith(403);
-  expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'ASK_POSNIC_DISABLED' }));
-  mockResolve.mockResolvedValue({ status: true, data: { values: { ask_posnic_enabled: true } } });
+  expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'ASK_LAKENODE_DISABLED' }));
+  mockResolve.mockResolvedValue({ status: true, data: { values: { ask_lakenode_enabled: true } } });
   await feature.requireEnabled({}, res, next);
   expect(next).toHaveBeenCalledTimes(1);
 });
@@ -66,7 +66,7 @@ test('scheduled reports are stopped before reading or sending shop data when off
   mockResolve.mockResolvedValue({ status: true, data: { values: {} } });
   const db = { collection: jest.fn() };
   await expect(
-    require('../../../src/services/ask-posnic-runner.service').authorize(db, {
+    require('../../../src/services/ask-lakenode-runner.service').authorize(db, {
       license: 'shop',
       branch_id: 'outlet',
       user_id: 'owner',

@@ -18,8 +18,8 @@
  * THE SHAPE OF THE BUG, taken off the owner's own machine rather than imagined:
  *
  *   Program                                          Dir     Act   Profile
- *   ...\programs\posnic\posnic.exe                   Inbound Allow Public
- *   ...\programs\posnic\posnic.exe                   Inbound Allow Public
+ *   ...\programs\lakenode\lakenode.exe                   Inbound Allow Public
+ *   ...\programs\lakenode\lakenode.exe                   Inbound Allow Public
  *
  * Two Allow rules, both scoped to Public, because both were created while the
  * machine sat on a phone hotspot - and Windows writes the rule for whichever
@@ -79,13 +79,13 @@ test('ALLOWED ON PUBLIC, SITTING ON PRIVATE: the one that looks like the app bro
   assert.strictEqual(v.ok, false);
   assert.strictEqual(v.kind, 'wrong-profile');
   assert.deepStrictEqual(v.allowed, ['Public'], 'the duplicate should not be read back to the shop twice');
-  assert.match(handsets.explain(v), /allows Posnic on Public networks, but .* is a Private network/);
+  assert.match(handsets.explain(v), /allows Lakenode on Public networks, but .* is a Private network/);
 });
 
 test('no rule at all is a different sentence, because it has a different cause', () => {
   const v = handsets.verdict(probe({ category: 'Public', allow: [] }));
   assert.strictEqual(v.kind, 'no-rule');
-  assert.match(handsets.explain(v), /no rule letting Posnic accept connections/);
+  assert.match(handsets.explain(v), /no rule letting Lakenode accept connections/);
 });
 
 test('a Block rule beats an Allow rule, exactly as Windows treats it', () => {
@@ -193,7 +193,7 @@ test('the probe asks about the interface handsets actually talk to', () => {
    * would read a virtual switch's classification and answer for the wrong
    * network - on exactly the developer machines most likely to hit this.
    */
-  const s = handsets.buildProbeScript({ exePath: 'C:\\x\\Posnic.exe', port: 42590, lanIp: '192.168.0.104' });
+  const s = handsets.buildProbeScript({ exePath: 'C:\\x\\Lakenode.exe', port: 42590, lanIp: '192.168.0.104' });
   assert.match(s, /Get-NetIPAddress -IPAddress \$ip/);
   assert.match(s, /Where-Object \{ \$_\.InterfaceIndex -eq \$idx \}/);
   assert.match(s, /\$port = 42590/, 'the derived port is not asked about');
@@ -203,15 +203,15 @@ test('the probe asks about the interface handsets actually talk to', () => {
 test('both ways a rule can admit a handset are collected', () => {
   /* A rule may name the program or the port. Either one lets a handset in, so
      reading only one of them would report a fault on a working till. */
-  const s = handsets.buildProbeScript({ exePath: 'C:\\x\\Posnic.exe', port: 5555, lanIp: '10.0.0.2' });
+  const s = handsets.buildProbeScript({ exePath: 'C:\\x\\Lakenode.exe', port: 5555, lanIp: '10.0.0.2' });
   assert.match(s, /Get-NetFirewallApplicationFilter -Program \$exe/);
   assert.match(s, /Get-NetFirewallPortFilter -Protocol TCP/);
   assert.match(s, /LocalPort -eq 'Any'/, 'a rule opening all ports would be missed');
 });
 
 test('a quote in a path cannot end the string it sits in', () => {
-  const s = handsets.buildProbeScript({ exePath: "C:\\it's\\Posnic.exe", port: 1, lanIp: '' });
-  assert.match(s, /\$exe = 'C:\\it''s\\Posnic\.exe'/);
+  const s = handsets.buildProbeScript({ exePath: "C:\\it's\\Lakenode.exe", port: 1, lanIp: '' });
+  assert.match(s, /\$exe = 'C:\\it''s\\Lakenode\.exe'/);
 });
 
 /* ------------------------------------------------------------------ the fix */
@@ -222,7 +222,7 @@ test('the repair creates the rule before it removes anything', () => {
    * a rule that works on SOME network; clearing that first and then failing to
    * create the replacement would leave them worse off than when they started.
    */
-  const s = handsets.buildFixScript({ exePath: 'C:\\x\\Posnic.exe' });
+  const s = handsets.buildFixScript({ exePath: 'C:\\x\\Lakenode.exe' });
   const create = s.indexOf('New-NetFirewallRule');
   const clearStrays = s.indexOf('Get-NetFirewallApplicationFilter');
   assert.ok(create > -1 && clearStrays > create, 'strays are cleared before the new rule exists');
@@ -233,14 +233,14 @@ test('the rule names the program, not the port', () => {
   /* The API port is derived per installation now (local-ports.js), so a rule
      pinned to 5555 is right on most tills and wrong on the ones that moved -
      which are the ones already having trouble. */
-  const s = handsets.buildFixScript({ exePath: 'C:\\x\\Posnic.exe' });
+  const s = handsets.buildFixScript({ exePath: 'C:\\x\\Lakenode.exe' });
   assert.match(s, /-Program \$exe/);
   assert.match(s, /-Profile Any/, 'a single-profile rule is the bug this feature reports');
   assert.ok(!/-LocalPort/.test(s), 'the rule is pinned to a port');
 });
 
 test('it clears a Block rule left by a denied prompt, and only inbound ones', () => {
-  const s = handsets.buildFixScript({ exePath: 'C:\\x\\Posnic.exe' });
+  const s = handsets.buildFixScript({ exePath: 'C:\\x\\Lakenode.exe' });
   assert.match(s, /\$_\.Direction -eq 'Inbound' -and \$_\.Name -ne \$id/);
   assert.match(s, /Remove-NetFirewallRule -ErrorAction SilentlyContinue/);
 });
@@ -251,7 +251,7 @@ test('the elevated command travels as base64, not as a file on disk', () => {
    * puts a file any ordinary process can rewrite into the path of an elevated
    * one. Base64 is [A-Za-z0-9+/=] and cannot close the quote it sits in.
    */
-  const args = handsets.elevatedArgs(handsets.buildFixScript({ exePath: "C:\\it's\\Posnic.exe" }));
+  const args = handsets.elevatedArgs(handsets.buildFixScript({ exePath: "C:\\it's\\Lakenode.exe" }));
   const command = args[args.length - 1];
   assert.match(command, /-Verb RunAs/, 'the rule cannot be created without elevation');
   const encoded = command.match(/'-EncodedCommand','([^']*)'/);
@@ -436,7 +436,7 @@ test('the firewall read does not hold up the device list', () => {
 });
 
 test('the screen names the app the shop actually has', () => {
-  /* Posnic/captain ships; Posnic/Table_Order does not. A shopkeeper told to
+  /* Lakenode/captain ships; Lakenode/Table_Order does not. A shopkeeper told to
      open "the Table Order app" is being sent to look for something that is
      not on their phone. */
   const html = fs.readFileSync(path.join(ROOT, 'src', 'hardware-manager.html'), 'utf8');

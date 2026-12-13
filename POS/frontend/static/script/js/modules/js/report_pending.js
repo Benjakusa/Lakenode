@@ -1,21 +1,21 @@
-PosnicPro.pendingreport = {
+LakenodePro.pendingreport = {
     showModuleSalesDetails: function (id) {
         $(".infobar-settings-sidebar-overlay").css({"background": "rgba(0,0,0,0.4)", "position": "fixed"});
         $("#infobar-settings-sidebar-pendingreport-details").addClass("sidebarview");
-        PosnicPro.record_id = id;
-        PosnicPro.pendingproductdetails.pendingproductdetailsTable();
+        LakenodePro.record_id = id;
+        LakenodePro.pendingproductdetails.pendingproductdetailsTable();
     },
     showModuleReceivingsDetails: function (id) {
         $(".infobar-settings-sidebar-overlay").css({"background": "rgba(0,0,0,0.4)", "position": "fixed"});
         $("#infobar-settings-sidebar-pendingreceivingreport-details").addClass("sidebarview");
-        PosnicPro.record_id = id;
-        PosnicPro.pendingreceivingproductdetails.pendingreceivingproductdetailsTable();
+        LakenodePro.record_id = id;
+        LakenodePro.pendingreceivingproductdetails.pendingreceivingproductdetailsTable();
     },
     showDataTablePage: function () {
         var loader = $(".loader-pending-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.dashboard.datePicker();
-        PosnicPro.HideSideBarModal();
+        LakenodePro.dashboard.datePicker();
+        LakenodePro.HideSideBarModal();
         $(".vertical-layout").removeClass("toggle-menu");
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-menu li a").removeClass("active");
@@ -25,17 +25,17 @@ PosnicPro.pendingreport = {
         $('#v-pills-report-tab,#viewcuspendingreport_page').addClass('active');
         $('#v-pills-report').addClass('show active');
         if ($('a#pending-tab-line').hasClass('active')) {
-            PosnicPro.pendingreport.pendingTableTabClick();
+            LakenodePro.pendingreport.pendingTableTabClick();
         } else if ($('a#pending-receiving-tab-line').hasClass('active')) {
-            PosnicPro.pendingreceivingreport.pendingreceivingTableTabClick();
+            LakenodePro.pendingreceivingreport.pendingreceivingTableTabClick();
         } else if ($('a#pending-customer-tab-line').hasClass('active')) {
-            PosnicPro.pendingcustomerreport.pendingcustomerTableTabClick();
+            LakenodePro.pendingcustomerreport.pendingcustomerTableTabClick();
         } else if ($('a#pending-customercategory-tab-line').hasClass('active')) {
-            PosnicPro.pendingcustomercategoryreport.pendingcustomercategoryTableTabClick();
+            LakenodePro.pendingcustomercategoryreport.pendingcustomercategoryTableTabClick();
         } else {
-            PosnicPro.pendingsupplierreport.pendingsupplierTableTabClick();
+            LakenodePro.pendingsupplierreport.pendingsupplierTableTabClick();
         }
-        if (PosnicPro.local.get('userplan') === 'free') {
+        if (LakenodePro.local.get('userplan') === 'free') {
             $('#pending-line,#pending-receiving-line,#pending-customer-line,#pending-customercategory-line').css('filter', 'blur(2px)');
             $('#pendingreport_exportbtn,#pendingreceivingreport_exportbtn,#pendingcustomerreport_exportbtn,#pendingcustomercategoryreport_exportbtn').attr('disabled', true).css({
                 'pointer-events': 'none',
@@ -58,7 +58,7 @@ PosnicPro.pendingreport = {
         if (branchId !== '') {
             var loader = $(".loader-pending-report");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.appendReportTableBody('pendingreport');
+            LakenodePro.appendReportTableBody('pendingreport');
             var daterange = $(".view_pending_report_daterange").val();
             var fields = daterange.split('-');
             var table = $('#view_pendingreport');
@@ -79,7 +79,7 @@ PosnicPro.pendingreport = {
                 url: 'sales/pendingSalesReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#pendingreport_exportbtn').removeAttr('disabled') : $('#pendingreport_exportbtn').attr('disabled', 'disabled');
                     if (type !== 'pendingreportexport') {
@@ -87,7 +87,7 @@ PosnicPro.pendingreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_pendingreport_total').text(response.data.total);
                         var rowTotal = response.data.total;
@@ -105,7 +105,7 @@ PosnicPro.pendingreport = {
                         $('#view_pendingreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_pendingreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             var row = response.data.list[i];
                             var row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -128,17 +128,17 @@ PosnicPro.pendingreport = {
                             var due = val.due_amount;
                             pendingreport.push({SalesId: id, Date: date, CustomerName: customer, CustomerPhone: phone, NoofProduct: count, TotalAmount: amount, PartialAmount: patialy, DueAmount: due});
                         });
-                        PosnicPro.JSONToCSVConvertor(pendingreport, 'pending-reports', true);
-                        PosnicPro.pendingreport.pendingreportTable();
-                        PosnicPro.pendingreceivingreport.pendingreceivingreportTable();
+                        LakenodePro.JSONToCSVConvertor(pendingreport, 'pending-reports', true);
+                        LakenodePro.pendingreport.pendingreportTable();
+                        LakenodePro.pendingreceivingreport.pendingreceivingreportTable();
                     }
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
                 loader.find(".loadingSpinner:first").remove();
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#pending_branch_value").focus();
@@ -146,19 +146,19 @@ PosnicPro.pendingreport = {
     },
     pendingReportExport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.pendingreport.pendingreportTable(type);
+        LakenodePro.pendingreport.pendingreportTable(type);
     },
     pendingTableTabClick: function () {
         $('#change_pending_view').data('id', 'tableView');
-        PosnicPro.pendingreport.pendingreportTable();
+        LakenodePro.pendingreport.pendingreportTable();
     }
 };
 
-PosnicPro.pendingproductdetails = {
+LakenodePro.pendingproductdetails = {
 
     pendingproductdetailsTable: function () {
 
-        PosnicPro.appendReportTableBody('returndetails', '#view_pendingproductdetails');
+        LakenodePro.appendReportTableBody('returndetails', '#view_pendingproductdetails');
         var table = $('#view_pendingproductdetails');
         var current_page = table.data('current_page');
         var per_page = table.data('per_page');
@@ -174,20 +174,20 @@ PosnicPro.pendingproductdetails = {
             url: 'sales/pendingProductDetails',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 table.data('total', response.data.total);
                 table.data('total_pages', response.data.total_pages);
                 table.data('current_page', response.data.current_page);
                 table.data('per_page', response.data.per_page);
-                PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                LakenodePro.paging(response.data.total_pages, response.data.current_page);
                 table.children('tbody').text('');
                 $('#view_pendingproductdetails_total,.product_details_noofsale').text(response.data.total);
                 var row_total = (table.data('current_page') - 1) * table.data('per_page') + 1;
                 $('#view_pendingproductdetails_page_total').text(row_total);
                 var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                 $('#view_pendingproductdetails_page_perpage_total').text(page_totals + response.data.list.length);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
 
                 for (var i = 0; i < response.data.list.length; i++) {
                     var row = response.data.list[i];
@@ -219,18 +219,18 @@ PosnicPro.pendingproductdetails = {
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     }
 };
 
-PosnicPro.pendingreceivingreport = {
+LakenodePro.pendingreceivingreport = {
     pendingreceivingreportTable: function (type) {
         var branchId = $("#pending_branch_value").val().toString();
         if (branchId !== '') {
             var loader = $(".loader-pending-report");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.appendReportTableBody('pendingreport', '#view_pendingreceivingreport');
+            LakenodePro.appendReportTableBody('pendingreport', '#view_pendingreceivingreport');
             var daterange = $(".view_pending_report_daterange").val();
             var fields = daterange.split('-');
             var table = $('#view_pendingreceivingreport');
@@ -251,7 +251,7 @@ PosnicPro.pendingreceivingreport = {
                 url: 'receivings/pendingReceivingReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#pendingreceivingreport_exportbtn').removeAttr('disabled') : $('#pendingreceivingreport_exportbtn').attr('disabled', 'disabled');
                     if (type !== 'pendingreceivingreportexport') {
@@ -259,7 +259,7 @@ PosnicPro.pendingreceivingreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_pendingreceivingreport_total').text(response.data.total);
                         var rowTotal = response.data.total;
@@ -274,7 +274,7 @@ PosnicPro.pendingreceivingreport = {
                         $('#view_pendingreceivingreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_pendingreceivingreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             var row = response.data.list[i];
                             var row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -294,17 +294,17 @@ PosnicPro.pendingreceivingreport = {
                             var amount = val.pending_amount;
                             pendingreceivingreport.push({ReceivingId: id, Date: date, SupplierName: supplier, SupplierPhone: phone, NoofProduct: count, ReturnAmount: amount});
                         });
-                        PosnicPro.JSONToCSVConvertor(pendingreceivingreport, 'pending-receiving-reports', true);
-                        PosnicPro.pendingreceivingreport.pendingreceivingreportTable();
-                        PosnicPro.pendingreport.pendingreportTable();
+                        LakenodePro.JSONToCSVConvertor(pendingreceivingreport, 'pending-receiving-reports', true);
+                        LakenodePro.pendingreceivingreport.pendingreceivingreportTable();
+                        LakenodePro.pendingreport.pendingreportTable();
                     }
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
                 loader.find(".loadingSpinner:first").remove();
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#pending_branch_value").focus();
@@ -312,19 +312,19 @@ PosnicPro.pendingreceivingreport = {
     },
     pendingreceivingReportExport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.pendingreceivingreport.pendingreceivingreportTable(type);
+        LakenodePro.pendingreceivingreport.pendingreceivingreportTable(type);
     },
     pendingreceivingTableTabClick: function () {
         $('#change_pending_view').data('id', 'tableReceivingView');
-        PosnicPro.pendingreceivingreport.pendingreceivingreportTable();
+        LakenodePro.pendingreceivingreport.pendingreceivingreportTable();
     }
 };
 
-PosnicPro.pendingreceivingproductdetails = {
+LakenodePro.pendingreceivingproductdetails = {
 
     pendingreceivingproductdetailsTable: function () {
 
-        PosnicPro.appendReportTableBody('returndetails', '#view_pendingreceivingproductdetails');
+        LakenodePro.appendReportTableBody('returndetails', '#view_pendingreceivingproductdetails');
         var table = $('#view_pendingreceivingproductdetails');
         var current_page = table.data('current_page');
         var per_page = table.data('per_page');
@@ -340,20 +340,20 @@ PosnicPro.pendingreceivingproductdetails = {
             url: 'receivings/pendingReceivingProductDetails',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 table.data('total', response.data.total);
                 table.data('total_pages', response.data.total_pages);
                 table.data('current_page', response.data.current_page);
                 table.data('per_page', response.data.per_page);
-                PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                LakenodePro.paging(response.data.total_pages, response.data.current_page);
                 table.children('tbody').text('');
                 $('#view_pendingreceivingproductdetails_total,.product_details_noofsale').text(response.data.total);
                 var row_total = (table.data('current_page') - 1) * table.data('per_page') + 1;
                 $('#view_pendingreceivingproductdetails_page_total').text(row_total);
                 var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                 $('#view_pendingreceivingproductdetails_page_perpage_total').text(page_totals + response.data.list.length);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
 
                 for (var i = 0; i < response.data.list.length; i++) {
                     var row = response.data.list[i];
@@ -385,12 +385,12 @@ PosnicPro.pendingreceivingproductdetails = {
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     }
 };
 
-PosnicPro.pendingcustomerreport = {
+LakenodePro.pendingcustomerreport = {
     pendingcustomerreportTable: function (type) {
         var branchId = $("#pending_branch_value").val().toString();
         if (branchId !== '') {
@@ -416,7 +416,7 @@ PosnicPro.pendingcustomerreport = {
                 url: 'sales/pendingCustomerReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#pendingcustomerreport_exportbtn').removeAttr('disabled') : $('#pendingcustomerreport_exportbtn').attr('disabled', 'disabled');
@@ -425,14 +425,14 @@ PosnicPro.pendingcustomerreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_pendingcustomerreport_total').text(response.data.total);
                         var rowTotal = response.data.total;
                         if (rowTotal === 0) {
                             $('.reportpendingcust_header').hide();
                             let dateRange = daterange;
-                PosnicPro.renderNoRecords('.reportpendcustomer_norecord', 'No Records on ' + dateRange);
+                LakenodePro.renderNoRecords('.reportpendcustomer_norecord', 'No Records on ' + dateRange);
                             $('#reportpendcustomer_img_hide,.reportpendcustomer_norecord').show();
 
                         } else {
@@ -444,7 +444,7 @@ PosnicPro.pendingcustomerreport = {
                         $('#view_pendingcustomerreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_pendingcustomerreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             let row = response.data.list[i];
                             let row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -471,19 +471,19 @@ PosnicPro.pendingcustomerreport = {
                             let due = val.due_balance;
                             pendingcustomerreport.push({CustomerName: name, CustomerPhone: phone, ReferredBy: referrer, NoofProduct: count, TotalAmount: amount, PartialyAmount: partial, DueAmount: due});
                         });
-                        PosnicPro.JSONToCSVConvertor(pendingcustomerreport, 'pending-customer-reports', true);
-                        PosnicPro.pendingcustomerreport.pendingcustomerreportTable();
-                        PosnicPro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
-                        PosnicPro.pendingreport.pendingreportTable();
-                        PosnicPro.pendingreceivingreport.pendingreceivingreportTable();
+                        LakenodePro.JSONToCSVConvertor(pendingcustomerreport, 'pending-customer-reports', true);
+                        LakenodePro.pendingcustomerreport.pendingcustomerreportTable();
+                        LakenodePro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
+                        LakenodePro.pendingreport.pendingreportTable();
+                        LakenodePro.pendingreceivingreport.pendingreceivingreportTable();
                     }
                 } else {
                     loader.find(".loadingSpinner:first").remove();
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#pending_branch_value").focus();
@@ -491,15 +491,15 @@ PosnicPro.pendingcustomerreport = {
     },
     pendingcustomerReportExport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.pendingcustomerreport.pendingcustomerreportTable(type);
+        LakenodePro.pendingcustomerreport.pendingcustomerreportTable(type);
     },
     pendingcustomerTableTabClick: function () {
         $('#change_pending_view').data('id', 'tableCustomerView');
-        PosnicPro.pendingcustomerreport.pendingcustomerreportTable();
+        LakenodePro.pendingcustomerreport.pendingcustomerreportTable();
     }
 };
 
-PosnicPro.pendingsupplierreport = {
+LakenodePro.pendingsupplierreport = {
     pendingsupplierreportTable: function (type) {
         var branchId = $("#pending_branch_value").val().toString();
         if (branchId !== '') {
@@ -525,7 +525,7 @@ PosnicPro.pendingsupplierreport = {
                 url: 'receivings/pendingSupplierReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#pendingsupplierreport_exportbtn').removeAttr('disabled') : $('#pendingsupplierreport_exportbtn').attr('disabled', 'disabled');
@@ -534,7 +534,7 @@ PosnicPro.pendingsupplierreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_pendingsupplierreport_total').text(response.data.total);
                         var rowTotal = response.data.total;
@@ -552,7 +552,7 @@ PosnicPro.pendingsupplierreport = {
                         $('#view_pendingsupplierreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_pendingsupplierreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             let row = response.data.list[i];
                             let row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -571,20 +571,20 @@ PosnicPro.pendingsupplierreport = {
                             let amount = val.receiving_payment;
                             pendingsupplierreport.push({Date: date, SupplierName: name, SupplierPhone: phone, NoofProduct: count, PendingAmount: amount});
                         });
-                        PosnicPro.JSONToCSVConvertor(pendingsupplierreport, 'pending-supplier-reports', true);
-                        PosnicPro.pendingsupplierreport.pendingsupplierreportTable();
-                        PosnicPro.pendingcustomerreport.pendingcustomerreportTable();
-                        PosnicPro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
-                        PosnicPro.pendingreport.pendingreportTable();
-                        PosnicPro.pendingreceivingreport.pendingreceivingreportTable();
+                        LakenodePro.JSONToCSVConvertor(pendingsupplierreport, 'pending-supplier-reports', true);
+                        LakenodePro.pendingsupplierreport.pendingsupplierreportTable();
+                        LakenodePro.pendingcustomerreport.pendingcustomerreportTable();
+                        LakenodePro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
+                        LakenodePro.pendingreport.pendingreportTable();
+                        LakenodePro.pendingreceivingreport.pendingreceivingreportTable();
                     }
                 } else {
                     loader.find(".loadingSpinner:first").remove();
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#pending_branch_value").focus();
@@ -592,15 +592,15 @@ PosnicPro.pendingsupplierreport = {
     },
     pendingsupplierReportExport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.pendingsupplierreport.pendingsupplierreportTable(type);
+        LakenodePro.pendingsupplierreport.pendingsupplierreportTable(type);
     },
     pendingsupplierTableTabClick: function () {
         $('#change_pending_view').data('id', 'tableSupplierView');
-        PosnicPro.pendingsupplierreport.pendingsupplierreportTable();
+        LakenodePro.pendingsupplierreport.pendingsupplierreportTable();
     }
 };
 
-PosnicPro.pendingcustomercategoryreport = {
+LakenodePro.pendingcustomercategoryreport = {
     pendingcustomercategoryreportTable: function (type) {
         var branchId = $("#pending_branch_value").val().toString();
         if (branchId !== '') {
@@ -626,7 +626,7 @@ PosnicPro.pendingcustomercategoryreport = {
                 url: 'sales/pendingCustomerCategoryReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#pendingcustomercategoryreport_exportbtn').removeAttr('disabled') : $('#pendingcustomercategoryreport_exportbtn').attr('disabled', 'disabled');
@@ -635,14 +635,14 @@ PosnicPro.pendingcustomercategoryreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_pendingcustomercategoryreport_total').text(response.data.total);
                         var rowTotal = response.data.total;
                         if (rowTotal === 0) {
                             $('.reportpendingcust_header').hide();
                             let dateRange = daterange;
-                PosnicPro.renderNoRecords('.reportpendcustomercategory_norecord', 'No Records on ' + dateRange);
+                LakenodePro.renderNoRecords('.reportpendcustomercategory_norecord', 'No Records on ' + dateRange);
                             $('#reportpendcustomercategory_img_hide,.reportpendcustomercategory_norecord').show();
 
                         } else {
@@ -654,7 +654,7 @@ PosnicPro.pendingcustomercategoryreport = {
                         $('#view_pendingcustomercategoryreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_pendingcustomercategoryreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             let row = response.data.list[i];
                             let row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -676,19 +676,19 @@ PosnicPro.pendingcustomercategoryreport = {
                             let due = val.due_balance;
                             pendingcustomercategoryreport.push({CategoryName: name, NoofProduct: count, TotalAmount: amount, PartialyAmount: partial, DueAmount: due});
                         });
-                        PosnicPro.JSONToCSVConvertor(pendingcustomercategoryreport, 'pending-customercategory-reports', true);
-                        PosnicPro.pendingcustomerreport.pendingcustomerreportTable();
-                        PosnicPro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
-                        PosnicPro.pendingreport.pendingreportTable();
-                        PosnicPro.pendingreceivingreport.pendingreceivingreportTable();
+                        LakenodePro.JSONToCSVConvertor(pendingcustomercategoryreport, 'pending-customercategory-reports', true);
+                        LakenodePro.pendingcustomerreport.pendingcustomerreportTable();
+                        LakenodePro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
+                        LakenodePro.pendingreport.pendingreportTable();
+                        LakenodePro.pendingreceivingreport.pendingreceivingreportTable();
                     }
                 } else {
                     loader.find(".loadingSpinner:first").remove();
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#pending_branch_value").focus();
@@ -696,27 +696,27 @@ PosnicPro.pendingcustomercategoryreport = {
     },
     pendingcustomercategoryReportExport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.pendingcustomercategoryreport.pendingcustomercategoryreportTable(type);
+        LakenodePro.pendingcustomercategoryreport.pendingcustomercategoryreportTable(type);
     },
     pendingcustomercategoryTableTabClick: function () {
         $('#change_pending_view').data('id', 'tableCustomerCategoryView');
-        PosnicPro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
+        LakenodePro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
     }
 };
 
-PosnicPro.pendingroot = {
+LakenodePro.pendingroot = {
     viewPage: function (index) {
         var type = $(index).data('id');
         if (type === 'tableView') {
-            PosnicPro.pendingreport.pendingreportTable();
+            LakenodePro.pendingreport.pendingreportTable();
         } else if (type === 'tableReceivingView') {
-            PosnicPro.pendingreceivingreport.pendingreceivingreportTable();
+            LakenodePro.pendingreceivingreport.pendingreceivingreportTable();
         } else if (type === 'tableCustomerView') {
-            PosnicPro.pendingcustomerreport.pendingcustomerreportTable();
+            LakenodePro.pendingcustomerreport.pendingcustomerreportTable();
         } else if (type === 'tableCustomerCategoryView') {
-            PosnicPro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
+            LakenodePro.pendingcustomercategoryreport.pendingcustomercategoryreportTable();
         } else {
-            PosnicPro.pendingsupplierreport.pendingsupplierreportTable();
+            LakenodePro.pendingsupplierreport.pendingsupplierreportTable();
         }
 
     }
@@ -727,6 +727,6 @@ $(document).ready(function () {
     if (hash === '/pendingreport') {
         var loader = $(".loader-pending-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.pendingreport.pendingreportTable();
+        LakenodePro.pendingreport.pendingreportTable();
     }
 });

@@ -15,11 +15,11 @@
 #
 set -uo pipefail
 
-DB=PosnicDevelop
-HOME_DIR=/home/ubuntu/posnic-develop
+DB=LakenodeDevelop
+HOME_DIR=/home/ubuntu/lakenode-develop
 SEED=$HOME_DIR/seed.gz
 LOG=$HOME_DIR/reset.log
-APP=posnic-develop
+APP=lakenode-develop
 # What survives the night. On the box only, never in the repository: it holds
 # real API keys.
 KEEP=$HOME_DIR/keep
@@ -134,7 +134,7 @@ sleep 4
 # problem the seeder exists to solve: whoever arrives has to walk the setup
 # wizard before they can look at the thing they came to look at.
 if [ "$RESEED" = "yes" ]; then
-  if node /home/ubuntu/posnic-develop/seed.js 2>&1 | sed 's/^/    /' | tee -a "$LOG"; then
+  if node /home/ubuntu/lakenode-develop/seed.js 2>&1 | sed 's/^/    /' | tee -a "$LOG"; then
     say "reseeded"
   else
     say "WARNING: seeding failed - the sandbox is empty"

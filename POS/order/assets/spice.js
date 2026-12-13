@@ -148,7 +148,7 @@
         };
     }
 
-    root.PosnicSpice = {
+    root.LakenodeSpice = {
         LEVELS: LEVELS,
         WORDS: WORDS,
         levelOf: levelOf,

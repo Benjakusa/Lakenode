@@ -1,6 +1,6 @@
 (function () {
     'use strict';
-    const P = PosnicPro;
+    const P = LakenodePro;
     const esc = value => P.escapeHtml(String(value ?? ''));
     const branch = () => P.local.get('branch_id_set');
     const messages = [
@@ -144,7 +144,7 @@
             }
         }
         const orderSummary = (order, label) => '<strong>' + esc(text('Table') + ' ' + label) + '</strong><small>' + esc(Number(order.person_count) || 0) + ' ' + esc(text('Guests')) + (Array.isArray(order.items) ? ' · ' + esc(order.items.reduce((sum, item) => sum + (Number(item.item_quantity) || 0), 0)) + ' ' + esc(text('Items')) : '') + '</small>';
-        const d = dialog(merge ? PosnicPro.i18n.t('lang_kot_workspace_merge', 'Merge tables') : PosnicPro.i18n.t('lang_kot_workspace_move', 'Move table'), sale);
+        const d = dialog(merge ? LakenodePro.i18n.t('lang_kot_workspace_merge', 'Merge tables') : LakenodePro.i18n.t('lang_kot_workspace_move', 'Move table'), sale);
         d.querySelector('section').innerHTML = (merge ? '<div class="kot-merge-source"><span>' + esc(text('From')) + '</span>' + orderSummary(sale, sale.table_number) + '</div>' : '') + '<p>' + esc(text('Choose a destination table')) + '</p><label>' + esc(text('Table')) + '<select name="table" required><option value="">—</option>' +
             candidates.map(t => '<option value="' + esc(t.id) + '">' + esc(t.tableorder_value) + '</option>').join('') + (merge ? '' : '<option value="custom">' + esc(P.i18n.t('lang_custom_2', 'Custom')) + '</option>') + '</select></label>' +
             (merge ? '' : '<label hidden data-custom-table>' + esc(text('Table')) + '<input name="customTable" maxlength="6" pattern="[A-Za-z0-9]{1,6}" autocomplete="off" placeholder="e.g. A12"></label>');
@@ -180,7 +180,7 @@
             updateCustom();
         }
         // Retain the same request on a network retry; never issue a second move.
-        const key = 'posnic.kot.' + (merge ? 'merge:' : 'move:') + location.origin + ':' + branch() + ':' + saleId;
+        const key = 'lakenode.kot.' + (merge ? 'merge:' : 'move:') + location.origin + ':' + branch() + ':' + saleId;
         let intent;
         try { intent = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { throw new Error(text('Please retry')); }
         const id = intent?.request_id || requestId();
@@ -290,7 +290,7 @@
         if (!floor.canMerge) throw new Error(text('Permission is required'));
         const lines = (sale.restaurant_details?.rounds?.flatMap(r => r.items) || []).filter(line => Number(line.quantity) > 0);
         const destinations = floor.tables.filter(t => t.status === 'available' && String(t.tableorder_value) !== String(sale.table_number));
-        const key = 'posnic.kot.transfer:' + location.origin + ':' + branch() + ':' + saleId;
+        const key = 'lakenode.kot.transfer:' + location.origin + ':' + branch() + ':' + saleId;
         let intent = JSON.parse(localStorage.getItem(key) || 'null'), editing = null;
         const d = dialog('Transfer items', sale);
         d.classList.add('kot-transfer-dialog');
@@ -385,7 +385,7 @@
             submit.disabled = !list.querySelector('input:checked');
             const empty = d.querySelector('[data-staff-empty]');
             empty.hidden = rows.some(row => !row.hidden);
-            empty.textContent = text(staff.length ? PosnicPro.i18n.t('lang_kot_staff_no_match', 'No matching staff. Try another search.') : PosnicPro.i18n.t('lang_kot_staff_empty', 'No staff available for handover.'));
+            empty.textContent = text(staff.length ? LakenodePro.i18n.t('lang_kot_staff_no_match', 'No matching staff. Try another search.') : LakenodePro.i18n.t('lang_kot_staff_empty', 'No staff available for handover.'));
         };
         list.onchange = () => { submit.disabled = !list.querySelector('input:checked'); };
         search.onkeydown = event => {
@@ -462,7 +462,7 @@
                     const label = $('<div></div>').append($('<strong></strong>').text(line.quantity + ' × ' + line.name));
                     label.append($('<small></small>').text([line.note, line.course, line.seat ? text('Seat') + ' ' + line.seat : '', line.allergy_note].filter(Boolean).join(' · ')));
                     row.append(label, $('<span></span>').text(line.served + '/' + line.quantity + ' ' + text('Served')));
-                    if (line.remaining > 0) row.append(button(line.held ? PosnicPro.i18n.t('lang_kot_workspace_send', 'Send to kitchen') : PosnicPro.i18n.t('lang_kot_workspace_serve', 'Mark served'), function () {
+                    if (line.remaining > 0) row.append(button(line.held ? LakenodePro.i18n.t('lang_kot_workspace_send', 'Send to kitchen') : LakenodePro.i18n.t('lang_kot_workspace_serve', 'Mark served'), function () {
                         run(this, async () => {
                             await request('post', line.held ? 'sales/fireKitchenItems' : 'sales/serveKitchenItems', {
                                 saleId: id, branchId: branch(), requestId: requestId(),

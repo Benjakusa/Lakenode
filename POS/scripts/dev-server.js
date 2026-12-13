@@ -2,7 +2,7 @@
 'use strict';
 
 /*
- * Run Posnic in a browser.
+ * Run Lakenode in a browser.
  *
  *   npm run dev   ->   http://localhost:3000
  *
@@ -20,7 +20,7 @@
  *   3. mongod, using the same manager main.js uses
  *   4. the API itself
  *
- * Every failure below names the fix. Somebody trying Posnic for the first time
+ * Every failure below names the fix. Somebody trying Lakenode for the first time
  * should not have to read this file to get past it.
  */
 
@@ -32,7 +32,7 @@ const { spawn, spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const API = path.join(ROOT, 'api');
 const PORT = Number(process.env.PORT) || 3000;
-const MONGO_PORT = Number(process.env.POSNIC_MONGO_PORT) || 47017;
+const MONGO_PORT = Number(process.env.LAKENODE_MONGO_PORT) || 47017;
 
 const say = (msg) => console.log(`  ${msg}`);
 const step = (msg) => console.log(`\n${msg}`);
@@ -46,7 +46,7 @@ function die(what, fix) {
 
 /*
  * The API signs tokens and encrypts identifiers, and refuses to start with
- * placeholders - every Posnic in the world once shared the same signing string,
+ * placeholders - every Lakenode in the world once shared the same signing string,
  * and that is what this replaced.
  *
  * The desktop app generates these per installation into userData. For
@@ -82,9 +82,9 @@ function ensureSecrets() {
     `ENCRYPTION_KEY=${crypto.randomBytes(16).toString('hex')}`,
     `ENCRYPTION_IV=${crypto.randomBytes(8).toString('hex')}`,
     `KIOSK_API_KEY=${crypto.randomBytes(32).toString('hex')}`,
-    `POSNIC_KEY=${crypto.randomBytes(24).toString('hex')}`,
-    `POSNIC_SECRET=${crypto.randomBytes(24).toString('hex')}`,
-    `MONGODB_URI=mongodb://127.0.0.1:${MONGO_PORT}/PosnicPro`,
+    `LAKENODE_KEY=${crypto.randomBytes(24).toString('hex')}`,
+    `LAKENODE_SECRET=${crypto.randomBytes(24).toString('hex')}`,
+    `MONGODB_URI=mongodb://127.0.0.1:${MONGO_PORT}/LakenodePro`,
     '',
   ];
   let fd;
@@ -135,7 +135,7 @@ async function ensureMongo() {
     die(`could not load the MongoDB manager: ${e.message}`,
       'Run this from the repository root.');
   }
-  process.env.POSNIC_MONGO_PORT = String(MONGO_PORT);
+  process.env.LAKENODE_MONGO_PORT = String(MONGO_PORT);
   const mongo = new MongoDBManager();
   try {
     await mongo.start();
@@ -157,9 +157,9 @@ function startApi() {
     env: {
       ...process.env,
       PORT: String(PORT),
-      POSNIC_MONGO_PORT: String(MONGO_PORT),
+      LAKENODE_MONGO_PORT: String(MONGO_PORT),
       MONGODB_URI: process.env.MONGODB_URI
-        || `mongodb://127.0.0.1:${MONGO_PORT}/PosnicPro`,
+        || `mongodb://127.0.0.1:${MONGO_PORT}/LakenodePro`,
       NODE_ENV: process.env.NODE_ENV || 'development',
     },
   });
@@ -173,7 +173,7 @@ function startApi() {
 /* ---------------------------------------------------------------- run it --- */
 
 (async () => {
-  console.log('\nPosnic development server');
+  console.log('\nLakenode development server');
 
   step('Secrets');
   ensureSecrets();
@@ -192,7 +192,7 @@ function startApi() {
   setTimeout(() => {
     console.log('');
     console.log('  ────────────────────────────────────────────────');
-    console.log(`   Posnic is at  http://localhost:${PORT}/public/login.html`);
+    console.log(`   Lakenode is at  http://localhost:${PORT}/public/login.html`);
     console.log('  ────────────────────────────────────────────────');
     console.log('');
     console.log('  First run walks you through setup. Ctrl+C to stop.');

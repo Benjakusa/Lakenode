@@ -1,4 +1,4 @@
-PosnicPro.gstrNine = {
+LakenodePro.gstrNine = {
     gstrJson: function () {
         var tbl = $('.unregister_sale_nine');
         var tblhead = $(tbl).find('thead');
@@ -309,7 +309,7 @@ PosnicPro.gstrNine = {
         $('.page-title-box,#gstrNine').show();
         $('#v-pills-report-tab,#gstrnine_report_page').addClass('active');
         $('#v-pills-report').addClass('show active');
-        var timeZone = PosnicPro.timeZone();
+        var timeZone = LakenodePro.timeZone();
         var dateTime = new Date();
         var currentDateTimeCentralTimeZone = new Date(dateTime.toLocaleString('en-US', {timeZone: timeZone}));
         $('#gst_form_nine_daterange_one').datepicker({
@@ -328,7 +328,7 @@ PosnicPro.gstrNine = {
         });
         var date_string = moment(currentDateTimeCentralTimeZone, "YYYY/MM/DD").format("YYYY");
         $("#gst_form_nine_daterange_one,#gst_form_nine_daterange_two").val(date_string);
-        PosnicPro.gstrNine.gstnineReportTable();
+        LakenodePro.gstrNine.gstnineReportTable();
     },
 
     gstnineReportTable: function () {
@@ -346,14 +346,14 @@ PosnicPro.gstrNine = {
             url: 'receivings/gstNineReportTable',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 loader.find(".loadingSpinner:first").remove();
                 $('.from-year').text(dateOne);
                 $('.to-year').text(dateTwo);
 
-                $(".legal-name").html(PosnicPro.local.get('branchname'));
-                var currency = PosnicPro.local.get('currencySign');
+                $(".legal-name").html(LakenodePro.local.get('branchname'));
+                var currency = LakenodePro.local.get('currencySign');
                 var gstn_number = $('#branch_gstin_number').val();
                 $(".company_gstin").text(gstn_number);
 
@@ -453,7 +453,7 @@ PosnicPro.gstrNine = {
 
                 $('span.number').number(true, 2);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         });
 

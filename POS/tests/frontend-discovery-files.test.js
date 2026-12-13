@@ -40,7 +40,7 @@ test('frontend source carries machine-readable discovery files for the app domai
   assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.match(sitemap, /<loc>https:\/\/github\.com\/Benjakusa\/Lakenode<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/github\.com\/Benjakusa\/Lakenode\/blob\/main\/frontend\/login\.html<\/loc>/);
-  assert.doesNotMatch(sitemap, /<loc>https:\/\/(?:www\.)?posnic\.io\//);
+  assert.doesNotMatch(sitemap, /<loc>https:\/\/(?:www\.)?lakenode\.io\//);
 
   const llms = read(FRONTEND, 'llms.txt');
   assert.match(llms, /^# Lakenode POS$/m);
@@ -48,7 +48,7 @@ test('frontend source carries machine-readable discovery files for the app domai
   assert.match(llms, /^Documentation: https:\/\/github\.com\/Benjakusa\/Lakenode\/tree\/main\/docs$/m);
   assert.match(llms, /^Source licence: AGPL-3\.0-only/m);
   assert.match(llms, /POS; Billing Software; Offline POS; Online\/Offline POS; open source POS/);
-  assert.doesNotMatch(llms, /https?:\/\/(?:www\.)?posnic\.io(?:\/|$)/);
+  assert.doesNotMatch(llms, /https?:\/\/(?:www\.)?lakenode\.io(?:\/|$)/);
 
   const headers = read(FRONTEND, '_headers');
   assert.match(headers, /\/robots\.txt[\s\S]*Content-Type: text\/plain; charset=utf-8/);
@@ -71,7 +71,7 @@ test('public app entry pages expose canonical POS metadata', () => {
     assert.match(html, new RegExp(`<meta name="keywords" content="${keywordContent}">`));
     assert.match(html, /<meta name="robots" content="index, follow">/);
     assert.match(html, /<link rel="canonical" href="https:\/\/github\.com\/Benjakusa\/Lakenode">/);
-    assert.doesNotMatch(html, /https?:\/\/(?:www\.)?posnic\.io(?:\/|["'])/);
+    assert.doesNotMatch(html, /https?:\/\/(?:www\.)?lakenode\.io(?:\/|["'])/);
   }
 
   assert.match(login, /<meta property="og:title" content="Lakenode POS — Sell smarter\. Tax compliant\. M-Pesa ready\.">/);

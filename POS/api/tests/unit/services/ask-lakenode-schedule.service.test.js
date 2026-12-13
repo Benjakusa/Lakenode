@@ -22,7 +22,7 @@ jest.mock(
     }
 );
 
-const service = require('../../../src/services/ask-posnic-schedule.service');
+const service = require('../../../src/services/ask-lakenode-schedule.service');
 
 describe('AI Assist summary schedules', () => {
   beforeEach(() => {

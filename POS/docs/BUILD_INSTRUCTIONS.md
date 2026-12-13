@@ -1,4 +1,4 @@
-# Posnic Build Instructions
+# Lakenode Build Instructions
 
 ## Prerequisites
 
@@ -63,7 +63,7 @@ npm run build
 This will create:
 ```
 dist\
-└── Posnic Setup 1.0.0.exe
+└── Lakenode Setup 1.0.0.exe
 ```
 
 ## Build Configuration
@@ -106,19 +106,19 @@ Node is **not** bundled: the API runs in-process on the Node inside Electron.
 ### Step 1: Install
 Run the generated installer:
 ```
-dist\Posnic Setup 1.0.0.exe
+dist\Lakenode Setup 1.0.0.exe
 ```
 
 ### Step 2: Verify Installation
 Check installed location (usually):
 ```
-C:\Users\[Username]\AppData\Local\Programs\Posnic\
+C:\Users\[Username]\AppData\Local\Programs\Lakenode\
 ```
 
 ### Step 3: Check Resources
 Verify resources folder:
 ```
-C:\Users\[Username]\AppData\Local\Programs\Posnic\resources\
+C:\Users\[Username]\AppData\Local\Programs\Lakenode\resources\
 ├── api\
 ├── web\
 ├── mongodb\
@@ -131,7 +131,7 @@ Launch from Start Menu or Desktop shortcut.
 ### Step 5: Check Logs
 If issues occur, check:
 ```
-C:\Users\[Username]\AppData\Roaming\Posnic\logs\
+C:\Users\[Username]\AppData\Roaming\Lakenode\logs\
 ```
 
 ## Troubleshooting
@@ -248,7 +248,7 @@ npm run build
 
 3. **New installer created:**
    ```
-   dist\Posnic Setup 1.1.0.exe
+   dist\Lakenode Setup 1.1.0.exe
    ```
 
 ## Notes

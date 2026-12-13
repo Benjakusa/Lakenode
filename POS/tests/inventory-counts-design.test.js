@@ -10,9 +10,9 @@ function setup() {
   w.HTMLElement.prototype.scrollIntoView = function () {};
   for (const file of ['frontend/static/script/js/jquery.min.js', 'frontend/static/script/js/moment.js']) w.eval(fs.readFileSync(path.join(root, file), 'utf8'));
   const requests = [];
-  w.PosnicPro = { local: { get: () => 'branch' }, i18n: { t: (key, fallback) => fallback }, get: (url, callback) => requests.push({ url, callback }) };
+  w.LakenodePro = { local: { get: () => 'branch' }, i18n: { t: (key, fallback) => fallback }, get: (url, callback) => requests.push({ url, callback }) };
   w.eval(fs.readFileSync(path.join(root, 'frontend/static/script/js/modules/js/inventory_counts.js'), 'utf8'));
-  return { dom, w, requests, $: w.$, api: w.PosnicPro.inventorycounts };
+  return { dom, w, requests, $: w.$, api: w.LakenodePro.inventorycounts };
 }
 const operation = { operationId: 'op1', mode: 'count', state: 'complete', reason: '<img src=x onerror=alert(1)>', createdAt: '2026-10-19T09:30:00Z', lines: [{ itemId: 'item', name: 'Notebook', expected: 10000, quantity: 8000 }], applied: ['item'] };
 test('stock activity uses safe compact rows and preserves rows on an empty last page', () => {

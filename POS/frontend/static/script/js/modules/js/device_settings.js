@@ -1,15 +1,15 @@
-PosnicPro.device_setup = {
+LakenodePro.device_setup = {
 
     // The auto-focus switches live inside Core Settings now (Sale and
     // Receivings tabs); the old #/device_setup route lands on Config.
     showDataTablePage: function () {
         hasher.setHash('settings');
         setTimeout(function () {
-            PosnicPro.device_setup.setToggleStatesFromIndexedDB();
+            LakenodePro.device_setup.setToggleStatesFromIndexedDB();
         }, 300);
     },
     autoFocus: function () {
-        var branchid = PosnicPro.local.get('branch_id_set');
+        var branchid = LakenodePro.local.get('branch_id_set');
         db.saleAutoFocus.put({id: '1', branch_id: branchid, addSale: $("#toggleSwitchAddSale").is(":checked"), editSale: $('#toggleSwitchEditSale').is(":checked"), holdSale: $('#toggleSwitchHoldSale').is(":checked")});
         db.recevingAutoFocus.put({id: '1', branch_id: branchid, addReceiving: $("#toggleSwitchReceivingAdd").is(":checked"), editReceiving: $('#toggleSwitchReceivingEdit').is(":checked")});
     },
@@ -31,47 +31,47 @@ PosnicPro.device_setup = {
 };
 
 $('#saveButton').click(function () {
-    if('plan' in PosnicPro['userACL'] == true) {
-        if(PosnicPro['userACL'].plan.read == true) {
-            PosnicPro.alert('Success', 'Device AutoFocus Saved Successfully..');
-            PosnicPro.device_setup.autoFocus();
+    if('plan' in LakenodePro['userACL'] == true) {
+        if(LakenodePro['userACL'].plan.read == true) {
+            LakenodePro.alert('Success', 'Device AutoFocus Saved Successfully..');
+            LakenodePro.device_setup.autoFocus();
         }
         else {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_you_are_not_authorized_to_do_this', 'You are not authorized to do this.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_you_are_not_authorized_to_do_this', 'You are not authorized to do this.'));
         }
     }
     else {
-        PosnicPro.alert('error', PosnicPro.i18n.t('lang_you_are_not_authorized_to_do_this', 'You are not authorized to do this.'));
+        LakenodePro.alert('error', LakenodePro.i18n.t('lang_you_are_not_authorized_to_do_this', 'You are not authorized to do this.'));
     }
 });
 $('#device_edit_reset').click(function () {
-    if('plan' in PosnicPro['userACL'] == true) {
-        if(PosnicPro['userACL'].plan.read == true) {
-    var branchid = PosnicPro.local.get('branch_id_set');
-    PosnicPro.device_setup.setToggleStatesFromIndexedDB();
+    if('plan' in LakenodePro['userACL'] == true) {
+        if(LakenodePro['userACL'].plan.read == true) {
+    var branchid = LakenodePro.local.get('branch_id_set');
+    LakenodePro.device_setup.setToggleStatesFromIndexedDB();
 
     db.saleAutoFocus.put({id: '1', branch_id: branchid, addSale: true, editSale: true, holdSale: true});
     db.recevingAutoFocus.put({id: '1', branch_id: branchid, addReceiving: true, editReceiving: true});
-    PosnicPro.alert('Success', 'Device AutoFocus Reset Successfully..');
+    LakenodePro.alert('Success', 'Device AutoFocus Reset Successfully..');
         }
         else {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_you_are_not_authorized_to_do_this', 'You are not authorized to do this.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_you_are_not_authorized_to_do_this', 'You are not authorized to do this.'));
         }
     }
     else {
-        PosnicPro.alert('error', PosnicPro.i18n.t('lang_you_are_not_authorized_to_do_this', 'You are not authorized to do this.'));
+        LakenodePro.alert('error', LakenodePro.i18n.t('lang_you_are_not_authorized_to_do_this', 'You are not authorized to do this.'));
     }
 });
 
 $(document).ready(function () {
-   PosnicPro.device_setup.setToggleStatesFromIndexedDB();
+   LakenodePro.device_setup.setToggleStatesFromIndexedDB();
 });
 
 // The switches sit inside Core Settings now and save IMMEDIATELY on change -
 // they are device-local (IndexedDB), so there is nothing to batch behind a
 // Save button.
 $(document).on('change', '.autofocus-switch', function () {
-    PosnicPro.device_setup.autoFocus();
+    LakenodePro.device_setup.autoFocus();
 });
 
 /*

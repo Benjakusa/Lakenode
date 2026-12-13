@@ -7,15 +7,15 @@ function boot() {
   const $ = require('jquery')(dom.window);
   $.fn.tooltip = function () { return this; };
   const sent = [];
-  const PosnicPro = {
+  const LakenodePro = {
     showAddModal() {}, i18n: {t: (_, fallback) => fallback},
     getFormData: form => Object.fromEntries(form.serializeArray().map(x => [x.name, x.value])),
     post: params => sent.push(JSON.parse(params.data)),
     put: params => sent.push(JSON.parse(params.data)),
   };
   const source = fs.readFileSync('frontend/static/script/js/modules/js/settings.js', 'utf8');
-  new Function('PosnicPro', '$', source.slice(source.indexOf('PosnicPro.tableOrders ='), source.indexOf('PosnicPro.tableorder =')))(PosnicPro, $);
-  const module = PosnicPro.tableOrders;
+  new Function('LakenodePro', '$', source.slice(source.indexOf('LakenodePro.tableOrders ='), source.indexOf('LakenodePro.tableorder =')))(LakenodePro, $);
+  const module = LakenodePro.tableOrders;
   module.allData = [
     {tableorder_id:'a',tableorder_value:'T1',adjacent_table_ids:['b']},
     {tableorder_id:'b',tableorder_value:'T2',area:'Garden'},

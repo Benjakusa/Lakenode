@@ -189,8 +189,8 @@ async function approvalFixture(quietHours = false) {
   return { ...f, decision, event };
 }
 test('approval alerts use their own opt-in and remain generic at the provider boundary', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     const f = await approvalFixture();
     let sends = 0;
@@ -211,13 +211,13 @@ test('approval alerts use their own opt-in and remain generic at the provider bo
       .findOne({ eventId: String(f.event._id) });
     assert.equal(delivery.staleAt.getTime(), f.decision.expiresAt.getTime());
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });
 test('queued approval alerts recheck decisions, limits and preferences before every retry', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     for (const change of ['closed', 'limit', 'disabled', 'permission', 'expired']) {
       db = client.db('approval_retry_' + new ObjectId());
@@ -263,13 +263,13 @@ test('queued approval alerts recheck decisions, limits and preferences before ev
       );
     }
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });
 test('quiet hours do not defer a short-lived approval beyond its expiry', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     const f = await approvalFixture(true);
     await push.drainPush(db, {
@@ -287,8 +287,8 @@ test('quiet hours do not defer a short-lived approval beyond its expiry', async 
       'stopped'
     );
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });
 
@@ -610,8 +610,8 @@ test('channel support is negotiated and legacy device renewal explicitly returns
 });
 
 test('negotiated Android decisions and both summary schedules use their category channels', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     for (const [make, expected] of [
       [fixture, 'business-summaries'],
@@ -641,7 +641,7 @@ test('negotiated Android decisions and both summary schedules use their category
       assert.equal(sent, 1);
     }
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });

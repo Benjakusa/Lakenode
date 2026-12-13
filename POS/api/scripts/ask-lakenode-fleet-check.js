@@ -10,23 +10,23 @@ const express = require('express');
 const { MongoClient } = require('mongodb');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const puppeteer = require('puppeteer');
-const metrics = require('../src/services/ask-posnic-metrics.service');
+const metrics = require('../src/services/ask-lakenode-metrics.service');
 
 async function main() {
-  const intranet = process.env.POSNIC_INTRANET_ROOT, gateway = process.env.POSNIC_GATEWAY_ROOT;
-  if (!intranet || !gateway) throw new Error('Set POSNIC_INTRANET_ROOT and POSNIC_GATEWAY_ROOT to the release checkouts.');
-  const { register, summarize, windowFor } = require(path.join(gateway, 'apps/sync-gateway/src/ask-posnic-metrics'));
+  const intranet = process.env.LAKENODE_INTRANET_ROOT, gateway = process.env.LAKENODE_GATEWAY_ROOT;
+  if (!intranet || !gateway) throw new Error('Set LAKENODE_INTRANET_ROOT and LAKENODE_GATEWAY_ROOT to the release checkouts.');
+  const { register, summarize, windowFor } = require(path.join(gateway, 'apps/sync-gateway/src/ask-lakenode-metrics'));
   const { createControlAuth } = require(path.join(gateway, 'apps/sync-gateway/src/control-api'));
-  const { mount } = require(path.join(intranet, 'ask-posnic-fleet'));
+  const { mount } = require(path.join(intranet, 'ask-lakenode-fleet'));
   const mongo = await MongoMemoryServer.create(), client = await MongoClient.connect(mongo.getUri());
   let host, consoleServer, browser;
   const prior = process.env.CONTROL_TOKEN; process.env.CONTROL_TOKEN = 'synthetic-fleet-test';
   try {
-    const control = client.db('control'), db = client.db('posnic_t_shop');
+    const control = client.db('control'), db = client.db('lakenode_t_shop');
     await control.collection('tenants').insertMany([
-      { tenantDb: 'posnic_t_shop', instance: 'validation', name: '<img src=x onerror="window.injected=true"> Test shop' },
-      { tenantDb: 'posnic_t_empty', instance: 'validation', name: 'No observations shop' },
-      { tenantDb: 'posnic_t_remote', instance: 'other-host', name: 'Unavailable shop' },
+      { tenantDb: 'lakenode_t_shop', instance: 'validation', name: '<img src=x onerror="window.injected=true"> Test shop' },
+      { tenantDb: 'lakenode_t_empty', instance: 'validation', name: 'No observations shop' },
+      { tenantDb: 'lakenode_t_remote', instance: 'other-host', name: 'Unavailable shop' },
     ]);
     const now = new Date(), day = 86400000, from = new Date(now.getTime() - 6 * day).toISOString().slice(0, 10), to = new Date(now.getTime() + day).toISOString().slice(0, 10);
     const context = { licenseId: 'synthetic-license', user: 'private-user' };
@@ -34,7 +34,7 @@ async function main() {
     await metrics.write(db, context, 'request', { requests: 1, unanswered: 1, duration_ms: 50 }, {}, now);
     await metrics.write(db, context, 'provider', { calls: 2, succeeded: 1, failed: 1, duration_ms: 100 }, {}, now);
     await metrics.write(db, context, 'quality', { helpful: 3, not_helpful: 1, actions_confirmed: 2 }, {}, now);
-    await metrics.write(db, context, 'cost', { calls: 1, tokens_in: 100, tokens_out: 20, cost_microminor: 2000 }, { currency: 'INR', payer: 'posnic' }, now);
+    await metrics.write(db, context, 'cost', { calls: 1, tokens_in: 100, tokens_out: 20, cost_microminor: 2000 }, { currency: 'INR', payer: 'lakenode' }, now);
     await metrics.write(db, context, 'cost', { calls: 1, tokens_in: 10, tokens_out: 2, cost_microminor: 50 }, { currency: 'USD', payer: 'shop' }, now);
     await metrics.write(db, { licenseId: 'second-license' }, 'request', { requests: 1, failed: 1 }, {}, now);
     await metrics.write(db, context, 'request', { requests: 99999 }, {}, new Date(now.getTime() - 40 * day));
@@ -61,17 +61,17 @@ async function main() {
     app.use(express.static(path.join(intranet, 'public')));
     consoleServer = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
     const base = `http://127.0.0.1:${consoleServer.address().port}`;
-    const result = await (await fetch(`${base}/api/ask-posnic/fleet?from=${from}&to=${to}`)).json();
-    assert.equal(result.rows.find(row => row.tenantDb === 'posnic_t_shop').request.requests, 102);
-    assert.equal(result.rows.find(row => row.tenantDb === 'posnic_t_remote').state, 'unavailable');
-    assert.equal(result.rows.find(row => row.tenantDb === 'posnic_t_empty').state, 'no_observations');
+    const result = await (await fetch(`${base}/api/ask-lakenode/fleet?from=${from}&to=${to}`)).json();
+    assert.equal(result.rows.find(row => row.tenantDb === 'lakenode_t_shop').request.requests, 102);
+    assert.equal(result.rows.find(row => row.tenantDb === 'lakenode_t_remote').state, 'unavailable');
+    assert.equal(result.rows.find(row => row.tenantDb === 'lakenode_t_empty').state, 'no_observations');
     browser = await puppeteer.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
     const page = await browser.newPage(), errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const output = path.resolve(__dirname, '../../output/ask-posnic-ui'); fs.mkdirSync(output, { recursive: true });
+    const output = path.resolve(__dirname, '../../output/ask-lakenode-ui'); fs.mkdirSync(output, { recursive: true });
     for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 844]]) {
       await page.setViewport({ width, height });
-      await page.goto(`${base}/ask-posnic-fleet.html`, { waitUntil: 'networkidle0' });
+      await page.goto(`${base}/ask-lakenode-fleet.html`, { waitUntil: 'networkidle0' });
       await page.waitForFunction(() => document.querySelectorAll('.fleet-shop').length === 3);
       const state = await page.evaluate(() => ({ text: document.querySelector('#fleet-rows').textContent, overflow: document.documentElement.scrollWidth > innerWidth + 1, injected: !!window.injected }));
       assert.match(state.text, /INR/); assert.match(state.text, /USD/); assert.match(state.text, /Metrics unavailable/); assert.match(state.text, /No observations/);

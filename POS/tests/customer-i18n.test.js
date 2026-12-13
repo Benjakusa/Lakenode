@@ -43,7 +43,7 @@ const PAGES = [
 
 /* Words on the pages that are not English sentences: the brand line, the
    placeholders data replaces, the toggle's own label. */
-const NOT_SENTENCES = new Set(['POS', 'DINE IN', 'Upi', 'Powered by Posnic · www.posnic.com', 'தமிழ்', '--', 'Order']);
+const NOT_SENTENCES = new Set(['POS', 'DINE IN', 'Upi', 'Powered by Lakenode · www.posnic.com', 'தமிழ்', '--', 'Order']);
 
 /** Every sentence a customer can see in the markup of one page. */
 function sentences(file) {
@@ -142,7 +142,7 @@ test('?lang=ta on the link turns the page Tamil and remembers it', async () => {
   assert.strictEqual(document.getElementById('shop-name').textContent, 'மெனு');
   assert.strictEqual(document.getElementById('product-search').placeholder, 'மெனுவில் தேடுங்கள்');
   assert.strictEqual(document.getElementById('top-cart').getAttribute('aria-label'), 'உங்கள் ஆர்டர்');
-  assert.strictEqual(window.localStorage.getItem('posnic_lang'), 'ta');
+  assert.strictEqual(window.localStorage.getItem('lakenode_lang'), 'ta');
 
   /* What a script draws later is translated as it lands. */
   const p = document.createElement('p');
@@ -162,7 +162,7 @@ test('?lang=ta on the link turns the page Tamil and remembers it', async () => {
 });
 
 test('a remembered choice wins over the phone, and the phone over nothing', () => {
-  const remembered = open('https://shop.example/order/products.html', { languages: ['en-IN'], stored: { posnic_lang: 'ta' } });
+  const remembered = open('https://shop.example/order/products.html', { languages: ['en-IN'], stored: { lakenode_lang: 'ta' } });
   assert.strictEqual(remembered.document.documentElement.lang, 'ta');
 
   const phone = open('https://shop.example/order/products.html', { languages: ['ta-IN', 'en'] });

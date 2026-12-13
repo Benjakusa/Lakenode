@@ -10,7 +10,7 @@
  * The frontend decides somebody is signed in from TWO things, and every real
  * sign-in path sets both (users.js around 606-752, lock-screen.js restore()):
  *
- *     localStorage.posnic_jwt_token = <jwt>
+ *     localStorage.lakenode_jwt_token = <jwt>
  *     document.cookie loginuser=yes
  *
  * The page this endpoint returns set only the first. So the browser arrived
@@ -31,7 +31,7 @@ const SOURCE = require('fs').readFileSync(
 
 describe('the page returned by shadow login', () => {
   test('stores the token where the app reads it', () => {
-    expect(SOURCE).toMatch(/localStorage\.setItem\(\s*'posnic_jwt_token'/);
+    expect(SOURCE).toMatch(/localStorage\.setItem\(\s*'lakenode_jwt_token'/);
   });
 
   test('also sets the loginuser cookie, which is what was missing', () => {
@@ -53,7 +53,7 @@ describe('the page returned by shadow login', () => {
   test('both halves are set before the redirect, not after', () => {
     /* location.replace() ends the page. Anything below it never runs, and the
        browser would arrive at / with half a session. */
-    const token = SOURCE.indexOf("localStorage.setItem('posnic_jwt_token'");
+    const token = SOURCE.indexOf("localStorage.setItem('lakenode_jwt_token'");
     const cookie = SOURCE.indexOf("document.cookie = 'loginuser=yes");
     /* The redirect honours a sanitised `next` route now, so the literal is
        a ternary rather than a bare '/'. */

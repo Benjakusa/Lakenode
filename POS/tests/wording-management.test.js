@@ -4,17 +4,17 @@ const fs = require('node:fs');
 const {JSDOM} = require('jsdom');
 function setup(branches = [{id:'a',name:'Main'},{id:'b',name:'City'}]) {
   const dom = new JSDOM('<div id="wording-editor"></div>', {runScripts:'outside-only'});
-  const state = {revision:1,profiles:[{id:'p',draft:{name:'Shop',locale:'en',rules:[{from:'Item',to:'Product'}],overrides:{'posnic.a':'Special'}},revisions:[]}],assignments:{a:{en:{profileId:'p'}},b:{en:{profileId:'p'}}}};
+  const state = {revision:1,profiles:[{id:'p',draft:{name:'Shop',locale:'en',rules:[{from:'Item',to:'Product'}],overrides:{'lakenode.a':'Special'}},revisions:[]}],assignments:{a:{en:{profileId:'p'}},b:{en:{profileId:'p'}}}};
   const requests=[];
   dom.window.confirm=()=>true;
-  dom.window.PosnicPro={local:{get:()=> 'super_admin'},i18n:{t:(_,v)=>v},get:(url,cb)=>{
+  dom.window.LakenodePro={local:{get:()=> 'super_admin'},i18n:{t:(_,v)=>v},get:(url,cb)=>{
     requests.push(url);
-    cb({type:'success',data:url.endsWith('/labels')?[{id:'posnic.a',english:'A',module:'Core'}]:{state,writable:true,locales:['en','ta'],branches}});
+    cb({type:'success',data:url.endsWith('/labels')?[{id:'lakenode.a',english:'A',module:'Core'}]:{state,writable:true,locales:['en','ta'],branches}});
   },put:(req,cb)=>{
     const body=JSON.parse(req.data);requests.push(body);
     let p=state.profiles.find(p=>p.id===body.id);if(!p){p={id:'copy',revisions:[]};state.profiles.push(p);}p.draft=body;state.revision++;cb({type:'success',data:state});
   },post:(req,cb)=>{const body=JSON.parse(req.data);requests.push({url:req.url,...body});state.revision++;if(req.url.endsWith('/remove')){state.profiles.find(p=>p.id===body.id).deletedAt='today';state.assignments={};}cb({type:'success',data:state});}};
-  dom.window.eval(fs.readFileSync('frontend/static/script/js/modules/js/wording-editor.js','utf8'));dom.window.PosnicPro.wordingEditor.open();
+  dom.window.eval(fs.readFileSync('frontend/static/script/js/modules/js/wording-editor.js','utf8'));dom.window.LakenodePro.wordingEditor.open();
   const q=s=>dom.window.document.querySelector(s), event=(s,type)=>q(s).dispatchEvent(new dom.window.Event(type,{bubbles:true}));
   return {dom,q,event,requests};
 }

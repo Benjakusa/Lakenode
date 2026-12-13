@@ -10,7 +10,7 @@ const license = new ObjectId(),
   branchId = new ObjectId(),
   userId = new ObjectId();
 const descriptor = {
-  id: 'posnic.example',
+  id: 'lakenode.example',
   version: '1.0.0',
   packageDigest: 'a'.repeat(64),
   displayName: 'Example extension',
@@ -46,7 +46,7 @@ before(async () => {
     createRouter({
       registry: {
         get: (id) => (id === descriptor.id ? descriptor : null),
-        list: () => [descriptor, { ...descriptor, id: 'posnic.disabled' }],
+        list: () => [descriptor, { ...descriptor, id: 'lakenode.disabled' }],
         capabilities: ['namespace.commands.v1'],
       },
       authenticate: (req, res, next) => {
@@ -100,7 +100,7 @@ test('registered package, shop enablement and staff session are all required', a
     .updateOne({ extensionId: descriptor.id }, { $set: { enabled: true } });
 });
 test('browser cannot invent write permission, actor, company or branch', async () => {
-  const installation = url.replace('/posnic.example', '/installation');
+  const installation = url.replace('/lakenode.example', '/installation');
   assert.equal(
     (await fetch(installation + '/status', { headers: { Authorization: 'Bearer reader' } })).status,
     403
@@ -135,7 +135,7 @@ test('browser cannot invent write permission, actor, company or branch', async (
 });
 
 test('signed view and catalogue retain staff, installation and branch boundaries', async () => {
-  const list = await fetch(url.replace('/posnic.example', ''), {
+  const list = await fetch(url.replace('/lakenode.example', ''), {
     headers: { Authorization: 'Bearer reader' },
   });
   assert.deepEqual((await list.json()).extensions, [
@@ -206,7 +206,7 @@ test('only managers change lifecycle and disabled packages are hidden from staff
   assert.equal((await history.json()).events[0].action, 'disabled');
   assert.equal((await request('/state')).status, 403);
   assert.equal((await request('/commands', { body: { expectedRevision: 0, command: { type: 'create' } } })).status, 403);
-  const listing = async token => (await (await fetch(url.replace('/posnic.example', ''), {
+  const listing = async token => (await (await fetch(url.replace('/lakenode.example', ''), {
     headers: { Authorization: `Bearer ${token}` },
   })).json()).extensions;
   assert.deepEqual(await listing('reader'), []);

@@ -141,7 +141,7 @@ async function ready(db) {
  * Events are inserted before advancing the cursor; retries cannot duplicate
  * an account/request pair. Full pages continue, then reset to catch late writes. */
 async function drainApprovalAlerts(db, { now = Date.now, limit = 5 } = {}) {
-  if (process.env.POSNIC_BUSINESS_DECISIONS !== '1') return 0;
+  if (process.env.LAKENODE_BUSINESS_DECISIONS !== '1') return 0;
   await ready(db);
   const preferences = db.collection('business_approval_notification_preferences');
   const started = now(),

@@ -12,8 +12,8 @@ const { registerCloseFact } = require('./business-register-close');
  * runtime. The same HTTPS Business API reads these prepared local snapshots. */
 function createLocalReportingBridge(db, { now = Date.now } = {}) {
   if (
-    process.env.POSNIC_DESKTOP !== '1' ||
-    process.env.POSNIC_BUSINESS_LOCAL_REPORTING !== '1' ||
+    process.env.LAKENODE_DESKTOP !== '1' ||
+    process.env.LAKENODE_BUSINESS_LOCAL_REPORTING !== '1' ||
     isMultiTenant()
   )
     throw Object.assign(new Error('desktop_required'), { code: 'desktop_required' });

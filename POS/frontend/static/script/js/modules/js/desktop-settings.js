@@ -6,7 +6,7 @@
     var revision = {}, states = {}, kitchenRunning = false;
     var sections = {
         hardware: ['Devices & Printing', 'Printer connections and accessories on this computer.'],
-        app: ['App Settings', 'Choose how Posnic starts on this computer.'],
+        app: ['App Settings', 'Choose how Lakenode starts on this computer.'],
         updates: ['Software Updates', 'Update preferences for this installation.'],
         backups: ['Backup & Recovery', 'Protect the local shop database with scheduled backups.'],
         cloudsync: ['Cloud Sync', 'Connection and synchronization for this computer.'],
@@ -15,131 +15,131 @@
     };
     function t(key, fallback) {
         switch (key) {
-        case "save_failed": return PosnicPro.i18n.t('lang_desktop_save_failed', 'Could not save. Please try again.');
-        case "receipt_default": return PosnicPro.i18n.t('lang_desktop_receipt_default', 'Use receipt printer');
-        case "unavailable": return PosnicPro.i18n.t('lang_about_unavailable', 'Unavailable');
-        case "receipts": return PosnicPro.i18n.t('lang_desktop_receipts', 'Receipts and documents');
-        case "print_location": return PosnicPro.i18n.t('lang_desktop_print_location', 'Choose printers, paper and copies in Core Settings → Print → Printer Settings.');
-        case "printer_settings": return PosnicPro.i18n.t('lang_desktop_printer_settings', 'Printer Settings');
-        case "test_printers": return PosnicPro.i18n.t('lang_desktop_test_printers', 'Test printers & view print history');
-        case "cash_drawer": return PosnicPro.i18n.t('lang_desktop_cash_drawer', 'Cash drawer');
-        case "printer": return PosnicPro.i18n.t('lang_printer', 'Printer');
-        case "drawer_pin": return PosnicPro.i18n.t('lang_desktop_drawer_pin', 'Drawer connector pin');
-        case "drawer_auto": return PosnicPro.i18n.t('lang_desktop_drawer_auto', 'Open the cash drawer after a sale');
-        case "save": return PosnicPro.i18n.t('lang_desktop_save', 'Save settings');
-        case "drawer_test": return PosnicPro.i18n.t('lang_desktop_drawer_test', 'Test cash drawer');
-        case "other_devices": return PosnicPro.i18n.t('lang_desktop_other_devices', 'Other devices');
-        case "device_tools_help": return PosnicPro.i18n.t('lang_desktop_device_tools_help', 'Open the device panel to connect, calibrate or test hardware. These tools also remain available from the desktop menu.');
-        case "scales": return PosnicPro.i18n.t('lang_desktop_scales', 'Weighing scale');
-        case "scanner": return PosnicPro.i18n.t('lang_desktop_scanner', 'Barcode scanner');
-        case "mobile": return PosnicPro.i18n.t('lang_desktop_mobile', 'Mobile devices');
-        case "startup": return PosnicPro.i18n.t('lang_desktop_startup', 'Startup');
-        case "start_login": return PosnicPro.i18n.t('lang_desktop_start_login', 'Start Posnic when I sign in to this computer');
-        case "start_background": return PosnicPro.i18n.t('lang_desktop_start_background', 'Starts in the background, ready to open from the system tray.');
-        case "os_startup": return PosnicPro.i18n.t('lang_desktop_os_startup', 'Manage startup applications in your operating system settings.');
-        case "background": return PosnicPro.i18n.t('lang_desktop_background', 'Working in the background');
-        case "background_help": return PosnicPro.i18n.t('lang_desktop_background_help', 'Closing the main window keeps Posnic running in the system tray. Kitchen printing and synchronization continue. Use Quit Posnic to stop the app.');
-        case "update_preferences": return PosnicPro.i18n.t('lang_desktop_update_preferences', 'Update preferences');
-        case "auto_check": return PosnicPro.i18n.t('lang_desktop_auto_check', 'Check for updates automatically');
-        case "check_frequency": return PosnicPro.i18n.t('lang_desktop_check_frequency', 'How often');
-        case "daily": return PosnicPro.i18n.t('lang_daily', 'Daily');
-        case "weekly": return PosnicPro.i18n.t('lang_weekly', 'Weekly');
-        case "install_quit": return PosnicPro.i18n.t('lang_desktop_install_quit', 'Install updates when I close Posnic');
-        case "update_channel": return PosnicPro.i18n.t('lang_desktop_update_channel', 'Release channel');
-        case "stable": return PosnicPro.i18n.t('lang_desktop_stable', 'Stable releases');
-        case "beta": return PosnicPro.i18n.t('lang_desktop_beta', 'Test builds');
-        case "channel_help": return PosnicPro.i18n.t('lang_desktop_channel_help', 'Use stable releases on a working till. Switching back does not undo a test build already installed; it waits for a newer stable release.');
-        case "update_recovery": return PosnicPro.i18n.t('lang_desktop_update_recovery', 'Updates & recovery');
-        case "update_recovery_help": return PosnicPro.i18n.t('lang_desktop_update_recovery_help', 'Check, download or revert an update in the independent update window. You can open it from the desktop menu even when this screen is unavailable.');
-        case "open_updates": return PosnicPro.i18n.t('lang_desktop_open_updates', 'Open Updates & Recovery');
-        case "cloud_backup": return PosnicPro.i18n.t('lang_desktop_cloud_backup', 'Cloud installation');
-        case "cloud_backup_help": return PosnicPro.i18n.t('lang_desktop_cloud_backup_help', 'Local database backup and restore are available for Community installations. Manage cloud data recovery with your cloud provider.');
-        case "backup_schedule": return PosnicPro.i18n.t('lang_desktop_backup_schedule', 'Backup schedule');
-        case "auto_backups": return PosnicPro.i18n.t('lang_desktop_auto_backups', 'Create backups automatically');
-        case "backup_folder": return PosnicPro.i18n.t('lang_desktop_backup_folder', 'Backup folder');
-        case "browse": return PosnicPro.i18n.t('lang_filebrowse_title', 'Browse');
-        case "frequency": return PosnicPro.i18n.t('lang_desktop_frequency', 'Frequency');
-        case "hourly": return PosnicPro.i18n.t('lang_desktop_hourly', 'Hourly');
-        case "time": return PosnicPro.i18n.t('lang_desktop_time', 'Time');
-        case "day": return PosnicPro.i18n.t('lang_desktop_day', 'Day of week');
-        case "sunday": return PosnicPro.i18n.t('lang_sunday', 'Sunday');
-        case "monday": return PosnicPro.i18n.t('lang_monday', 'Monday');
-        case "tuesday": return PosnicPro.i18n.t('lang_tuesday', 'Tuesday');
-        case "wednesday": return PosnicPro.i18n.t('lang_wednesday', 'Wednesday');
-        case "thursday": return PosnicPro.i18n.t('lang_thursday', 'Thursday');
-        case "friday": return PosnicPro.i18n.t('lang_friday', 'Friday');
-        case "saturday": return PosnicPro.i18n.t('lang_saturday', 'Saturday');
-        case "retention": return PosnicPro.i18n.t('lang_desktop_retention', 'Keep backups for (days)');
-        case "backup_restore": return PosnicPro.i18n.t('lang_desktop_backup_restore', 'Backup & restore');
-        case "restore_help": return PosnicPro.i18n.t('lang_desktop_restore_help', 'Restore replaces shop data. The independent recovery window shows available backups and asks you to confirm before restoring.');
-        case "backup_now": return PosnicPro.i18n.t('lang_desktop_backup_now', 'Back up now');
-        case "browse_restore": return PosnicPro.i18n.t('lang_desktop_browse_restore', 'Browse backups & restore');
-        case "sync_status": return PosnicPro.i18n.t('lang_desktop_sync_status', 'Sync status');
-        case "connection": return PosnicPro.i18n.t('lang_connection', 'Connection');
-        case "connected": return PosnicPro.i18n.t('lang_desktop_connected', 'Connected');
-        case "not_connected": return PosnicPro.i18n.t('lang_desktop_not_connected', 'Not connected');
-        case "sync": return PosnicPro.i18n.t('lang_desktop_sync', 'Sync');
-        case "online": return PosnicPro.i18n.t('lang_desktop_online', 'Online');
-        case "offline_retry": return PosnicPro.i18n.t('lang_desktop_offline_retry', 'Offline / retrying');
-        case "last_sync": return PosnicPro.i18n.t('lang_desktop_last_sync', 'Last successful sync');
-        case "pending": return PosnicPro.i18n.t('lang_desktop_pending', 'Waiting to upload');
-        case "refresh": return PosnicPro.i18n.t('lang_desktop_refresh', 'Refresh status');
-        case "manage_cloud": return PosnicPro.i18n.t('lang_desktop_manage_cloud', 'Manage cloud connection');
-        case "installation": return PosnicPro.i18n.t('lang_desktop_installation', 'This installation');
-        case "version": return PosnicPro.i18n.t('lang_desktop_version', 'Installed version');
-        case "platform": return PosnicPro.i18n.t('lang_desktop_platform', 'Operating system');
-        case "edition": return PosnicPro.i18n.t('lang_desktop_edition', 'Installation');
-        case "view_logs": return PosnicPro.i18n.t('lang_desktop_view_logs', 'View application logs');
-        case "hardware_diagnostics": return PosnicPro.i18n.t('lang_hardware_manager', 'Hardware Manager');
-        case "about": return PosnicPro.i18n.t('lang_about_posnic', 'About Posnic');
-        case "kitchen_running": return PosnicPro.i18n.t('lang_desktop_kitchen_running', 'Running - tickets print as orders arrive');
-        case "kitchen_paused": return PosnicPro.i18n.t('lang_desktop_kitchen_paused', 'Paused - automatic kitchen printing is stopped');
-        case "branch": return PosnicPro.i18n.t('lang_branch_title', 'Branch');
-        case "paper": return PosnicPro.i18n.t('lang_desktop_paper', 'Paper');
-        case "copies": return PosnicPro.i18n.t('lang_print_copies', 'Copies');
-        case "kitchen_pause_help": return PosnicPro.i18n.t('lang_desktop_kitchen_pause_help', 'Pause finishes any ticket already being sent. The pause is remembered after restarting; opening settings never resumes printing.');
-        case "kitchen_start": return PosnicPro.i18n.t('lang_desktop_kitchen_start', 'Save & resume printing');
-        case "kitchen_pause": return PosnicPro.i18n.t('lang_desktop_kitchen_pause', 'Pause printing');
-        case "print_history": return PosnicPro.i18n.t('lang_desktop_print_history', 'Print history & diagnostics');
-        case "kitchen_worker": return PosnicPro.i18n.t('lang_desktop_kitchen_worker', 'Automatic kitchen printing');
-        case "kitchen_devices": return PosnicPro.i18n.t('lang_desktop_kitchen_devices', 'Kitchen devices');
-        case "kitchen_screen": return PosnicPro.i18n.t('lang_desktop_kitchen_screen', 'Kitchen screen');
-        case "kitchen_sound": return PosnicPro.i18n.t('lang_desktop_kitchen_sound', 'Kitchen sound');
-        case "desktop_only": return PosnicPro.i18n.t('lang_desktop_desktop_only', 'Open Posnic on this computer to manage connected devices and desktop settings.');
-        case "permission": return PosnicPro.i18n.t('lang_desktop_permission', 'An administrator must open these settings.');
-        case "loading": return PosnicPro.i18n.t('lang_desktop_loading', 'Loading settings…');
-        case "this_computer": return PosnicPro.i18n.t('lang_desktop_this_computer', 'This computer');
-        case "retry": return PosnicPro.i18n.t('lang_desktop_retry', 'Try again');
-        case "folder_required": return PosnicPro.i18n.t('lang_desktop_folder_required', 'Choose a backup folder.');
-        case "retention_invalid": return PosnicPro.i18n.t('lang_desktop_retention_invalid', 'Choose between 1 and 365 days.');
-        case "time_required": return PosnicPro.i18n.t('lang_desktop_time_required', 'Choose a backup time.');
-        case "backup_complete": return PosnicPro.i18n.t('lang_desktop_backup_complete', 'Backup completed. Open Browse backups & restore to view it.');
-        case "copies_invalid": return PosnicPro.i18n.t('lang_print_valid_copies', 'Choose between 1 and 20 copies.');
-        case "kitchen_required": return PosnicPro.i18n.t('lang_desktop_kitchen_required', 'Choose a branch and at least one kitchen printer.');
-        case "saved": return PosnicPro.i18n.t('lang_desktop_saved', 'Settings saved.');
-        case "working": return PosnicPro.i18n.t('lang_desktop_working', 'Working…');
-        case "unsaved": return PosnicPro.i18n.t('lang_rd_unsaved_changes', 'Unsaved changes');
-        case "hardware": return PosnicPro.i18n.t('lang_desktop_devices', 'Devices & Printing');
-        case "hardware_help": return PosnicPro.i18n.t('lang_desktop_devices_help', 'Printer connections and accessories on this computer.');
-        case "app": return PosnicPro.i18n.t('lang_desktop_app', 'App Settings');
-        case "app_help": return PosnicPro.i18n.t('lang_desktop_app_help', 'Choose how Posnic starts on this computer.');
-        case "updates": return PosnicPro.i18n.t('lang_desktop_updates', 'Software Updates');
-        case "updates_help": return PosnicPro.i18n.t('lang_desktop_updates_help', 'Update preferences for this installation.');
-        case "backups": return PosnicPro.i18n.t('lang_desktop_backups', 'Backup & Recovery');
-        case "backups_help": return PosnicPro.i18n.t('lang_desktop_backups_help', 'Protect the local shop database with scheduled backups.');
-        case "cloudsync": return PosnicPro.i18n.t('lang_desktop_cloudsync', 'Cloud Sync');
-        case "cloudsync_help": return PosnicPro.i18n.t('lang_desktop_cloudsync_help', 'Connection and synchronization for this computer.');
-        case "systemstatus": return PosnicPro.i18n.t('lang_desktop_systemstatus', 'System Status');
-        case "systemstatus_help": return PosnicPro.i18n.t('lang_desktop_systemstatus_help', 'Diagnostics and support when something needs attention.');
-        case "kitchen": return PosnicPro.i18n.t('lang_desktop_kitchen', 'Kitchen Printing');
-        case "kitchen_help": return PosnicPro.i18n.t('lang_desktop_kitchen_help', 'Automatically print tickets for the selected branch on this computer.');
+        case "save_failed": return LakenodePro.i18n.t('lang_desktop_save_failed', 'Could not save. Please try again.');
+        case "receipt_default": return LakenodePro.i18n.t('lang_desktop_receipt_default', 'Use receipt printer');
+        case "unavailable": return LakenodePro.i18n.t('lang_about_unavailable', 'Unavailable');
+        case "receipts": return LakenodePro.i18n.t('lang_desktop_receipts', 'Receipts and documents');
+        case "print_location": return LakenodePro.i18n.t('lang_desktop_print_location', 'Choose printers, paper and copies in Core Settings → Print → Printer Settings.');
+        case "printer_settings": return LakenodePro.i18n.t('lang_desktop_printer_settings', 'Printer Settings');
+        case "test_printers": return LakenodePro.i18n.t('lang_desktop_test_printers', 'Test printers & view print history');
+        case "cash_drawer": return LakenodePro.i18n.t('lang_desktop_cash_drawer', 'Cash drawer');
+        case "printer": return LakenodePro.i18n.t('lang_printer', 'Printer');
+        case "drawer_pin": return LakenodePro.i18n.t('lang_desktop_drawer_pin', 'Drawer connector pin');
+        case "drawer_auto": return LakenodePro.i18n.t('lang_desktop_drawer_auto', 'Open the cash drawer after a sale');
+        case "save": return LakenodePro.i18n.t('lang_desktop_save', 'Save settings');
+        case "drawer_test": return LakenodePro.i18n.t('lang_desktop_drawer_test', 'Test cash drawer');
+        case "other_devices": return LakenodePro.i18n.t('lang_desktop_other_devices', 'Other devices');
+        case "device_tools_help": return LakenodePro.i18n.t('lang_desktop_device_tools_help', 'Open the device panel to connect, calibrate or test hardware. These tools also remain available from the desktop menu.');
+        case "scales": return LakenodePro.i18n.t('lang_desktop_scales', 'Weighing scale');
+        case "scanner": return LakenodePro.i18n.t('lang_desktop_scanner', 'Barcode scanner');
+        case "mobile": return LakenodePro.i18n.t('lang_desktop_mobile', 'Mobile devices');
+        case "startup": return LakenodePro.i18n.t('lang_desktop_startup', 'Startup');
+        case "start_login": return LakenodePro.i18n.t('lang_desktop_start_login', 'Start Lakenode when I sign in to this computer');
+        case "start_background": return LakenodePro.i18n.t('lang_desktop_start_background', 'Starts in the background, ready to open from the system tray.');
+        case "os_startup": return LakenodePro.i18n.t('lang_desktop_os_startup', 'Manage startup applications in your operating system settings.');
+        case "background": return LakenodePro.i18n.t('lang_desktop_background', 'Working in the background');
+        case "background_help": return LakenodePro.i18n.t('lang_desktop_background_help', 'Closing the main window keeps Lakenode running in the system tray. Kitchen printing and synchronization continue. Use Quit Lakenode to stop the app.');
+        case "update_preferences": return LakenodePro.i18n.t('lang_desktop_update_preferences', 'Update preferences');
+        case "auto_check": return LakenodePro.i18n.t('lang_desktop_auto_check', 'Check for updates automatically');
+        case "check_frequency": return LakenodePro.i18n.t('lang_desktop_check_frequency', 'How often');
+        case "daily": return LakenodePro.i18n.t('lang_daily', 'Daily');
+        case "weekly": return LakenodePro.i18n.t('lang_weekly', 'Weekly');
+        case "install_quit": return LakenodePro.i18n.t('lang_desktop_install_quit', 'Install updates when I close Lakenode');
+        case "update_channel": return LakenodePro.i18n.t('lang_desktop_update_channel', 'Release channel');
+        case "stable": return LakenodePro.i18n.t('lang_desktop_stable', 'Stable releases');
+        case "beta": return LakenodePro.i18n.t('lang_desktop_beta', 'Test builds');
+        case "channel_help": return LakenodePro.i18n.t('lang_desktop_channel_help', 'Use stable releases on a working till. Switching back does not undo a test build already installed; it waits for a newer stable release.');
+        case "update_recovery": return LakenodePro.i18n.t('lang_desktop_update_recovery', 'Updates & recovery');
+        case "update_recovery_help": return LakenodePro.i18n.t('lang_desktop_update_recovery_help', 'Check, download or revert an update in the independent update window. You can open it from the desktop menu even when this screen is unavailable.');
+        case "open_updates": return LakenodePro.i18n.t('lang_desktop_open_updates', 'Open Updates & Recovery');
+        case "cloud_backup": return LakenodePro.i18n.t('lang_desktop_cloud_backup', 'Cloud installation');
+        case "cloud_backup_help": return LakenodePro.i18n.t('lang_desktop_cloud_backup_help', 'Local database backup and restore are available for Community installations. Manage cloud data recovery with your cloud provider.');
+        case "backup_schedule": return LakenodePro.i18n.t('lang_desktop_backup_schedule', 'Backup schedule');
+        case "auto_backups": return LakenodePro.i18n.t('lang_desktop_auto_backups', 'Create backups automatically');
+        case "backup_folder": return LakenodePro.i18n.t('lang_desktop_backup_folder', 'Backup folder');
+        case "browse": return LakenodePro.i18n.t('lang_filebrowse_title', 'Browse');
+        case "frequency": return LakenodePro.i18n.t('lang_desktop_frequency', 'Frequency');
+        case "hourly": return LakenodePro.i18n.t('lang_desktop_hourly', 'Hourly');
+        case "time": return LakenodePro.i18n.t('lang_desktop_time', 'Time');
+        case "day": return LakenodePro.i18n.t('lang_desktop_day', 'Day of week');
+        case "sunday": return LakenodePro.i18n.t('lang_sunday', 'Sunday');
+        case "monday": return LakenodePro.i18n.t('lang_monday', 'Monday');
+        case "tuesday": return LakenodePro.i18n.t('lang_tuesday', 'Tuesday');
+        case "wednesday": return LakenodePro.i18n.t('lang_wednesday', 'Wednesday');
+        case "thursday": return LakenodePro.i18n.t('lang_thursday', 'Thursday');
+        case "friday": return LakenodePro.i18n.t('lang_friday', 'Friday');
+        case "saturday": return LakenodePro.i18n.t('lang_saturday', 'Saturday');
+        case "retention": return LakenodePro.i18n.t('lang_desktop_retention', 'Keep backups for (days)');
+        case "backup_restore": return LakenodePro.i18n.t('lang_desktop_backup_restore', 'Backup & restore');
+        case "restore_help": return LakenodePro.i18n.t('lang_desktop_restore_help', 'Restore replaces shop data. The independent recovery window shows available backups and asks you to confirm before restoring.');
+        case "backup_now": return LakenodePro.i18n.t('lang_desktop_backup_now', 'Back up now');
+        case "browse_restore": return LakenodePro.i18n.t('lang_desktop_browse_restore', 'Browse backups & restore');
+        case "sync_status": return LakenodePro.i18n.t('lang_desktop_sync_status', 'Sync status');
+        case "connection": return LakenodePro.i18n.t('lang_connection', 'Connection');
+        case "connected": return LakenodePro.i18n.t('lang_desktop_connected', 'Connected');
+        case "not_connected": return LakenodePro.i18n.t('lang_desktop_not_connected', 'Not connected');
+        case "sync": return LakenodePro.i18n.t('lang_desktop_sync', 'Sync');
+        case "online": return LakenodePro.i18n.t('lang_desktop_online', 'Online');
+        case "offline_retry": return LakenodePro.i18n.t('lang_desktop_offline_retry', 'Offline / retrying');
+        case "last_sync": return LakenodePro.i18n.t('lang_desktop_last_sync', 'Last successful sync');
+        case "pending": return LakenodePro.i18n.t('lang_desktop_pending', 'Waiting to upload');
+        case "refresh": return LakenodePro.i18n.t('lang_desktop_refresh', 'Refresh status');
+        case "manage_cloud": return LakenodePro.i18n.t('lang_desktop_manage_cloud', 'Manage cloud connection');
+        case "installation": return LakenodePro.i18n.t('lang_desktop_installation', 'This installation');
+        case "version": return LakenodePro.i18n.t('lang_desktop_version', 'Installed version');
+        case "platform": return LakenodePro.i18n.t('lang_desktop_platform', 'Operating system');
+        case "edition": return LakenodePro.i18n.t('lang_desktop_edition', 'Installation');
+        case "view_logs": return LakenodePro.i18n.t('lang_desktop_view_logs', 'View application logs');
+        case "hardware_diagnostics": return LakenodePro.i18n.t('lang_hardware_manager', 'Hardware Manager');
+        case "about": return LakenodePro.i18n.t('lang_about_posnic', 'About Lakenode');
+        case "kitchen_running": return LakenodePro.i18n.t('lang_desktop_kitchen_running', 'Running - tickets print as orders arrive');
+        case "kitchen_paused": return LakenodePro.i18n.t('lang_desktop_kitchen_paused', 'Paused - automatic kitchen printing is stopped');
+        case "branch": return LakenodePro.i18n.t('lang_branch_title', 'Branch');
+        case "paper": return LakenodePro.i18n.t('lang_desktop_paper', 'Paper');
+        case "copies": return LakenodePro.i18n.t('lang_print_copies', 'Copies');
+        case "kitchen_pause_help": return LakenodePro.i18n.t('lang_desktop_kitchen_pause_help', 'Pause finishes any ticket already being sent. The pause is remembered after restarting; opening settings never resumes printing.');
+        case "kitchen_start": return LakenodePro.i18n.t('lang_desktop_kitchen_start', 'Save & resume printing');
+        case "kitchen_pause": return LakenodePro.i18n.t('lang_desktop_kitchen_pause', 'Pause printing');
+        case "print_history": return LakenodePro.i18n.t('lang_desktop_print_history', 'Print history & diagnostics');
+        case "kitchen_worker": return LakenodePro.i18n.t('lang_desktop_kitchen_worker', 'Automatic kitchen printing');
+        case "kitchen_devices": return LakenodePro.i18n.t('lang_desktop_kitchen_devices', 'Kitchen devices');
+        case "kitchen_screen": return LakenodePro.i18n.t('lang_desktop_kitchen_screen', 'Kitchen screen');
+        case "kitchen_sound": return LakenodePro.i18n.t('lang_desktop_kitchen_sound', 'Kitchen sound');
+        case "desktop_only": return LakenodePro.i18n.t('lang_desktop_desktop_only', 'Open Lakenode on this computer to manage connected devices and desktop settings.');
+        case "permission": return LakenodePro.i18n.t('lang_desktop_permission', 'An administrator must open these settings.');
+        case "loading": return LakenodePro.i18n.t('lang_desktop_loading', 'Loading settings…');
+        case "this_computer": return LakenodePro.i18n.t('lang_desktop_this_computer', 'This computer');
+        case "retry": return LakenodePro.i18n.t('lang_desktop_retry', 'Try again');
+        case "folder_required": return LakenodePro.i18n.t('lang_desktop_folder_required', 'Choose a backup folder.');
+        case "retention_invalid": return LakenodePro.i18n.t('lang_desktop_retention_invalid', 'Choose between 1 and 365 days.');
+        case "time_required": return LakenodePro.i18n.t('lang_desktop_time_required', 'Choose a backup time.');
+        case "backup_complete": return LakenodePro.i18n.t('lang_desktop_backup_complete', 'Backup completed. Open Browse backups & restore to view it.');
+        case "copies_invalid": return LakenodePro.i18n.t('lang_print_valid_copies', 'Choose between 1 and 20 copies.');
+        case "kitchen_required": return LakenodePro.i18n.t('lang_desktop_kitchen_required', 'Choose a branch and at least one kitchen printer.');
+        case "saved": return LakenodePro.i18n.t('lang_desktop_saved', 'Settings saved.');
+        case "working": return LakenodePro.i18n.t('lang_desktop_working', 'Working…');
+        case "unsaved": return LakenodePro.i18n.t('lang_rd_unsaved_changes', 'Unsaved changes');
+        case "hardware": return LakenodePro.i18n.t('lang_desktop_devices', 'Devices & Printing');
+        case "hardware_help": return LakenodePro.i18n.t('lang_desktop_devices_help', 'Printer connections and accessories on this computer.');
+        case "app": return LakenodePro.i18n.t('lang_desktop_app', 'App Settings');
+        case "app_help": return LakenodePro.i18n.t('lang_desktop_app_help', 'Choose how Lakenode starts on this computer.');
+        case "updates": return LakenodePro.i18n.t('lang_desktop_updates', 'Software Updates');
+        case "updates_help": return LakenodePro.i18n.t('lang_desktop_updates_help', 'Update preferences for this installation.');
+        case "backups": return LakenodePro.i18n.t('lang_desktop_backups', 'Backup & Recovery');
+        case "backups_help": return LakenodePro.i18n.t('lang_desktop_backups_help', 'Protect the local shop database with scheduled backups.');
+        case "cloudsync": return LakenodePro.i18n.t('lang_desktop_cloudsync', 'Cloud Sync');
+        case "cloudsync_help": return LakenodePro.i18n.t('lang_desktop_cloudsync_help', 'Connection and synchronization for this computer.');
+        case "systemstatus": return LakenodePro.i18n.t('lang_desktop_systemstatus', 'System Status');
+        case "systemstatus_help": return LakenodePro.i18n.t('lang_desktop_systemstatus_help', 'Diagnostics and support when something needs attention.');
+        case "kitchen": return LakenodePro.i18n.t('lang_desktop_kitchen', 'Kitchen Printing');
+        case "kitchen_help": return LakenodePro.i18n.t('lang_desktop_kitchen_help', 'Automatically print tickets for the selected branch on this computer.');
         default: return fallback;
         }
     }
-    function esc(value) { return PosnicPro.escapeHtml(String(value == null ? '' : value)); }
+    function esc(value) { return LakenodePro.escapeHtml(String(value == null ? '' : value)); }
     function host(key) { return $('[data-desktop-page="' + key + '"]'); }
     function note(key, message, error) { host(key).find('[data-desktop-status]').text(message).toggleClass('text-danger', !!error); }
-    function allowed() { return !!(PosnicPro.userACL && PosnicPro.userACL.branch && PosnicPro.userACL.branch.write); }
+    function allowed() { return !!(LakenodePro.userACL && LakenodePro.userACL.branch && LakenodePro.userACL.branch.write); }
     function button(action, label, primary) { return '<button type="button" class="btn btn-' + (primary ? 'primary' : 'outline-primary') + ' btn-sm" data-desktop-action="' + action + '">' + esc(label) + '</button>'; }
     function open(target, label) { return '<button type="button" class="btn btn-outline-primary btn-sm" data-desktop-open="' + target + '">' + esc(label) + '</button>'; }
     function field(name, label, control, help) { return '<div class="form-group"><label for="desktop-' + name + '">' + esc(label) + '</label>' + control + (help ? '<small class="form-text text-muted">' + esc(help) + '</small>' : '') + '</div>'; }
@@ -168,11 +168,11 @@
         }
         if (key === 'app') {
             data = api.desktop.getBehaviour ? await api.desktop.getBehaviour() : { supported: false }; states[key] = data;
-            return card(t('startup', 'Startup'), (data.supported ? check('openAtLogin', t('start_login', 'Start Posnic when I sign in to this computer'), data.openAtLogin, t('start_background', 'Starts in the background, ready to open from the system tray.')) + button('save-app', t('save', 'Save settings'), true) : '<p>' + esc(t('os_startup', 'Manage startup applications in your operating system settings.')) + '</p>')) + card(t('background', 'Working in the background'), '<p>' + esc(t('background_help', 'Closing the main window keeps Posnic running in the system tray. Kitchen printing and synchronization continue. Use Quit Posnic to stop the app.')) + '</p>');
+            return card(t('startup', 'Startup'), (data.supported ? check('openAtLogin', t('start_login', 'Start Lakenode when I sign in to this computer'), data.openAtLogin, t('start_background', 'Starts in the background, ready to open from the system tray.')) + button('save-app', t('save', 'Save settings'), true) : '<p>' + esc(t('os_startup', 'Manage startup applications in your operating system settings.')) + '</p>')) + card(t('background', 'Working in the background'), '<p>' + esc(t('background_help', 'Closing the main window keeps Lakenode running in the system tray. Kitchen printing and synchronization continue. Use Quit Lakenode to stop the app.')) + '</p>');
         }
         if (key === 'updates') {
             var result = success(await window.electron.update.getConfig()); data = result.config || {}; states[key] = data;
-            return card(t('update_preferences', 'Update preferences'), check('autoCheck', t('auto_check', 'Check for updates automatically'), data.autoCheck !== false) + field('checkFrequency', t('check_frequency', 'How often'), select('checkFrequency', { daily: t('daily', 'Every day'), weekly: t('weekly', 'Every week') }, data.checkFrequency || 'daily')) + check('installOnQuit', t('install_quit', 'Install updates when I close Posnic'), data.installOnQuit !== false) + field('updateChannel', t('update_channel', 'Release channel'), select('updateChannel', { stable: t('stable', 'Stable releases'), beta: t('beta', 'Test builds') }, data.channel || 'stable'), t('channel_help', 'Use stable releases on a working till. Switching back does not undo a test build already installed; it waits for a newer stable release.')) + button('save-updates', t('save', 'Save settings'), true)) + card(t('update_recovery', 'Updates & recovery'), '<p>' + esc(t('update_recovery_help', 'Check, download or revert an update in the independent update window. You can open it from the desktop menu even when this screen is unavailable.')) + '</p>' + open('update', t('open_updates', 'Open Updates & Recovery')));
+            return card(t('update_preferences', 'Update preferences'), check('autoCheck', t('auto_check', 'Check for updates automatically'), data.autoCheck !== false) + field('checkFrequency', t('check_frequency', 'How often'), select('checkFrequency', { daily: t('daily', 'Every day'), weekly: t('weekly', 'Every week') }, data.checkFrequency || 'daily')) + check('installOnQuit', t('install_quit', 'Install updates when I close Lakenode'), data.installOnQuit !== false) + field('updateChannel', t('update_channel', 'Release channel'), select('updateChannel', { stable: t('stable', 'Stable releases'), beta: t('beta', 'Test builds') }, data.channel || 'stable'), t('channel_help', 'Use stable releases on a working till. Switching back does not undo a test build already installed; it waits for a newer stable release.')) + button('save-updates', t('save', 'Save settings'), true)) + card(t('update_recovery', 'Updates & recovery'), '<p>' + esc(t('update_recovery_help', 'Check, download or revert an update in the independent update window. You can open it from the desktop menu even when this screen is unavailable.')) + '</p>' + open('update', t('open_updates', 'Open Updates & Recovery')));
         }
         if (key === 'backups') {
             var capabilities = await api.desktop.capabilities();
@@ -182,11 +182,11 @@
         }
         if (key === 'cloudsync') {
             data = await api.cloud.status(); var sync = data.sync || {};
-            return card(t('sync_status', 'Sync status'), rows([[t('connection', 'Connection'), data.connected ? t('connected', 'Connected') : t('not_connected', 'Not connected')], [t('sync', 'Sync'), !data.connected ? '—' : sync.cloudPaused ? PosnicPro.i18n.t('lang_paused', 'Paused') : sync.online ? t('online', 'Online') : t('offline_retry', 'Offline / retrying')], [t('last_sync', 'Last successful sync'), sync.lastSuccessAt ? new Date(sync.lastSuccessAt).toLocaleString() : '—'], [t('pending', 'Waiting to upload'), sync.pending]]) + (sync.lastError ? '<p class="text-danger">' + esc(sync.lastError) + '</p>' : '') + '<div class="desktop-actions">' + button('refresh', t('refresh', 'Refresh status')) + open('cloud', t('manage_cloud', 'Manage cloud connection')) + '</div>');
+            return card(t('sync_status', 'Sync status'), rows([[t('connection', 'Connection'), data.connected ? t('connected', 'Connected') : t('not_connected', 'Not connected')], [t('sync', 'Sync'), !data.connected ? '—' : sync.cloudPaused ? LakenodePro.i18n.t('lang_paused', 'Paused') : sync.online ? t('online', 'Online') : t('offline_retry', 'Offline / retrying')], [t('last_sync', 'Last successful sync'), sync.lastSuccessAt ? new Date(sync.lastSuccessAt).toLocaleString() : '—'], [t('pending', 'Waiting to upload'), sync.pending]]) + (sync.lastError ? '<p class="text-danger">' + esc(sync.lastError) + '</p>' : '') + '<div class="desktop-actions">' + button('refresh', t('refresh', 'Refresh status')) + open('cloud', t('manage_cloud', 'Manage cloud connection')) + '</div>');
         }
         if (key === 'systemstatus') {
             data = await api.desktop.capabilities();
-            return card(t('installation', 'This installation'), rows([[t('version', 'Installed version'), data.version], [t('platform', 'Operating system'), { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[api.platform] || api.platform], [t('edition', 'Installation'), data.cloudConnected ? PosnicPro.i18n.t('lang_cloud', 'Cloud') : PosnicPro.i18n.t('lang_community', 'Community')]]) + '<div class="desktop-actions">' + open('log', t('view_logs', 'View application logs')) + open('hardware', t('hardware_diagnostics', 'Hardware diagnostics')) + open('about', t('about', 'About Posnic')) + '</div>');
+            return card(t('installation', 'This installation'), rows([[t('version', 'Installed version'), data.version], [t('platform', 'Operating system'), { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[api.platform] || api.platform], [t('edition', 'Installation'), data.cloudConnected ? LakenodePro.i18n.t('lang_cloud', 'Cloud') : LakenodePro.i18n.t('lang_community', 'Community')]]) + '<div class="desktop-actions">' + open('log', t('view_logs', 'View application logs')) + open('hardware', t('hardware_diagnostics', 'Hardware diagnostics')) + open('about', t('about', 'About Lakenode')) + '</div>');
         }
         if (key === 'kitchen') {
             var loadedKitchen = await Promise.all([api.kot.getConfig(), api.kot.getStatus(), api.printer.list()]);
@@ -209,7 +209,7 @@
     async function load(key) {
         if (!sections[key] || !host(key).length) return;
         var stamp = revision[key] = (revision[key] || 0) + 1;
-        if (!api || !api.desktop) { host(key).html('<p class="text-muted">' + esc(t('desktop_only', 'Open Posnic on this computer to manage connected devices and desktop settings.')) + '</p>'); return; }
+        if (!api || !api.desktop) { host(key).html('<p class="text-muted">' + esc(t('desktop_only', 'Open Lakenode on this computer to manage connected devices and desktop settings.')) + '</p>'); return; }
         if (!allowed()) { host(key).html('<p>' + esc(t('permission', 'An administrator must open these settings.')) + '</p>'); return; }
         host(key).html('<p role="status">' + esc(t('loading', 'Loading settings…')) + '</p>');
         try {
@@ -230,7 +230,7 @@
     async function action(key, name) {
         if (!allowed()) throw new Error(t('permission', 'An administrator must open these settings.'));
         if (name === 'refresh') return load(key);
-        if (name === 'print-settings') { PosnicPro.settings.openSection('general'); $('#core_settings_tabs a[href="#core-tab-print"]').tab('show'); $('#print-printers-tab').tab('show'); return; }
+        if (name === 'print-settings') { LakenodePro.settings.openSection('general'); $('#core_settings_tabs a[href="#core-tab-print"]').tab('show'); $('#print-printers-tab').tab('show'); return; }
         if (name === 'browse-backup') { var folder = await backup.browseBackupFolder(); if (folder) host(key).find('[data-field="backupPath"]').val(folder); return; }
         if (name === 'save-app') success(await api.desktop.saveBehaviour({ openAtLogin: checked(key, 'openAtLogin') }));
         if (name === 'save-devices') {
@@ -290,5 +290,5 @@
             if (sections[section] && section !== 'kitchen') hasher.setHash('settings/' + section);
         });
     });
-    PosnicPro.desktopSettings = { load: load };
+    LakenodePro.desktopSettings = { load: load };
 }());

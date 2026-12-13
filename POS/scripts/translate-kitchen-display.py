@@ -1,7 +1,7 @@
 """Translate the public kitchen display catalog using AWS Translate.
 Requires boto3 and an AWS profile with translate:TranslateDocument and translate:ListLanguages.
 Only checked-in UI text is sent. Existing translations are reused; placeholders are protected.
-Run: python scripts/translate-kitchen-display.py --profile posnic-admin --region ap-south-1
+Run: python scripts/translate-kitchen-display.py --profile lakenode-admin --region ap-south-1
 """
 import argparse
 import concurrent.futures
@@ -54,7 +54,7 @@ def main():
         for index, key in enumerate(pending):
             text = re.sub(r'\{\w+\}', lambda m:'<span translate="no">'+m[0]+'</span>', html.escape(key))
             # Product names retain their identity across languages.
-            text = re.sub(r'\b(Posnic|POSNIC|Captain|POS|HDMI|Windows)\b', lambda m:'<span translate="no">'+m[0]+'</span>', text)
+            text = re.sub(r'\b(Lakenode|LAKENODE|Captain|POS|HDMI|Windows)\b', lambda m:'<span translate="no">'+m[0]+'</span>', text)
             rows.append('<p id="s'+str(index)+'">'+text+'</p>')
         document = ('<html><body>'+''.join(rows)+'</body></html>').encode('utf-8')
         for attempt in range(4):

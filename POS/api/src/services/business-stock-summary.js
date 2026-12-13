@@ -30,7 +30,7 @@ const reasons = new Set(STOCK_REASONS);
 /** Desktop-only stored-stock observation. A completed scan is not proof of
  * source completeness, a point-in-time balance, or sync convergence. */
 async function prepareStock(db, branch, { signal, now = Date.now } = {}, retainFacts = false) {
-  if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant())
+  if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant())
     throw new MetricError('desktop_required');
   if (
     ![branch?.id, branch?.license].every((id) => typeof id === 'string' && /^[a-f\d]{24}$/.test(id))

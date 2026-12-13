@@ -88,7 +88,7 @@ test('paid takeaway still cooking remains visible regardless of age', async () =
 });
 test('service persists, retries are idempotent, and the kitchen shows only the remainder', async () => {
   const changed = jest.fn();
-  process.on('posnic:kitchen-served', changed);
+  process.on('lakenode:kitchen-served', changed);
   try {
     expect((await repository.serveKitchenItems(request())).status).toBe(true);
     expect(changed).toHaveBeenCalledWith({ branchId: String(branch), saleId: String(id) });
@@ -101,7 +101,7 @@ test('service persists, retries are idempotent, and the kitchen shows only the r
     expect(screen.status).toBe(true);
     expect(screen.data[0].items[0].qty).toBe(1);
   } finally {
-    process.removeListener('posnic:kitchen-served', changed);
+    process.removeListener('lakenode:kitchen-served', changed);
   }
 });
 test('another branch, closed orders, invalid lines and over-serving cannot mutate service', async () => {

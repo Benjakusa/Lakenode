@@ -28,9 +28,9 @@
       "purpose": "maskable"
     },
     {
-      "src": "images/logo/lakenode.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "images/logo/lakenode.png",
+      "sizes": "600x600",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

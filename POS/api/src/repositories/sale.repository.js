@@ -8168,7 +8168,7 @@ class SalesRepository {
     );
     // Only notify after the write succeeds. Cloud/other processes still use the normal poll.
     try {
-      process.emit('posnic:kitchen-served', { branchId: String(branchId), saleId: String(saleId) });
+      process.emit('lakenode:kitchen-served', { branchId: String(branchId), saleId: String(saleId) });
     } catch (error) {
       console.warn('[kitchen] Could not request screen refresh:', error.message);
     }

@@ -109,7 +109,7 @@ function onlineOrdersCard(order) {
 
   const sandbox = {
     $,
-    PosnicPro: {
+    LakenodePro: {
       i18n: { t: (key, fallback) => fallback || key },
       local: { get: () => '₹' },
     },
@@ -130,7 +130,7 @@ function onlineOrdersCard(order) {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(read('frontend/static/script/js/modules/js/online_orders.js'), sandbox);
-  return sandbox.PosnicPro.onlineorders.card(order);
+  return sandbox.LakenodePro.onlineorders.card(order);
 }
 
 test('A CUSTOMER CANNOT PUT MARKUP ON THE ORDERS QUEUE', () => {

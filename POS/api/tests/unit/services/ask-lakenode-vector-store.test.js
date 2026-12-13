@@ -1,11 +1,11 @@
 'use strict';
-const store = require('../../../src/services/ask-posnic-vector-store');
-const semantic = require('../../../src/services/ask-posnic-semantic.service');
+const store = require('../../../src/services/ask-lakenode-vector-store');
+const semantic = require('../../../src/services/ask-lakenode-semantic.service');
 const saved = { ...process.env };
 beforeEach(() => {
-  process.env.ASK_POSNIC_VECTOR_BUCKET = 'test-bucket';
-  process.env.ASK_POSNIC_VECTOR_INDEX = 'test-index';
-  process.env.ASK_POSNIC_VECTOR_NAMESPACE = 'test-installation';
+  process.env.ASK_LAKENODE_VECTOR_BUCKET = 'test-bucket';
+  process.env.ASK_LAKENODE_VECTOR_INDEX = 'test-index';
+  process.env.ASK_LAKENODE_VECTOR_NAMESPACE = 'test-installation';
 });
 afterAll(() => {
   process.env = saved;
@@ -29,7 +29,7 @@ test('semantic scopes isolate installations, databases and licenses', () => {
   const a = semantic.scopeHash({ databaseName: 'tenant-a' }, 'license');
   expect(semantic.scopeHash({ databaseName: 'tenant-b' }, 'license')).not.toBe(a);
   expect(semantic.scopeHash({ databaseName: 'tenant-a' }, 'other')).not.toBe(a);
-  process.env.ASK_POSNIC_VECTOR_NAMESPACE = 'another-installation';
+  process.env.ASK_LAKENODE_VECTOR_NAMESPACE = 'another-installation';
   expect(semantic.scopeHash({ databaseName: 'tenant-a' }, 'license')).not.toBe(a);
 });
 test('hybrid ranks shared evidence first, deduplicates chunks and preserves exact FAQ bypass', () => {

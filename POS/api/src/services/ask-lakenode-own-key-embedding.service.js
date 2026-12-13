@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const budget = require('./ai-budget');
 const MODEL = 'text-embedding-3-small';
 const DIMENSIONS = 256;
-const ledgerCollection = 'ask_posnic_embedding_budget';
+const ledgerCollection = 'ask_lakenode_embedding_budget';
 const validVector = (v) =>
   Array.isArray(v) && v.length === DIMENSIONS && v.every(Number.isFinite) && v.some((n) => n !== 0);
 
@@ -62,7 +62,7 @@ async function reserve(db, context, cap, amount, currency) {
           model: MODEL,
           unit_price: { ...budget.priceFor(MODEL) },
           exchange_rate: budget.USD_RATES[currency] || budget.USD_TO_INR,
-          execution_owner: require('./ask-posnic-execution-owner').current(),
+          execution_owner: require('./ask-lakenode-execution-owner').current(),
           operation_id: String(context.operationId || crypto.randomUUID()),
         },
       },
@@ -162,7 +162,7 @@ async function embed(db, text, context, preferences, dependencies = {}) {
     try {
       await meter.record(
         {
-          feature: 'ask_posnic_own_key_embedding',
+          feature: 'ask_lakenode_own_key_embedding',
           model: MODEL,
           tokensIn: tokens,
           tokensOut: 0,
@@ -171,7 +171,7 @@ async function embed(db, text, context, preferences, dependencies = {}) {
         context
       );
     } catch (_error) {
-      console.warn('[ask-posnic] own-key embedding usage display unavailable');
+      console.warn('[ask-lakenode] own-key embedding usage display unavailable');
     }
     return data.data[0].embedding;
   } catch (_error) {

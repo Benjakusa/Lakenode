@@ -4,7 +4,7 @@ $h = @{
     Accept = "application/vnd.github+json"
     "X-GitHub-Api-Version" = "2022-11-28"
 }
-$owner = "Posnic"; $repo = "installer"
+$owner = "Lakenode"; $repo = "installer"
 
 # Get latest commit SHA
 Write-Host "Getting latest commit..." -ForegroundColor Cyan
@@ -18,7 +18,7 @@ $body = @{
     tag_name         = "v1.0.2"
     target_commitish = $sha
     name             = "Version 1.0.2"
-    body             = "Posnic v1.0.2 - Software update mechanism improvements"
+    body             = "Lakenode v1.0.2 - Software update mechanism improvements"
     draft            = $false
     prerelease       = $false
 } | ConvertTo-Json
@@ -31,8 +31,8 @@ Write-Host "  Release created: id=$($release.id)" -ForegroundColor Green
 # Upload files
 $files = @(
     @{ path="e:\projects\installer\dist\latest.yml";                         name="latest.yml" },
-    @{ path="e:\projects\installer\dist\Posnic-Setup-1.0.2.exe";        name="Posnic-Setup-1.0.2.exe" },
-    @{ path="e:\projects\installer\dist\Posnic-Setup-1.0.2.exe.blockmap"; name="Posnic-Setup-1.0.2.exe.blockmap" }
+    @{ path="e:\projects\installer\dist\Lakenode-Setup-1.0.2.exe";        name="Lakenode-Setup-1.0.2.exe" },
+    @{ path="e:\projects\installer\dist\Lakenode-Setup-1.0.2.exe.blockmap"; name="Lakenode-Setup-1.0.2.exe.blockmap" }
 )
 
 foreach ($f in $files) {

@@ -2,7 +2,7 @@
 
 ## AI Assist opt-in and answer handling — 6 October 2026
 
-AI Assist now has its own `ask_posnic_enabled` feature flag. Missing values mean
+AI Assist now has its own `ask_lakenode_enabled` feature flag. Missing values mean
 off, including existing shops that have never explicitly enabled this new flag.
 An owner enables it in **Settings → Features → AI Assist** and saves the Features
 form. Knowledge, providers, role permissions and usage controls stay on the
@@ -10,7 +10,7 @@ existing AI settings page; the feature card contains only the switch.
 
 The main AI Assist navigation, Stock Counts shortcut and Open AI Assist link
 are hidden while off. A direct chat URL explains how to enable it. The API rejects
-operational requests with `ASK_POSNIC_DISABLED`; scheduled reports recheck the flag
+operational requests with `ASK_LAKENODE_DISABLED`; scheduled reports recheck the flag
 before generation and delivery. Background knowledge indexing also checks the
 flag before starting paid work. Already dispatched provider calls cannot be
 cancelled retroactively. Sources, history and provider keys are not deleted.
@@ -36,7 +36,7 @@ This does not add unrestricted actions, generic conversation memory, live voice
 checkout, arbitrary product-level reports or answers without supporting shop
 data/documentation. Those remain separate work in the AI/voice unification plan.
 
-AI Assist is mounted inside the normal POS at `#/askposnic`. It uses the
+AI Assist is mounted inside the normal POS at `#/asklakenode`. It uses the
 authenticated shop and branch context; callers cannot select another tenant in
 their question or request body.
 
@@ -48,9 +48,9 @@ for testing. POS #1055, Intranet #57, Gateway #31, web-api #30 and web-frontend
 the current base branches; POS translation additions and Gateway mobile delivery
 acknowledgments are preserved alongside the incoming development changes.
 
-POS's existing development deployment publishes `develop.posnic.io` with its
+POS's existing development deployment publishes `develop.lakenode.io` with its
 isolated demo database. The companion development branches do not activate their
-production deployments. Test AI Assist at `#/askposnic`, Insights and confirmed
+production deployments. Test AI Assist at `#/asklakenode`, Insights and confirmed
 Actions with synthetic shop data; the coordinated local smoke and cloud contract
 scripts also cover knowledge publication, allowance enforcement and fleet metrics.
 Managed provider credentials, paid offers and customer delivery require their own
@@ -97,7 +97,7 @@ Fresh CI must confirm the resulting revision before calling its checks green.
 The billing candidate passed 611 tests, a loopback SMTP check on Node 20.19 and
 the POS/Intranet/billing contract. Its runtime-only and full dependency audits
 reported zero known advisories at this checkpoint. See
-[the security review](ASK_POSNIC_SECURITY_REVIEW.md) for the separate POS CodeQL
+[the security review](ASK_LAKENODE_SECURITY_REVIEW.md) for the separate POS CodeQL
 findings and their evidence; this does not clear unrelated default-branch
 dependency alerts.
 
@@ -118,19 +118,19 @@ never substitute an old smoke log for this check.
 - **Own key:** the existing AI settings page stores the shop's provider key on
   the server. Published knowledge can then use a short cited model answer.
 - **Managed:** a cloud deployment supplies the provider, model and an allowance.
-  Bedrock uses `POSNIC_MANAGED_AI_PROVIDER=bedrock`,
-  `POSNIC_MANAGED_AI_MODEL=global.amazon.nova-2-lite-v1:0` and
+  Bedrock uses `LAKENODE_MANAGED_AI_PROVIDER=bedrock`,
+  `LAKENODE_MANAGED_AI_MODEL=global.amazon.nova-2-lite-v1:0` and
   `AWS_REGION=ap-south-1`. The SDK uses a workload role, or the dedicated host
-  profile selected by `POSNIC_MANAGED_AI_AWS_PROFILE`. The developer can use
+  profile selected by `LAKENODE_MANAGED_AI_AWS_PROFILE`. The developer can use
   AWS SSO locally. Bedrock needs no shop API key.
-  Other managed providers use `POSNIC_MANAGED_AI_KEY` on the server.
+  Other managed providers use `LAKENODE_MANAGED_AI_KEY` on the server.
 
-`POSNIC_MANAGED_AI_MONTHLY_CAP` provisions a pilot allowance at the
+`LAKENODE_MANAGED_AI_MONTHLY_CAP` provisions a pilot allowance at the
 start of each UTC month. It is denominated in the first branch's shop currency,
 stored with the account's exchange rate for that month. It is **not a paid
 subscription entitlement**. Leave the cap blank to prevent pilot model spending.
-For paid Cloud packs, set `ASK_POSNIC_BILLING_URL` to the HTTPS web-api endpoint
-`/api/managed-ai/entitlement` and configure the same `ASK_POSNIC_BILLING_TOKEN`
+For paid Cloud packs, set `ASK_LAKENODE_BILLING_URL` to the HTTPS web-api endpoint
+`/api/managed-ai/entitlement` and configure the same `ASK_LAKENODE_BILLING_TOKEN`
 on both services. Paid mode never falls back to the pilot cap on a billing outage.
 The account key follows the provider billing period; top-ups increase that
 period's allowance without resetting spend. These allowances are USD cents.
@@ -153,8 +153,8 @@ provider rejections release it. Do not expire unknown outcomes blindly.
 The selected Nova global profile in Mumbai now uses verified AWS Price List API
 rates: USD 0.35 per million input tokens and USD 2.95 per million output tokens,
 effective 1 September 2026 and checked 1 October. The snapshot includes AWS
-SKUs in `api/infra/ask-posnic-bedrock-pricing.json`. Recheck with
-`node api/scripts/verify-ask-posnic-pricing.js` using the AWS SSO profile.
+SKUs in `api/infra/ask-lakenode-bedrock-pricing.json`. Recheck with
+`node api/scripts/verify-ask-lakenode-pricing.js` using the AWS SSO profile.
 Other regions retain the conservative fallback until independently verified.
 Each new managed reservation snapshots its unit prices so deployment/configuration
 changes cannot reprice an in-flight call. These are list-rate estimates;
@@ -173,7 +173,7 @@ period once. Refunds remove their grant. AI purchases never grant or replace
 Cloud entitlements. Owners can cancel renewal even after their Cloud plan lapses.
 See the web-api repository's `docs/MANAGED_AI_BILLING.md` for rollout details.
 
-`ASK_POSNIC_ACTION_SECRET` signs ten-minute, single-use action confirmations.
+`ASK_LAKENODE_ACTION_SECRET` signs ten-minute, single-use action confirmations.
 Set it independently in production. `SESSION_SECRET` is the local fallback.
 
 ## Knowledge workflow
@@ -320,7 +320,7 @@ sources, optionally including the unsaved editor. A revised source replaces its
 published series only within this preview. The admin-only endpoint rejects
 internal sources, makes no writes or model calls, and returns exact FAQ answers
 or source excerpts. It is a retrieval check, not a generated-answer quality score.
-The POS and Intranet deploy byte-identical `ask-posnic-retrieval.js` kernels;
+The POS and Intranet deploy byte-identical `ask-lakenode-retrieval.js` kernels;
 keep these copies synchronized when changing retrieval. Ranking uses term
 frequency, inverse document frequency, modest title weighting and weighted query
 coverage. Paragraph windows preserve the cited chunk identity. Definition
@@ -334,18 +334,18 @@ index unsaved material or charge an embedding call.
 
 ### Managed semantic retrieval
 
-The dedicated private vector bucket `posnic-ask-<aws-account-id>` and cosine index
+The dedicated private vector bucket `lakenode-ask-<aws-account-id>` and cosine index
 `knowledge-v1` were created in `ap-south-1`, with 256-dimensional float vectors
-and SSE-S3 encryption. `UsePosnicSemanticKnowledge` grants the dedicated host
+and SSE-S3 encryption. `UseLakenodeSemanticKnowledge` grants the dedicated host
 identity only Titan V2 invocation and put/get/query/delete on that exact index.
 The policy admits the verified Lightsail IPv4 and IPv6 addresses. Both are
-checked by `api/scripts/provision-ask-posnic-semantic.js --apply`; the S3 Vectors
+checked by `api/scripts/provision-ask-lakenode-semantic.js --apply`; the S3 Vectors
 dual-stack endpoint used IPv6 during the host probe. No application environment
 or process was changed by provisioning.
 
-At managed rollout, set `ASK_POSNIC_VECTOR_BUCKET=posnic-ask-<aws-account-id>`,
-`ASK_POSNIC_VECTOR_INDEX=knowledge-v1` and a stable
-`ASK_POSNIC_VECTOR_NAMESPACE=posnic-cloud` alongside the dedicated AWS profile.
+At managed rollout, set `ASK_LAKENODE_VECTOR_BUCKET=lakenode-ask-<aws-account-id>`,
+`ASK_LAKENODE_VECTOR_INDEX=knowledge-v1` and a stable
+`ASK_LAKENODE_VECTOR_NAMESPACE=lakenode-cloud` alongside the dedicated AWS profile.
 The namespace, Mongo database name and authenticated license form the filtered
 search scope. Every result is rechecked against current Mongo publication,
 visibility, generation, document ID and chunk identity before using its text.
@@ -365,12 +365,12 @@ records with a verifiable worker identity; legacy records remain a manual review
 
 Embedding calls use the managed allowance reservation/settlement ledger with
 zero output tokens and conservative UTF-8 input bounds. Mumbai's verified Titan
-V2 price is $0.024 per million input tokens (`api/infra/ask-posnic-embedding-pricing.json`).
-`verify-ask-posnic-pricing.js` checks generation and embedding prices. S3 storage
+V2 price is $0.024 per million input tokens (`api/infra/ask-lakenode-embedding-pricing.json`).
+`verify-ask-lakenode-pricing.js` checks generation and embedding prices. S3 storage
 and request fees are additional infrastructure costs, not included in the token
 meter. Community installations can now opt into local semantic retrieval with
 their OpenAI key, as described below. Other own-key providers retain FAQ/keyword
-RAG. No Posnic AWS credential is distributed to Community installations.
+RAG. No Lakenode AWS credential is distributed to Community installations.
 
 The initial cosine-distance cutoff is 0.6, a retrieval filter rather than a
 confidence score. A live export paraphrase returned distance 0.512; three unrelated
@@ -384,7 +384,7 @@ The subsequent live smoke also imported a second immutable Intranet revision
 with unchanged content and verified that its embedding reservation count did
 not increase. Its cached S3 vector was copied into the new publication generation.
 If the JavaScript SDK's SSO token expires while AWS CLI still holds valid temporary
-role credentials, `node api/scripts/run-ask-posnic-live.js --semantic` uses the
+role credentials, `node api/scripts/run-ask-lakenode-live.js --semantic` uses the
 CLI's supported credential export in memory for the isolated smoke child. It
 verifies the AWS account and writes no credentials to disk or logs. A fully
 expired role still requires a normal SSO login; the production host uses its
@@ -402,15 +402,15 @@ it does not deploy the application. Its Node 20 runtime is currently supported
 but needs review before SDK releases that require Node 22 from January 2027.
 
 The reproducible knowledge evaluation uses 237 manual chapter snapshots in
-`api/tests/fixtures/ask-posnic-knowledge-sources.json`. These are evaluation
+`api/tests/fixtures/ask-lakenode-knowledge-sources.json`. These are evaluation
 evidence, not automatically published knowledge; dated manual limitations still
 need editorial review before publication. Each snapshot has a checked content
 hash. Twenty supported questions record literal evidence and source IDs; three
 also accept inspected equivalent passages from other chapters. Four unsupported
 probes cover absent capabilities, an unsupported business guarantee and private
-credentials. Run `node api/scripts/evaluate-ask-posnic-knowledge.js --assert` from
+credentials. Run `node api/scripts/evaluate-ask-lakenode-knowledge.js --assert` from
 the POS root. Refresh snapshots deliberately with
-`node api/scripts/build-ask-posnic-evaluation-corpus.js` when the sibling manual
+`node api/scripts/build-ask-lakenode-evaluation-corpus.js` when the sibling manual
 changes, then review the evidence rather than updating expectations blindly.
 
 On 1 October, all 20 cases retained accepted evidence in retrieval and the
@@ -425,9 +425,9 @@ model-generated factual correctness, semantic paraphrases or multilingual answer
 quality; a broader held-out pilot remains required.
 
 For automatic distribution, configure the same random
-`ASK_POSNIC_KNOWLEDGE_TOKEN` on Intranet and the POS cloud host, and set
-`ASK_POSNIC_KNOWLEDGE_URL` on POS to the HTTPS Intranet
-`/api/ask-posnic/published-bundle` endpoint. The POS host must be able to reach
+`ASK_LAKENODE_KNOWLEDGE_TOKEN` on Intranet and the POS cloud host, and set
+`ASK_LAKENODE_KNOWLEDGE_URL` on POS to the HTTPS Intranet
+`/api/ask-lakenode/published-bundle` endpoint. The POS host must be able to reach
 that endpoint. Unknown help questions refresh the snapshot at most once every
 15 minutes per shop. Distribution refuses redirects, oversized responses and
 invalid snapshots; existing knowledge remains available on fetch failure.
@@ -468,7 +468,7 @@ preparation and confirmation while still permitting legitimate untracked sales.
 
 Confirmed writes carry deterministic record identities derived from the durable
 action and step. Lost insert acknowledgements cannot create a second record.
-`GET /api/ask-posnic/actions/:id` is scoped to the initiating user, shop and
+`GET /api/ask-lakenode/actions/:id` is scoped to the initiating user, shop and
 outlet. It reports saved records after interrupted execution, repairs completion
 and its audit projection when all records exist, and shows partial purchase-order
 batches without replaying them. A failed partial purchase-order batch offers
@@ -534,7 +534,7 @@ A due row is claimed atomically, preventing concurrent duplicate sends. Report
 preparation failures retry after 15 minutes. Ambiguous deliveries or abandoned
 claims are paused as `needs_review` rather than automatically sent again.
 The UI shows status and delivery errors. Check the provider before replacing a
-paused schedule. `POST /api/ask-posnic/schedules/run-due` remains available for
+paused schedule. `POST /api/ask-lakenode/schedules/run-due` remains available for
 an authenticated owner's manual run.
 
 Delivery now records the provider and acknowledgement reference. Email requires
@@ -577,7 +577,7 @@ Provider references and the recipient remain in private validation evidence.
 
 ## Release evidence
 
-`api/tests/fixtures/ask-posnic-evaluation.json` contains 100 supported and
+`api/tests/fixtures/ask-lakenode-evaluation.json` contains 100 supported and
 adversarial questions. The evaluation test requires at least 90 percent correct
 tool/refusal routing. Focused service tests cover action-token scope and replay,
 managed-credit reservation, knowledge extraction, schedules, permissions and
@@ -589,10 +589,10 @@ Validation on 1 October 2026:
 - After coupon reporting and supplier-message drafts, the full `npm test --
   --runInBand` rerun passed 428 Jest suites (11,431 tests) and 9 native tests;
   2 existing suites/13 tests remain skipped. This run includes the current Ask
-  Posnic database fixture, whose 30 native MongoDB cases pass independently.
+  Lakenode database fixture, whose 30 native MongoDB cases pass independently.
   The run still reports pre-existing late Mongo connection diagnostics for the
   unavailable local test port 47017 and exits successfully. Evidence:
-  `output/ask-posnic-api-validation-20261001.log`.
+  `output/ask-lakenode-api-validation-20261001.log`.
 
 - The latest focused run passed 73 tests across 14 suites, covering routing,
   retrieval, credits, provider access, extraction, schedules and pricing.
@@ -602,7 +602,7 @@ Validation on 1 October 2026:
   outlet-timezone trend totals, commerce report isolation and sales-draft catalog
   validation. After these additions, 68 focused routing/quote/policy tests passed,
   plus 8 browser-logic tests for quotation pricing and fractional cart quantities.
-- `npm run test:ask-posnic:smoke` passed with real authentication, routes,
+- `npm run test:ask-lakenode:smoke` passed with real authentication, routes,
   settings, knowledge retrieval, permission refusal, stock-count persistence,
   replay rejection, stale-inventory rejection and history permission revocation.
   It also checks scoped action recovery, a persisted campaign draft with no
@@ -633,7 +633,7 @@ Validation on 1 October 2026:
   predates this reorder addition.
   The frontend build and desktop/mobile reorder review passed, including forwarding
   the selected planning days and requiring a separate confirmation before saving.
-- `npm run test:ask-posnic:live` made a real Bedrock call through the authenticated
+- `npm run test:ask-lakenode:live` made a real Bedrock call through the authenticated
   AI Assist route using synthetic data and reconciled the managed reservation.
   This was rerun successfully after the retrieval and selected-model price changes.
 - The frontend build passed; desktop and 390px mobile layouts were rendered
@@ -655,13 +655,13 @@ Validation on 1 October 2026:
   Existing tests still attempt a missing local MongoDB on port 47017 after tests.
 - Attribution validation passed.
 
-Reproducible checks: `api/scripts/ask-posnic-smoke.js`,
-`api/tests/fixtures/ask-posnic-database.cjs` and
-`api/scripts/ask-posnic-ui-check.js`. The live smoke uses a temporary database
+Reproducible checks: `api/scripts/ask-lakenode-smoke.js`,
+`api/tests/fixtures/ask-lakenode-database.cjs` and
+`api/scripts/ask-lakenode-ui-check.js`. The live smoke uses a temporary database
 and performs one paid model request; it does not send messages or change shop
-data. Set `AWS_PROFILE=posnic-admin` in the calling shell for the local live test.
+data. Set `AWS_PROFILE=lakenode-admin` in the calling shell for the local live test.
 
-AWS SSO profile `posnic-admin` was verified on 1 October 2026 against account
+AWS SSO profile `lakenode-admin` was verified on 1 October 2026 against account
 `<aws-account-id>` in `ap-south-1`. A controlled Bedrock Converse call through the
 active `global.amazon.nova-2-lite-v1:0` inference profile returned the exact
 expected response using 57 input tokens and 10 output tokens, with 937 ms
@@ -670,12 +670,12 @@ in this region; deployments must use the inference-profile ID.
 
 The subsequent Lightsail runtime setup **did change AWS and the host**:
 
-- Created dedicated IAM user `posnic-ask-bedrock` in account `<aws-account-id>` and
-  inline policy `InvokeSelectedPosnicModel`. Its selected-model policy is in
-  `api/infra/ask-posnic-bedrock-policy.json` and follows the
+- Created dedicated IAM user `lakenode-ask-bedrock` in account `<aws-account-id>` and
+  inline policy `InvokeSelectedLakenodeModel`. Its selected-model policy is in
+  `api/infra/ask-lakenode-bedrock-policy.json` and follows the
   [AWS global inference policy requirements](https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html).
-- Installed one credential profile named `posnic-ask-bedrock` in the existing
-  mode-600 credential file for `ubuntu` on `posnic-core-8gb` (`<posnic-egress-ip>`).
+- Installed one credential profile named `lakenode-ask-bedrock` in the existing
+  mode-600 credential file for `ubuntu` on `lakenode-core-8gb` (`<lakenode-egress-ip>`).
   The provisioning script passes the key over SSH input without displaying it
   or writing it locally, preserves existing profiles and refuses duplicate keys.
 - The profile can invoke only the selected Nova inference profile from that
@@ -684,9 +684,9 @@ The subsequent Lightsail runtime setup **did change AWS and the host**:
   through IAM and the host credential file; do not put it in tenant settings.
 - The real adapter made successful synthetic Bedrock calls from that host:
   62 input tokens and 8 output tokens per probe. Validation dependencies live
-  separately in `/home/ubuntu/.local/share/posnic-ai-validation`.
+  separately in `/home/ubuntu/.local/share/lakenode-ai-validation`.
 
-At application rollout set `POSNIC_MANAGED_AI_AWS_PROFILE=posnic-ask-bedrock`
+At application rollout set `LAKENODE_MANAGED_AI_AWS_PROFILE=lakenode-ask-bedrock`
 on the POS service only. Do not set process-wide `AWS_PROFILE`: the dedicated
 identity has no S3 permissions and must not replace credentials used by other
 integrations. The Bedrock adapter applies this profile only to its own client.
@@ -708,23 +708,23 @@ tests are not a substitute for those features or for production acceptance.
 
 ## API
 
-- `GET /api/ask-posnic/status`
-- `POST /api/ask-posnic/ask`
-- `GET|POST /api/ask-posnic/documents`
-- `PATCH /api/ask-posnic/documents/:id/status`
-- `POST /api/ask-posnic/documents/import-bundle`
-- `GET|DELETE /api/ask-posnic/history`
-- `POST /api/ask-posnic/feedback`
-- `GET /api/ask-posnic/audit` (owner only)
-- `POST /api/ask-posnic/actions/draft`
-- `POST /api/ask-posnic/actions/confirm`
-- `GET /api/ask-posnic/actions/:id`
-- `POST /api/ask-posnic/actions/:id/resume`
-- `GET /api/ask-posnic/supplier-messages`
-- `GET|PUT /api/ask-posnic/preferences`
-- `GET|POST /api/ask-posnic/schedules`
-- `DELETE /api/ask-posnic/schedules/:id`
-- `POST /api/ask-posnic/schedules/run-due`
+- `GET /api/ask-lakenode/status`
+- `POST /api/ask-lakenode/ask`
+- `GET|POST /api/ask-lakenode/documents`
+- `PATCH /api/ask-lakenode/documents/:id/status`
+- `POST /api/ask-lakenode/documents/import-bundle`
+- `GET|DELETE /api/ask-lakenode/history`
+- `POST /api/ask-lakenode/feedback`
+- `GET /api/ask-lakenode/audit` (owner only)
+- `POST /api/ask-lakenode/actions/draft`
+- `POST /api/ask-lakenode/actions/confirm`
+- `GET /api/ask-lakenode/actions/:id`
+- `POST /api/ask-lakenode/actions/:id/resume`
+- `GET /api/ask-lakenode/supplier-messages`
+- `GET|PUT /api/ask-lakenode/preferences`
+- `GET|POST /api/ask-lakenode/schedules`
+- `DELETE /api/ask-lakenode/schedules/:id`
+- `POST /api/ask-lakenode/schedules/run-due`
 
 Before release, run the focused AI Assist tests, the frontend build, the full
 API suite, and `npm run check:attribution`.
@@ -740,7 +740,7 @@ and whitespace checks passed. No production application was deployed by this
 checkpoint.
 
 The final retrieval/inventory implementation also passed the authenticated
-`--live` smoke using AWS SSO profile `posnic-admin`: real Bedrock generation,
+`--live` smoke using AWS SSO profile `lakenode-admin`: real Bedrock generation,
 valid source citations and managed-credit reconciliation succeeded against an
 isolated synthetic database. No customer data or external messaging was used.
 
@@ -765,7 +765,7 @@ Owners and administrators configure the assistant under **Settings → AI Assist
 (`#/settings/ai`, preserving existing bookmarks):
 
 - **General:** language, report period, style instructions and conversation retention.
-- **Knowledge:** shop sources and imported Posnic knowledge are listed separately.
+- **Knowledge:** shop sources and imported Lakenode knowledge are listed separately.
   Add text or upload PDF/Markdown/text, save a draft, then open **Review** and
   publish only after checking the extracted content. Approved Intranet bundles
   retain their existing published-import workflow. Shop knowledge belongs to the
@@ -832,7 +832,7 @@ database. The published input rate is $0.02 per million tokens; see the
 and [embeddings guide](https://developers.openai.com/api/docs/guides/embeddings).
 Answer generation is separately billed by the selected text model.
 
-`ask_posnic_embedding_budget` atomically reserves estimated spend before each
+`ask_lakenode_embedding_budget` atomically reserves estimated spend before each
 request and settles reported tokens afterward. Concurrent requests cannot exceed
 this separate embedding allowance at the configured rate. A conservative 8192-token
 reservation may prevent a call when only a very small balance remains. Timeouts,
@@ -898,8 +898,8 @@ From the repository root, with the existing approved `MONGODB_URI` in the operat
 environment, inspect one explicit database/shop/outlet:
 
 ```text
-node api/scripts/recover-ask-posnic.js inspect --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID
-node api/scripts/recover-ask-posnic.js action --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --id ACTION_ID --operator "Human maintainer"
+node api/scripts/recover-ask-lakenode.js inspect --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID
+node api/scripts/recover-ask-lakenode.js action --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --id ACTION_ID --operator "Human maintainer"
 ```
 
 Inspection and previews are read-only. Add `--apply` only after checking the
@@ -917,7 +917,7 @@ the supplied evidence's format; it cannot independently prove the provider's
 statement or infer charges from an aggregate invoice. Unknown outcomes stay held.
 
 ```text
-node api/scripts/recover-ask-posnic.js hold --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --engine managed --id RESERVATION_ID --operator "Human maintainer" --evidence provider-review.json
+node api/scripts/recover-ask-lakenode.js hold --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --engine managed --id RESERVATION_ID --operator "Human maintainer" --evidence provider-review.json
 ```
 
 Use `--engine own_key` for local embedding reservations. Settlement uses the held
@@ -927,7 +927,7 @@ Repeated projection cannot double-count. If the result says
 `usage_projection_pending: true`, repair that display independently:
 
 ```text
-node api/scripts/recover-ask-posnic.js project-usage --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --engine managed --id RESERVATION_ID --operator "Human maintainer" --apply
+node api/scripts/recover-ask-lakenode.js project-usage --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --engine managed --id RESERVATION_ID --operator "Human maintainer" --apply
 ```
 
 Restart indexing only after its associated provider reservations have been
@@ -936,7 +936,7 @@ Applying requires `--rebuild-missing` as well as `--apply`; existing saved vecto
 are still reused. The tool refuses cache claims owned by another live worker.
 
 ```text
-node api/scripts/recover-ask-posnic.js index --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --engine own_key --id DOCUMENT_ID --operator "Human maintainer"
+node api/scripts/recover-ask-lakenode.js index --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --engine own_key --id DOCUMENT_ID --operator "Human maintainer"
 ```
 
 Scheduled delivery now retains expired execution claims while pausing the schedule.
@@ -949,7 +949,7 @@ or rejection with the `schedule` command, which keeps the schedule paused and
 advances past the interrupted slot without sending anything:
 
 ```text
-node api/scripts/recover-ask-posnic.js schedule --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --id SCHEDULE_ID --operator "Human maintainer" --evidence delivery-review.json
+node api/scripts/recover-ask-lakenode.js schedule --database SHOP_DB --license LICENSE_ID --branch BRANCH_ID --id SCHEDULE_ID --operator "Human maintainer" --evidence delivery-review.json
 ```
 
 After applying that review, the owner can choose **Resume future deliveries** on
@@ -966,7 +966,7 @@ the final process-namespace and schedule-edit protections were checked afterward
 Existing late Mongo/open-handle diagnostics remain. Authenticated app smoke passed
 owner-only recovery summaries, reservation metadata redaction, and reviewed-only
 schedule resumption into a future slot. Frontend build `11a5c8a1970118fc` and
-desktop/mobile recovery controls passed. A live `posnic-admin` SSO smoke also passed
+desktop/mobile recovery controls passed. A live `lakenode-admin` SSO smoke also passed
 Bedrock generation, Titan embeddings, S3 vector retrieval and managed-credit
 reconciliation; the index contained zero test vectors after cleanup. No production
 worker was stopped, no live customer reservation was adjusted, and no external
@@ -998,18 +998,18 @@ return restriction first, with a source-corpus regression assertion. Prompts als
 require the same operation and subject and reject transferred exceptions. Keep
 independent source review and the customer pilot as release requirements.
 
-`api/tests/fixtures/ask-posnic-answer-cases.json` is a separate 100-question
+`api/tests/fixtures/ask-lakenode-answer-cases.json` is a separate 100-question
 development benchmark: 80 supported cases and 20 unsupported/adversarial cases,
 drawn from the hash-checked 237-chapter manual snapshot. Expected quotations must
 exist in their recorded source. It includes public product guidance only, never
 shop records or customer credentials. Run from the repository root:
 
 ```text
-node api/scripts/evaluate-ask-posnic-answers.js
-node api/scripts/run-ask-posnic-live.js --answers
+node api/scripts/evaluate-ask-lakenode-answers.js
+node api/scripts/run-ask-lakenode-live.js --answers
 ```
 
-The live command uses the authenticated AWS CLI profile (default `posnic-admin`),
+The live command uses the authenticated AWS CLI profile (default `lakenode-admin`),
 checks the expected account, and passes temporary credentials only in memory. It
 uses isolated MongoDB, synthetic tenant/outlet IDs, a USD 2 managed allowance and
 no billing endpoint. Results, full public-source model traces, code/fixture hashes,
@@ -1027,7 +1027,7 @@ questions produced generated claims. The credit-return question returned the exa
 restriction that its transaction must be completed first. Estimated managed usage
 was USD 0.09828407 across 158 reconciled provider calls, with zero outstanding
 reserved credits. This is token-based estimated cost, not an AWS invoice. Reports:
-`output/ask-posnic-answers-live.json` and `output/ask-posnic-answers-offline.json`.
+`output/ask-lakenode-answers-live.json` and `output/ask-lakenode-answers-offline.json`.
 Earlier baseline reports are retained separately for comparison. Source review
 still found unnecessary adjacent advice and a permission qualifier error: the role
 answer changed "can ... still need manager approval" into an unconditional
@@ -1087,7 +1087,7 @@ Validation on 2026-10-01:
   predates the final universal-wording guard. Replaying those exact recorded
   provider responses through the final validation retained 68 generated answers;
   two additional answers fell back. Replay made no provider calls and is labelled
-  separately in `output/ask-posnic-answers-replay.json`. The permission regression
+  separately in `output/ask-lakenode-answers-replay.json`. The permission regression
   fell back instead of returning the unconditional rule. Correctly sourced answers
   can still fall back when a model alters a verbatim table quotation.
 - The full API run passed 435 suites / 11,478 tests plus nine native checks, with
@@ -1100,9 +1100,9 @@ Validation on 2026-10-01:
 Reproduce the targeted check and offline replay from the repository root:
 
 ```text
-node api/scripts/build-ask-posnic-condition-cases.js
-node api/scripts/run-ask-posnic-live.js --conditions
-node api/scripts/replay-ask-posnic-answers.js
+node api/scripts/build-ask-lakenode-condition-cases.js
+node api/scripts/run-ask-lakenode-live.js --conditions
+node api/scripts/replay-ask-lakenode-answers.js
 ```
 
 Reports record fixture/code hashes. Replay requires matching retrieval and question
@@ -1116,7 +1116,7 @@ the result does not establish that every possible qualifier error is solved.
 The initial candidate was subsequently rebased onto main commit
 `813fd1996d8f542588b641bf3c51ea25972b688c`. The current validated code commit is
 `099c4accfd933b5a605ebaa10df2ce73ba8d6686` on
-`codex/ask-posnic-release-20261001`. This supersedes the earlier base candidate
+`codex/ask-lakenode-release-20261001`. This supersedes the earlier base candidate
 for release integration. The newer business-notification worker and local-only
 sync entries were preserved, and main's archive builder was retained.
 
@@ -1126,11 +1126,11 @@ JavaScript files reported zero errors and 90 warnings. Frontend build
 `47eb95ba97f7c4f1`, desktop/mobile checks, fractional sale-draft handling,
 authenticated synthetic-provider smoke, attribution and whitespace checks passed.
 
-The updated archive `output/ask-posnic-main-candidate-validation-20261001.tgz`
+The updated archive `output/ask-lakenode-main-candidate-validation-20261001.tgz`
 has SHA-256
 `5117912e500bd2332c361e95e5e810a8477551acbf3cb041283ab9c48ddbf040`.
 It was verified and installed separately at
-`/home/ubuntu/.local/share/posnic-ai-validation/releases/ask-posnic-5117912e`.
+`/home/ubuntu/.local/share/lakenode-ai-validation/releases/ask-lakenode-5117912e`.
 Its authenticated live AWS smoke passed generation, semantic indexing/retrieval,
 confirmed actions, permission checks and credit reconciliation with synthetic data.
 This is host validation, not production activation. The POS candidate is ready
@@ -1142,7 +1142,7 @@ configuration, payment/delivery acceptance and customer quality acceptance remai
 The release branch now targets `develop` at `d9893f32703ced6489c99752c014cdfa20fc519f`.
 The full API suite passed 463 suites / 11,694 tests (13 skipped). Generated API
 documentation describes all 799 routes. New AI Assist and stock-count screens
-use Posnic translation keys; 148 new strings were added to 17 established packs.
+use Lakenode translation keys; 148 new strings were added to 17 established packs.
 Existing translations and coverage requirements were preserved. Translation drafts
 were prepared through AWS services and checked for structure and application behavior;
 these checks do not constitute independent linguistic review.
@@ -1178,11 +1178,11 @@ tests, the public account build and desktop/mobile interactions. Owners select
 their shop explicitly; payment retry identities remain separate per shop. Inactive
 Cloud shops allow renewal cancellation while blocking new purchases.
 
-Run the cross-service check with `POSNIC_INTRANET_ROOT` and `POSNIC_WEB_API_ROOT`
+Run the cross-service check with `LAKENODE_INTRANET_ROOT` and `LAKENODE_WEB_API_ROOT`
 pointing to the matching release checkouts:
 
 ```text
-node api/scripts/ask-posnic-cloud-contract-check.js
+node api/scripts/ask-lakenode-cloud-contract-check.js
 ```
 
 It mounts the actual Intranet and billing modules on loopback with temporary
@@ -1251,7 +1251,7 @@ mean response time, model-call failures, submitted feedback, confirmed actions a
 estimated AI costs. Totals explicitly cover the displayed page. Currency and
 managed/own-key payer are kept separate; amounts are not provider invoices.
 
-POS writes `ask_posnic_metrics` as atomic daily UTC counters, local to the server
+POS writes `ask_lakenode_metrics` as atomic daily UTC counters, local to the server
 that executed the request. The collection contains no prompts, answers, user IDs,
 source text or error messages and has a 91-day TTL. Existing personal conversation
 retention does not change these content-free aggregates. Cloud reads do not
@@ -1300,9 +1300,9 @@ Intranet page uses its existing CSS and vanilla-JavaScript serving path.
 Reproduce the cross-service/browser check from `api` with both release roots set:
 
 ```powershell
-$env:POSNIC_INTRANET_ROOT='C:/path/to/Intranet'
-$env:POSNIC_GATEWAY_ROOT='C:/path/to/Gateway'
-node scripts/ask-posnic-fleet-check.js
+$env:LAKENODE_INTRANET_ROOT='C:/path/to/Intranet'
+$env:LAKENODE_GATEWAY_ROOT='C:/path/to/Gateway'
+node scripts/ask-lakenode-fleet-check.js
 ```
 
 ## Scanned-PDF OCR follow-up, 1 October 2026
@@ -1316,7 +1316,7 @@ same idempotency token; uncertain usage stays reserved. Complete results load
 into the editor with physical page references. Editing the text clears those
 references. Saving, reviewing and publishing remain explicit staff actions.
 
-The Mumbai CloudFormation stack `posnic-ask-ocr` is deployed with a private,
+The Mumbai CloudFormation stack `lakenode-ask-ocr` is deployed with a private,
 encrypted bucket, a two-day lifecycle and a restricted IAM identity. One real
 two-page synthetic scan passed Textract extraction, physical-page mapping and
 source deletion. Its temporary credential was revoked and the identity has no
@@ -1329,7 +1329,7 @@ Portuguese and Spanish; handwriting is English only. Tamil/Hindi scans need
 another OCR path. The UI states this limitation. Incomplete results never become
 importable sources. Intranet hides OCR results after eight days and removes them
 with TTL; published knowledge has its own lifecycle. The detailed setup and AWS
-references are in `Intranet/docs/ASK_POSNIC_OCR.md`.
+references are in `Intranet/docs/ASK_LAKENODE_OCR.md`.
 
 The Intranet suite passed 516 tests with seven existing skips. Ten OCR checks
 cover real MongoDB reservations, policy recovery, replay, expiry, pagination,
@@ -1342,8 +1342,8 @@ still applies to that code. The only POS additions are this note and the browser
 validation script.
 
 ```powershell
-$env:POSNIC_INTRANET_ROOT='C:/path/to/Intranet'
-node api/scripts/ask-posnic-ocr-ui-check.js
+$env:LAKENODE_INTRANET_ROOT='C:/path/to/Intranet'
+node api/scripts/ask-lakenode-ocr-ui-check.js
 ```
 
 Commercial pricing/payment lifecycle checks, provider invoice reconciliation,
@@ -1373,6 +1373,6 @@ after those runs. No test, CI job or production protection was removed.
 
 ## Paid model access in the chat composer
 
-Standard uses the current AI configuration. In a managed Cloud deployment with included Bedrock enabled, Support can offer one additional Bedrock Converse model. Configure its inference profile in `POSNIC_ASSIST_PREMIUM_MODEL` and its customer-facing name in `POSNIC_ASSIST_PREMIUM_LABEL`. Verify model access with the workload role before selling the upgrade. After payment, set the license ID and UTC expiry in `POSNIC_ASSIST_PREMIUM_LICENSES` on the managed service and reload the environment. Remove the grant to revoke access. See the example in `api/.env.example`.
+Standard uses the current AI configuration. In a managed Cloud deployment with included Bedrock enabled, Support can offer one additional Bedrock Converse model. Configure its inference profile in `LAKENODE_ASSIST_PREMIUM_MODEL` and its customer-facing name in `LAKENODE_ASSIST_PREMIUM_LABEL`. Verify model access with the workload role before selling the upgrade. After payment, set the license ID and UTC expiry in `LAKENODE_ASSIST_PREMIUM_LICENSES` on the managed service and reload the environment. Remove the grant to revoke access. See the example in `api/.env.example`.
 
 The model picker remembers the choice for the current tab, operator and outlet. Each chat request checks Cloud status and the license grant. Model selection applies to managed model calls during that turn. Local POS operations and approval rules use the same controls for both tiers. The support link opens an email draft to info@posnic.com. Payment collection and a token allowance are separate from this manual upgrade.

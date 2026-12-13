@@ -18,7 +18,7 @@ const RELEASE_WORKFLOW = fs
   .readFileSync(path.join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8')
   .replace(/\r\n/g, '\n');
 const COMMIT = '0123456789abcdef0123456789abcdef01234567';
-const API_REF = 'pkg:npm/posnic-api@2.0.0';
+const API_REF = 'pkg:npm/lakenode-api@2.0.0';
 const EXPRESS_REF = 'pkg:npm/express@5.2.1';
 const API_BOM = {
   $schema: 'http://cyclonedx.org/schema/bom-1.5.schema.json',
@@ -31,7 +31,7 @@ const API_BOM = {
     tools: { components: [{ type: 'application', name: 'npm', version: '11.17.0' }] },
     component: {
       type: 'application',
-      name: 'posnic-api',
+      name: 'lakenode-api',
       version: '2.0.0',
       'bom-ref': API_REF,
       purl: API_REF,
@@ -55,7 +55,7 @@ const API_BOM = {
 };
 
 function withTempDir(run) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-sbom-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-sbom-'));
   try {
     return run(directory);
   } finally {
@@ -65,28 +65,28 @@ function withTempDir(run) {
 
 test('artifact identity is explicit for every release format', () => {
   assert.deepStrictEqual(
-    artifactIdentity('Posnic-1.4.0-windows-x64-installer.exe'),
+    artifactIdentity('Lakenode-1.4.0-windows-x64-installer.exe'),
     { platform: 'windows', architecture: 'x86_64', format: 'installer' },
   );
   assert.deepStrictEqual(
-    artifactIdentity('Posnic-1.4.0-macos-arm64.dmg'),
+    artifactIdentity('Lakenode-1.4.0-macos-arm64.dmg'),
     { platform: 'macos', architecture: 'arm64', format: 'disk-image' },
   );
   assert.deepStrictEqual(
-    artifactIdentity('Posnic-1.4.0-linux-x64.AppImage'),
+    artifactIdentity('Lakenode-1.4.0-linux-x64.AppImage'),
     { platform: 'linux', architecture: 'x86_64', format: 'appimage' },
   );
   assert.deepStrictEqual(
-    artifactIdentity('posnic_1.4.0_amd64.deb'),
+    artifactIdentity('lakenode_1.4.0_amd64.deb'),
     { platform: 'linux', architecture: 'x86_64', format: 'debian-package' },
   );
 });
 
 test('artifact discovery ignores updater metadata and generated SBOMs', () => withTempDir((directory) => {
   for (const name of [
-    'Posnic-1.4.0-windows-x64-installer.exe',
-    'Posnic-1.4.0-macos-arm64.dmg',
-    'Posnic-1.4.0-linux-x64.AppImage',
+    'Lakenode-1.4.0-windows-x64-installer.exe',
+    'Lakenode-1.4.0-macos-arm64.dmg',
+    'Lakenode-1.4.0-linux-x64.AppImage',
     'latest.yml',
     'installer.exe.blockmap',
     'installer.exe.cdx.json',
@@ -95,15 +95,15 @@ test('artifact discovery ignores updater metadata and generated SBOMs', () => wi
   assert.deepStrictEqual(
     discoverArtifacts(directory).map((file) => path.basename(file)),
     [
-      'Posnic-1.4.0-linux-x64.AppImage',
-      'Posnic-1.4.0-macos-arm64.dmg',
-      'Posnic-1.4.0-windows-x64-installer.exe',
+      'Lakenode-1.4.0-linux-x64.AppImage',
+      'Lakenode-1.4.0-macos-arm64.dmg',
+      'Lakenode-1.4.0-windows-x64-installer.exe',
     ],
   );
 }));
 
 test('the SBOM is deterministic and bound to the exact artifact', () => withTempDir((directory) => {
-  const artifactPath = path.join(directory, 'Posnic-1.4.0-windows-x64-installer.exe');
+  const artifactPath = path.join(directory, 'Lakenode-1.4.0-windows-x64-installer.exe');
   fs.writeFileSync(artifactPath, 'representative release artifact\n');
   const options = {
     artifactPath,
@@ -122,11 +122,11 @@ test('the SBOM is deterministic and bound to the exact artifact', () => withTemp
   assert.strictEqual(first.metadata.component.hashes[0].alg, 'SHA-256');
   assert.strictEqual(first.metadata.component.hashes[0].content.length, 64);
   assert.strictEqual(
-    first.metadata.component.properties.find((property) => property.name === 'posnic:source:commit').value,
+    first.metadata.component.properties.find((property) => property.name === 'lakenode:source:commit').value,
     COMMIT,
   );
   assert.match(
-    first.metadata.component.properties.find((property) => property.name === 'posnic:licensing:scope').value,
+    first.metadata.component.properties.find((property) => property.name === 'lakenode:licensing:scope').value,
     /Mixed-license aggregate/,
   );
 
@@ -138,7 +138,7 @@ test('the SBOM is deterministic and bound to the exact artifact', () => withTemp
     'SSPL-1.0',
   );
   assert.strictEqual(
-    components.get(`pkg:github/Posnic/POS@v${pkg.version}`).licenses[0].license.id,
+    components.get(`pkg:github/Lakenode/POS@v${pkg.version}`).licenses[0].license.id,
     'AGPL-3.0-only',
   );
 
@@ -154,7 +154,7 @@ test('the bundled component versions come from release inputs, not guesses', () 
 
 test('license material is readable outside app.asar on every platform', () => {
   const expected = new Map([
-    ['LICENSE', 'licenses/POSNIC-AGPL-3.0.txt'],
+    ['LICENSE', 'licenses/LAKENODE-AGPL-3.0.txt'],
     ['THIRD-PARTY-NOTICES.md', 'licenses/THIRD-PARTY-NOTICES.md'],
     ['licenses/MONGODB-SSPL-1.0.txt', 'licenses/MONGODB-SSPL-1.0.txt'],
   ]);

@@ -133,7 +133,7 @@ describe('publish', () => {
     expect(seen).toHaveLength(1);
     const expected =
       'sha256=' + crypto.createHmac('sha256', secret).update(seen[0].init.body).digest('hex');
-    expect(seen[0].init.headers['x-posnic-signature']).toBe(expected);
+    expect(seen[0].init.headers['x-lakenode-signature']).toBe(expected);
     const delivery = db.collection(wh.DELIVERIES).rows[0];
     expect(delivery.status).toBe('delivered');
     expect(delivery.payload).toEqual({
@@ -269,7 +269,7 @@ describe('retry and dead-letter contract (#75, parent #34)', () => {
     const ids = [];
     let calls = 0;
     global.fetch = async (_url, init) => {
-      ids.push(init.headers['x-posnic-delivery']);
+      ids.push(init.headers['x-lakenode-delivery']);
       calls++;
       return { status: calls === 1 ? 500 : 204 };
     };

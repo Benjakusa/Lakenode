@@ -34,7 +34,7 @@ async function documentFor(data, paper, baseUrl) {
           await win.webContents.executeJavaScript(
             `{ const base = document.createElement('base'); base.href = ${JSON.stringify(new URL("../", baseUrl.replace(/\/$/, "") + "/").href)}; document.head.appendChild(base); } void 0;`,
           );
-        await win.webContents.executeJavaScript(`window.PosnicPro = {
+        await win.webContents.executeJavaScript(`window.LakenodePro = {
         escapeHtml: value => { const node = document.createElement('span'); node.textContent = value == null ? '' : String(value); return node.innerHTML; },
         local: { get: () => '' }, i18n: { t: (_key, fallback) => fallback }
       }; void 0;`);
@@ -51,8 +51,8 @@ async function documentFor(data, paper, baseUrl) {
         }
         return await win.webContents.executeJavaScript(`(() => {
         const data = ${JSON.stringify(data)};
-        if (!data.receipt_designs) data.receipt_designs = PosnicPro.receiptDesigner.defaults(data);
-        return PosnicPro.receiptDesigner.render(data, ${JSON.stringify(paper)}, data.receipt_settled !== true);
+        if (!data.receipt_designs) data.receipt_designs = LakenodePro.receiptDesigner.defaults(data);
+        return LakenodePro.receiptDesigner.render(data, ${JSON.stringify(paper)}, data.receipt_settled !== true);
       })()`);
       })(),
       new Promise((_, reject) => {

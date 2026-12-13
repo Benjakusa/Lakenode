@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Software Updates | Posnic</title>
+    <title>Software Updates | Lakenode</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -317,7 +317,7 @@
             <input type="checkbox" id="setAutoCheck">
             <span>
                 <strong>Check for updates automatically</strong>
-                <em>Turn this off and Posnic will only look when you press Check Now.</em>
+                <em>Turn this off and Lakenode will only look when you press Check Now.</em>
             </span>
         </label>
 
@@ -332,7 +332,7 @@
         <label class="switch-row" for="setInstallOnQuit" style="margin-top:16px;">
             <input type="checkbox" id="setInstallOnQuit">
             <span>
-                <strong>Install updates when I close Posnic</strong>
+                <strong>Install updates when I close Lakenode</strong>
                 <em>The update is applied as the till shuts down, so it never
                     interrupts a sale. A backup is taken first.</em>
             </span>
@@ -479,7 +479,7 @@
             ? 'This machine receives test builds from the main branch as soon as they '
             + 'are built. They are not release tested. Do not use this on a till that '
             + 'takes real money. Switching back to stable does not undo an update '
-            + 'already installed — Posnic only moves forwards, so this machine stays '
+            + 'already installed — Lakenode only moves forwards, so this machine stays '
             + 'on the test build until a stable release passes it.'
             : 'The normal setting. This machine is only ever offered published '
             + 'releases, and never sees a test build.';
@@ -507,8 +507,8 @@
             }
 
             note.textContent = auto
-                ? `Saved. Posnic will check ${frequency === 'weekly' ? 'once a week' : 'every day'}. A restart applies the new schedule.`
-                : 'Saved. Posnic will not check on its own — use Check Now.';
+                ? `Saved. Lakenode will check ${frequency === 'weekly' ? 'once a week' : 'every day'}. A restart applies the new schedule.`
+                : 'Saved. Lakenode will not check on its own — use Check Now.';
         } catch (e) {
             note.textContent = 'Could not save that setting: ' + e.message;
         }
@@ -628,11 +628,11 @@
     const STATE = {
         'idle':          { cls:'idle',          icon:'💤', title:'Ready to check',            sub:'Click "Check Now" to look for updates.' },
         'checking':      { cls:'checking',      icon:'🔍', title:'Checking for updates…',      sub:'Connecting to update server…' },
-        'not-available': { cls:'not-available', icon:'✅', title:'You\'re up to date!',         sub:'Posnic is running the latest version.' },
+        'not-available': { cls:'not-available', icon:'✅', title:'You\'re up to date!',         sub:'Lakenode is running the latest version.' },
         'available':     { cls:'available',     icon:'🆕', title:'Update available',            sub:'A new version is ready to download.' },
         'downloading':   { cls:'downloading',   icon:'⬇️', title:'Downloading update…',         sub:'Please wait while the update downloads.' },
         /* The sub-line is filled in at render time: what happens next depends
-           on whether the shop has left "install when I close Posnic" on, and
+           on whether the shop has left "install when I close Lakenode" on, and
            saying "restart to apply" when it will apply itself is the kind of
            small untruth that makes people stop reading the screen. */
         'downloaded':    { cls:'downloaded',    icon:'✅', title:'Update ready',                sub:'Restart the app to apply the update.' },
@@ -660,7 +660,7 @@
                teaches people to ignore the screen. */
             sub = document.getElementById('setInstallOnQuit').checked
                 ? `Version <strong>${s.updateInfo.version}</strong> is ready. It will be `
-                  + 'installed when you close Posnic — no need to stop what you are doing. '
+                  + 'installed when you close Lakenode — no need to stop what you are doing. '
                   + 'A backup is taken first.'
                 : `Version <strong>${s.updateInfo.version}</strong> downloaded. Restart to apply.`;
         }

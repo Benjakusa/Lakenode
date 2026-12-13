@@ -1,6 +1,6 @@
-# Posnic public roadmap
+# Lakenode public roadmap
 
-This roadmap names the product work and evidence still needed before Posnic can
+This roadmap names the product work and evidence still needed before Lakenode can
 make stronger reliability, hardware, security, and deployment claims. It is not
 a promise of dates or a list of marketing features. Priorities can change when
 a reproducible failure, security issue, or shop-blocking problem is reported.
@@ -50,7 +50,7 @@ Status: **in validation**
 Start with the
 [vendor-neutral POS acceptance fixture](https://www.posnic.com/open-source-pos-benchmark#vendor-neutral-pos-acceptance-fixture)
 and review the
-[machine-readable partial Posnic result](https://www.posnic.com/assets/posnic-development-pos-acceptance-fixture-2026-08-22.json).
+[machine-readable partial Lakenode result](https://www.posnic.com/assets/posnic-development-pos-acceptance-fixture-2026-08-22.json).
 Then reproduce it on a named package and submit a
 [POS acceptance run](https://github.com/Posnic/POS/issues/new?template=pos_acceptance_run.yml).
 
@@ -118,7 +118,7 @@ Status: **planned**
   generally supported.
 - Test identity, ordering, stock authority, duplicate delivery, returns,
   payments, reconciliation, outage, replay, and data exit for each integration.
-- Keep optional Posnic Cloud behavior separate from the local AGPL application.
+- Keep optional Lakenode Cloud behavior separate from the local AGPL application.
 
 ## What is already public
 
@@ -133,7 +133,7 @@ Status: **planned**
 | Hardware                  | Protocol and source-test evidence plus a versioned matrix                                                                                                                                                                                                                    | No named device is automatically certified                                                                                                                                                            |
 
 The maintained evidence index is
-[Posnic product facts](https://www.posnic.com/posnic-facts). The comparison and test
+[Lakenode product facts](https://www.posnic.com/posnic-facts). The comparison and test
 method is the
 [open-source POS benchmark](https://www.posnic.com/open-source-pos-benchmark).
 

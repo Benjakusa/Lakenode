@@ -5,8 +5,8 @@ const { isDeepStrictEqual } = require('node:util');
 const Base = require('../models/base.model');
 const catalog = require('./ai-assist-catalog');
 const access = require('./ai-assist-access');
-const platform = require('./ask-posnic-platform.service');
-const drafts = require('./ask-posnic-sale-draft.service');
+const platform = require('./ask-lakenode-platform.service');
+const drafts = require('./ask-lakenode-sale-draft.service');
 const ordering = require('../utils/online-ordering');
 const { chatLines, spokenNumber, startsWithQuantity } = require('./ai-assist-order-lines');
 
@@ -169,7 +169,7 @@ async function fromChat(req, question) {
   } else {
     offer = { community: 'signup', expired: 'renew' }[req.assistAccess.state];
     answer =
-      'To send the order manually, open KOT, choose the table or takeaway, add the dishes and send the ticket. Sending it from chat requires Posnic Cloud.';
+      'To send the order manually, open KOT, choose the table or takeaway, add the dishes and send the ticket. Sending it from chat requires Lakenode Cloud.';
   }
   const conversation_id = await platform.saveMessage(req, req.body.conversation_id, 'user', {
     question,

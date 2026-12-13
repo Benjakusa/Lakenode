@@ -17,7 +17,7 @@ function setup() {
     return this;
   };
   const app = { items: { goToTab() {} } };
-  const guard = new Function('$', 'PosnicPro', 'return ({' + method + '}).confirmOpeningStock;')($, app);
+  const guard = new Function('$', 'LakenodePro', 'return ({' + method + '}).confirmOpeningStock;')($, app);
   let saves = 0;
   const save = () => saves++;
   const open = () => guard(save);

@@ -136,7 +136,7 @@ test('every version-bearing file agrees right now', () => {
 
 test('the snap reaches the release it is built for', () => {
   /* package.json declares a snap target, so every Linux run builds
-     posnic_<v>_amd64.snap - and both the artifact upload and the release
+     lakenode_<v>_amd64.snap - and both the artifact upload and the release
      collection filtered it out. publish-snap.yml then failed on every
      release downloading a .snap that was never attached: a red X beside a
      store that was quietly never updated, with the credentials configured

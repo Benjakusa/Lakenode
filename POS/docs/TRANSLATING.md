@@ -1,6 +1,6 @@
-# Translating Posnic
+# Translating Lakenode
 
-Posnic is used by shopkeepers who do not necessarily read English. If you speak
+Lakenode is used by shopkeepers who do not necessarily read English. If you speak
 another language, this is the most useful thing you can contribute, and it is
 the one task here that needs **no knowledge of the codebase at all**.
 
@@ -97,7 +97,7 @@ English labels with one translation blindly.
 
 The coverage baseline is a regression guard. Add new languages to it and raise
 existing values as coverage improves; never lower existing baselines to pass CI.
-`POSNIC_REVIEWED_LANGUAGES_ONLY=1` still builds only reviewed languages.
+`LAKENODE_REVIEWED_LANGUAGES_ONLY=1` still builds only reviewed languages.
 
 ### Where the words came from
 
@@ -137,7 +137,7 @@ it. What no tool can tell us is whether they are the right words - whether
 "Register" came out as the cash drawer or as signing up, whether "Return" reads
 as a refund on the sale screen.
 
-1. Open Posnic (any build, or https://develop.posnic.io), pick your language
+1. Open Lakenode (any build, or https://develop.posnic.io), pick your language
    from the menu in the header.
 2. Walk through a sale: login, dashboard, new sale, payment, sales history,
    items, customers, reports.
@@ -168,7 +168,7 @@ common screens above and says so in a PR. Flip `reviewed: false` to
 line is the difference.
 
 An installer that wants only reviewed languages in its menu can be built with
-`POSNIC_REVIEWED_LANGUAGES_ONLY=1`. The default build does not.
+`LAKENODE_REVIEWED_LANGUAGES_ONLY=1`. The default build does not.
 
 ---
 
@@ -211,7 +211,7 @@ shopkeeper matches them against a government form, character for character.
 ### Names that are spelled, not translated
 
 `_glossary.json` also carries a `brands` list: `Razorpay`, `PhonePe`,
-`Way2SMS`, `Textlocal`, `Pharmacode`, `VS Code`, `Turbo C`, `Posnic`,
+`Way2SMS`, `Textlocal`, `Pharmacode`, `VS Code`, `Turbo C`, `Lakenode`,
 `WhatsApp`, `Google Analytics`. Where a key's whole English is one of those,
 every pack spells it identically, and a test says so.
 
@@ -316,18 +316,18 @@ every language. Three shapes, one runtime:
 
 | Where the words are                                            | Write                                                     | Translated by                        |
 | -------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------ |
-| Template text                                                  | `<lang class="lang_key">English</lang>`                   | `PosnicPro.i18n.apply()` at load     |
+| Template text                                                  | `<lang class="lang_key">English</lang>`                   | `LakenodePro.i18n.apply()` at load     |
 | Inside `<title>` or `<option>`                                 | the same tag - the build hoists it to `data-t="lang_key"` | apply()                              |
 | `placeholder`, `title`, `aria-label`                           | `placeholder="English" data-t-placeholder="lang_key"`     | apply()                              |
-| Markup JavaScript renders (table headers, pills, modal bodies) | `'<th><lang class="lang_key">Bill #</lang></th>'`         | `PosnicPro.i18n.watch()` as it lands |
-| Text JavaScript sets (`.text()`, toasts, labels, ternaries)    | `PosnicPro.i18n.t('lang_key', 'English')`                 | at the call                          |
+| Markup JavaScript renders (table headers, pills, modal bodies) | `'<th><lang class="lang_key">Bill #</lang></th>'`         | `LakenodePro.i18n.watch()` as it lands |
+| Text JavaScript sets (`.text()`, toasts, labels, ternaries)    | `LakenodePro.i18n.t('lang_key', 'English')`                 | at the call                          |
 
 The English is the fallback, physically present in every case, so a missing
 key never shows anything worse than English.
 
 **One thing to watch:** `t()` evaluated when a module _loads_ runs before any
 pack has arrived, so a top-level object literal must carry `<lang>` markup
-instead of `t()` (see `PosnicPro.dashboard.SETUP_CARDS`). Calls inside
+instead of `t()` (see `LakenodePro.dashboard.SETUP_CARDS`). Calls inside
 functions are fine.
 
 **The other thing to watch:** one key, one meaning. It is tempting to reuse
@@ -479,7 +479,7 @@ npm run dev
 Open http://localhost:3000/public/login.html, sign in, and pick your language
 from the menu in the top bar. The switch is instant - the page does not reload.
 
-On a machine where nobody has chosen a language yet, Posnic starts in the
+On a machine where nobody has chosen a language yet, Lakenode starts in the
 browser's language if it ships it (BCP 47 lookup: `pt-BR` first, then `pt`),
 else English. A choice, once made, is never second-guessed.
 

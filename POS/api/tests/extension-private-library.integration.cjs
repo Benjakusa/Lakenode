@@ -18,10 +18,10 @@ async function fixture() {
     { userId: actor.id, organizationId: org, status: 'active' },
     { userId: other.id, organizationId: 'organization-two', status: 'active' },
   ]);
-  await db.collection('library_releases').insertOne({ _id: 'release-one', extensionId: 'posnic.example',
+  await db.collection('library_releases').insertOne({ _id: 'release-one', extensionId: 'lakenode.example',
     version: '1.0.0', displayName: 'Private extension', status: 'approved', visibility: 'private', organizations: [org],
     artifacts: { package: { sha256, bytes: bytes.length }, source: { sha256, bytes: bytes.length } } });
-  await db.collection('library_entitlements').insertOne({ organizationId: org, extensionId: 'posnic.example',
+  await db.collection('library_entitlements').insertOne({ organizationId: org, extensionId: 'lakenode.example',
     status: 'active', releaseIds: ['release-one'], sourceAccess: true, maintenanceEndsAt: new Date('2020-01-01') });
   return { actor, other, org, bytes, read: async () => bytes };
 }

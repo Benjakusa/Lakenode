@@ -11,7 +11,7 @@ function page(t, changes = {}) {
   t.after(() => dom.window.close());
   const w = dom.window, $ = require('jquery')(w), calls = [];
   w.$ = w.jQuery = $;
-  w.PosnicPro = { escapeHtml: text => $('<i>').text(text).html(), i18n: { t: (_key, fallback) => fallback }, userACL: { branch: { write: true } } };
+  w.LakenodePro = { escapeHtml: text => $('<i>').text(text).html(), i18n: { t: (_key, fallback) => fallback }, userACL: { branch: { write: true } } };
   const capture = name => async data => { calls.push([name, JSON.parse(JSON.stringify(data))]); return { success: true }; };
   w.electronAPI = {
     platform: 'linux', desktop: { capabilities: async () => ({ version: '1.8.0', backup: true }), open: capture('open'), getBehaviour: async () => ({ supported: false }), saveBehaviour: capture('behaviour') },
@@ -27,7 +27,7 @@ function page(t, changes = {}) {
   };
   if (changes.setup) changes.setup(w);
   w.eval(read('frontend/static/script/js/modules/js/desktop-settings.js'));
-  return { w, $, calls, load: key => w.PosnicPro.desktopSettings.load(key), click: async action => { $(`[data-desktop-action="${action}"]`).trigger('click'); await tick(); await tick(); } };
+  return { w, $, calls, load: key => w.LakenodePro.desktopSettings.load(key), click: async action => { $(`[data-desktop-action="${action}"]`).trigger('click'); await tick(); await tick(); } };
 }
 
 test('printer settings and design are separate panes without disclosure controls', () => {
@@ -135,7 +135,7 @@ test('Linux does not offer an unsupported start-at-login switch', async t => {
 });
 
 test('unprivileged users cannot load or save desktop configuration', async t => {
-  const p = page(t, { setup: w => { w.PosnicPro.userACL.branch.write = false; } });
+  const p = page(t, { setup: w => { w.LakenodePro.userACL.branch.write = false; } });
   await p.load('hardware');
   assert.match(p.$('[data-desktop-page="hardware"]').text(), /administrator/);
   assert.equal(p.$('[data-desktop-action="save-devices"]').length, 0);

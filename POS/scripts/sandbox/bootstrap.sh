@@ -39,8 +39,8 @@ sudo npm install -g pm2@7.0.4 --silent >/dev/null 2>&1 || sudo npm install -g pm
 echo "  pm2 $(pm2 --version)"
 
 say "app directory and its own secrets"
-mkdir -p ~/posnic-develop/api ~/posnic-develop/frontend/public ~/posnic-develop/languages
-if [ -f ~/posnic-develop/api/.env ]; then
+mkdir -p ~/lakenode-develop/api ~/lakenode-develop/frontend/public ~/lakenode-develop/languages
+if [ -f ~/lakenode-develop/api/.env ]; then
   echo "  .env already exists - left alone (regenerating signs out every tester)"
 else
   node -e '
@@ -57,16 +57,16 @@ else
       "ENCRYPTION_KEY=" + hex(16),
       "ENCRYPTION_IV=" + hex(8),
       "KIOSK_API_KEY=" + hex(32),
-      "POSNIC_KEY=" + hex(24),
-      "POSNIC_SECRET=" + hex(24),
-      "MONGODB_URI=mongodb://127.0.0.1:27017/PosnicDevelop",
+      "LAKENODE_KEY=" + hex(24),
+      "LAKENODE_SECRET=" + hex(24),
+      "MONGODB_URI=mongodb://127.0.0.1:27017/LakenodeDevelop",
       "PORT=3000",
       "NODE_ENV=development",
       "",
     ].join("\n"));
-  ' > ~/posnic-develop/api/.env
-  chmod 600 ~/posnic-develop/api/.env
-  echo "  generated ~/posnic-develop/api/.env"
+  ' > ~/lakenode-develop/api/.env
+  chmod 600 ~/lakenode-develop/api/.env
+  echo "  generated ~/lakenode-develop/api/.env"
 fi
 
 say "nginx"
@@ -78,7 +78,7 @@ limit_req_zone $binary_remote_addr zone=develop:10m rate=20r/s;
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
-    server_name develop.posnic.io _;
+    server_name develop.lakenode.io _;
 
     client_max_body_size 25m;
 

@@ -29,7 +29,7 @@ const AUTH = read('api', 'src', 'middleware', 'auth.js');
 test('the page learns the token from a refused answer too, not only from a successful one', () => {
   const fail = AJAX.slice(AJAX.indexOf('request.fail(function (xhr, status, error) {'));
   assert.match(fail, /getResponseHeader\('X-CSRF-TOKEN'\)/, 'a failed request drops the token it was handed');
-  assert.match(fail, /PosnicPro\.csrfToken = refreshed;/);
+  assert.match(fail, /LakenodePro\.csrfToken = refreshed;/);
   const done = AJAX.slice(AJAX.indexOf('request.done('), AJAX.indexOf('request.fail('));
   assert.match(done, /getResponseHeader\('X-CSRF-TOKEN'\)/, 'the successful path stopped learning the token');
 });
@@ -37,7 +37,7 @@ test('the page learns the token from a refused answer too, not only from a succe
 test('a cookie that does not verify is not a credential, and the token secret survives a restart', () => {
   assert.match(CSRF, /if \(cookie && liveCookie\(cookie\)\) return `jwt:\$\{cookie\}`;/, 'a dead cookie still binds a token');
   assert.match(CSRF, /jwt\.verify\(token, key\);/, 'the cookie is not verified before it is trusted');
-  assert.match(CSRF, /createHmac\('sha256', String\(base\)\)\.update\('posnic:csrf'\)/, 'the token secret is random per process again');
+  assert.match(CSRF, /createHmac\('sha256', String\(base\)\)\.update\('lakenode:csrf'\)/, 'the token secret is random per process again');
   assert.ok(CSRF.indexOf("process.env.CSRF_SECRET") < CSRF.indexOf("ephemeralSecret('CSRF_SECRET')"), 'an explicit secret is not preferred');
 });
 

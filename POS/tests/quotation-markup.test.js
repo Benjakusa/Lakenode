@@ -5,19 +5,19 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 const source = fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/sales.js'), 'utf8');
-const start = source.indexOf('PosnicPro.quotes = {');
+const start = source.indexOf('LakenodePro.quotes = {');
 const quoteCode = source.slice(start, source.indexOf('\n};', start) + 3);
 function editor() {
     const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '../frontend/modules/quotes.html'), 'utf8'));
     const $ = require('jquery')(dom.window);
-    const PosnicPro = { local: { get: () => '' }, i18n: { t: (_k, fallback) => fallback }, alert: () => {} };
-    vm.runInNewContext(quoteCode, { PosnicPro, $, window: dom.window, document: dom.window.document, hasher: { setHash: () => {} } });
-    const q = PosnicPro.quotes;
+    const LakenodePro = { local: { get: () => '' }, i18n: { t: (_k, fallback) => fallback }, alert: () => {} };
+    vm.runInNewContext(quoteCode, { LakenodePro, $, window: dom.window, document: dom.window.document, hasher: { setHash: () => {} } });
+    const q = LakenodePro.quotes;
     q._ed = q._edBlank();
     q._ed.pricing_mode = 'markup';
     q._ed.show_markup = true;
     q._ed.lines = [{ kind: 'custom', item_name: 'Installation', qty: 2, unit_price: 100, markup_percent: 20, tax_value: 18, tax_type: 'exclusive' }];
-    return { q, $, PosnicPro };
+    return { q, $, LakenodePro };
 }
 test('markup editor previews final price, labels the increase, and hides discount controls', () => {
     const { q, $ } = editor();
@@ -39,12 +39,12 @@ test('markup editor previews final price, labels the increase, and hides discoun
     assert.match($('#qe_preview').text(), /283\.20/);
 });
 test('saving sends base and percentage, and never sends an invisible discount', () => {
-    const { q, $, PosnicPro } = editor();
+    const { q, $, LakenodePro } = editor();
     q.edRender();
     $('#qe_disc_type').val('percent'); $('#qe_disc_value').val('50');
     q._ed.lines[0].dtype = 'amount'; q._ed.lines[0].dval = 99;
     let payload;
-    PosnicPro.post = (opts) => { payload = JSON.parse(opts.data); };
+    LakenodePro.post = (opts) => { payload = JSON.parse(opts.data); };
     q.edSave();
     assert.equal(payload.pricing_mode, 'markup');
     assert.equal(payload.lines[0].base_unit_price, 100);
@@ -60,23 +60,23 @@ test('invoice and old discount lines retain existing calculations', () => {
     assert.equal(q._edLineTax(line), 32.4);
 });
 test('editing a stored markup quote restores the base and does not compound the increase', () => {
-    const { q, PosnicPro } = editor();
+    const { q, LakenodePro } = editor();
     q._edShell = () => {}; q._loadTaxList = (done) => done(); q._edSigSync = () => {};
-    PosnicPro.get = (_opts, done) => done({ data: { _id: 'q1', status: 'open', pricing_mode: 'markup', show_markup: true,
+    LakenodePro.get = (_opts, done) => done({ data: { _id: 'q1', status: 'open', pricing_mode: 'markup', show_markup: true,
         items: [{ item_name: 'Installation', qty: 2, base_unit_price: 100, unit_price: 120,
             markup: { type: 'percent', value: 20, computed: 40 } }] } });
     q.showEdit('q1');
     assert.equal(q._ed.lines[0].unit_price, 100);
     assert.equal(q.edRecalc(), 240);
-    PosnicPro.get = (_opts, done) => done({ data: { _id: 'old', status: 'open', items: [{ item_name: 'Legacy', qty: 1, unit_price: 100, discount: { type: 'percent', value: 10 } }] } });
+    LakenodePro.get = (_opts, done) => done({ data: { _id: 'old', status: 'open', items: [{ item_name: 'Legacy', qty: 1, unit_price: 100, discount: { type: 'percent', value: 10 } }] } });
     q.showEdit('old');
     assert.equal(q._ed.pricing_mode, 'discount');
     assert.equal(q.edRecalc(), 90);
 });
 
 test('PDF renders markup with the shop currency, or final price only when hidden', () => {
-    const { q, PosnicPro } = editor();
-    PosnicPro.local.get = (key) => key === 'currencySign' ? '$' : '';
+    const { q, LakenodePro } = editor();
+    LakenodePro.local.get = (key) => key === 'currencySign' ? '$' : '';
     const { jsPDF } = require('../frontend/static/script/js/jspdf.umd.min.js');
     let printed;
     function Pdf(options) {
@@ -100,9 +100,9 @@ test('PDF renders markup with the shop currency, or final price only when hidden
 });
 
 test('sale conversion uses the saved marked-up price for a valid catalogue quote', () => {
-    const { q, PosnicPro } = editor();
+    const { q, LakenodePro } = editor();
     let cart;
-    PosnicPro.sales = { loadDocumentIntoCart: (spec) => { cart = spec; } };
+    LakenodePro.sales = { loadDocumentIntoCart: (spec) => { cart = spec; } };
     q._current = { _id: 'quote', pricing_mode: 'markup', items: [{ kind: 'item', item_id: 'item',
         qty: 2, base_unit_price: 100, unit_price: 120, markup: { type: 'percent', value: 20 } }] };
     q.convert();
@@ -112,9 +112,9 @@ test('sale conversion uses the saved marked-up price for a valid catalogue quote
 });
 
 test('inline header saves retain markup metadata and line tax', () => {
-    const { q, PosnicPro } = editor();
+    const { q, LakenodePro } = editor();
     let saved;
-    PosnicPro.request = (opts) => { saved = JSON.parse(opts.data); };
+    LakenodePro.request = (opts) => { saved = JSON.parse(opts.data); };
     q._current = { _id: 'quote', status: 'open', pricing_mode: 'markup', show_markup: true,
         items: [{ item_name: 'Service', qty: 1, base_unit_price: 100, unit_price: 120,
           markup: { type: 'percent', value: 20 }, tax_value: 18, tax_type: 'exclusive' }] };

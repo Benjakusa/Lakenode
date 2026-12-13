@@ -2,7 +2,7 @@
 /* global window */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.PosnicReceiptDesign = factory();
+  else root.LakenodeReceiptDesign = factory();
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
   // Presentation labels mirror json/tax_profiles.json; regression tests keep them aligned.

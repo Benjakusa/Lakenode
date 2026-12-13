@@ -3,7 +3,7 @@
 Capabilities: `connector.requests.v1` and `connector.context.v1`. These generic
 host contracts allow a separately supervised connector to serve a signed UI.
 Provider SDKs, polling, documents and business workflow handlers belong in the
-connector repository, not in POSNIC routes or its shared API process.
+connector repository, not in LAKENODE routes or its shared API process.
 
 A signed package declares `connectorOperations`, mapping operation names to
 `read`, `write`, or `manage` permissions. Every operation also requires `read`.
@@ -16,7 +16,7 @@ transport. The host sends a signed JSON envelope to a separately supervised
 process. It does not send browser cookies, POS login tokens, Mongo credentials,
 filesystem paths or database handles.
 
-An operator provisions `POSNIC_EXTENSION_CONNECTORS_FILE`, an absolute path to
+An operator provisions `LAKENODE_EXTENSION_CONNECTORS_FILE`, an absolute path to
 a private JSON array. Each entry contains `enabled`, `extensionId`, `license`,
 `branchId`, `packageDigest`, `endpoint`, and `secretFile`. There must be exactly
 one matching enabled entry. The endpoint must be
@@ -26,7 +26,7 @@ bytes. Neither configuration nor secret belongs in a package or source control.
 
 Requests contain protocol version 1, a fresh request ID, issuance time, package
 identity, trusted scope, staff identity and permissions, operation and payload.
-`x-posnic-signature` is HMAC-SHA256 over the exact request body. The connector
+`x-lakenode-signature` is HMAC-SHA256 over the exact request body. The connector
 must verify signature, expiry, scope, package and durable replay protection
 before dispatch. Responses correlate the request ID and wrap the result.
 
@@ -42,7 +42,7 @@ execution configuration, not till business data, and must not be replicated.
 Each request rechecks the configured binding. Removing a grant blocks subsequent
 requests; it cannot cancel an already dispatched external action.
 
-The transport itself does not grant access back into POSNIC. An operator may
+The transport itself does not grant access back into LAKENODE. An operator may
 provision a dedicated API user with only `extensions.read`, and bind its ID as
 `connectorReaderId` on one installation approval. That identity can only call
 `GET /extensions/v1/:extensionId/connector-context`. The endpoint supports bounded
@@ -52,7 +52,7 @@ reader activation and permission. The authorization resource rereads the actual
 staff identity so a connector cannot rely on stale browser permissions.
 
 Connectors must use their own database credentials, restricted to their own
-storage, and an OS service account without access to POSNIC source or secrets.
+storage, and an OS service account without access to LAKENODE source or secrets.
 Installing a ZIP does not provision arbitrary server code or database access.
 Connector deployment remains an operator action; an uploaded signed UI can only
 request operations that its manifest declares and its operator grant permits.

@@ -1,5 +1,5 @@
 /**
- * Posnic Update Service
+ * Lakenode Update Service
  *
  * Uses electron-updater (same engine as Slack, VS Code) for reliable
  * Electron auto-updates via GitHub Releases.
@@ -652,7 +652,7 @@ class UpdateService {
           <div class="container">
             <div class="icon">🔄</div>
             <h2>Update Installing...</h2>
-            <p>Please wait while we update Posnic<br>App will restart automatically</p>
+            <p>Please wait while we update Lakenode<br>App will restart automatically</p>
             <div class="spinner"></div>
           </div>
         </body>
@@ -726,7 +726,7 @@ class UpdateService {
                * forceRunAfter is true here and false on the quit path, and the
                * difference is the whole reason they are two methods: this one
                * runs because somebody pressed install and is waiting at the
-               * screen, so Posnic must come back. A silent install has no
+               * screen, so Lakenode must come back. A silent install has no
                * Finish button to bring it back with.
                */
               this._autoUpdater.quitAndInstall(true, true);
@@ -750,7 +750,7 @@ class UpdateService {
   }
 
   extensionUpdateHold() {
-    const root = process.env.POSNIC_EXTENSIONS_ROOT || path.join(app.getPath('userData'), 'extensions');
+    const root = process.env.LAKENODE_EXTENSIONS_ROOT || path.join(app.getPath('userData'), 'extensions');
     return require('./extension-update-policy').getExtensionUpdateHold(root);
   }
 

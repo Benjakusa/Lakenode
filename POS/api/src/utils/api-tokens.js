@@ -17,7 +17,7 @@
 const crypto = require('crypto');
 
 const COLLECTION = 'api_tokens';
-const PREFIX = 'posnic_';
+const PREFIX = 'lakenode_';
 
 /* The ACL modules a token may be scoped to. Deliberately NOT including
    pos (till actions), plan, or setting - integrations read and write

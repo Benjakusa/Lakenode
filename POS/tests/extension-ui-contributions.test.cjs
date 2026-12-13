@@ -26,8 +26,8 @@ function harness() {
   const w = dom.window;
   w.$ = () => ({ hide() {}, show() {} });
   let branch = 'one';
-  w.PosnicPro = { HideSideBarModal() {}, local: { get: () => branch } };
-  w.PosnicExtensionFrame = { mount: () => ({ destroy() {} }) };
+  w.LakenodePro = { HideSideBarModal() {}, local: { get: () => branch } };
+  w.LakenodeExtensionFrame = { mount: () => ({ destroy() {} }) };
   w.eval(fs.readFileSync(path.resolve(__dirname, '../frontend/static/script/js/modules/js/extensions.js'), 'utf8'));
   return { dom, w, changeBranch: () => { branch = 'two'; } };
 }
@@ -36,8 +36,8 @@ test('menus stay in declared host locations, escape labels and disappear on revo
   const { dom, w } = harness();
   try {
     const entries = ['sales', 'inventory', 'manage'].map(menu => ({ id: 'example.' + menu, menu, displayName: '<img onerror=alert(1)>' }));
-    w.PosnicPro.request = (_, done) => done({ extensions: [...entries, { id: 'example.disabled', menu: 'sales', enabled: false }, { id: 'example.unknown', menu: '__proto__' }] });
-    await w.PosnicPro.extensions.refreshMenu();
+    w.LakenodePro.request = (_, done) => done({ extensions: [...entries, { id: 'example.disabled', menu: 'sales', enabled: false }, { id: 'example.unknown', menu: '__proto__' }] });
+    await w.LakenodePro.extensions.refreshMenu();
     assert.equal(w.document.querySelectorAll('[data-extension-menu]').length, 3);
     for (const [menu, anchor] of [['sales', 'view_sales_page'], ['inventory', 'view_items_page'], ['manage', 'view_extensions_page']]) {
       const row = w.document.getElementById(anchor).parentElement.nextElementSibling;
@@ -45,8 +45,8 @@ test('menus stay in declared host locations, escape labels and disappear on revo
       assert.equal(row.querySelector('a').getAttribute('href'), '#/extensions/example.' + menu);
       assert.equal(row.querySelectorAll('[onerror]').length, 0);
     }
-    w.PosnicPro.request = (_, done) => done({ extensions: [] });
-    await w.PosnicPro.extensions.refreshMenu();
+    w.LakenodePro.request = (_, done) => done({ extensions: [] });
+    await w.LakenodePro.extensions.refreshMenu();
     assert.equal(w.document.querySelectorAll('[data-extension-menu]').length, 0);
   } finally { dom.window.close(); }
 });
@@ -55,8 +55,8 @@ test('late menu response cannot cross a branch change', async () => {
   const { dom, w, changeBranch } = harness();
   try {
     let respond;
-    w.PosnicPro.request = (_, done) => { respond = done; };
-    const pending = w.PosnicPro.extensions.refreshMenu();
+    w.LakenodePro.request = (_, done) => { respond = done; };
+    const pending = w.LakenodePro.extensions.refreshMenu();
     changeBranch();
     respond({ extensions: [{ id: 'example.sales', menu: 'sales', displayName: 'Private' }] });
     await pending;
@@ -68,11 +68,11 @@ test('any authorized extension can own its header and the next page resets it', 
   const { dom, w } = harness();
   try {
     let page = { header: 'extension' };
-    w.PosnicPro.request = (_, done) => done({ displayName: 'Example', page, view: {} });
-    await w.PosnicPro.extensions.showDetails('example.independent');
+    w.LakenodePro.request = (_, done) => done({ displayName: 'Example', page, view: {} });
+    await w.LakenodePro.extensions.showDetails('example.independent');
     assert.equal(w.document.querySelector('#extensions .crumbbar_padding').style.display, 'none');
     page = { header: 'host' };
-    await w.PosnicPro.extensions.showDetails('example.other');
+    await w.LakenodePro.extensions.showDetails('example.other');
     assert.equal(w.document.querySelector('#extensions .crumbbar_padding').style.display, '');
   } finally { dom.window.close(); }
 });

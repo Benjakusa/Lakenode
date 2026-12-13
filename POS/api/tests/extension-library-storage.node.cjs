@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { createLibraryStorage } = require('../src/services/extension-library-storage');
 async function fixture(t) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'posnic-library-'));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'lakenode-library-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   return { root, store: await createLibraryStorage(root) };
 }

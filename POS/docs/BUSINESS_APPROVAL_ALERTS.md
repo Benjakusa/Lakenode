@@ -4,7 +4,7 @@ Status: backend preferences, event materialization, scheduled worker and read/pu
 eligibility are implemented with the paired mobile settings and Inbox navigation.
 Production deployment and physical provider/device qualification remain pending.
 
-With `POSNIC_BUSINESS_DECISIONS=1`, authenticated GET/POST requests to
+With `LAKENODE_BUSINESS_DECISIONS=1`, authenticated GET/POST requests to
 `/api/business/v1/notifications/approvals/:branchId` read or update the separate
 preference. POST accepts exactly `enabled`, `quiet` and `expectedRevision`.
 `/discovery?approvals=1` advertises `approvalAlerts: inbox-approval-v1` only while

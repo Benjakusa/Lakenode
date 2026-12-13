@@ -3,7 +3,7 @@
 /*
  * order/assets/shop-address.js - the shop stays in the address bar.
  *
- * Owner, looking at the sandbox: "i see develop.posnic.io/order/products.html
+ * Owner, looking at the sandbox: "i see develop.lakenode.io/order/products.html
  * i see items but its missing ABC as branch. its better to keep user might
  * refresh page or copy page for something else. he might miss the branch."
  *
@@ -26,7 +26,7 @@ const SRC = fs.readFileSync(path.join(__dirname, '..', 'order', 'assets', 'shop-
 function pageAt(url, held) {
   const parsed = new URL(url, 'https://shop.example');
   const store = new Map();
-  if (held) store.set('posnic_store', held);
+  if (held) store.set('lakenode_store', held);
   const calls = { replaced: [], went: [] };
   const location = { pathname: parsed.pathname, search: parsed.search, hash: parsed.hash };
   location.replace = (to) => calls.went.push(to);

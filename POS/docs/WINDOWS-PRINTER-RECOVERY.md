@@ -146,7 +146,7 @@ No power plan, driver, port, Windows security setting or spooler service is chan
 
 ## Remove the diagnostic helper before testing
 
-The separate `posnic-printer-keepalive.ps1` in the diagnostic handoff is not part of the product. Stop that helper and remove its shortcut from the Windows Startup folder (`shell:startup`) on the affected computer. Do not stop all PowerShell processes or delete unrelated shortcuts. Hardware Manager warns when the helper is detected, and optional app idle commands are suppressed while it is running or the audit is unavailable. This patch does not remotely remove diagnostic scripts.
+The separate `lakenode-printer-keepalive.ps1` in the diagnostic handoff is not part of the product. Stop that helper and remove its shortcut from the Windows Startup folder (`shell:startup`) on the affected computer. Do not stop all PowerShell processes or delete unrelated shortcuts. Hardware Manager warns when the helper is detected, and optional app idle commands are suppressed while it is running or the audit is unavailable. This patch does not remotely remove diagnostic scripts.
 
 Idle ESC/POS initialization is serialized with the app's print jobs, requires a quiet interval and an empty Windows queue, and accepts the observed POS-80C combination of primary Idle (3) and extended Unknown (2). Unknown primary status still blocks it. ESC @ resets printer state; it is not a documented universal wake command and an empty spooler does not establish that every external writer or physical buffer is idle. Disable idle initialization if unsupported. No paper feed/cut is used for initialization.
 
@@ -167,8 +167,8 @@ References: [Microsoft powercfg options](https://learn.microsoft.com/en-us/windo
 
 ### Keeping the KOT computer awake and retaining settings
 
-While kitchen printing is running, Posnic holds an Electron system-sleep
-blocker. Pausing kitchen printing or quitting Posnic releases it. It does not
+While kitchen printing is running, Lakenode holds an Electron system-sleep
+blocker. Pausing kitchen printing or quitting Lakenode releases it. It does not
 move the mouse, prevent screen locking, or send paper to keep Windows awake.
 Forced sleep, signing out, shutdown and physical USB loss are not prevented.
 

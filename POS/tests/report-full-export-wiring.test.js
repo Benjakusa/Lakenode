@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 
 const FRONTEND = path.join(__dirname, '..', 'frontend', 'static', 'script', 'js');
-const CORE = path.join(FRONTEND, 'core', 'PosnicPro.js');
+const CORE = path.join(FRONTEND, 'core', 'LakenodePro.js');
 const MODULES_DIR = path.join(FRONTEND, 'modules', 'js');
 
 const core = fs.readFileSync(CORE, 'utf8');
@@ -72,12 +72,12 @@ test('every full-export loader function exists', () => {
     const parts = s.load.split('.');
     const fn = parts[parts.length - 1];
     const ns = parts[parts.length - 2];
-    // e.g. 'itemreport.itemreportTable' -> PosnicPro.itemreport = { itemreportTable: function
+    // e.g. 'itemreport.itemreportTable' -> LakenodePro.itemreport = { itemreportTable: function
     if (!new RegExp(`${fn}\\s*[:=]\\s*function`).test(moduleSources)) {
       missing.push(`${s.load}: no function named ${fn}`);
     }
-    if (ns && !new RegExp(`PosnicPro\\.${ns}\\s*=`).test(moduleSources)) {
-      missing.push(`${s.load}: no PosnicPro.${ns} namespace`);
+    if (ns && !new RegExp(`LakenodePro\\.${ns}\\s*=`).test(moduleSources)) {
+      missing.push(`${s.load}: no LakenodePro.${ns} namespace`);
     }
   }
   assert.deepStrictEqual(

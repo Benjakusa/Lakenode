@@ -23,7 +23,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'frontend', 'modules', 'items_write.html'), 'utf8');
-const CORE = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
+const CORE = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
 
 const RESTAURANT = ['item_dayparts', 'item_diet', 'item_prep_minutes', 'item_prep_note'];
 const EVERY_SHOP = ['item_track_inventory', 'item_ecommerce', 'item_show_on_menu', 'item_channel_off', 'item_negative_stock'];
@@ -72,7 +72,7 @@ test('one switch, on the card, and it is the Restaurant module', () => {
      and not the other */
   const inner = restaurantCard.slice(restaurantCard.indexOf('>') + 1);
   assert.ok(!inner.includes('restaurant-only'), 'a field inside the card carries its own switch');
-  assert.match(CORE, /\$\('\.restaurant-only'\)\.toggle\(PosnicPro\.local\.get\('table_options'\) === 'enable'\)/,
+  assert.match(CORE, /\$\('\.restaurant-only'\)\.toggle\(LakenodePro\.local\.get\('table_options'\) === 'enable'\)/,
     'nothing toggles restaurant-only on the Restaurant module');
 });
 

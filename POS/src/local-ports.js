@@ -51,7 +51,7 @@ const SPAN = 900;
 const MAX_STEPS = 40;       // give up rather than scan the whole range
 
 function derive(name, base) {
-  const digest = crypto.createHash('sha256').update(String(name || 'posnic')).digest();
+  const digest = crypto.createHash('sha256').update(String(name || 'lakenode')).digest();
   return base + (digest.readUInt16BE(0) % SPAN);
 }
 

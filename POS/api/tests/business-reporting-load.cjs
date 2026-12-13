@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { performance, monitorEventLoopDelay } = require('node:perf_hooks');
 const { prepareDesktopSummary } = require('../src/services/business-summary-preparer');
 async function main() {
-  process.env.POSNIC_DESKTOP = '1';
+  process.env.LAKENODE_DESKTOP = '1';
   const mongo = await MongoMemoryServer.create({
     binary: process.env.MONGOMS_SYSTEM_BINARY
       ? { systemBinary: process.env.MONGOMS_SYSTEM_BINARY }

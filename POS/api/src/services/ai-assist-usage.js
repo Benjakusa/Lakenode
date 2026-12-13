@@ -6,8 +6,8 @@ const includedCloudAssist = Symbol('included Cloud AI Assist');
 function usesIncludedInference(context, feature) {
   return (
     context?.[includedCloudAssist] === true &&
-    (feature === 'ask_posnic_help' ||
-      feature === 'ask_posnic_grounding_check' ||
+    (feature === 'ask_lakenode_help' ||
+      feature === 'ask_lakenode_grounding_check' ||
       feature === 'assist_ocr_text' ||
       feature === 'assist_pdf_lines' ||
       feature === 'assist_report_routing' ||

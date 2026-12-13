@@ -489,14 +489,14 @@ async function offerMoneyOrBill(said, token, orderId, shopId) {
  * So this page answers from what it already holds:
  *   the order   ?order= on the way in from the history page, or the sale id
  *               on the receipt this phone was handed at checkout
- *   the shop    posnic_store, which indexedDB.js writes on every menu load,
+ *   the shop    lakenode_store, which indexedDB.js writes on every menu load,
  *               so it is there for anybody who reached this page by ordering
  *
  * STORE_ADDRESS_KEY in indexedDB.js is the same key; tests/online-ordering-ux
  * pins the two spellings together, because a rename on one side would put
  * this page back exactly where it was.
  */
-const STORE_ADDRESS_KEY = "posnic_store";
+const STORE_ADDRESS_KEY = "lakenode_store";
 
 function whichOrder() {
     const params = new URLSearchParams(window.location.search);

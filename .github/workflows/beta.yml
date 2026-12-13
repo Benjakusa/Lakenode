@@ -179,7 +179,7 @@ jobs:
         #
         # Setting it to empty DEFINES it, and Electron tests for the variable
         # being present rather than for what it says - so that line made
-        # Posnic.exe run as plain Node, abort on a failed snapshot assertion,
+        # Lakenode.exe run as plain Node, abort on a failed snapshot assertion,
         # and this step blame the application. check-app-boots.js deletes the
         # variable from the child's environment instead, which is right whether
         # it is run here or on somebody's machine.
@@ -288,7 +288,7 @@ jobs:
             **Stable releases only** to stop receiving them.
 
             Note that switching back does not undo an update already installed.
-            Posnic only ever moves forwards, so this machine stays on this build
+            Lakenode only ever moves forwards, so this machine stays on this build
             until a stable release passes it. To go back sooner, download the
             latest stable installer from the releases page and run it over the
             top - your data is kept.

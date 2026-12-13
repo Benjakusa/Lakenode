@@ -115,7 +115,7 @@ branch.service escape above removed one route to this.
 ## How to re-run this
 
 ```
-gh api --paginate "repos/Posnic/POS/code-scanning/alerts?state=open&per_page=100"
+gh api --paginate "repos/Lakenode/POS/code-scanning/alerts?state=open&per_page=100"
 ```
 
 Split by `most_recent_instance.location.path` against the two patterns at the

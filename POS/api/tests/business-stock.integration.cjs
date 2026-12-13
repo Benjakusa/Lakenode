@@ -218,13 +218,13 @@ const {
   MAX_DOCUMENTS,
 } = require('../src/services/business-stock-summary');
 async function desktopStock(f, options) {
-  const previous = process.env.POSNIC_DESKTOP;
-  process.env.POSNIC_DESKTOP = '1';
+  const previous = process.env.LAKENODE_DESKTOP;
+  process.env.LAKENODE_DESKTOP = '1';
   try {
     return await prepareDesktopStockSummary(db, f.branch, options);
   } finally {
-    if (previous === undefined) delete process.env.POSNIC_DESKTOP;
-    else process.env.POSNIC_DESKTOP = previous;
+    if (previous === undefined) delete process.env.LAKENODE_DESKTOP;
+    else process.env.LAKENODE_DESKTOP = previous;
   }
 }
 test('desktop stock preparation keeps unknown coverage separate from verified low stock and excludes foreign scope', async () => {
@@ -281,8 +281,8 @@ test('desktop stock preparation caps the list without misrepresenting the low co
 });
 test('desktop stock preparation refuses Cloud execution before I/O and supports cancellation and elapsed budget', async () => {
   const f = await purchaseFixture();
-  const previous = process.env.POSNIC_DESKTOP;
-  delete process.env.POSNIC_DESKTOP;
+  const previous = process.env.LAKENODE_DESKTOP;
+  delete process.env.LAKENODE_DESKTOP;
   try {
     await assert.rejects(
       prepareDesktopStockSummary(
@@ -296,7 +296,7 @@ test('desktop stock preparation refuses Cloud execution before I/O and supports 
       { code: 'desktop_required' }
     );
   } finally {
-    if (previous !== undefined) process.env.POSNIC_DESKTOP = previous;
+    if (previous !== undefined) process.env.LAKENODE_DESKTOP = previous;
   }
   const controller = new AbortController();
   controller.abort();
@@ -348,15 +348,15 @@ test('changing the branch reorder setting during preparation prevents publishing
       };
     },
   };
-  const previous = process.env.POSNIC_DESKTOP;
-  process.env.POSNIC_DESKTOP = '1';
+  const previous = process.env.LAKENODE_DESKTOP;
+  process.env.LAKENODE_DESKTOP = '1';
   try {
     await assert.rejects(prepareDesktopStockSummary(interceptedDb, f.branch), {
       code: 'stock_settings_changed',
     });
   } finally {
-    if (previous === undefined) delete process.env.POSNIC_DESKTOP;
-    else process.env.POSNIC_DESKTOP = previous;
+    if (previous === undefined) delete process.env.LAKENODE_DESKTOP;
+    else process.env.LAKENODE_DESKTOP = previous;
   }
 });
 

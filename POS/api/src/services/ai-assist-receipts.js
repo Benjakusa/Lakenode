@@ -3,8 +3,8 @@ const { recordedSales, receiptSessionDates } = require('./ai-assist-recorded-sal
 const { ObjectId } = require('mongodb');
 const Base = require('../models/base.model');
 const access = require('./ai-assist-access');
-const platform = require('./ask-posnic-platform.service');
-const retention = require('./ask-posnic-retention.service');
+const platform = require('./ask-lakenode-platform.service');
+const retention = require('./ask-lakenode-retention.service');
 const { allowed } = require('./ai-assist-operator');
 
 function reference(question) {
@@ -182,7 +182,7 @@ async function propose(req, question, ref, prefs) {
         });
       result.answer = returning
         ? 'Open Sales History, select the last bill and choose Return Sale. Review the remaining quantities and refund before confirming.'
-        : 'Open Sales History, select the latest bill and choose Edit this bill. Posnic Cloud can look up the bill for you.';
+        : 'Open Sales History, select the latest bill and choose Edit this bill. Lakenode Cloud can look up the bill for you.';
       result.cloud_offer = req.assistAccess.state === 'expired' ? 'renew' : 'signup';
     } else {
       if (
@@ -249,7 +249,7 @@ async function propose(req, question, ref, prefs) {
   ) {
     const db = await Base.getDb();
     const chat = await db
-      .collection('ask_posnic_conversations')
+      .collection('ask_lakenode_conversations')
       .findOne(
         { ...platform.scope(req), _id: new ObjectId(req.body.conversation_id) },
         { projection: { messages: { $slice: -1 } } }
@@ -268,8 +268,8 @@ async function propose(req, question, ref, prefs) {
   if (!req.assistAccess.cloud) {
     result.answer =
       ref.field === 'tax'
-        ? 'With active Posnic Cloud, I can look up the tax on a saved receipt. You can also open it in Sales History.'
-        : 'Printing from AI Assist requires active Posnic Cloud. You can open the receipt in Sales History and choose Print.';
+        ? 'With active Lakenode Cloud, I can look up the tax on a saved receipt. You can also open it in Sales History.'
+        : 'Printing from AI Assist requires active Lakenode Cloud. You can open the receipt in Sales History and choose Print.';
     if (req.assistAccess.state === 'community') result.cloud_offer = 'signup';
     if (req.assistAccess.state === 'expired') result.cloud_offer = 'renew';
   } else {
@@ -304,7 +304,7 @@ async function propose(req, question, ref, prefs) {
       prefs.store_conversations !== false &&
       /^[a-f\d]{24}$/i.test(req.body.conversation_id || '')
     ) {
-      const chat = await db.collection('ask_posnic_conversations').findOne(
+      const chat = await db.collection('ask_lakenode_conversations').findOne(
         { ...platform.scope(req), _id: new ObjectId(req.body.conversation_id) },
         {
           projection: {

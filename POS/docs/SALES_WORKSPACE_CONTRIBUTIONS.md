@@ -1,6 +1,6 @@
 # Sales workspace contributions v1
 
-This is a generic host capability, `sales.workspace-contributions.v1`, implemented in the compatible development host. It is not yet included in every standard Posnic release. Basket Review rc15 requires it and must reject an older host before activation.
+This is a generic host capability, `sales.workspace-contributions.v1`, implemented in the compatible development host. It is not yet included in every standard Lakenode release. Basket Review rc15 requires it and must reject an older host before activation.
 
 A verified extension may declare `contributes.salesWorkspace`:
 
@@ -27,7 +27,7 @@ Only one enabled workspace owner is supported. Conflicting owners show an error 
 
 The generic host contains no Basket Review button labels, folder destinations or cash/card workflow mapping. Those now live in Basket Review's signed manifest and page script. Core changes are limited to reusable rendering, cart handoff, lifecycle and submit/policy hooks.
 
-Future standard Posnic builds must retain this versioned capability and pass its contract tests. This removes customer-specific Sales patches, not the need for compatibility testing or a one-time compatible host installation. The existing rc14 EXE and cloud deployment are unchanged by this source refactor.
+Future standard Lakenode builds must retain this versioned capability and pass its contract tests. This removes customer-specific Sales patches, not the need for compatibility testing or a one-time compatible host installation. The existing rc14 EXE and cloud deployment are unchanged by this source refactor.
 
 ### Compact action presentation
 

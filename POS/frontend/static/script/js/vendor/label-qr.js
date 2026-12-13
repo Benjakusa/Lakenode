@@ -2496,4 +2496,4 @@ if (typeof module !== 'undefined') {
   module.exports = dijkstra;
 }
 
-}];var cache={};function load(id){if(cache[id])return cache[id].exports;var m=cache[id]={exports:{}};modules[id](m,m.exports,load);return m.exports;}root.PosnicLabelQR=load(0);})(typeof window!=="undefined"?window:globalThis);
+}];var cache={};function load(id){if(cache[id])return cache[id].exports;var m=cache[id]={exports:{}};modules[id](m,m.exports,load);return m.exports;}root.LakenodeLabelQR=load(0);})(typeof window!=="undefined"?window:globalThis);

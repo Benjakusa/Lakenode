@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * The link to a shop's Posnic account, and who is allowed to see it.
+ * The link to a shop's Lakenode account, and who is allowed to see it.
  *
  * Two mistakes are easy here and both are silent.
  *
@@ -48,7 +48,7 @@ test('the menu respects cloud and desktop branding even when runtime-info offers
       vm.runInNewContext(source, {
         document: { getElementById: () => item },
         API_URL: base,
-        PosnicPro: { local: { get: () => scenario.role || 'super_admin' } },
+        LakenodePro: { local: { get: () => scenario.role || 'super_admin' } },
         fetch: async (url) => {
           calls.push(url);
           if (scenario.error) throw new Error('Brand unavailable');
@@ -64,13 +64,13 @@ test('the menu respects cloud and desktop branding even when runtime-info offers
 });
 
 test('a provisioned cloud shop is offered its account', () => {
-  assert.equal(features({ POSNIC_KEY: 'shop-key' }).account, true);
-  assert.equal(features({ POSNIC_CLOUD: '1' }).account, true);
+  assert.equal(features({ LAKENODE_KEY: 'shop-key' }).account, true);
+  assert.equal(features({ LAKENODE_CLOUD: '1' }).account, true);
 });
 
 test('a till paired to cloud is offered it, even though its mode says desktop', () => {
   /* The case the whole flag exists for. */
-  const info = buildRuntimeInfo({ POSNIC_DESKTOP: '1', POSNIC_SYNC_PAIRED: '1' });
+  const info = buildRuntimeInfo({ LAKENODE_DESKTOP: '1', LAKENODE_SYNC_PAIRED: '1' });
   assert.equal(info.mode, 'desktop', 'a paired till still runs in desktop mode');
   assert.equal(info.edition, 'community', 'and still reports the community edition');
   assert.equal(info.features.account, true,
@@ -78,20 +78,20 @@ test('a till paired to cloud is offered it, even though its mode says desktop', 
 });
 
 test('a community install is never sent to an account page', () => {
-  assert.equal(features({ POSNIC_DESKTOP: '1' }).account, false, 'unpaired desktop');
+  assert.equal(features({ LAKENODE_DESKTOP: '1' }).account, false, 'unpaired desktop');
   assert.equal(features({}).account, false, 'self-hosted server');
-  assert.equal(features({ POSNIC_SYNC_PAIRED: '0' }).account, false, 'explicitly not paired');
+  assert.equal(features({ LAKENODE_SYNC_PAIRED: '0' }).account, false, 'explicitly not paired');
 });
 
-test('a white-labelled build never mentions Posnic', () => {
+test('a white-labelled build never mentions Lakenode', () => {
   /*
    * That shop was sold something with somebody else's name on it. Sending its
    * owner to posnic.com would undo the rebrand they paid for.
    */
-  assert.equal(features({ POSNIC_KEY: 'k', WHITE_LABEL_NAME: 'Acme POS' }).account, false);
-  assert.equal(features({ POSNIC_DESKTOP: '1', POSNIC_SYNC_PAIRED: '1', WHITE_LABEL_NAME: 'Acme POS' }).account, false);
+  assert.equal(features({ LAKENODE_KEY: 'k', WHITE_LABEL_NAME: 'Acme POS' }).account, false);
+  assert.equal(features({ LAKENODE_DESKTOP: '1', LAKENODE_SYNC_PAIRED: '1', WHITE_LABEL_NAME: 'Acme POS' }).account, false);
   /* An empty or whitespace value is not a white label. */
-  assert.equal(features({ POSNIC_KEY: 'k', WHITE_LABEL_NAME: '   ' }).account, true);
+  assert.equal(features({ LAKENODE_KEY: 'k', WHITE_LABEL_NAME: '   ' }).account, true);
 });
 
 test('the flag is readable without knowing it exists', () => {
@@ -106,7 +106,7 @@ test('hasAccount is pure and takes its environment', () => {
   /* So it can be reasoned about and tested without a process. */
   assert.equal(hasAccount({}, 'cloud'), true);
   assert.equal(hasAccount({}, 'desktop'), false);
-  assert.equal(hasAccount({ POSNIC_SYNC_PAIRED: '1' }, 'desktop'), true);
+  assert.equal(hasAccount({ LAKENODE_SYNC_PAIRED: '1' }, 'desktop'), true);
 });
 
 /* ------------------------------------------------------------ the shell --- */
@@ -118,14 +118,14 @@ test('the desktop shell tells the API when the till is paired', () => {
    * including every paying one.
    */
   const main = fs.readFileSync(path.join(ROOT, 'src', 'main.js'), 'utf8');
-  assert.match(main, /process\.env\.POSNIC_SYNC_PAIRED = '1'/,
-    'main.js never sets POSNIC_SYNC_PAIRED, so no paired till will show the link');
+  assert.match(main, /process\.env\.LAKENODE_SYNC_PAIRED = '1'/,
+    'main.js never sets LAKENODE_SYNC_PAIRED, so no paired till will show the link');
   assert.match(main, /cloud\.gatewayUrl && cloud\.deviceToken/,
     'the flag is set without checking that the till is actually enrolled');
 
   /* Before the API is required, or the API reads an env that is not set yet. */
-  const flagAt = main.indexOf("process.env.POSNIC_SYNC_PAIRED");
-  const desktopAt = main.indexOf("process.env.POSNIC_DESKTOP = '1'");
+  const flagAt = main.indexOf("process.env.LAKENODE_SYNC_PAIRED");
+  const desktopAt = main.indexOf("process.env.LAKENODE_DESKTOP = '1'");
   assert.ok(desktopAt > 0 && flagAt > desktopAt,
     'the pairing flag should be set alongside the other runtime identity');
 });
@@ -135,12 +135,12 @@ test('the desktop shell tells the API when the till is paired', () => {
 test('the menu item ships hidden and links out safely', () => {
   const header = fs.readFileSync(
     path.join(ROOT, 'frontend', 'layouts', 'header.html'), 'utf8');
-  const item = /<li[^>]*id="posnic_account_item"[\s\S]*?<\/li>/.exec(header);
+  const item = /<li[^>]*id="lakenode_account_item"[\s\S]*?<\/li>/.exec(header);
   assert.ok(item, 'the account item is not in the header');
 
   assert.match(item[0], /style="display:none;"/,
     'the item ships visible, so a community shop would see it before any check runs');
-  assert.match(item[0], /href="https:\/\/www\.posnic\.com\/account"/,
+  assert.match(item[0], /href="https:\/\/www\.lakenode\.com\/account"/,
     'it does not link to the canonical account page');
   assert.match(item[0], /target="_blank"/, 'it should open in a new tab, not replace the till');
   assert.match(item[0], /rel="noopener noreferrer"/,

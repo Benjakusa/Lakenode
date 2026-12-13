@@ -66,7 +66,7 @@ and retries without duplicating the server batch. This runs in-process against
 Mongo; it is not a deployed HTTPS or production sync-agent qualification.
 
 Gateway now exposes `POST /v1/business/reporting/stock-alerts` behind
-`POSNIC_BUSINESS_STOCK_ALERTS=1`, disabled by default. The existing device auth and
+`LAKENODE_BUSINESS_STOCK_ALERTS=1`, disabled by default. The existing device auth and
 fresh directory checks enforce revocation, tenant suspension and server instance.
 The receiver additionally validates branch scope, assigned desktop, assignment ID
 and epoch. It reserves a batch in the publisher record, writes its private queue
@@ -556,7 +556,7 @@ same-second client and server ObjectIds share chronological order.
 ## Notification runtime integration
 
 The existing fifteen-second notification loop now visits the combined stock
-worker before push delivery when `POSNIC_BUSINESS_STOCK_ALERTS=1`. It caches one
+worker before push delivery when `LAKENODE_BUSINESS_STOCK_ALERTS=1`. It caches one
 worker per active tenant database, deduplicates host aliases, and stops cached
 workers when a tenant disappears, is suspended, the flag is disabled or the
 notification runtime shuts down. Stock errors do not suppress other channels.

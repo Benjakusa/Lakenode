@@ -3,7 +3,7 @@
 /*
  * The names a shop answers to.
  *
- * This replaced `${t.subdomain}.posnic.io`, concatenated in the shard and in
+ * This replaced `${t.subdomain}.lakenode.io`, concatenated in the shard and in
  * about eight more places in the provisioner. The danger in changing it is not
  * that the new names fail - somebody would notice that on the first request -
  * but that the OLD ones quietly stop working, or that a shop ends up reachable
@@ -20,16 +20,16 @@ describe('the hostnames a shop answers to', () => {
   it('changes nothing at all until somebody configures it', () => {
     /* The whole estate runs with SHOP_BASE_DOMAINS unset. This is the promise
        that lets the change deploy before any DNS or certificate exists. */
-    expect(baseDomains({})).toEqual(['posnic.io']);
-    expect(hostsFor({ subdomain: 'cusxyz' }, {})).toEqual(['cusxyz.posnic.io']);
+    expect(baseDomains({})).toEqual(['lakenode.io']);
+    expect(hostsFor({ subdomain: 'cusxyz' }, {})).toEqual(['cusxyz.lakenode.io']);
   });
 
   it('serves a shop on every base domain it is given', () => {
-    /* A reseller's customer is at cusxyz.xbill.in. The posnic.io name stays,
+    /* A reseller's customer is at cusxyz.xbill.in. The lakenode.io name stays,
        because support needs a name that does not depend on whose customer this
        is, and because taking it away would break links already sent. */
-    expect(hostsFor({ subdomain: 'cusxyz' }, { SHOP_BASE_DOMAINS: 'posnic.io,xbill.in' })).toEqual([
-      'cusxyz.posnic.io',
+    expect(hostsFor({ subdomain: 'cusxyz' }, { SHOP_BASE_DOMAINS: 'lakenode.io,xbill.in' })).toEqual([
+      'cusxyz.lakenode.io',
       'cusxyz.xbill.in',
     ]);
   });

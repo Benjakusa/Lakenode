@@ -16,7 +16,7 @@ test('both ZIP architectures keep their exact hashes and sizes after DMG staplin
   assert.throws(() => zipOnlyManifest({ files: [files[2]] }), /require a ZIP/);
 });
 test('manual DMGs stay intact while stale DMG blockmaps are removed', (t) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-mac-updater-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-mac-updater-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const files = [{ url: 'app.zip', sha512: 'zip-hash', size: 20 }, { url: 'app.dmg', sha512: 'stale', size: 10 }];
   fs.writeFileSync(path.join(directory, 'latest-mac.yml'), yaml.dump({ files, path: 'app.zip', sha512: 'zip-hash' }));

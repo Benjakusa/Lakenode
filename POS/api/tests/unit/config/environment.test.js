@@ -15,6 +15,6 @@ describe('config/environment', () => {
     expect(env.env).toBe('test');
     expect(env.isTest).toBe(true);
     expect(env.port).toBe(5001);
-    expect(env.mongo.uri).toBe('mongodb://localhost:27017/posnicpro_test');
+    expect(env.mongo.uri).toBe('mongodb://localhost:27017/lakenodepro_test');
   });
 });

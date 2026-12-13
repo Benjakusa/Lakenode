@@ -2,7 +2,7 @@
 const fs = require('node:fs/promises');
 const BaseModel = require('../models/base.model');
 const { currentTenant } = require('../db/tenant-context');
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const SettingsRepository = require('../repositories/settings.repository');
 const settings = new SettingsRepository();
 async function featureState(branchId, licenseId) {
@@ -58,7 +58,7 @@ async function website(path, body, token) {
 async function publishedKnowledge(question, preferences, { fallback = false } = {}) {
   if (preferences.response_language && !['auto', 'en'].includes(preferences.response_language))
     return null;
-  if (require('./ask-posnic-retrieval').privateCredentialQuestion(question)) return null;
+  if (require('./ask-lakenode-retrieval').privateCredentialQuestion(question)) return null;
   try {
     const { faq, guide, documents } = await website('ai-assist/knowledge', {
       question,
@@ -85,7 +85,7 @@ async function publishedKnowledge(question, preferences, { fallback = false } = 
         citations: [{ title: guide.title, revision: guide.revision, central: true }],
       };
     if (fallback && Array.isArray(documents)) {
-      const retrieval = require('./ask-posnic-retrieval');
+      const retrieval = require('./ask-lakenode-retrieval');
       const matches = retrieval.rank(documents, question);
       if (matches.length)
         return {
@@ -102,9 +102,9 @@ async function publishedKnowledge(question, preferences, { fallback = false } = 
 }
 async function identity() {
   const tenant = currentTenant();
-  if (process.env.ASK_POSNIC_BILLING_TOKEN) {
+  if (process.env.ASK_LAKENODE_BILLING_TOKEN) {
     const tenantDb = tenant?.tenantDb || (await BaseModel.getDb()).databaseName;
-    return { tenantDb, token: process.env.ASK_POSNIC_BILLING_TOKEN };
+    return { tenantDb, token: process.env.ASK_LAKENODE_BILLING_TOKEN };
   }
   if (!tenant && process.env.AI_ASSIST_DEVICE_CONFIG) {
     try {
@@ -163,7 +163,7 @@ async function guard(req, res, next) {
     )
       return res
         .status(403)
-        .json({ type: 'error', message: 'This feature requires Posnic Cloud.' });
+        .json({ type: 'error', message: 'This feature requires Lakenode Cloud.' });
     next();
   } catch (error) {
     next(error);
@@ -190,7 +190,7 @@ async function support(req, res) {
       .json({ type: 'error', message: 'Include the displayed conversation with your request.' });
   const db = await BaseModel.getDb();
   const audit = await db
-    .collection('ask_posnic_audit')
+    .collection('ask_lakenode_audit')
     .find(s, { projection: { event: 1, at: 1 } })
     .sort({ at: -1 })
     .limit(20)

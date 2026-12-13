@@ -115,7 +115,7 @@ This fixture does not implement:
 * A production CSV importer.
 * Real merchant-data ingestion.
 * Support for every custom osCommerce schema.
-* Posnic Cloud-only functionality.
+* Lakenode Cloud-only functionality.
 
 All data is synthetic and intended only for local development, testing, and
 documentation.

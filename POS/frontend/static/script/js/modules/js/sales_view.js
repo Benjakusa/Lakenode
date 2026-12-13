@@ -1,4 +1,4 @@
-PosnicPro.sales.view = {
+LakenodePro.sales.view = {
     renderOrderEvidence: function (data) {
         $('#sale-origin-details').remove();
         var origin = data.origin || data.client;
@@ -6,7 +6,7 @@ PosnicPro.sales.view = {
         photos = photos.filter(function(photo,index){return photos.findIndex(function(other){return other.id===photo.id;})===index;});
         if (origin || photos.length) {
             var evidence = $('<section id="sale-origin-details" class="border rounded p-3 my-3 d-print-none"></section>');
-            evidence.append($('<h6></h6>').text(PosnicPro.i18n.t('lang_order_reference', 'Order reference')));
+            evidence.append($('<h6></h6>').text(LakenodePro.i18n.t('lang_order_reference', 'Order reference')));
             if (origin) {
                 [['Ordered by',origin.actor_name || origin.staff_name || data.created_by],['Source',origin.source || origin.app],['Time',origin.at],['IP address',origin.ip],['Device',origin.device_model || origin.device_id],['Browser / app',origin.user_agent]].forEach(function(pair){
                     if(pair[1]) evidence.append($('<p class="mb-1"></p>').text(pair[0]+': '+pair[1]));
@@ -18,13 +18,13 @@ PosnicPro.sales.view = {
                 if(photos.length > 1) photoButton.append(document.createTextNode(' '+(index+1)));
                 photoButton.on('click',function(){
                     photoButton.prop('disabled',true);
-                    PosnicPro.get({url:'captain/v1/paper-orders/photos/'+encodeURIComponent(reference.id)},function(photo){
+                    LakenodePro.get({url:'captain/v1/paper-orders/photos/'+encodeURIComponent(reference.id)},function(photo){
                         photoButton.prop('disabled',false);
                         if(photo && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(photo.data) && photo.data.length <= 7100000) {
                             photoArea.find('img').remove();
                             photoArea.append($('<img alt="Original handwritten order" class="d-block mt-2">').attr('src',photo.data).css({maxWidth:'100%',maxHeight:'700px',objectFit:'contain'}));
-                        } else photoButton.text(PosnicPro.i18n.t('lang_photo_unavailable_retry', 'Photo unavailable. Retry'));
-                    },function(){photoButton.prop('disabled',false).text(PosnicPro.i18n.t('lang_photo_unavailable_retry', 'Photo unavailable. Retry'));});
+                        } else photoButton.text(LakenodePro.i18n.t('lang_photo_unavailable_retry', 'Photo unavailable. Retry'));
+                    },function(){photoButton.prop('disabled',false).text(LakenodePro.i18n.t('lang_photo_unavailable_retry', 'Photo unavailable. Retry'));});
                 });
                 photoArea.append(photoButton);evidence.append(photoArea);
             });
@@ -34,9 +34,9 @@ PosnicPro.sales.view = {
     viewSale: function (id) {
         var loader = $(".loader-view-sale");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.get('sales/' + id, function (response) {
+        LakenodePro.get('sales/' + id, function (response) {
             if (response.type === 'success') {
-                PosnicPro.record_id = id;
+                LakenodePro.record_id = id;
                 $('#sales-total-hide,#viewsale_edit_print_view,#salesitemtitleText,#sale_print_view,#return_print_view').show();
                 $('#hide_sales_print,#hide_return_print').show();
                 var data = response.data;
@@ -51,29 +51,29 @@ PosnicPro.sales.view = {
                     $('.salenote_hide').show();
                 }
                 if (data.sale_process === 'Add' || data.sale_process === 'Edit' || data.sale_process === 'Hold') {
-                    $('.sale-view-heading').html(PosnicPro.i18n.t('lang_newsale_title', 'Sale'));
+                    $('.sale-view-heading').html(LakenodePro.i18n.t('lang_newsale_title', 'Sale'));
                     $('.hide-sale-return,#salesreturntitleText,#return_print_view,#hide_return_print,#show_sales_print').hide();
                 } else if (data.sale_process === 'FullReturn') {
-                    $('.sale-view-heading').html(PosnicPro.i18n.t('lang_return_title', 'Return'));
+                    $('.sale-view-heading').html(LakenodePro.i18n.t('lang_return_title', 'Return'));
                     $('.hide-sale-return,#salesreturntitleText,#return_print_view,#hide_return_print').show();
                     $('#viewsale_edit_print_view,#salesitemtitleText,#sales-total-hide,#sale_print_view,#hide_sales_print,#show_sales_print').hide();
                 } else if (data.sale_process === 'cancelled' || data.sale_process === 'Cancelled') {
                     // Cancelled: act like Sale but hide Return Line Item card
-                    $('.sale-view-heading').html(PosnicPro.i18n.t('lang_newsale_title', 'Sale'));
+                    $('.sale-view-heading').html(LakenodePro.i18n.t('lang_newsale_title', 'Sale'));
                     $('.hide-sale-return,#salesreturntitleText,#return_print_view,#hide_return_print').hide();
                     // keep normal sale totals visible
                     $('#sales-total-hide,#show_sales_print').show();
                     $('#hide_sales_print,#hide_return_print').hide();
                 } else {
-                    $('.sale-view-heading').html(PosnicPro.i18n.t('lang_newsale_title', 'Sale'));
+                    $('.sale-view-heading').html(LakenodePro.i18n.t('lang_newsale_title', 'Sale'));
                     $('#sales-total-hide,.hide-sale-return,#salesreturntitleText,#return_print_view,#hide_return_print,#show_sales_print').show();
                     $('#hide_sales_print,#hide_return_print').hide();
                 }
 
-                PosnicPro.sales.view.viewSaleData(response, id);
+                LakenodePro.sales.view.viewSaleData(response, id);
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         });
     },
@@ -86,7 +86,7 @@ PosnicPro.sales.view = {
         $('#sales_view').modal('show');
         $('.sale_view_hide').hide();
         var data = response.data;
-        PosnicPro.sales.view.renderOrderEvidence(data);
+        LakenodePro.sales.view.renderOrderEvidence(data);
         (data.partial_check === 'true' && data.sale_process !== 'PartialReturn' && data.sale_process !== 'FullReturn') ? $('#sale_view_Transaction_show').show() : $('#sale_view_Transaction_show').hide();
         $.each(data, function (key, val) {
             if (val === '' || val === null) {
@@ -99,8 +99,8 @@ PosnicPro.sales.view = {
         });
 
         // Show recorded allocations, including legacy JSON and Captain tenders.
-        var paymentRows = PosnicSalePayments.rows(data);
-        var paymentCurrency = PosnicPro.local.get('currencySign') || '';
+        var paymentRows = LakenodeSalePayments.rows(data);
+        var paymentCurrency = LakenodePro.local.get('currencySign') || '';
         var escapePayment = function (value) { return $('<span>').text(value).html(); };
         $('#sale_view_payment_mode').html(paymentRows.length
             ? '<table class="table table-borderless table-sm mb-0" style="width:auto"><tbody>' + paymentRows.map(function (row) {
@@ -108,7 +108,7 @@ PosnicPro.sales.view = {
             }).join('') + '</tbody></table>' : escapePayment(data.payment_mode || ''));
 
         // When table order is disabled, hide table/order-type details in the view modal
-        var tableOptionsEnabled = (PosnicPro.local.get('table_options') === 'enable');
+        var tableOptionsEnabled = (LakenodePro.local.get('table_options') === 'enable');
         if (!tableOptionsEnabled) {
             $('.sale_view_table_number, .sale_view_dine_type').hide();
         }
@@ -119,12 +119,12 @@ PosnicPro.sales.view = {
         $('#salestitleText').html(data.sale_process + ' Details');
         $('.sales_id_print').val(id);
 
-        var updateDate = PosnicPro.convertDate(data.date);
+        var updateDate = LakenodePro.convertDate(data.date);
         $('#date_view').html(updateDate);
         var length = data.items.length;
         $('.sales-total-count').html(length);
         $('#sales_view').show();
-        var currency = PosnicPro.local.get('currencySign');
+        var currency = LakenodePro.local.get('currencySign');
 
         //item line calculation
         var itemTaxDetails = [];
@@ -167,7 +167,7 @@ PosnicPro.sales.view = {
                 '<td>' + (i + 1) + '</td>' +
                 '<td width="30%">' + data.items[i].item_name + '</td>' +
                 '<td>' + currency + '&nbsp;<span class="number">' + price + '</span> </td>' +
-                '<td>' + PosnicPro.formatQuantity(data.items[i].item_quantity, item_unit) + ' ' + item_unit + '</td>' +
+                '<td>' + LakenodePro.formatQuantity(data.items[i].item_quantity, item_unit) + ' ' + item_unit + '</td>' +
                 '<td>' + discount_percentage + '</td>' +
                 '<td>' + tax_percentage + '</td>' +
                 '<td class="text-right">' + currency + '&nbsp;<span class="number">' + data.items[i].total_amount + '</span> </td>' +
@@ -175,7 +175,7 @@ PosnicPro.sales.view = {
 
             $('#viewsale_edit_print_view tbody').append(rowHTMLLine);
 
-            var gstAction = PosnicPro.local.get('gst_action');
+            var gstAction = LakenodePro.local.get('gst_action');
             var gstEnabled = (gstAction === 'enable' && data.gst === 'enable');
 
             // Normalise tax_fields into an array for consistent handling
@@ -253,7 +253,7 @@ PosnicPro.sales.view = {
             }
 
         }
-        var taxItemData = PosnicPro.nestedTaxCalculation(itemTaxDetails);
+        var taxItemData = LakenodePro.nestedTaxCalculation(itemTaxDetails);
         $(taxItemData).each(function (key, val) {
             if ((val.amount).toFixed(2) > 0.00) {
                 var rowHTMLTaxLine = ' <tr> ' +
@@ -307,7 +307,7 @@ PosnicPro.sales.view = {
 
         /* Indian gst calculation */
         if (data.sale_process === 'Add' || data.sale_process === 'Edit' || data.sale_process === 'Hold' || data.sale_process === 'PartialReturn') {
-            if (PosnicPro.local.get('gst_action') === 'enable' && data.gst === 'enable') {
+            if (LakenodePro.local.get('gst_action') === 'enable' && data.gst === 'enable') {
                 $('.indian-gstr').show();
                 if (igst > 0) {
                     $('.hide-show-igst').show();
@@ -343,9 +343,9 @@ PosnicPro.sales.view = {
         for (var j = 0; j < length_return; j++) {
             var date = data.items_return[j].returnArray['returnDate'];
             var timeStamp_value = parseInt(date.$date.$numberLong);
-            var timeZone = PosnicPro.timeZone();
+            var timeZone = LakenodePro.timeZone();
             var DateFormat = moment(timeStamp_value).tz(timeZone).format('YYYY/MM/DD LT');
-            var updateDate = PosnicPro.convertDate(DateFormat);
+            var updateDate = LakenodePro.convertDate(DateFormat);
 
             var head = '<thead><tr><td>' + (j + 1) + '</td><td><span class="text-danger">' + data.items_return[j].returnArray['returnId'] + '</span></td><td colspan="4"><span class="text-danger">' + updateDate + '</span></td><td colspan="3">' +
                 '<a href="#/sales/' + data.items_return[j].returnArray['returnObjId'].$oid + '/returnprint" data-module="sales" data-access = "read" data-id="sales/' + data.items_return[j].returnArray['returnObjId'].$oid + '/returnprint" data-toggle="tooltip" title="print" class="point-cursor btn btn-success-rgba"><i class="feather icon-printer"></i></a></td></tr><tr class="row100 head">' +
@@ -396,7 +396,7 @@ PosnicPro.sales.view = {
                     '<td></td>' +
                     '<td width="30%">' + val.item_name + '</td>' +
                     '<td>' + currency + '&nbsp;<span class="number">' + price + '</span> </td>' +
-                    '<td>' + PosnicPro.formatQuantity(val.item_quantity, item_unit) + ' ' + item_unit + '</td>' +
+                    '<td>' + LakenodePro.formatQuantity(val.item_quantity, item_unit) + ' ' + item_unit + '</td>' +
                     '<td>' + returndiscount_percentage + '</td>' +
                     '<td>' + tax_percentage + '</td>' +
                     '<td class="text-right">' + currency + '&nbsp;<span class="number">' + val.total_amount + '</span> </td>' +
@@ -405,7 +405,7 @@ PosnicPro.sales.view = {
                 app = app + '' + body + '';
 
                 // Return item tax calculation mirrors the main item rules
-                var gstActionReturn = PosnicPro.local.get('gst_action');
+                var gstActionReturn = LakenodePro.local.get('gst_action');
                 var gstEnabledReturn = (gstActionReturn === 'enable' && data.gst === 'enable');
 
                 var returnTaxFieldsArr = Array.isArray(val.tax_fields)
@@ -472,7 +472,7 @@ PosnicPro.sales.view = {
         app = app + '</table></div></div>';
         $('#viewsale_return_print_view').append(app);
 
-        var returnItemData = PosnicPro.nestedTaxCalculation(returnTaxDetails);
+        var returnItemData = LakenodePro.nestedTaxCalculation(returnTaxDetails);
         $(returnItemData).each(function (key, val) {
             if ((val.amount).toFixed(2) > 0.00) {
                 var rowHTMLTaxLine = ' <tr> ' +
@@ -515,7 +515,7 @@ PosnicPro.sales.view = {
 
         if (data.sale_process === 'FullReturn' || data.sale_process === 'PartialReturn') {
             /* Indian gst calculation */
-            if (PosnicPro.local.get('gst_action') === 'enable' && data.gst === 'enable') {
+            if (LakenodePro.local.get('gst_action') === 'enable' && data.gst === 'enable') {
                 $('.return-indian-gstr').show();
                 if (returnigst > 0) {
                     $('.hide-show-igst').show();
@@ -543,10 +543,10 @@ PosnicPro.sales.view = {
     showSalesEditPage: function (id) {
         var loader = $(".loader-edit-sale");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.get('sales/' + id, function (response) {
+        LakenodePro.get('sales/' + id, function (response) {
             if (response.type === 'success') {
                 data = response.data;
-                PosnicPro.sales.editSaleId = data._id || data.id || data.sales_document_id || id;
+                LakenodePro.sales.editSaleId = data._id || data.id || data.sales_document_id || id;
 
                 // Detect dedicated KOT edit sales route (#/kotsales/{id}/edit) even
                 // when the page is opened directly or via reload, and ensure the
@@ -557,16 +557,16 @@ PosnicPro.sales.view = {
                 var isKotEditRoute = (currentHash.indexOf('kotsales/') !== -1 && currentHash.indexOf('/edit') !== -1);
 
                 if (isKotEditRoute) {
-                    PosnicPro.sales.saleProcess = 'KOT';
-                    PosnicPro.kotorder = PosnicPro.kotorder || {};
-                    PosnicPro.kotorder.editSaleId = PosnicPro.sales.editSaleId;
+                    LakenodePro.sales.saleProcess = 'KOT';
+                    LakenodePro.kotorder = LakenodePro.kotorder || {};
+                    LakenodePro.kotorder.editSaleId = LakenodePro.sales.editSaleId;
                 }
                 let extra_discount_type = data.extra_discount_type;
                 let extra_discount = data.extra_discount;
                 $('#extraDisc').text(extra_discount);
                 $('#extraDisc').editable('setValue', extra_discount);
-                PosnicPro.sales.view.changeExtraDiscType(extra_discount_type);
-                if (PosnicPro.local.get('inline_sale') === 'enable' || extra_discount !== 0) {
+                LakenodePro.sales.view.changeExtraDiscType(extra_discount_type);
+                if (LakenodePro.local.get('inline_sale') === 'enable' || extra_discount !== 0) {
                     $('.addDisc-hide-show').show();
                 } else {
                     $('.addDisc-hide-show').hide();
@@ -577,24 +577,24 @@ PosnicPro.sales.view = {
                 $('#extraDisc').removeClass('extraDisc');
                 if (data.sale_process === 'Add' || data.sale_process === 'Edit' || data.sale_process === 'Hold' || data.sale_process === 'PartialReturn' || data.sale_process === 'KOT') {
                     $('#receiving_add_item_name,#sales_new_item_name').val('');
-                    if (!(PosnicPro.sales.kotPaymentMode === true && PosnicPro.sales.paymentOnlyMode === true)) {
+                    if (!(LakenodePro.sales.kotPaymentMode === true && LakenodePro.sales.paymentOnlyMode === true)) {
                         $('.page_loader,#osk-container,#clearSaleButton,.return_discount_show').hide();
-                        if (PosnicPro.sales && PosnicPro.sales.syncActionTooltips) { PosnicPro.sales.syncActionTooltips(); }
+                        if (LakenodePro.sales && LakenodePro.sales.syncActionTooltips) { LakenodePro.sales.syncActionTooltips(); }
                         $('.page-title-box,#sales_new_item_name,#sales_new,#closeSaleButton,.return_discount_hide').show();
-                        $('.changeSalesBtnText').text(PosnicPro.i18n.t('lang_updatebtn_title', 'Update'));
+                        $('.changeSalesBtnText').text(LakenodePro.i18n.t('lang_updatebtn_title', 'Update'));
                     }
                     // As an additional safeguard, if this edit page was reached via
                     // the dedicated KOT route (#/kotsales/{id}/edit), always show
                     // "Update" on the primary button so it never falls back to "Save".
                     if (typeof isKotEditRoute !== 'undefined' && isKotEditRoute) {
-                            $('.changeSalesBtnText').text(PosnicPro.i18n.t('lang_updatebtn_title', 'Update'));
+                            $('.changeSalesBtnText').text(LakenodePro.i18n.t('lang_updatebtn_title', 'Update'));
                     }
                     $("#tax").prop('disabled', false);
-                    //                    $(".changeSalesBtnText").text(PosnicPro.i18n.t('lang_refresh_title', 'Update'));
+                    //                    $(".changeSalesBtnText").text(LakenodePro.i18n.t('lang_refresh_title', 'Update'));
                     $('#holdSaleButton').hide();
 
                     /*New Sales*/
-                    PosnicPro.sales.recentMenu.editItems(id, response.data, 'edit');
+                    LakenodePro.sales.recentMenu.editItems(id, response.data, 'edit');
                     loader.find(".loadingSpinner:first").remove();
                 } else {
                     $('#edit_sales_' + id).css('pointer-events', 'none');
@@ -607,7 +607,7 @@ PosnicPro.sales.view = {
     },
     /*For Sales Return action*/
     returnPage: function (page, id) {
-        PosnicPro.sales.defaultCustomer = false;
+        LakenodePro.sales.defaultCustomer = false;
         $('#extraDisc').text(0);
         $('#extraDisc').editable('setValue', 0);
         $('#extraDisc').prop('disabled', true);
@@ -625,15 +625,15 @@ PosnicPro.sales.view = {
         $("#return_button").removeAttr("disabled");
         $("#items_view_hide,#holdSaleButton,.return_discount_hide").css("display", "none");
         $("#return_view_hide,#button_return").css("display", "block");
-        (PosnicPro.local.get('gst_action') === 'enable') ? $('.indian-gstr').show() : $('.indian-gstr').hide();
+        (LakenodePro.local.get('gst_action') === 'enable') ? $('.indian-gstr').show() : $('.indian-gstr').hide();
         $('#sales_tax_return_value,.sales_discount_return_value').text("0.00");
 
         $('.return_sale_only_show').show();
-        $("#sales-text-change").text(PosnicPro.i18n.t('lang_action_return_sale', 'Return'));
-        $(".return_table_head_hide").text(PosnicPro.i18n.t('lang_returning', 'Returning'));
-        $(".sale_table_head_hide").text(PosnicPro.i18n.t('lang_sold', 'Sold'));
-        $(".return_table_head_text").text(PosnicPro.i18n.t('lang_cancel_return', 'Cancel Return'));
-        $(".sale_table_head_text").text(PosnicPro.i18n.t('lang_move_to_return', 'Move to Return'));
+        $("#sales-text-change").text(LakenodePro.i18n.t('lang_action_return_sale', 'Return'));
+        $(".return_table_head_hide").text(LakenodePro.i18n.t('lang_returning', 'Returning'));
+        $(".sale_table_head_hide").text(LakenodePro.i18n.t('lang_sold', 'Sold'));
+        $(".return_table_head_text").text(LakenodePro.i18n.t('lang_cancel_return', 'Cancel Return'));
+        $(".sale_table_head_text").text(LakenodePro.i18n.t('lang_move_to_return', 'Move to Return'));
         $('.kot-save-hide').hide();
         //sold item table
         var myobj = document.getElementById("table_return_page");
@@ -659,7 +659,7 @@ PosnicPro.sales.view = {
         $("#table_sale_page").html(return_table);
         $("#return_view_hide").hide();
         //call edit value load function
-        PosnicPro.sales.view.showReturnSalesProcess(id);
+        LakenodePro.sales.view.showReturnSalesProcess(id);
         //remove table id
         $('#sales_table').find('table').removeAttr('id');
         $('#return_table').find('table').removeAttr('id');
@@ -669,7 +669,7 @@ PosnicPro.sales.view = {
     showReturnSalesProcess: function (id) {
         var loader = $(".loader-return-sale");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.get('sales/' + id, function (response) {
+        LakenodePro.get('sales/' + id, function (response) {
             if (response.type === 'success') {
                 data = response.data;
 
@@ -720,7 +720,7 @@ PosnicPro.sales.view = {
                     saleExtraValueForReturn = absoluteSaleExtraDiscount;
                 }
 
-                PosnicPro.sales.extraDiscount = {
+                LakenodePro.sales.extraDiscount = {
                     sales_total: baseSalesTotal,
                     sale_extra_discount: saleExtraValueForReturn,
                     extra_discount_type: extraDiscountType,
@@ -774,7 +774,7 @@ PosnicPro.sales.view = {
                 if (data.sale_process === 'Add' || data.sale_process === 'PartialReturn' || data.sale_process === 'FullReturn' || data.sale_process === 'Edit') {
                     $('#receiving_add_item_name,#sales_new_item_name').val('');
                     $('.page_loader,#osk-container,#clearSaleButton').hide();
-                        if (PosnicPro.sales && PosnicPro.sales.syncActionTooltips) { PosnicPro.sales.syncActionTooltips(); }
+                        if (LakenodePro.sales && LakenodePro.sales.syncActionTooltips) { LakenodePro.sales.syncActionTooltips(); }
                     $('.page-title-box,#sales_new,#closeSaleButton').show();
                     /*New Sales*/
                     $('.payment_mode').val(data.payment_mode);
@@ -786,12 +786,12 @@ PosnicPro.sales.view = {
                         $('.' + data.payment_mode.trim() + '_active').addClass('active');
                     }
                     $('#sales_new_item_name').focus();
-                    PosnicPro.sales.recentMenu.editItems(id, response.data, 'return');
+                    LakenodePro.sales.recentMenu.editItems(id, response.data, 'return');
                     $('#sales_returned_table tbody').html('');
                     $('#sale_return_view_table').html('');
                     $('#sale_return_view_list').remove();
                     $('#sale_return_view_table').append('<div id="sale_return_view_list">');
-                    var currency = PosnicPro.local.get('currencySign');
+                    var currency = LakenodePro.local.get('currencySign');
                     (response.data.items_return.length !== 0) ? $('#show-sale-already-return-table').show() : $('#show-sale-already-return-table').hide();
                     var app = "<div><h4 class='text-center' style='display:none;' id='show-sale-already-return-table'>Already Returned</h4><div class='table-responsive'><table id='table_return_item_length' class='table style='background:#f3f5fd;'>";
                     let returnTotal = 0.00;
@@ -800,9 +800,9 @@ PosnicPro.sales.view = {
                     for (var i = 0; i < response.data.items_return.length; i++) {
                         var date = response.data.items_return[i].returnArray['returnDate'];
                         var timeStamp_value = parseInt(date.$date.$numberLong);
-                        var timeZone = PosnicPro.timeZone();
+                        var timeZone = LakenodePro.timeZone();
                         var DateFormat = moment(timeStamp_value).tz(timeZone).format('YYYY/MM/DD LT');
-                        var updateDate = PosnicPro.convertDate(DateFormat);
+                        var updateDate = LakenodePro.convertDate(DateFormat);
                         var head = '<thead><tr><td colspan="7"></td></tr><tr style="background:#e1e6f5;">' +
                             '<td>' + (i + 1) + '</td><td colspan="3"><span class="text-danger">' + response.data.items_return[i].returnArray['returnId'] + '</span></td><td colspan="3"><span class="text-danger">' + updateDate + '</span></td></tr>' +
                             '<tr><th class="text-left"><lang class="lang_name_title">Name </lang></th>' +
@@ -893,9 +893,9 @@ PosnicPro.sales.view = {
                 var imgHeight = $(window).height() - 500;
                 $('.sales-cart-image').height(imgHeight);
                 let extra_discount_type = data.extra_discount_type;
-                PosnicPro.sales.view.changeExtraDiscType(extra_discount_type);
+                LakenodePro.sales.view.changeExtraDiscType(extra_discount_type);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
             loader.find(".loadingSpinner:first").remove();
         });
@@ -948,8 +948,8 @@ PosnicPro.sales.view = {
         return out + ' Only';
     },
     _isA4: function () {
-        if (PosnicPro.sales.view._layoutOverride) {
-            return PosnicPro.sales.view._layoutOverride === 'a4';
+        if (LakenodePro.sales.view._layoutOverride) {
+            return LakenodePro.sales.view._layoutOverride === 'a4';
         }
         // read the setting directly here - this IS the base case
         return typeof print_type !== 'undefined' && print_type && String(print_type.value) === 'a4';
@@ -962,11 +962,11 @@ PosnicPro.sales.view = {
      * the user had no reason to visit. Fetch them on demand instead, once.
      */
     _ensurePrintTemplates: function (done) {
-        var wantA4 = PosnicPro.sales.view._isA4();
+        var wantA4 = LakenodePro.sales.view._isA4();
         var $body = wantA4 ? $('.print-modal-a4-body') : $('.print-modal-body');
         if ($.trim($body.html() || '').length > 0) { done(); return; }
-        var branchId = PosnicPro.local.get('branch_id_set');
-        PosnicPro.get({ url: 'branches/getOneStore', data: 'id=' + branchId }, function (r) {
+        var branchId = LakenodePro.local.get('branch_id_set');
+        LakenodePro.get({ url: 'branches/getOneStore', data: 'id=' + branchId }, function (r) {
             var d = (r && r.data) || {};
             if (wantA4) {
                 $('.import-print').html(d.regular_body_print || d.print_a4html || '');
@@ -977,68 +977,68 @@ PosnicPro.sales.view = {
         }, function () { done(); /* print what we have rather than nothing */ });
     },
     printSale: function (id, name, isKotHistoryPrint, layoutOverride) {
-        PosnicPro.sales.view._layoutOverride =
+        LakenodePro.sales.view._layoutOverride =
             (layoutOverride === 'a4' || layoutOverride === 'standard') ? layoutOverride : null;
         /* The PAPER has to follow the same choice. printView resolves the page
            size and stylesheet from the shop setting, so picking A4 content
            without this printed the invoice onto an 80mm thermal page. */
-        PosnicPro._printTypeOverride = PosnicPro.sales.view._layoutOverride;
+        LakenodePro._printTypeOverride = LakenodePro.sales.view._layoutOverride;
 
         $('.Hide-Disc').show();
         $('.gst-text-value,.print_igst_tax_view,.cgst-text-value,.print_csgst_tax_view').html('');
 
-        PosnicPro.get('sales/' + id, function (response) {
+        LakenodePro.get('sales/' + id, function (response) {
             // A failed lookup used to end here in silence, so pressing Print
             // Receipt appeared to do nothing at all. Say what went wrong.
             if (!response || response.type !== 'success') {
                 var reason = (response && response.message)
                     ? response.message
-                    : PosnicPro.i18n.t('lang_could_not_load_this_sale_to_print_check_th', 'Could not load this sale to print. Check that you are still signed in, then try again.');
-                if (PosnicPro.alert) PosnicPro.alert('error', reason);
+                    : LakenodePro.i18n.t('lang_could_not_load_this_sale_to_print_check_th', 'Could not load this sale to print. Check that you are still signed in, then try again.');
+                if (LakenodePro.alert) LakenodePro.alert('error', reason);
                 console.error('[print] sales/' + id + ' failed:', response);
                 // a print that never happened must not leave its paper choice
                 // behind - otherwise every later receipt inherits it
-                PosnicPro._printTypeOverride = null;
-                PosnicPro.sales.view._layoutOverride = null;
+                LakenodePro._printTypeOverride = null;
+                LakenodePro.sales.view._layoutOverride = null;
                 return;
             }
             if (response.type === 'success') {
                 var data = response.data;
-                PosnicPro.record_id = id;
+                LakenodePro.record_id = id;
                 // The designer renders directly from sale data. Legacy templates
                 // and their barcode canvas may not exist on a fresh offline till.
-                if (name === 'sale' && PosnicPro.receiptDesigner && !/Return/.test(data.sale_process || '')) {
-                    PosnicPro.receiptDesigner.printSale(data, PosnicPro.sales.view._layoutOverride, !!isKotHistoryPrint);
-                    PosnicPro._printTypeOverride = null;
-                    PosnicPro.sales.view._layoutOverride = null;
+                if (name === 'sale' && LakenodePro.receiptDesigner && !/Return/.test(data.sale_process || '')) {
+                    LakenodePro.receiptDesigner.printSale(data, LakenodePro.sales.view._layoutOverride, !!isKotHistoryPrint);
+                    LakenodePro._printTypeOverride = null;
+                    LakenodePro.sales.view._layoutOverride = null;
                     return;
                 }
-                PosnicPro.sales.view.renderSaleDocument(data, name, isKotHistoryPrint);
+                LakenodePro.sales.view.renderSaleDocument(data, name, isKotHistoryPrint);
 
                 var contents = $(".print-modal-body").html();
                 var contentone = $(".print-modal-a4-body").html();
                 var canvas = document.getElementById("canvasTarget");
                 var img = data.receipt_barcode === true ? canvas.toDataURL("image/png") : '';
 
-                PosnicPro.printView(PosnicPro.sales.view._isA4() ? contentone : contents, img);
+                LakenodePro.printView(LakenodePro.sales.view._isA4() ? contentone : contents, img);
                 // one print only - the next follows the shop setting again
-                PosnicPro._printTypeOverride = null;
-                PosnicPro.sales.view._layoutOverride = null;
+                LakenodePro._printTypeOverride = null;
+                LakenodePro.sales.view._layoutOverride = null;
 
                 $('.invoice-table-content div').empty();
             } else {
-                PosnicPro.alert(response.type, response.message);
-                PosnicPro._printTypeOverride = null;
-                PosnicPro.sales.view._layoutOverride = null;
+                LakenodePro.alert(response.type, response.message);
+                LakenodePro._printTypeOverride = null;
+                LakenodePro.sales.view._layoutOverride = null;
             }
         }, function (xhr) {
             /* There was no error handler here at all, so a dropped request
                left the paper choice set and the NEXT receipt printed on the
                wrong stock with nothing to explain it. */
-            PosnicPro._printTypeOverride = null;
-            PosnicPro.sales.view._layoutOverride = null;
-            if (PosnicPro.alert) {
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_reach_the_server_to_print_this_r', 'Could not reach the server to print this receipt - try again.'));
+            LakenodePro._printTypeOverride = null;
+            LakenodePro.sales.view._layoutOverride = null;
+            if (LakenodePro.alert) {
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_reach_the_server_to_print_this_r', 'Could not reach the server to print this receipt - try again.'));
             }
             console.error('[print] sales/' + id + ' request failed:', xhr && xhr.status);
         });
@@ -1068,18 +1068,18 @@ PosnicPro.sales.view = {
                 round_off: transferredBill.roundOff
             });
         }
-        var isA4Layout = layout ? layout === 'a4' : PosnicPro.sales.view._isA4();
+        var isA4Layout = layout ? layout === 'a4' : LakenodePro.sales.view._isA4();
         var $printContainer = isA4Layout ? $('.print-modal-a4-body') : $('.print-modal-body');
         $('.header-content, .footer-content').css('white-space', 'pre-line');
         $('.Hide-Disc').show();
         $('.gst-text-value,.print_igst_tax_view,.cgst-text-value,.print_csgst_tax_view').empty();
                 var isKotPrint = !!isKotHistoryPrint;
                 $('#receipt_wrapper').removeClass('receipt_small receipt_medium receipt_large receipt_extra_large');
-                let print_size = data.printing_size || PosnicPro.local.get('printing_size');
+                let print_size = data.printing_size || LakenodePro.local.get('printing_size');
                 $('#receipt_wrapper').addClass(print_size);
                 $('.print_store_address').html(data.printing_address);
                 var branchGstin = (data.branch_gstin_number || '').toString().trim();
-                var registrationLabel = window.PosnicReceiptDesign ? window.PosnicReceiptDesign.taxRegistrationLabel(data, PosnicPro.local.get('country_setting')) : 'Tax ID';
+                var registrationLabel = window.LakenodeReceiptDesign ? window.LakenodeReceiptDesign.taxRegistrationLabel(data, LakenodePro.local.get('country_setting')) : 'Tax ID';
                 $('.print_store_gst').text(branchGstin).attr('data-tax-label', registrationLabel);
                 if (branchGstin) {
                     $('.gst_hide_show').show();
@@ -1107,7 +1107,7 @@ PosnicPro.sales.view = {
                         }
                     }
                 }
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
                 // Update the label in saved templates as well as the current default.
                 $('.gst_hide_show').each(function () {
                     var container = this;
@@ -1292,7 +1292,7 @@ PosnicPro.sales.view = {
                     // Hide payment mode line for KOT prints
                     $('.print-invoice-payment-mode').text('');
                 } else {
-                    var paymentHtml = PosnicSalePayments.rows(data).map(function (row) {
+                    var paymentHtml = LakenodeSalePayments.rows(data).map(function (row) {
                         var method = $('<span>').text(row.method).html();
                         return '<div class="payment-line" style="display:flex;justify-content:space-between;gap:12px">' +
                             '<span class="payment-method">' + method + '</span>' +
@@ -1357,7 +1357,7 @@ PosnicPro.sales.view = {
                 $('.hide_customer_details').hide();
                 if (data.customer_print === true || (_isInvoice && _hasCustomer)) {
                     $('.hide_customer_details').show();
-                    $('.print-custom-title').html(_isInvoice ? PosnicPro.i18n.t('lang_bill_to_2', 'Bill To') : PosnicPro.i18n.t('lang_pending_customer_detail', 'Customer Details'));
+                    $('.print-custom-title').html(_isInvoice ? LakenodePro.i18n.t('lang_bill_to_2', 'Bill To') : LakenodePro.i18n.t('lang_pending_customer_detail', 'Customer Details'));
                     $('.print-name').text(data.customer_name || '');
                     $('.print-phone').text(data.customer_phone || '');
                     $('.print-email').text(data.customer_email || '');
@@ -1440,7 +1440,7 @@ PosnicPro.sales.view = {
                         logoPath = data.logo;
                     } else {
                         // 2) Fallback to logo stored in localStorage
-                        var storedLogo = PosnicPro.local.get('branchimage');
+                        var storedLogo = LakenodePro.local.get('branchimage');
                         if (storedLogo && $.trim(storedLogo) !== '' && storedLogo !== 'store.png') {
                             logoPath = storedLogo;
                         }
@@ -1473,7 +1473,7 @@ PosnicPro.sales.view = {
                     $('.heading-tax-name').hide();
                     $('.tax_print_hide').hide();
                 }
-                if (!root) { PosnicPro.printBarcode(); }
+                if (!root) { LakenodePro.printBarcode(); }
                 var length = data.items.length;
                 var length_return = data.items_return.length;
                 var itemTotalQty = 0;
@@ -1494,8 +1494,8 @@ PosnicPro.sales.view = {
                  * Swept first so a reprint cannot stack two of them.
                  */
                 $('.receipt-footer-image').remove();
-                var _fimg = data.footer_image !== undefined ? data.footer_image : (PosnicPro.local.get('footer_image') || '');
-                var _fcap = data.footer_image_caption !== undefined ? data.footer_image_caption : (PosnicPro.local.get('footer_image_caption') || '');
+                var _fimg = data.footer_image !== undefined ? data.footer_image : (LakenodePro.local.get('footer_image') || '');
+                var _fcap = data.footer_image_caption !== undefined ? data.footer_image_caption : (LakenodePro.local.get('footer_image_caption') || '');
                 if (_fimg && name === 'sale') {
                     var _capHtml = _fcap
                         ? '<div class="footer-image-caption">'
@@ -1543,16 +1543,16 @@ PosnicPro.sales.view = {
                      * One sale, one number - two differently numbered documents
                      * for one meal is what creates audit problems.
                      */
-                    var gstShop = !!branchGstin || PosnicPro.local.get('gst_action') === 'enable';
+                    var gstShop = !!branchGstin || LakenodePro.local.get('gst_action') === 'enable';
                     var beforePaying = !!isKotPrint;
                     var docTitle = beforePaying
                         ? (gstShop
-                            ? PosnicPro.i18n.t('lang_tax_invoice', 'TAX INVOICE')
-                            : PosnicPro.i18n.t('lang_bill_title', 'BILL'))
-                        : PosnicPro.i18n.t('lang_receipt_title', 'RECEIPT');
+                            ? LakenodePro.i18n.t('lang_tax_invoice', 'TAX INVOICE')
+                            : LakenodePro.i18n.t('lang_bill_title', 'BILL'))
+                        : LakenodePro.i18n.t('lang_receipt_title', 'RECEIPT');
                     $('.print-title').html(
                         '<span style="font-weight:900; letter-spacing:1px;">'
-                        + PosnicPro.escapeHtml(docTitle) + '</span>'
+                        + LakenodePro.escapeHtml(docTitle) + '</span>'
                     );
                     $('.print_date').text(data.receipt_date || data.created_date || data.date);
                     if (isA4Layout) {
@@ -1601,10 +1601,10 @@ PosnicPro.sales.view = {
                             let item_unit = (typeof (data.items[i].item_unit) !== "undefined" && data.items[i].item_unit !== null) ? data.items[i].item_unit : 'qty';
                             itemTotalQty += data.items[i].item_quantity;
                             let hsn = (data.items[i].tax_fields.length === 0 && data.items[i].tax > 0) ? data.items[i].tax_name : '--';
-                            let rowHTMLLine = '<tr><td height="1" colspan="7" style="border:1px solid #e4e4e4"></td></tr><tr><td style="color: #506fe4;" class="article print-deatils-size-family print-details-align">' + PosnicPro.escapeHtml(PosnicPro.textOverflowPrintEllipsis(PosnicPro.printItemName ? PosnicPro.printItemName(data.items[i], 'receipt') : data.items[i].item_name, PosnicPro.local.get('printing_max_char'), true)) + '</td>' +
+                            let rowHTMLLine = '<tr><td height="1" colspan="7" style="border:1px solid #e4e4e4"></td></tr><tr><td style="color: #506fe4;" class="article print-deatils-size-family print-details-align">' + LakenodePro.escapeHtml(LakenodePro.textOverflowPrintEllipsis(LakenodePro.printItemName ? LakenodePro.printItemName(data.items[i], 'receipt') : data.items[i].item_name, LakenodePro.local.get('printing_max_char'), true)) + '</td>' +
                                 '<td class="print-deatils-size-family print-details-align lineitem_hsn" style="color: #646a6e;">' + hsn + '</td>' +
                                 '<td class="print-deatils-size-family print-details-align lineitem_price" style="color: #646a6e;" align="center">' + price.toFixed(moneyDigits) + '</td>' +
-                                '<td class="print-deatils-size-family print-details-align lineitem_qty" style="color: #646a6e;" align="center">' + PosnicPro.formatQuantity(data.items[i].item_quantity, item_unit) + ' ' + item_unit + ' </td>' +
+                                '<td class="print-deatils-size-family print-details-align lineitem_qty" style="color: #646a6e;" align="center">' + LakenodePro.formatQuantity(data.items[i].item_quantity, item_unit) + ' ' + item_unit + ' </td>' +
                                 '<td class="print-deatils-size-family print-details-align lineitem_disc" style="color: #646a6e;" align="center">' + discount_percentage + '</td>' +
                                 '<td class="print-deatils-size-family print-details-align lineitem_tax" style="color: #646a6e;" align="center">' + tax + ' ' + taxSigns + '</td>' +
                                 '<td class="print-deatils-size-family print-details-align lineitem_total" style="color: #1e2b33;" align="right">' + currency + '&nbsp;<span class="number">' + (transferredBill ? transferredBill.items[i].amount : data.items[i].total_amount) + '</span></td>' +
@@ -1634,12 +1634,12 @@ PosnicPro.sales.view = {
                             }
 
                         }
-                        var taxPrintItemData = (transferredBill ? transferredBill.taxes.map(function (row) { return { tax_name: row.label || row.name || 'Tax', amount: row.amount }; }) : PosnicPro.nestedTaxCalculation(itemPrintTaxDetails));
+                        var taxPrintItemData = (transferredBill ? transferredBill.taxes.map(function (row) { return { tax_name: row.label || row.name || 'Tax', amount: row.amount }; }) : LakenodePro.nestedTaxCalculation(itemPrintTaxDetails));
                         $(taxPrintItemData).each(function (key, val) {
                             if ((val.amount).toFixed(moneyDigits) > 0.00) {
                                 rowHTMLTaxLine += ' <tr> ' +
                                     '    <td style="display:none;">' + val.tax_id + '</td>' +
-                                    '    <td class="print-deatils-size-family" style="color: #5b5b5b; line-height: 20px; vertical-align: top;">' + PosnicPro.escapeHtml(val.tax_name) + (transferredBill ? '' : '%') + '</td>' +
+                                    '    <td class="print-deatils-size-family" style="color: #5b5b5b; line-height: 20px; vertical-align: top;">' + LakenodePro.escapeHtml(val.tax_name) + (transferredBill ? '' : '%') + '</td>' +
                                     '    <td class="print-deatils-size-family print-footer-align" style="white-space:nowrap;" width="80">' + currency + '&nbsp;<span class="number">' + val.amount + '</span> </td>' +
                                     '</tr>';
                             }
@@ -1699,8 +1699,8 @@ PosnicPro.sales.view = {
                             taxCgstText.push(tax / 2 + '% &nbsp;');
                             let item_unit = (typeof (data.items[i].item_unit) !== "undefined" && data.items[i].item_unit !== null) ? data.items[i].item_unit : 'qty';
                             itemTotalQty += data.items[i].item_quantity;
-                            let rowHTMLLine = '<div class="row receipt-row-item-holder" style="margin-top:8px;"><div class="col-md-5 col-sm-5 col-xs-5"><div class="invoice-content invoice-con"><div class="invoice-content-heading">' + PosnicPro.escapeHtml(PosnicPro.textOverflowPrintEllipsis(PosnicPro.printItemName ? PosnicPro.printItemName(data.items[i], 'receipt') : data.items[i].item_name, PosnicPro.local.get('printing_max_char'), true)) + '</div></div></div>' +
-                                '<div class="col-md-3 col-sm-3 col-xs-3 gift_receipt_element"><div class="invoice-content item-qty text-left">' + PosnicPro.formatQuantity(data.items[i].item_quantity, item_unit) + ' ' + item_unit + '</div></div>' +
+                            let rowHTMLLine = '<div class="row receipt-row-item-holder" style="margin-top:8px;"><div class="col-md-5 col-sm-5 col-xs-5"><div class="invoice-content invoice-con"><div class="invoice-content-heading">' + LakenodePro.escapeHtml(LakenodePro.textOverflowPrintEllipsis(LakenodePro.printItemName ? LakenodePro.printItemName(data.items[i], 'receipt') : data.items[i].item_name, LakenodePro.local.get('printing_max_char'), true)) + '</div></div></div>' +
+                                '<div class="col-md-3 col-sm-3 col-xs-3 gift_receipt_element"><div class="invoice-content item-qty text-left">' + LakenodePro.formatQuantity(data.items[i].item_quantity, item_unit) + ' ' + item_unit + '</div></div>' +
                                 '<div class="col-md-4 col-sm-4 col-xs-4 gift_receipt_element"><div class="invoice-content item-total pull-right ">' + currency + '&nbsp;<span class="number">' + (transferredBill ? transferredBill.items[i].amount : price * data.items[i].item_quantity) + '</span></div></div></div>';
 
                             $('.print-invoice-table-content').append(rowHTMLLine);
@@ -1727,12 +1727,12 @@ PosnicPro.sales.view = {
                                 });
                             }
                         }
-                        var taxPrintItemData = (transferredBill ? transferredBill.taxes.map(function (row) { return { tax_name: row.label || row.name || 'Tax', amount: row.amount }; }) : PosnicPro.nestedTaxCalculation(itemPrintTaxDetails));
+                        var taxPrintItemData = (transferredBill ? transferredBill.taxes.map(function (row) { return { tax_name: row.label || row.name || 'Tax', amount: row.amount }; }) : LakenodePro.nestedTaxCalculation(itemPrintTaxDetails));
                         $(taxPrintItemData).each(function (key, val) {
                             if ((val.amount).toFixed(moneyDigits) > 0.00) {
                                 var rowHTMLTaxLine = '<div class="row">' +
                                     '<div class="col-md-offset-2 col-sm-offset-2 col-xs-offset-2 col-md-8 col-sm-8 col-xs-8"><div class="invoice-footer-heading"></div></div>' +
-                                    '<div class="col-md-8 col-sm-8 col-xs-6"><div class="invoice-footer-value">' + PosnicPro.escapeHtml(val.tax_name) + (transferredBill ? '' : '%') + '</div></div>' +
+                                    '<div class="col-md-8 col-sm-8 col-xs-6"><div class="invoice-footer-value">' + LakenodePro.escapeHtml(val.tax_name) + (transferredBill ? '' : '%') + '</div></div>' +
                                     '<div class="col-md-4 col-sm-4 col-xs-6"><div class="invoice-footer-valuew invoice-payment text-right">' + currency + '&nbsp;<span class="number">' + val.amount + '</div></div>' +
                                     '</div>';
                             }
@@ -1770,7 +1770,7 @@ PosnicPro.sales.view = {
 
                 } else {
                     $('.print-payment-status-hide').hide();
-                    $('.print-title').html(PosnicPro.local.get('sale_return_title'));
+                    $('.print-title').html(LakenodePro.local.get('sale_return_title'));
                     $('.print_date').text(data.updated_date);
                     if (isA4Layout) {
                         var rowHTMLTaxLine = '';
@@ -1819,10 +1819,10 @@ PosnicPro.sales.view = {
                                 let item_unit = (typeof (val.item_unit) != "undefined" && val.item_unit !== null) ? val.item_unit : 'qty';
                                 itemTotalQty += val.item_quantity;
                                 let hsn = (val.tax_fields.length === 0 && val.tax > 0) ? val.tax_name : '--';
-                                let rowHTMLLine = '<tr><td height="1" colspan="7" style="border-top:1px solid #e4e4e4"></td></tr><tr><td style="color: #506fe4;" class="article print-deatils-size-family print-details-align">' + PosnicPro.textOverflowPrintEllipsis(PosnicPro.printItemName ? PosnicPro.printItemName(val, 'receipt') : val.item_name, PosnicPro.local.get('printing_max_char'), true) + '</td>' +
+                                let rowHTMLLine = '<tr><td height="1" colspan="7" style="border-top:1px solid #e4e4e4"></td></tr><tr><td style="color: #506fe4;" class="article print-deatils-size-family print-details-align">' + LakenodePro.textOverflowPrintEllipsis(LakenodePro.printItemName ? LakenodePro.printItemName(val, 'receipt') : val.item_name, LakenodePro.local.get('printing_max_char'), true) + '</td>' +
                                     '<td class="print-deatils-size-family print-details-align lineitem_hsn" style="color: #646a6e;">' + hsn + '</td>' +
                                     '<td class="print-deatils-size-family print-details-align lineitem_price" style="color: #646a6e;" align="center">' + price.toFixed(moneyDigits) + '</td>' +
-                                    '<td class="print-deatils-size-family print-details-align lineitem_qty" style="color: #646a6e;" align="center">' + PosnicPro.formatQuantity(val.item_quantity, item_unit) + ' ' + item_unit + ' </td>' +
+                                    '<td class="print-deatils-size-family print-details-align lineitem_qty" style="color: #646a6e;" align="center">' + LakenodePro.formatQuantity(val.item_quantity, item_unit) + ' ' + item_unit + ' </td>' +
                                     '<td class="print-deatils-size-family print-details-align lineitem_disc" style="color: #646a6e;" align="center">' + discount_percentage + '</td>' +
                                     '<td class="print-deatils-size-family print-details-align lineitem_tax" style="color: #646a6e;" align="center">' + tax + ' ' + taxSigns + '</td>' +
                                     '<td class="print-deatils-size-family print-details-align lineitem_total" style="color: #1e2b33;" align="right">' + currency + '&nbsp;<span class="number">' + val.total_amount + '</span></td>' +
@@ -1852,12 +1852,12 @@ PosnicPro.sales.view = {
                                 }
                             });
                         }
-                        var taxPrintItemData = (transferredBill ? transferredBill.taxes.map(function (row) { return { tax_name: row.label || row.name || 'Tax', amount: row.amount }; }) : PosnicPro.nestedTaxCalculation(itemPrintTaxDetails));
+                        var taxPrintItemData = (transferredBill ? transferredBill.taxes.map(function (row) { return { tax_name: row.label || row.name || 'Tax', amount: row.amount }; }) : LakenodePro.nestedTaxCalculation(itemPrintTaxDetails));
                         $(taxPrintItemData).each(function (key, val) {
                             if ((val.amount).toFixed(moneyDigits) > 0.00) {
                                 rowHTMLTaxLine += ' <tr> ' +
                                     '    <td style="display:none;">' + val.tax_id + '</td>' +
-                                    '    <td class="print-deatils-size-family" style="color: #5b5b5b; line-height: 20px; vertical-align: top;">' + PosnicPro.escapeHtml(val.tax_name) + (transferredBill ? '' : '%') + '</td>' +
+                                    '    <td class="print-deatils-size-family" style="color: #5b5b5b; line-height: 20px; vertical-align: top;">' + LakenodePro.escapeHtml(val.tax_name) + (transferredBill ? '' : '%') + '</td>' +
                                     '    <td class="print-deatils-size-family print-footer-align" style="white-space:nowrap;" width="80">' + currency + '&nbsp;<span class="number">' + val.amount + '</span> </td>' +
                                     '</tr>';
                             }
@@ -1897,8 +1897,8 @@ PosnicPro.sales.view = {
                                 taxCgstText.push(tax / 2 + '% &nbsp;');
                                 let item_unit = (typeof (val.item_unit) !== "undefined" && val.item_unit !== null) ? val.item_unit : 'qty';
                                 itemTotalQty += val.item_quantity;
-                                let rowHTMLLine = '<div class="row receipt-row-item-holder" style="margin-top:8px;"><div class="col-md-5 col-sm-5 col-xs-5"><div class="invoice-content invoice-con"><div class="invoice-content-heading">' + PosnicPro.textOverflowPrintEllipsis(PosnicPro.printItemName ? PosnicPro.printItemName(val, 'receipt') : val.item_name, PosnicPro.local.get('printing_max_char'), true) + '</div></div></div>' +
-                                    '<div class="col-md-3 col-sm-3 col-xs-3 gift_receipt_element"><div class="invoice-content item-qty text-left">' + PosnicPro.formatQuantity(val.item_quantity, item_unit) + ' ' + item_unit + '</div></div>' +
+                                let rowHTMLLine = '<div class="row receipt-row-item-holder" style="margin-top:8px;"><div class="col-md-5 col-sm-5 col-xs-5"><div class="invoice-content invoice-con"><div class="invoice-content-heading">' + LakenodePro.textOverflowPrintEllipsis(LakenodePro.printItemName ? LakenodePro.printItemName(val, 'receipt') : val.item_name, LakenodePro.local.get('printing_max_char'), true) + '</div></div></div>' +
+                                    '<div class="col-md-3 col-sm-3 col-xs-3 gift_receipt_element"><div class="invoice-content item-qty text-left">' + LakenodePro.formatQuantity(val.item_quantity, item_unit) + ' ' + item_unit + '</div></div>' +
                                     '<div class="col-md-4 col-sm-4 col-xs-4 gift_receipt_element"><div class="invoice-content item-total pull-right ">' + currency + '&nbsp;<span class="number">' + price * val.item_quantity + '</span></div></div></div>';
 
                                 $('.print-invoice-table-content').append(rowHTMLLine);
@@ -1926,12 +1926,12 @@ PosnicPro.sales.view = {
                                 }
                             });
                         }
-                        var taxPrintItemData = (transferredBill ? transferredBill.taxes.map(function (row) { return { tax_name: row.label || row.name || 'Tax', amount: row.amount }; }) : PosnicPro.nestedTaxCalculation(itemPrintTaxDetails));
+                        var taxPrintItemData = (transferredBill ? transferredBill.taxes.map(function (row) { return { tax_name: row.label || row.name || 'Tax', amount: row.amount }; }) : LakenodePro.nestedTaxCalculation(itemPrintTaxDetails));
                         $(taxPrintItemData).each(function (key, val) {
                             if ((val.amount).toFixed(moneyDigits) > 0.00) {
                                 var rowHTMLTaxLine = '<div class="row">' +
                                     '<div class="col-md-offset-2 col-sm-offset-2 col-xs-offset-2 col-md-8 col-sm-8 col-xs-8"><div class="invoice-footer-heading"></div></div>' +
-                                    '<div class="col-md-8 col-sm-8 col-xs-6"><div class="invoice-footer-value">' + PosnicPro.escapeHtml(val.tax_name) + (transferredBill ? '' : '%') + '</div></div>' +
+                                    '<div class="col-md-8 col-sm-8 col-xs-6"><div class="invoice-footer-value">' + LakenodePro.escapeHtml(val.tax_name) + (transferredBill ? '' : '%') + '</div></div>' +
                                     '<div class="col-md-4 col-sm-4 col-xs-6"><div class="invoice-footer-valuew invoice-payment text-right">' + currency + '&nbsp;<span class="number">' + val.amount + '</div></div>' +
                                     '</div>';
                             }
@@ -1945,32 +1945,32 @@ PosnicPro.sales.view = {
 
                 if (transferredBill) itemTotalTax = data.tax;
 
-                PosnicPro.toggleVisibility('lineitem_hsn', '.lineitem_hsn', root);
-                PosnicPro.toggleVisibility('lineitem_price', '.lineitem_price', root);
-                PosnicPro.toggleVisibility('lineitem_qty', '.lineitem_qty', root);
-                PosnicPro.toggleVisibility('lineitem_disc', '.lineitem_disc', root);
-                PosnicPro.toggleVisibility('lineitem_tax', '.lineitem_tax', root);
-                PosnicPro.toggleVisibility('lineitem_total', '.lineitem_total', root);
-                PosnicPro.toggleVisibility('print_qty', '.print_qty', root);
-                PosnicPro.toggleVisibility('print_roundoff', '.print_roundoff', root);
+                LakenodePro.toggleVisibility('lineitem_hsn', '.lineitem_hsn', root);
+                LakenodePro.toggleVisibility('lineitem_price', '.lineitem_price', root);
+                LakenodePro.toggleVisibility('lineitem_qty', '.lineitem_qty', root);
+                LakenodePro.toggleVisibility('lineitem_disc', '.lineitem_disc', root);
+                LakenodePro.toggleVisibility('lineitem_tax', '.lineitem_tax', root);
+                LakenodePro.toggleVisibility('lineitem_total', '.lineitem_total', root);
+                LakenodePro.toggleVisibility('print_qty', '.print_qty', root);
+                LakenodePro.toggleVisibility('print_roundoff', '.print_roundoff', root);
 
                 $('.taxgst_print_hide,.tax_print_hide').hide();
                 $('#tax_print_hide').hide();
 
                 /* Indian gst calculation */
-                if (!transferredBill && PosnicPro.local.get('gst_action') === 'enable' && data.gst === 'enable') {
+                if (!transferredBill && LakenodePro.local.get('gst_action') === 'enable' && data.gst === 'enable') {
                     $('.heading-tax-name').hide();
                     $('.indian-gstr').show();
                     $('.taxgst_print_hide').show();
                     if (parseFloat(igst) > 0) {
                         $('.hide-show-igst').show();
                         $('.hide-show-scgst').hide();
-                        $('.gst-text-value').html(PosnicPro.removeDuplicates(taxText));
+                        $('.gst-text-value').html(LakenodePro.removeDuplicates(taxText));
                         $('.print_igst_tax_view').html(currency + '&nbsp;<span class="number">' + igst.toFixed(moneyDigits) + '</span>');
                     } else if (parseFloat(cgst) > 0) {
                         $('.hide-show-scgst').show();
                         $('.hide-show-igst').hide();
-                        $('.cgst-text-value').html(PosnicPro.removeDuplicates(taxCgstText));
+                        $('.cgst-text-value').html(LakenodePro.removeDuplicates(taxCgstText));
                         $('.print_csgst_tax_view').html(currency + '&nbsp;<span class="number">' + cgst.toFixed(moneyDigits) + '</span>');
                     } else {
                         $('.indian-gstr').hide();
@@ -2031,13 +2031,13 @@ PosnicPro.sales.view = {
                 $('.a4-invoice-extras').remove();
                 if (isA4Layout && name === 'sale') {
                     var _escX = function (v) { return $('<i>').text(v == null ? '' : v).html(); };
-                    var _gstShop = !!branchGstin || PosnicPro.local.get('gst_action') === 'enable';
-                    var _terms = $.trim(data.invoice_terms !== undefined ? data.invoice_terms : (PosnicPro.local.get('invoice_terms') || ''));
-                    var _sig = $.trim(data.quote_default_signature !== undefined ? data.quote_default_signature : (PosnicPro.local.get('quotesignature') || ''));
+                    var _gstShop = !!branchGstin || LakenodePro.local.get('gst_action') === 'enable';
+                    var _terms = $.trim(data.invoice_terms !== undefined ? data.invoice_terms : (LakenodePro.local.get('invoice_terms') || ''));
+                    var _sig = $.trim(data.quote_default_signature !== undefined ? data.quote_default_signature : (LakenodePro.local.get('quotesignature') || ''));
                     var _x = '<div class="a4-invoice-extras" style="margin-top:18px; font-size:12px; color:#5b5b5b;">';
                     if (_gstShop && (!transferredBill || (transferredBill.currencyCode === 'INR' && moneyDigits === 2))) {
                         _x += '<div style="padding:6px 0; border-top:1px solid #d8d8d8;"><b><lang class="lang_amount_in_words">Amount in words:</lang></b> '
-                            + _escX(PosnicPro.sales.view._amountInWords(data.items_total)) + '</div>';
+                            + _escX(LakenodePro.sales.view._amountInWords(data.items_total)) + '</div>';
                     }
                     if (_terms) {
                         _x += '<div style="padding:6px 0;"><b><lang class="lang_terms_conditions">Terms &amp; conditions</lang></b><br>'
@@ -2060,19 +2060,19 @@ PosnicPro.sales.view = {
             url: 'sales/returnPrintDetails',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             $('.gst-text-value,.print_igst_tax_view,.cgst-text-value,.print_csgst_tax_view').html('');
             if (response.type === 'success') {
                 var data = response.data.custom_data;
                 $('#receipt_wrapper').removeClass('receipt_small receipt_medium receipt_large receipt_extra_large');
-                let print_size = PosnicPro.local.get('printing_size');
+                let print_size = LakenodePro.local.get('printing_size');
                 $('#receipt_wrapper').addClass(print_size);
-                PosnicPro.record_id = id;
-                var currency = PosnicPro.local.get('currencySign');
+                LakenodePro.record_id = id;
+                var currency = LakenodePro.local.get('currencySign');
                 $('.tax-print-hideshow,.percentage-print-hideshow,.amount-print-hideshow').hide();
                 $('.print_date').text(data.date);
                 $('.print_view_id').html('#' + data.return_id);
-                $('.print-title').html(PosnicPro.local.get('sale_return_title'));
+                $('.print-title').html(LakenodePro.local.get('sale_return_title'));
                 $('.print_date').text(data.date);
                 $('.print_view_id').html('#' + data.sales_id);
                 $('.print-invoice-payment-mode').html(data.payment_mode);
@@ -2080,13 +2080,13 @@ PosnicPro.sales.view = {
                 $('.hide_customer_details,.print-payment-status-hide').hide();
                 if (data.customer_print === true) {
                     $('.hide_customer_details').show();
-                    $('.print-custom-title').html(PosnicPro.i18n.t('lang_pending_customer_detail', 'Customer Details'));
+                    $('.print-custom-title').html(LakenodePro.i18n.t('lang_pending_customer_detail', 'Customer Details'));
                     $('.print-name').html(data.customer_name);
                     $('.print-phone').html(data.customer_phone);
                     $('.print-email').html(data.customer_email);
                     $('.print-address').html(data.customer_address);
                 }
-                PosnicPro.printBarcode();
+                LakenodePro.printBarcode();
                 $('.print-invoice-a4-table-content tbody').children("tr").remove();
                 $('#tax_print_hide tbody').children("tr").remove();
                 $('.print-invoice-table-content').html('');
@@ -2097,7 +2097,7 @@ PosnicPro.sales.view = {
                 var subTotal = 0;
                 var grandTotal = 0;
                 var length = response.data.return_data.length;
-                if (PosnicPro.sales.view._isA4()) {
+                if (LakenodePro.sales.view._isA4()) {
                     var rowHTMLTaxLine;
                     var igst = 0;
                     var cgst = 0;
@@ -2146,10 +2146,10 @@ PosnicPro.sales.view = {
                         itemTotalQty += response.data.return_data[i].item_quantity;
                         let hsn = (response.data.return_data[i].item_tax_fields.length === 0 && response.data.return_data[i].item_tax > 0) ? response.data.return_data[i].item_tax_name : '--';
                         let rowHTMLLine = '<tr><td height="1" colspan="7" style="border-top:1px solid #e4e4e4"></td></tr><tr>\n\
-                                <td style="color: #506fe4;" class="article print-deatils-size-family print-details-align">' + PosnicPro.textOverflowPrintEllipsis(PosnicPro.printItemName ? PosnicPro.printItemName(response.data.return_data[i], 'receipt') : response.data.return_data[i].item_name, PosnicPro.local.get('printing_max_char'), true) + '</td>' +
+                                <td style="color: #506fe4;" class="article print-deatils-size-family print-details-align">' + LakenodePro.textOverflowPrintEllipsis(LakenodePro.printItemName ? LakenodePro.printItemName(response.data.return_data[i], 'receipt') : response.data.return_data[i].item_name, LakenodePro.local.get('printing_max_char'), true) + '</td>' +
                             '<td class="print-deatils-size-family print-details-align lineitem_hsn" style="color: #646a6e;">' + hsn + '</td>' +
                             '<td class="print-deatils-size-family print-details-align lineitem_price" style="color: #646a6e;" align="center">' + price.toFixed(2) + '</td>' +
-                            '<td class="print-deatils-size-family print-details-align lineitem_qty" style="color: #646a6e;" align="center">' + PosnicPro.formatQuantity(response.data.return_data[i].item_quantity, item_unit) + ' ' + item_unit + '</td>' +
+                            '<td class="print-deatils-size-family print-details-align lineitem_qty" style="color: #646a6e;" align="center">' + LakenodePro.formatQuantity(response.data.return_data[i].item_quantity, item_unit) + ' ' + item_unit + '</td>' +
                             '<td class="print-deatils-size-family print-details-align lineitem_disc" style="color: #646a6e;" align="center">' + discount_percentage + '</td>' +
                             '<td class="print-deatils-size-family print-details-align lineitem_tax" style="color: #646a6e;" align="center">' + tax + ' ' + taxSigns + '</td>' +
                             '<td class="print-deatils-size-family print-details-align lineitem_total" style="color: #1e2b33;" align="right">' + currency + '&nbsp;<span class="number">' + response.data.return_data[i].item_total_amount + '</span></td>' +
@@ -2182,7 +2182,7 @@ PosnicPro.sales.view = {
                         var extraDisValue = response.data.return_data[i].extraDiscount;
                         grandTotal = response.data.return_data[i].itemsTotalAmount;
                     }
-                    var taxPrintItemData = PosnicPro.nestedTaxCalculation(itemPrintTaxDetails);
+                    var taxPrintItemData = LakenodePro.nestedTaxCalculation(itemPrintTaxDetails);
                     $(taxPrintItemData).each(function (key, val) {
                         if ((val.amount).toFixed(2) > 0.00) {
                             rowHTMLTaxLine += ' <tr> ' +
@@ -2235,8 +2235,8 @@ PosnicPro.sales.view = {
                         taxCgstText.push(tax / 2 + '% &nbsp;');
                         let item_unit = (typeof (response.data.return_data[i].item_unit) != "undefined" && response.data.return_data[i].item_unit !== null) ? response.data.return_data[i].item_unit : 'qty';
                         itemTotalQty += response.data.return_data[i].item_quantity;
-                        let rowHTMLLine = '<div class="row receipt-row-item-holder" style="margin-top:8px;"><div class="col-md-5 col-sm-5 col-xs-5"><div class="invoice-content invoice-con"><div class="invoice-content-heading">' + PosnicPro.textOverflowPrintEllipsis(PosnicPro.printItemName ? PosnicPro.printItemName(response.data.return_data[i], 'receipt') : response.data.return_data[i].item_name, PosnicPro.local.get('printing_max_char'), true) + '</div></div></div>' +
-                            '<div class="col-md-3 col-sm-3 col-xs-3 gift_receipt_element"><div class="invoice-content item-qty text-left">' + PosnicPro.formatQuantity(response.data.return_data[i].item_quantity, item_unit) + ' ' + item_unit + '</div></div>' +
+                        let rowHTMLLine = '<div class="row receipt-row-item-holder" style="margin-top:8px;"><div class="col-md-5 col-sm-5 col-xs-5"><div class="invoice-content invoice-con"><div class="invoice-content-heading">' + LakenodePro.textOverflowPrintEllipsis(LakenodePro.printItemName ? LakenodePro.printItemName(response.data.return_data[i], 'receipt') : response.data.return_data[i].item_name, LakenodePro.local.get('printing_max_char'), true) + '</div></div></div>' +
+                            '<div class="col-md-3 col-sm-3 col-xs-3 gift_receipt_element"><div class="invoice-content item-qty text-left">' + LakenodePro.formatQuantity(response.data.return_data[i].item_quantity, item_unit) + ' ' + item_unit + '</div></div>' +
                             '<div class="col-md-4 col-sm-4 col-xs-4 gift_receipt_element"><div class="invoice-content item-total pull-right ">' + currency + '&nbsp;<span class="number">' + price * response.data.return_data[i].item_quantity + '</span></div></div></div>';
 
                         $('.print-invoice-table-content').append(rowHTMLLine);
@@ -2266,7 +2266,7 @@ PosnicPro.sales.view = {
                         var extraDisValue = response.data.return_data[i].extraDiscount;
                         grandTotal = response.data.return_data[i].itemsTotalAmount;
                     }
-                    var taxPrintItemData = PosnicPro.nestedTaxCalculation(itemPrintTaxDetails);
+                    var taxPrintItemData = LakenodePro.nestedTaxCalculation(itemPrintTaxDetails);
                     $(taxPrintItemData).each(function (key, val) {
                         if ((val.amount).toFixed(2) > 0.00) {
                             var rowHTMLTaxLine = '<div class="row">' +
@@ -2280,14 +2280,14 @@ PosnicPro.sales.view = {
                         $('.heading-tax-name').show();
                     });
                 }
-                PosnicPro.toggleVisibility('lineitem_hsn', '.lineitem_hsn');
-                PosnicPro.toggleVisibility('lineitem_price', '.lineitem_price');
-                PosnicPro.toggleVisibility('lineitem_qty', '.lineitem_qty');
-                PosnicPro.toggleVisibility('lineitem_disc', '.lineitem_disc');
-                PosnicPro.toggleVisibility('lineitem_tax', '.lineitem_tax');
-                PosnicPro.toggleVisibility('lineitem_total', '.lineitem_total');
-                PosnicPro.toggleVisibility('print_qty', '.print_qty');
-                PosnicPro.toggleVisibility('print_roundoff', '.print_roundoff');
+                LakenodePro.toggleVisibility('lineitem_hsn', '.lineitem_hsn');
+                LakenodePro.toggleVisibility('lineitem_price', '.lineitem_price');
+                LakenodePro.toggleVisibility('lineitem_qty', '.lineitem_qty');
+                LakenodePro.toggleVisibility('lineitem_disc', '.lineitem_disc');
+                LakenodePro.toggleVisibility('lineitem_tax', '.lineitem_tax');
+                LakenodePro.toggleVisibility('lineitem_total', '.lineitem_total');
+                LakenodePro.toggleVisibility('print_qty', '.print_qty');
+                LakenodePro.toggleVisibility('print_roundoff', '.print_roundoff');
 
                 if (parseFloat(lineItemDiscount) > 0) {
                     $('.amount-print-hideshow').show();
@@ -2301,26 +2301,26 @@ PosnicPro.sales.view = {
                 /* Indian gst calculation */
                 $('.taxgst_print_hide,.tax_print_hide').hide();
                 $('#tax_print_hide').hide();
-                if (PosnicPro.local.get('gst_action') === 'enable' && data.gst === 'enable') {
+                if (LakenodePro.local.get('gst_action') === 'enable' && data.gst === 'enable') {
                     $('.heading-tax-name').hide();
                     $('.indian-gstr').show();
                     $('.taxgst_print_hide').show();
                     if (parseFloat(igst) > 0) {
                         $('.hide-show-igst').show();
                         $('.hide-show-scgst').hide();
-                        $('.gst-text-value').html(PosnicPro.removeDuplicates(taxText));
+                        $('.gst-text-value').html(LakenodePro.removeDuplicates(taxText));
                         $('.print_igst_tax_view').html(currency + '<span class="number">' + igst.toFixed(2) + '</span>');
                     } else if (parseFloat(cgst) > 0) {
                         $('.hide-show-scgst').show();
                         $('.hide-show-igst').hide();
-                        $('.cgst-text-value').html(PosnicPro.removeDuplicates(taxCgstText));
+                        $('.cgst-text-value').html(LakenodePro.removeDuplicates(taxCgstText));
                         $('.print_csgst_tax_view').html(currency + '<span class="number">' + cgst.toFixed(2) + '</span>');
                     } else {
                         $('.indian-gstr').hide();
                     }
                 } else {
                     $('.indian-gstr').hide();
-                    if (PosnicPro.sales.view._isA4()) {
+                    if (LakenodePro.sales.view._isA4()) {
                         if (data.partial_check === 'true' && data.sale_process !== 'PartialReturn' && data.sale_process !== 'FullReturn') {
                             $('.print-payment-status-hide').hide();
                             $('.print-payment-balance').html(currency + '&nbsp;' + data.partial_balance.toFixed(2));
@@ -2372,7 +2372,7 @@ PosnicPro.sales.view = {
                 }
                 $('#roundoff-value').html(roundOff);
                 $('#roundoff_standard_print').html(roundOffStandardPrint);
-                //                grandTotal = (PosnicPro.roundoff === true) ? Math.round(grandTotal).toFixed(2) : Number(grandTotal).toFixed(2);
+                //                grandTotal = (LakenodePro.roundoff === true) ? Math.round(grandTotal).toFixed(2) : Number(grandTotal).toFixed(2);
                 $('.total-noof-item').html(String(Number(itemTotalQty.toFixed(3))));
                 $('.print-subtotal').html(currency + '&nbsp;<span class="number">' + subTotal + '</span>');
                 $('.print-total').html('<strong>' + currency + '&nbsp;<span class="number">' + grandTotal + '</span></strong>');
@@ -2382,19 +2382,19 @@ PosnicPro.sales.view = {
                 var contentone = $(".print-modal-a4-body").html();
                 var canvas = document.getElementById("canvasTarget");
                 var img = data.receipt_barcode === true ? canvas.toDataURL("image/png") : '';
-                PosnicPro.printView(PosnicPro.sales.view._isA4() ? contentone : contents, img);
+                LakenodePro.printView(LakenodePro.sales.view._isA4() ? contentone : contents, img);
                 $('.invoice-table-content div').empty();
 
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     whatsappSale: function (id, name) {
-        PosnicPro.get('sales/' + id, function (response) {
+        LakenodePro.get('sales/' + id, function (response) {
 
         });
     },
@@ -2403,10 +2403,10 @@ PosnicPro.sales.view = {
         hasher.setHash('sales');
     },
     exportSales: function () {
-        PosnicPro.exportTableData(PosnicPro.sales_checkbox, 'sales');
+        LakenodePro.exportTableData(LakenodePro.sales_checkbox, 'sales');
     },
     deleteSelectedSales: function () {
-        PosnicPro.deleteTableData(PosnicPro.sales_checkbox, 'sales');
+        LakenodePro.deleteTableData(LakenodePro.sales_checkbox, 'sales');
     },
     changeExtraDiscType: function (extra_discount_type) {
         if (extra_discount_type === 'percent') {
@@ -2420,14 +2420,14 @@ PosnicPro.sales.view = {
 };
 $('.sales_id_print').click(function () {
     let name = $(this).data('id');
-    PosnicPro.sales.view.printSale(this.value, name);
+    LakenodePro.sales.view.printSale(this.value, name);
     hasher.setHash('#' + currentHash);
 });
 
 // Store last known sale document id
 let lastSalesId = null;
 function checkNewSaleAndRefresh() {
-    PosnicPro.get('sales/getNewSale', function (response) {
+    LakenodePro.get('sales/getNewSale', function (response) {
 
         if (response.type === 'success' && response.data) {
             // latest sale from backend
@@ -2443,7 +2443,7 @@ function checkNewSaleAndRefresh() {
             if (currentId !== lastSalesId) {
                 lastSalesId = currentId;
                 // 🔔 your existing function
-                PosnicPro.refreshDatatable('sales');
+                LakenodePro.refreshDatatable('sales');
             }
         }
     });
@@ -2452,13 +2452,13 @@ function checkNewSaleAndRefresh() {
 // Auto-refresh for KOT History. Poll is the FALLBACK: when the realtime
 // stream is up, pushes drive the refresh and this interval stands down.
 setInterval(function () {
-    if (PosnicPro.realtime && PosnicPro.realtime.connected) return;
+    if (LakenodePro.realtime && LakenodePro.realtime.connected) return;
     let hash = window.location.hash.slice(1);
-    let tableOpt = PosnicPro.local.get('table_options') === 'enable';
+    let tableOpt = LakenodePro.local.get('table_options') === 'enable';
     let autoRefresh = localStorage.getItem('kot_auto_refresh') === 'enable';
 
     if (hash === '/kothistory' && tableOpt && autoRefresh) {
-        PosnicPro.refreshDatatable('kothistory');
+        LakenodePro.refreshDatatable('kothistory');
     }
 }, 30000); // 30 seconds
 
@@ -2476,24 +2476,24 @@ function refreshSalesScreensIfWatching() {
     if (document.hidden) return;
     var hash = window.location.hash.slice(1);
     if (hash === '/sales') {
-        var acl = PosnicPro.userACL;
+        var acl = LakenodePro.userACL;
         if (!acl || !acl.sales || acl.sales.write !== true) return;
         checkNewSaleAndRefresh();
     } else if (hash === '/kothistory'
-        && PosnicPro.local.get('table_options') === 'enable'
+        && LakenodePro.local.get('table_options') === 'enable'
         && localStorage.getItem('kot_auto_refresh') === 'enable') {
-        PosnicPro.refreshDatatable('kothistory');
+        LakenodePro.refreshDatatable('kothistory');
     }
 }
 
 // Push-driven (S2): another till wrote a sale - refresh within seconds.
-if (PosnicPro.realtime) {
-    PosnicPro.realtime.on('sales', refreshSalesScreensIfWatching);
+if (LakenodePro.realtime) {
+    LakenodePro.realtime.on('sales', refreshSalesScreensIfWatching);
 }
 
 // Poll fallback for when the stream is down.
 setInterval(function () {
-    if (PosnicPro.realtime && PosnicPro.realtime.connected) return;
+    if (LakenodePro.realtime && LakenodePro.realtime.connected) return;
     if (window.location.hash.slice(1) !== '/sales') return;
     refreshSalesScreensIfWatching();
 }, 30000);

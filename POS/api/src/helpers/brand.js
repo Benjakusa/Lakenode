@@ -12,9 +12,9 @@
  * frontend, so there is one answer to "what are we called" rather than two that
  * can disagree.
  *
- * Falling back to an empty string rather than "Posnic" is deliberate: a caller
+ * Falling back to an empty string rather than "Lakenode" is deliberate: a caller
  * that gets nothing can leave the space blank, which is correct for every
- * brand. A caller that gets "Posnic" would print it for a customer who has
+ * brand. A caller that gets "Lakenode" would print it for a customer who has
  * never heard of us.
  */
 
@@ -31,7 +31,7 @@ function brandName() {
   if (Date.now() - cache.at < TTL_MS) return cache.name || '';
   let name = '';
   try {
-    const dir = process.env.POSNIC_BRAND_DIR;
+    const dir = process.env.LAKENODE_BRAND_DIR;
     if (dir) {
       const file = path.join(dir, 'brand.json');
       if (fs.existsSync(file)) {
@@ -50,7 +50,7 @@ function brandName() {
 /**
  * Absolute path to the white-label brand logo, or null when unbranded.
  *
- * Reads the same file-based descriptor as brandName() (POSNIC_BRAND_DIR), so a
+ * Reads the same file-based descriptor as brandName() (LAKENODE_BRAND_DIR), so a
  * receipt's footer logo and the name printed beside it always come from one
  * source and cannot disagree. Returns null for an unbranded install and for the
  * Mongo-stored brand (whose logo is raw bytes, not a path) - letting the caller
@@ -61,7 +61,7 @@ function brandName() {
  */
 function brandLogoPath() {
   try {
-    const dir = process.env.POSNIC_BRAND_DIR;
+    const dir = process.env.LAKENODE_BRAND_DIR;
     if (!dir) return null;
     const meta = path.join(dir, 'brand.json');
     if (fs.existsSync(meta)) {

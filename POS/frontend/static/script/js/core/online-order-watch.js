@@ -5,7 +5,7 @@
  *
  * He is right, and there were two holes.
  *
- * ONE. NOTHING POLLED. The queue is drawn by PosnicPro.onlineorders.load(),
+ * ONE. NOTHING POLLED. The queue is drawn by LakenodePro.onlineorders.load(),
  * which runs when somebody OPENS the Online orders page. A cancellation a
  * customer asked for while the till was on the sale screen sat there until
  * somebody thought to go and look. The one event in this product that arrives
@@ -46,8 +46,8 @@
 
   function t(key, fallback) {
     try {
-      if (window.PosnicPro && PosnicPro.i18n && typeof PosnicPro.i18n.t === 'function') {
-        return PosnicPro.i18n.t(key, fallback);
+      if (window.LakenodePro && LakenodePro.i18n && typeof LakenodePro.i18n.t === 'function') {
+        return LakenodePro.i18n.t(key, fallback);
       }
     } catch (e) {
       /* before the dictionary is up, the English is the honest answer */
@@ -174,7 +174,7 @@
    *
    * Owner, looking at a queue full of orders: "menu also not got selected."
    * It was not selected because it was not THERE. The sidebar entry is gated
-   * on PosnicPro.local's online_order_approval being 'manual', and that local
+   * on LakenodePro.local's online_order_approval being 'manual', and that local
    * value is written in exactly one place - settings.js, as a side effect of
    * somebody opening the Settings page. A till that has never been there, or
    * one signed into freshly, has no value at all: the entry stays hidden
@@ -266,20 +266,20 @@
      * the sound rather than waiting to be found.
      */
     try {
-      if (window.PosnicRequestDock && typeof PosnicRequestDock.show === 'function') {
-        PosnicRequestDock.show();
+      if (window.LakenodeRequestDock && typeof LakenodeRequestDock.show === 'function') {
+        LakenodeRequestDock.show();
       }
     } catch (e) {
       /* no dock on this build; the badge and the queue page still carry it */
     }
 
     try {
-      if (window.PosnicPro && typeof PosnicPro.alert === 'function') {
-        /* The heading is jq-toast's ICON, not a label: PosnicPro.alert reads
+      if (window.LakenodePro && typeof LakenodePro.alert === 'function') {
+        /* The heading is jq-toast's ICON, not a label: LakenodePro.alert reads
            'Alert' and 'Information' and lowercases anything else into a class
            name. It stays English on purpose. The sentence beside it is what
            the person reads, and that IS translated. */
-        PosnicPro.alert(why !== 'new' ? 'Alert' : 'Information', line);
+        LakenodePro.alert(why !== 'new' ? 'Alert' : 'Information', line);
       }
     } catch (e) {
       /* A toast that fails is a quiet shop, not a lost order: the badge
@@ -290,10 +290,10 @@
   function look() {
     if (asking) return;
     if (document.hidden) return;
-    if (!window.PosnicPro || typeof PosnicPro.get !== 'function') return;
+    if (!window.LakenodePro || typeof LakenodePro.get !== 'function') return;
     asking = true;
     try {
-      PosnicPro.get(
+      LakenodePro.get(
         { url: 'sales/pendingOnlineOrders', data: {} },
         function (response) {
           asking = false;
@@ -379,7 +379,7 @@
     if (!document.hidden) look();
   });
 
-  window.PosnicOnlineOrderWatch = {
+  window.LakenodeOnlineOrderWatch = {
     look: look,
     badge: badge,
     sound: sound,

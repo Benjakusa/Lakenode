@@ -5,7 +5,7 @@ order shipping metadata. It does not implement a live PrestaShop connector.
 
 ## Source fields
 
-| PrestaShop source | Fixture field | Posnic mapping |
+| PrestaShop source | Fixture field | Lakenode mapping |
 |---|---|---|
 | `orders.current_state` | `current_state` | Determine normalized shipping state |
 | `order_states.name` | `current_state.name` | Human-readable source state |
@@ -17,7 +17,7 @@ order shipping metadata. It does not implement a live PrestaShop connector.
 | `carriers.name` | `carrier.name` | Carrier name |
 | `order_carriers.tracking_number` | `order_carrier.tracking_number` | `tracking_reference` |
 
-## Posnic channel mapping
+## Lakenode channel mapping
 
 The fixture represents a PrestaShop order as an ecommerce-origin order.
 

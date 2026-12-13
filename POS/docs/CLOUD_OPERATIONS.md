@@ -1,6 +1,6 @@
 # Cloud operations
 
-What Posnic Cloud is made of, what each part needs, and what is left to do
+What Lakenode Cloud is made of, what each part needs, and what is left to do
 before the first paying customer.
 
 The stack is chosen and recorded in [SUBPROCESSORS.md](SUBPROCESSORS.md). What
@@ -11,13 +11,13 @@ blocks marketing the service or signing up interest.
 
 ## The shape of it
 
-Posnic Cloud is a sync service, not a hosted point of sale. The till is
+Lakenode Cloud is a sync service, not a hosted point of sale. The till is
 complete on the shop's own machine; the service moves data between tills and
 holds an off-site copy.
 
 ```
 Shop machine                          Our infrastructure
-  Posnic desktop app
+  Lakenode desktop app
     local MongoDB                       Gateway API
     in-process Express API   <-------->   authenticates a device
     sync agent                            accepts pushes, serves pulls
@@ -36,7 +36,7 @@ separate codebase.
 ### What the till actually sends
 
 The sync agent is configured with three things, held in
-`%APPDATA%\posnic\posnic-cloud.json`:
+`%APPDATA%\lakenode\lakenode-cloud.json`:
 
 | Field | What it is |
 |---|---|

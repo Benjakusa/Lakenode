@@ -28,7 +28,7 @@ describe('the database handle a request reads through', () => {
 
   test('cloud pairing reads the scoped shop even when no tenantConnection is on the request', () => {
     enableMultiTenant();
-    const db = { databaseName: 'posnic_t_cloud_shop' };
+    const db = { databaseName: 'lakenode_t_cloud_shop' };
     const connection = { db };
     runWithTenant({ db, connection }, () => {
       const req = {};
@@ -72,7 +72,7 @@ describe('the database handle a request reads through', () => {
   });
 
   test('follows the request when it carries its own connection', () => {
-    const tenantDb = { databaseName: 'posnic_t_shop_a' };
+    const tenantDb = { databaseName: 'lakenode_t_shop_a' };
     const req = { tenantConnection: { db: tenantDb } };
     run(req);
     expect(req.db).toBe(tenantDb);
@@ -80,12 +80,12 @@ describe('the database handle a request reads through', () => {
   });
 
   test('two requests on different connections do not share a handle', () => {
-    const a = { tenantConnection: { db: { databaseName: 'posnic_t_a' } } };
-    const b = { tenantConnection: { db: { databaseName: 'posnic_t_b' } } };
+    const a = { tenantConnection: { db: { databaseName: 'lakenode_t_a' } } };
+    const b = { tenantConnection: { db: { databaseName: 'lakenode_t_b' } } };
     run(a);
     run(b);
-    expect(a.db.databaseName).toBe('posnic_t_a');
-    expect(b.db.databaseName).toBe('posnic_t_b');
+    expect(a.db.databaseName).toBe('lakenode_t_a');
+    expect(b.db.databaseName).toBe('lakenode_t_b');
   });
 
   test('a request with no connection of its own falls back to the default', () => {

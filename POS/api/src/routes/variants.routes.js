@@ -69,7 +69,7 @@ router.post(
 );
 
 // Legacy bulk delete endpoint: DELETE /variants/delete
-// Frontend uses PosnicPro.deleteTableData / deleteTableRowData which calls
+// Frontend uses LakenodePro.deleteTableData / deleteTableRowData which calls
 //   DELETE /variants/delete
 // with body: { data: [id1, id2, ...] }
 router.delete(

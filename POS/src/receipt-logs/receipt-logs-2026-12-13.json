@@ -1,0 +1,1085 @@
+[
+  {
+    "id": "2f94c5f7-3f31-4860-b9b2-0d4a8b7b3308",
+    "time": "2026-12-13T09:08:05.111Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 27,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "5cddd116-a27a-4ddd-8447-ef238c9cdf3d",
+    "time": "2026-12-13T09:08:05.134Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "3344def1-c59c-4591-9187-178d59e503b4",
+    "time": "2026-12-13T09:08:05.140Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "failed",
+        "reason": "offline",
+        "bytes": 748
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "7006e4c8-6b05-4ac2-aa08-7ec5dce240e3",
+    "time": "2026-12-13T09:08:05.149Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "5fd6cb4f-e274-4043-9686-1c6140b8ad90",
+    "time": "2026-12-13T09:08:05.153Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "failed",
+        "reason": "offline",
+        "bytes": 748
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "76a1cb46-6020-4617-8794-9a514a3a7543",
+    "time": "2026-12-13T09:08:05.172Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "USB001 Reception",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "a3e18171-9680-48c1-a81d-ccd34343f223",
+    "time": "2026-12-13T09:08:05.177Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "bfe3628e-fec3-43e5-b033-357fb41f5ff7",
+    "time": "2026-12-13T09:08:05.182Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "f53f1d6a-3ebf-42f1-9670-1000bf7ce1ad",
+    "time": "2026-12-13T09:08:05.191Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "7c376b9c-5f69-48a6-add8-c57fb40d3e61",
+    "time": "2026-12-13T09:08:05.222Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "f25f2306-92be-478a-8b9f-ad5f593a233f",
+    "time": "2026-12-13T09:08:05.232Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "44c83a5a-0e70-4460-ba3a-40a3c8d4dc3d",
+    "time": "2026-12-13T09:08:05.235Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "eed7d179-e0c1-496f-aabe-4dd32cf68ab2",
+    "time": "2026-12-13T09:08:05.237Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439012",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "14b62d14-7cda-45bd-b4dd-724146bdc48b",
+    "time": "2026-12-13T09:08:05.239Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439013",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "19b64d70-373e-41bb-a141-261add228270",
+    "time": "2026-12-13T09:08:05.242Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "7cc7614d-ca0f-4ec2-94b8-001b76514d3c",
+    "time": "2026-12-13T09:08:05.246Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "b6be0487-205f-4e72-be24-acc78eb6b389",
+    "time": "2026-12-13T09:08:05.320Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "61b52557-ac9b-4f9d-bdbc-d754dc137bd0",
+    "time": "2026-12-13T09:08:05.332Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "bc1867fe-7c5a-45ee-9dcf-bd0e88e6d004",
+    "time": "2026-12-13T09:08:05.796Z",
+    "kind": "bill",
+    "saleId": "",
+    "title": "BILL",
+    "total": 0,
+    "source": "Floor bill",
+    "printers": [
+      {
+        "name": "(never reached a printer)",
+        "status": "failed",
+        "reason": "layout failed"
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "8406b127-d6c1-48c8-a994-6a0abe692805",
+    "time": "2026-12-13T09:08:05.798Z",
+    "kind": "bill",
+    "saleId": "",
+    "title": "BILL",
+    "total": 0,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 16
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "8ce68182-14f3-4089-af86-6a66f5ce40e9",
+    "time": "2026-12-13T09:13:59.523Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 38,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "209b915a-cb1b-4685-9b2d-40b413f152c8",
+    "time": "2026-12-13T09:13:59.533Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "ec9669d8-ef50-4337-b928-10cd802aca40",
+    "time": "2026-12-13T09:13:59.537Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "failed",
+        "reason": "offline",
+        "bytes": 748
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "9583f7d9-2869-4869-8126-1acec9761475",
+    "time": "2026-12-13T09:13:59.542Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "1ad51ce5-407a-42a5-9981-e3756bb78b60",
+    "time": "2026-12-13T09:13:59.546Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "failed",
+        "reason": "offline",
+        "bytes": 748
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "054d8474-ef82-42a5-8220-829d4105b884",
+    "time": "2026-12-13T09:13:59.562Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "USB001 Reception",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "fdc33ba2-0743-48a4-bb7c-31150c876c53",
+    "time": "2026-12-13T09:13:59.566Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "2e706a8f-7588-46c3-b0a7-85d6e66747d0",
+    "time": "2026-12-13T09:13:59.571Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "854e27c3-406a-4f48-ba91-93ca5ea47dd9",
+    "time": "2026-12-13T09:13:59.578Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 1,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "d85f4b69-e043-44e7-b2c3-1821fb3cd008",
+    "time": "2026-12-13T09:13:59.593Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "a4356d43-8b3e-4241-b0cb-666e67286fc2",
+    "time": "2026-12-13T09:13:59.597Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "2af07b62-2423-4e42-b83f-b368da6e04f8",
+    "time": "2026-12-13T09:13:59.602Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "55a68e19-a4ac-4a8f-b6e1-88d9e47c9446",
+    "time": "2026-12-13T09:13:59.604Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439012",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "08375331-185d-462c-8ebe-d348034d5602",
+    "time": "2026-12-13T09:13:59.607Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439013",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 1,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "79940dbe-d878-480e-be2d-dc9752e5e0f0",
+    "time": "2026-12-13T09:13:59.610Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "ff3dfb0c-4f08-492a-8ed3-afb913d13b2b",
+    "time": "2026-12-13T09:13:59.613Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "4e2bcca3-7f46-4356-be9e-60042b6078fb",
+    "time": "2026-12-13T09:13:59.683Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "40276c5a-6bde-455e-8d34-0d0cc3e0000f",
+    "time": "2026-12-13T09:13:59.692Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "cacb6905-968f-4bcd-99be-05a64c2ebcaf",
+    "time": "2026-12-13T09:14:00.080Z",
+    "kind": "bill",
+    "saleId": "",
+    "title": "BILL",
+    "total": 0,
+    "source": "Floor bill",
+    "printers": [
+      {
+        "name": "(never reached a printer)",
+        "status": "failed",
+        "reason": "layout failed"
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "3d1882d3-b671-45be-b671-f88cb8d255a8",
+    "time": "2026-12-13T09:14:00.082Z",
+    "kind": "bill",
+    "saleId": "",
+    "title": "BILL",
+    "total": 0,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 16
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "4f4401a9-1ab1-4004-b54b-41ef644ca25c",
+    "time": "2026-12-13T09:20:14.901Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 45,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "7d11bfb9-e9fb-454f-9b25-57454ec6d5f3",
+    "time": "2026-12-13T09:20:14.938Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "d37c3f7d-fe72-4e27-9e51-d8904439667d",
+    "time": "2026-12-13T09:20:14.947Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "failed",
+        "reason": "offline",
+        "bytes": 748
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "c6c6bcc8-fa0b-44ad-bda4-bb396a95af3d",
+    "time": "2026-12-13T09:20:14.966Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "516ef7ae-1576-498e-bc08-7fa00bf5bf33",
+    "time": "2026-12-13T09:20:14.984Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "failed",
+        "reason": "offline",
+        "bytes": 748
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "458bb5d9-e461-4d3a-938c-06c181f1e75a",
+    "time": "2026-12-13T09:20:15.020Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "USB001 Reception",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "01f9c2f4-4e5a-48cb-b46c-68dcecc6ee85",
+    "time": "2026-12-13T09:20:15.028Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "2af596d6-b6a0-41ba-94fd-85c99359bacc",
+    "time": "2026-12-13T09:20:15.042Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "a12ad434-bce4-4d15-b148-2ff31614898a",
+    "time": "2026-12-13T09:20:15.061Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 5,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "858d63b2-97fe-407a-b41f-1e76e1e327bb",
+    "time": "2026-12-13T09:20:15.101Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "22fc6385-5fb1-4f38-b1d8-b0138bf7ce89",
+    "time": "2026-12-13T09:20:15.122Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "0e0f0a2f-2fb5-4321-a4a8-e8e7cc850fc9",
+    "time": "2026-12-13T09:20:15.127Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "95888d51-4d06-4805-9f1a-6b8643f4d143",
+    "time": "2026-12-13T09:20:15.130Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439012",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "1e4e398c-c12e-4e99-a4ad-1fa77ebb7c8c",
+    "time": "2026-12-13T09:20:15.133Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439013",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "8d8f4f9c-7c99-4917-b7b4-f37d3685988c",
+    "time": "2026-12-13T09:20:15.136Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "701215aa-45db-4c99-bf19-da02cf6f76cf",
+    "time": "2026-12-13T09:20:15.140Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "71f4ed2d-ab00-436e-beb9-16f37de29330",
+    "time": "2026-12-13T09:20:15.213Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 1,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "fc7a2746-77da-4fa5-8534-1b45b06208e4",
+    "time": "2026-12-13T09:20:15.219Z",
+    "kind": "bill",
+    "saleId": "INV-507f1f77bcf86cd799439011",
+    "title": "BILL",
+    "total": 440,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 748
+      }
+    ],
+    "status": "printed"
+  },
+  {
+    "id": "a643ea67-ea88-406d-8ffd-daaf12bcec06",
+    "time": "2026-12-13T09:20:15.722Z",
+    "kind": "bill",
+    "saleId": "",
+    "title": "BILL",
+    "total": 0,
+    "source": "Floor bill",
+    "printers": [
+      {
+        "name": "(never reached a printer)",
+        "status": "failed",
+        "reason": "layout failed"
+      }
+    ],
+    "status": "failed"
+  },
+  {
+    "id": "f014e5fb-fd29-49a1-9120-664f733acc19",
+    "time": "2026-12-13T09:20:15.724Z",
+    "kind": "bill",
+    "saleId": "",
+    "title": "BILL",
+    "total": 0,
+    "source": "Floor bill",
+    "ms": 0,
+    "printers": [
+      {
+        "name": "EPSON TM-T82",
+        "status": "success",
+        "bytes": 16
+      }
+    ],
+    "status": "printed"
+  }
+]

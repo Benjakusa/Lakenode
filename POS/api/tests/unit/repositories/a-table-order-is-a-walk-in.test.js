@@ -34,7 +34,7 @@ let customers;
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   db = mongoose.connection.db;
   customers = db.collection('customers');
 }, 60000);

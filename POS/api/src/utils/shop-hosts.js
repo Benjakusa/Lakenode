@@ -7,7 +7,7 @@
  *
  * A shop's hostname was built by concatenation:
  *
- *   next.set(`${t.subdomain}.posnic.io`, entry);
+ *   next.set(`${t.subdomain}.lakenode.io`, entry);
  *
  * one line in the shard, and about eight more of the same shape in the
  * provisioner: the nginx map, the generated `server_name`, the suspended-shop
@@ -28,7 +28,7 @@
  *
  * WHY THE DEFAULT MATTERS.
  *
- * `SHOP_BASE_DOMAINS` defaults to `posnic.io`, so an estate that sets nothing
+ * `SHOP_BASE_DOMAINS` defaults to `lakenode.io`, so an estate that sets nothing
  * keeps every shop on exactly the name it has today. This can ship and be
  * deployed before any DNS, any certificate or any reseller exists, which is
  * the only way a change this load-bearing is safe to make: it is inert until
@@ -43,7 +43,7 @@
  * @returns {string[]} bare domains, lowercased, no leading dot
  */
 function baseDomains(env = process.env) {
-  return String(env.SHOP_BASE_DOMAINS || 'posnic.io')
+  return String(env.SHOP_BASE_DOMAINS || 'lakenode.io')
     .split(',')
     .map((d) => d.trim().toLowerCase().replace(/^\.+/, ''))
     .filter(Boolean);

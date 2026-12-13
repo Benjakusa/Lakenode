@@ -11,17 +11,17 @@ function method(name) {
 for (const preference of [undefined, false, true]) {
   test('new items always use the new creator with old preference ' + preference, () => {
     let opened = 0;
-    const PosnicPro = { local: { get: () => JSON.stringify({ item_editor_v2: preference }) }, items_v2: { showAdd: () => opened++ } };
-    vm.runInNewContext('(' + method('showAdd') + ')()', { PosnicPro });
+    const LakenodePro = { local: { get: () => JSON.stringify({ item_editor_v2: preference }) }, items_v2: { showAdd: () => opened++ } };
+    vm.runInNewContext('(' + method('showAdd') + ')()', { LakenodePro });
     assert.equal(opened, 1);
   });
 }
 for (const origin of ['sales', 'receiving']) {
   test(origin + ' shortcut passes the item name to the new creator', () => {
     let name;
-    const PosnicPro = { items_v2: { showAdd: value => { name = value; } } };
+    const LakenodePro = { items_v2: { showAdd: value => { name = value; } } };
     const $ = selector => ({ val: () => selector.includes(origin) ? 'Fresh item' : '' });
-    vm.runInNewContext('(' + method('triggerAddNew') + ')()', { PosnicPro, $ });
+    vm.runInNewContext('(' + method('triggerAddNew') + ')()', { LakenodePro, $ });
     assert.equal(name, 'Fresh item');
   });
 }

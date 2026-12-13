@@ -32,7 +32,7 @@
 (function () {
     'use strict';
 
-    var STORAGE_KEY = 'posnic_service_point';
+    var STORAGE_KEY = 'lakenode_service_point';
 
     function clean(value, max) {
         return String(value == null ? '' : value)
@@ -247,7 +247,7 @@
      * the page never has to hold a copy of the shop's settings.
      */
 
-    var VENUE_KEY = 'posnic_service_venue';
+    var VENUE_KEY = 'lakenode_service_venue';
 
     function remember(reply) {
         var point = (reply && reply.service_point) || null;

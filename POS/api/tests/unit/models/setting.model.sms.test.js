@@ -67,7 +67,7 @@ test('without storage, receipt uses the trusted shop viewer after outlet validat
   );
   expect(result.status).toBe(true);
   expect(send.mock.calls[0][3].url).toMatch(
-    /^https:\/\/shop\.posnic\.io\/customersMailPrint\.html\?id=/
+    /^https:\/\/shop\.lakenode\.io\/customersMailPrint\.html\?id=/
   );
   expect(receipt.prepare).toHaveBeenCalledWith('sale', 'branch');
 });

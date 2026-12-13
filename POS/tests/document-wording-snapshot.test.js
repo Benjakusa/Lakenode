@@ -5,14 +5,14 @@ const { capture, resolve } = require('../api/src/services/document-wording-snaps
 const license = 'aaaaaaaaaaaaaaaaaaaaaaaa', branch = 'bbbbbbbbbbbbbbbbbbbbbbbb';
 test('historical document wording survives profile republish, unassignment and catalog changes', async () => {
   const state = { schemaVersion: 1, revision: 1, profiles: [{
-    id: 'p', revisions: [{ id: 'r', name: 'English', locale: 'en', overrides: { 'posnic.lang_item': 'Article' } }],
+    id: 'p', revisions: [{ id: 'r', name: 'English', locale: 'en', overrides: { 'lakenode.lang_item': 'Article' } }],
   }], assignments: { [branch]: { en: { profileId: 'p', revisionId: 'r' } } } };
   const collection = { findOne: async (query) => {
     assert.equal(String(query.license), license);
     return structuredClone(state);
   } };
   const document = { wording_snapshot: await capture(collection, license, branch) };
-  state.profiles[0].revisions[0].overrides['posnic.lang_item'] = 'Changed';
+  state.profiles[0].revisions[0].overrides['lakenode.lang_item'] = 'Changed';
   state.assignments = {};
   assert.equal(resolve(document, branch, license, 'en').values.lang_item, 'Article');
   assert.equal(resolve(document, branch, 'cccccccccccccccccccccccc', 'en'), null);

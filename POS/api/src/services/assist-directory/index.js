@@ -1,7 +1,7 @@
 'use strict';
 
 const inventory = require('./inventory.json');
-const { privateCredentialQuestion } = require('../ask-posnic-retrieval');
+const { privateCredentialQuestion } = require('../ask-lakenode-retrieval');
 const { visibleExtensions } = require('../extension-directory');
 
 const workflows = require('./workflows.json');
@@ -12,7 +12,7 @@ const words = (value) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 const ignore = new Set(
-  'how can i do we what which where are is a an the for of to in pos posnic my all available registered list show me forms form fields field data structure filters filter page pages routes route screen screens find open reach access about use using there does have need on report reports please options supported'.split(
+  'how can i do we what which where are is a an the for of to in pos lakenode my all available registered list show me forms form fields field data structure filters filter page pages routes route screen screens find open reach access about use using there does have need on report reports please options supported'.split(
     ' '
   )
 );
@@ -40,7 +40,7 @@ function rank(rows, terms, names) {
 async function answer(req, question, extensions = visibleExtensions) {
   if (privateCredentialQuestion(question)) return null;
   if (
-    /\b(contact|reach|email|get in touch with)\s+(?:posnic\s+|your\s+|the\s+)?support\b|\b(report|submit|file|raise)\s+(?:an? |this )?(bug|issue|support ticket)\b/i.test(
+    /\b(contact|reach|email|get in touch with)\s+(?:lakenode\s+|your\s+|the\s+)?support\b|\b(report|submit|file|raise)\s+(?:an? |this )?(bug|issue|support ticket)\b/i.test(
       question
     )
   )

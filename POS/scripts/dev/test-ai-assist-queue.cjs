@@ -15,11 +15,11 @@ async function main() {
         const requests = [];
         let allowAccess;
         const accessGate = new Promise(resolve => { allowAccess = resolve; });
-        await page.route('**/ask-posnic/access', async route => {
+        await page.route('**/ask-lakenode/access', async route => {
             await accessGate;
             await route.continue();
         });
-        await page.route('**/ask-posnic/ask', async route => {
+        await page.route('**/ask-lakenode/ask', async route => {
             requests.push(route.request().postDataJSON().question);
             await held;
             await route.fulfill({json:{type:'success',data:{answer:'Checked.'}}});
@@ -51,7 +51,7 @@ async function main() {
         assert.equal(await composer.inputValue(),'Unsent draft');
         let interrupt;
         const disconnected = new Promise(resolve => { interrupt = resolve; });
-        await page.route('**/ask-posnic/ask',async route=>{
+        await page.route('**/ask-lakenode/ask',async route=>{
             const question=route.request().postDataJSON().question;
             requests.push(question);
             if(question==='Check latest bill'){
@@ -71,12 +71,12 @@ async function main() {
         await resume.click();
         await page.getByText('Queue resumed.',{exact:true}).waitFor();
         assert.deepEqual(requests.slice(3),['Check latest bill','Check new orders']);
-        await page.evaluate(()=>{PosnicPro.local.get=key=>localStorage.getItem(key);});
+        await page.evaluate(()=>{LakenodePro.local.get=key=>localStorage.getItem(key);});
         const settings=await page.context().newPage();
         await settings.goto(invitation.href);
         let finish;
         const delayed=new Promise(resolve=>{finish=resolve;});
-        await page.route('**/ask-posnic/ask',async route=>{
+        await page.route('**/ask-lakenode/ask',async route=>{
             requests.push(route.request().postDataJSON().question);
             await delayed;
             await route.fulfill({json:{type:'success',data:{answer:'Old chat answer.'}}});
@@ -88,7 +88,7 @@ async function main() {
         await row('Print that receipt').waitFor();
         await settings.evaluate(()=>localStorage.setItem('general_settings','{"module_ai_assist_enable":false}'));
         await composer.waitFor({state:'hidden'});
-        const received=page.waitForResponse(response=>response.url().endsWith('/ask-posnic/ask'));
+        const received=page.waitForResponse(response=>response.url().endsWith('/ask-lakenode/ask'));
         finish();
         await received;
         await settings.evaluate(()=>localStorage.setItem('general_settings','{"module_ai_assist_enable":true}'));
@@ -99,7 +99,7 @@ async function main() {
         const misheard='Send twelve missalid doses to table twenty one';
         const corrected='Send twelve masala dosas to table twenty one';
         const correctionRequests=[];
-        await page.route('**/ask-posnic/ask',async route=>{
+        await page.route('**/ask-lakenode/ask',async route=>{
             const question=route.request().postDataJSON().question;
             correctionRequests.push(question);
             await route.fulfill(question===misheard

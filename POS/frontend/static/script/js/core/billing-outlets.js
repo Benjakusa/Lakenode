@@ -1,12 +1,12 @@
 /* Branch-scoped outlets. Each billing window owns its cart and context. */
 (function () {
     'use strict';
-    var ui = PosnicPro.billingoutlets = { current: null, data: null };
+    var ui = LakenodePro.billingoutlets = { current: null, data: null };
     var escape = function (value) { return $('<span>').text(String(value == null ? '' : value)).html(); };
     var amount = function (value) { return Math.round(Number(value) * 100) / 100; };
     function request(url, data, method) {
         return new Promise(function (resolve, reject) {
-            PosnicPro.request({ url: 'billing-outlets' + url, method: method || 'GET', data: method ? JSON.stringify(data) : data || {} },
+            LakenodePro.request({ url: 'billing-outlets' + url, method: method || 'GET', data: method ? JSON.stringify(data) : data || {} },
                 function (r) { if (r && r.status === true) resolve(r.data); else reject(new Error(r && r.message || 'Request failed')); },
                 function (r) { reject(new Error(r && r.message || 'Could not load billing outlets.')); });
         });
@@ -20,8 +20,8 @@
                 ui.current = data.outlets.find(function (o) { return String(o._id) === billingWindowId; }) || null;
                 if (data.enabled === false) throw new Error('Billing outlets is switched off. Return to the main billing window. Existing bills remain available there.');
                 if (!ui.current) throw new Error('This outlet is unavailable or your access has changed.');
-                if (previous && previous.updated_at !== ui.current.updated_at && PosnicPro.sales && PosnicPro.sales.addSalesLineTable && PosnicPro.sales.addSalesLineTable.length) { ui.current = previous; throw new Error('Outlet settings changed while this cart was open. Clear this unsaved cart and reload the outlet before using the new prices.'); }
-                document.title = ui.current.name + ' - ' + data.branch.name + ' - Posnic';
+                if (previous && previous.updated_at !== ui.current.updated_at && LakenodePro.sales && LakenodePro.sales.addSalesLineTable && LakenodePro.sales.addSalesLineTable.length) { ui.current = previous; throw new Error('Outlet settings changed while this cart was open. Clear this unsaved cart and reload the outlet before using the new prices.'); }
+                document.title = ui.current.name + ' - ' + data.branch.name + ' - Lakenode';
                 $('#billing_outlet_label').text(ui.current.name + ' · ' + data.branch.name);
                 $('#billing_room_wrap').show();
             }
@@ -38,11 +38,11 @@
         var url = new URL(window.location.href);
         url.search = ''; url.searchParams.set('billing_window', id); url.searchParams.set('billing_branch', ui.data.branch.id);
         url.hash = '/sales/new';
-        var child = window.open(url.href, 'posnic-outlet-' + id);
+        var child = window.open(url.href, 'lakenode-outlet-' + id);
         if (child) child.focus(); else error(new Error('Allow this billing window to open, then try again.'));
     };
     ui.price = function (params) {
-        var config = PosnicPro.sales && PosnicPro.sales.EditRecentSaleParams && PosnicPro.sales.EditRecentSaleParams.outlet_snapshot || ui.current;
+        var config = LakenodePro.sales && LakenodePro.sales.EditRecentSaleParams && LakenodePro.sales.EditRecentSaleParams.outlet_snapshot || ui.current;
         if (!config) return params;
         var id = String(params.id || params.item_id);
         if (params.open_price === true || Number(params.selling_price || 0) <= 0 || params.item_status === 'instant' || params.sales_type === 'instant') return params;
@@ -52,15 +52,15 @@
         return params;
     };
     ui.charge = function (base) {
-        if (!PosnicPro.sales) return;
-        var sale = PosnicPro.sales.EditRecentSaleParams;
+        if (!LakenodePro.sales) return;
+        var sale = LakenodePro.sales.EditRecentSaleParams;
         var config = sale && sale.outlet_snapshot || ui.current;
         if (!config) return;
         var itemTax = 0;
         $('[id^="addSalesGstTax_"]').each(function () { itemTax += Number(String($(this).text()).replace(/,/g, '')) || 0; });
         var beforeDiscount = Number($('#grand_total').val()) || base;
         base = beforeDiscount > 0 ? Math.max(0, base * (1 - itemTax / beforeDiscount)) : 0;
-        var charges = (PosnicPro.sales.charges || []).filter(function (c) { return c.source !== 'outlet'; });
+        var charges = (LakenodePro.sales.charges || []).filter(function (c) { return c.source !== 'outlet'; });
         if (base > 0 && config.service_percent > 0) {
             var value = amount(base * config.service_percent / 100);
             var tax = amount(value * config.service_tax_percent / 100);
@@ -68,17 +68,17 @@
                 tax_amount: tax, tax_name: 'Service charge tax', source: 'outlet' });
             $('#billing_outlet_charge').text('Service charge ' + config.service_percent + '%: ' + value.toFixed(2) + (tax ? ' + tax ' + tax.toFixed(2) : ''));
         } else $('#billing_outlet_charge').empty();
-        PosnicPro.sales.charges = charges;
+        LakenodePro.sales.charges = charges;
     };
     ui.payload = function (data) {
-        var existing = PosnicPro.sales && PosnicPro.sales.EditRecentSaleParams;
+        var existing = LakenodePro.sales && LakenodePro.sales.EditRecentSaleParams;
         var outletId = billingWindowId || existing && existing.outlet_id;
         if (!outletId) return data;
         if (!ui.current && !(existing && existing.outlet_snapshot)) throw new Error('Outlet settings must be loaded before saving.');
         var body = typeof data === 'string' ? JSON.parse(data) : Object.assign({}, data);
         body.outlet_id = outletId;
         body.outlet_revision = ui.current && ui.current.updated_at;
-        body.outlet_expected_total = Number(PosnicPro.sales.extraDiscount.sale_new_tot);
+        body.outlet_expected_total = Number(LakenodePro.sales.extraDiscount.sale_new_tot);
         body.room_reference = $('#billing_room_reference').val() || '';
         return JSON.stringify(body);
     };
@@ -105,9 +105,9 @@
             ui.data.outlets.forEach(function (o) {
                 box.append('<button class="btn btn-outline-primary m-2" data-billing-open="' + escape(o._id) + '">' + escape(o.name) + ' ↗</button>');
             });
-            if (!ui.data.outlets.length) box.append('<div class="billing-empty"><h4><lang class="lang_no_billing_outlets_yet">No billing outlets yet</lang></h4><p>' + (ui.data.manage ? PosnicPro.i18n.t('lang_add_your_first_outlet_such_as_restaurant_o', 'Add your first outlet, such as Restaurant or Bar. Stock stays shared with this branch.') : PosnicPro.i18n.t('lang_ask_your_manager_to_configure_an_outlet_an', 'Ask your manager to configure an outlet and give you access.')) + '</p>' + (ui.data.manage ? '<button class="btn btn-primary" data-billing-tab="setup"><lang class="lang_set_up_an_outlet">Set up an outlet</lang></button>' : '') + '</div>');
+            if (!ui.data.outlets.length) box.append('<div class="billing-empty"><h4><lang class="lang_no_billing_outlets_yet">No billing outlets yet</lang></h4><p>' + (ui.data.manage ? LakenodePro.i18n.t('lang_add_your_first_outlet_such_as_restaurant_o', 'Add your first outlet, such as Restaurant or Bar. Stock stays shared with this branch.') : LakenodePro.i18n.t('lang_ask_your_manager_to_configure_an_outlet_an', 'Ask your manager to configure an outlet and give you access.')) + '</p>' + (ui.data.manage ? '<button class="btn btn-primary" data-billing-tab="setup"><lang class="lang_set_up_an_outlet">Set up an outlet</lang></button>' : '') + '</div>');
         } else if (tab === 'setup') {
-            if (!ui.data.manage) { box.text(PosnicPro.i18n.t('lang_your_account_cannot_change_outlet_settings', 'Your account cannot change outlet settings.')); return; }
+            if (!ui.data.manage) { box.text(LakenodePro.i18n.t('lang_your_account_cannot_change_outlet_settings', 'Your account cannot change outlet settings.')); return; }
             box.append('<p><lang class="lang_choose_a_name_to_get_started_prices_and_st">Choose a name to get started. Prices and staff access are optional.</lang></p><label for="billing_edit"><lang class="lang_choose_an_outlet">Choose an outlet</lang></label><select class="form-control mb-3" id="billing_edit"><option value="" data-t="lang_new_outlet">New outlet</option></select><form id="billing_form"><input type="hidden" name="id"><label class="d-block">Outlet name<input name="name" required maxlength="60" class="form-control" placeholder="For example, Restaurant or Bar" data-t-placeholder="lang_for_example_restaurant_or_bar"></label><label class="d-block"><input name="active" type="checkbox" checked> Available for new bills</label><details class="billing-options"><summary>Prices and service charge</summary><p class="text-muted">Leave at zero to use normal prices with no service charge. Existing bills keep their saved prices.</p><div class="row"><label class="col-md-4">Price adjustment %<input name="markup_percent" type="number" min="-100" max="1000" step="0.01" value="0" class="form-control"></label><label class="col-md-4">Service charge %<input name="service_percent" type="number" min="0" max="100" step="0.01" value="0" class="form-control"></label><label class="col-md-4">Tax on service charge %<input name="service_tax_percent" type="number" min="0" max="100" step="0.01" value="0" class="form-control"></label></div><h5><lang class="lang_individual_item_prices">Individual item prices</lang></h5><p class="text-muted"><lang class="lang_an_item_price_overrides_the_percentage_adj">An item price overrides the percentage adjustment.</lang></p><div id="billing_prices"></div><button class="btn btn-outline-secondary" type="button" id="billing_add_price"><lang class="lang_add_item_price">Add item price</lang></button></details><details class="billing-options"><summary>Who can bill here</summary><label class="d-block">All staff with branch access can bill here unless you select specific people.<select id="billing_members" multiple class="form-control"></select></label></details><button class="btn btn-primary mt-3" type="submit"><lang class="lang_save_outlet">Save outlet</lang></button></form>');
             (ui.data.configuration || []).forEach(function (o) { $('#billing_edit').append($('<option>').val(o._id).text(o.name)); });
             request('/staff').then(function (staff) { staff.forEach(function (u) { $('#billing_members').append($('<option>').val(u._id).text(u.name || u.username)); }); }).catch(error);
@@ -121,7 +121,7 @@
         $('#billing_prices').append(row);
         row.find('select').select2({ minimumInputLength: 1, ajax: { url: API_URL + 'billing-outlets/items', dataType: 'json', xhrFields: { withCredentials: true },
             transport: function (opts) { request('/items', opts.data).then(function (data) { opts.success({ data: data }); }).catch(error); },
-            data: function (term) { return { query: term, branch: PosnicPro.local.get('branch_id_set') }; },
+            data: function (term) { return { query: term, branch: LakenodePro.local.get('branch_id_set') }; },
             results: function (r) { return { results: (r.data || r || []).map(function (i) { return { id: i.id || i._id, text: i.name || i.item_name }; }) }; } } });
         if (value) { row.find('select').append($('<option selected>').val(value.item_id).text(value.name || value.item_id)); row.find('input').val(value.price); }
     }
@@ -151,7 +151,7 @@
             $(this).serializeArray().forEach(function (p) { values[p.name] = p.value; });
             values.active = $('#billing_form [name=active]').prop('checked'); values.members = $('#billing_members').val() || [];
             values.prices = []; $('#billing_prices > div').each(function () { values.prices.push({ item_id: $(this).find('select').val(), price: $(this).find('input').val() }); });
-            request('', values, 'POST').then(function () { return ui.load(); }).then(function () { ui.tab('setup'); $('#billing_message').removeClass('text-danger').text(PosnicPro.i18n.t('lang_outlet_saved', 'Outlet saved.')); }).catch(error).finally(function () { submit.prop('disabled', false); });
+            request('', values, 'POST').then(function () { return ui.load(); }).then(function () { ui.tab('setup'); $('#billing_message').removeClass('text-danger').text(LakenodePro.i18n.t('lang_outlet_saved', 'Outlet saved.')); }).catch(error).finally(function () { submit.prop('disabled', false); });
         }).on('click', '#billing_report', function () {
             $('#billing_print').prop('disabled', true); $('#billing_report_body').text('Loading…');
             request('/summary', { day: $('#billing_day').val() }).then(function (r) {

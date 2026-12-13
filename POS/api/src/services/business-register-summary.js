@@ -46,7 +46,7 @@ async function prepareDesktopRegisterSummary(
   sessionId,
   { signal, now = Date.now } = {}
 ) {
-  if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant())
+  if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant())
     throw new MetricError('desktop_required');
   if (
     ![sessionId, branch?.id, branch?.license].every(

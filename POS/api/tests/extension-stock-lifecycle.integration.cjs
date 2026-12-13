@@ -32,7 +32,7 @@ async function fixture(quantityMilli = 1000) {
   await db.collection('items').insertOne(item);
   const lines = [{ itemId: String(item._id), quantityMilli }];
   const original = {
-    extensionId: 'posnic.example',
+    extensionId: 'lakenode.example',
     operationId: 'adjustment-operation-001',
     lines,
   };

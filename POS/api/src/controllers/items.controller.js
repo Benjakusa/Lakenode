@@ -2250,7 +2250,7 @@ class ItemsController extends BaseController {
       if (result && result.status === true) {
         // For CSV validation errors, repository returns message === 'CSV'
         // and data is an array of problematic rows; keep that shape
-        // so PosnicPro.importTableFile can render the table correctly.
+        // so LakenodePro.importTableFile can render the table correctly.
         return this.success(res, result.data, result.message || 'success');
       }
 
@@ -2706,7 +2706,7 @@ class ItemsController extends BaseController {
    * GET /api/items/getDataChanges?from=
    *
    * The change feed the frontend polls for every module - see
-   * `{module}/getDataChanges` in Frontend core/PosnicPro.js. Nine controllers
+   * `{module}/getDataChanges` in Frontend core/LakenodePro.js. Nine controllers
    * implement it; items did not, so the one module a till polls hardest
    * answered 501.
    */
@@ -2734,7 +2734,7 @@ class ItemsController extends BaseController {
   /**
    * Draft a description for the item being filled in. Writes nothing.
    *
-   * The shop is spending its own money on this call - Posnic charges nothing
+   * The shop is spending its own money on this call - Lakenode charges nothing
    * for AI and the key is theirs - so it is gated on item.write rather than
    * read: somebody who cannot edit an item has no reason to spend the shop's
    * balance drafting copy for one.

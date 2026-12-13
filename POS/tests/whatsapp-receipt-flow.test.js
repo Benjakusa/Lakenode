@@ -7,7 +7,7 @@ function setup(){
  const dom=new JSDOM('<form id="sms_form"><button type="submit">Send</button></form><div id="smsModal"></div><input id="customer_sms_fullphone"><textarea id="customer_sms_message"></textarea><select id="whatsapp_receipt_template"><option value=""></option></select>',{runScripts:'outside-only'});
  const w=dom.window;w.eval(fs.readFileSync('frontend/static/script/js/jquery.min.js','utf8'));
  const $=w.$,requests=[],alerts=[];$.fn.modal=function(){return this;};
- w.PosnicPro={sales:{currentSaleId:'sale-1'},i18n:{t:(key,text)=>text},alert:(...x)=>alerts.push(x),post:(...args)=>requests.push(args)};
+ w.LakenodePro={sales:{currentSaleId:'sale-1'},i18n:{t:(key,text)=>text},alert:(...x)=>alerts.push(x),post:(...args)=>requests.push(args)};
  const start=source.indexOf('    sendWhatsAppReceipt: function () {');
  const end=source.indexOf('    sendSalesReceipt:',start);
  w.eval('window.sendReceipt = ({'+source.slice(start,end)+'}).sendWhatsAppReceipt;');
@@ -19,7 +19,7 @@ test('receipt retains sale context, blocks repeated clicks and allows another se
  assert.equal(requests.length,1);assert.equal(requests[0][0].data.sale_id,'sale-1');assert.equal(requests[0][0].data.phone_number,'919008427482');
  assert.equal($('#sms_form :submit').prop('disabled'),true);
  requests[0][1]({type:'success',message:'Accepted'});
- assert.equal($('#sms_form :submit').prop('disabled'),false);assert.equal(w.PosnicPro.sales.receiptSending,false);
+ assert.equal($('#sms_form :submit').prop('disabled'),false);assert.equal(w.LakenodePro.sales.receiptSending,false);
  dom.window.close();
 });
 test('network failures release controls without automatic resend or throwing on HTML errors',()=>{
@@ -35,15 +35,15 @@ test('real sales modal gets a visible WhatsApp message field and SMS switch remo
  const start=html.indexOf('<div class="modal fade" id="smsModal"');
  const end=html.indexOf('<!-- Register Selection Modal -->',start);
  $('body').html(html.slice(start,end));
- w.PosnicPro.sales.addTemplateSelectionToModal=()=>{};
+ w.LakenodePro.sales.addTemplateSelectionToModal=()=>{};
  for(const [name,next] of [['showWhatsAppReceipt','    /**'],['showSMS','    showWhatsAppReceipt:']]){
   const a=source.indexOf('    '+name+': function');const b=source.indexOf(next,a+1);
-  w.eval('PosnicPro.sales.'+name+' = ({'+source.slice(a,b)+'}).'+name+';');
+  w.eval('LakenodePro.sales.'+name+' = ({'+source.slice(a,b)+'}).'+name+';');
  }
- w.PosnicPro.sales.showWhatsAppReceipt('sale-1','9008427482','Test');
+ w.LakenodePro.sales.showWhatsAppReceipt('sale-1','9008427482','Test');
  assert.equal($('#customer_sms_message').length,1);assert.equal($('#customer_sms_message').attr('rows'),'7');
  assert.equal($('#sms_form').data('message-channel'),'whatsapp');
- w.PosnicPro.sales.showSMS('sale-1','9008427482','Test');
+ w.LakenodePro.sales.showSMS('sale-1','9008427482','Test');
  assert.equal($('#customer_sms_message').length,0);assert.equal($('#sms_form').data('message-channel'),'sms');
  dom.window.close();
 });

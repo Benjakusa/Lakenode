@@ -62,14 +62,14 @@ describe('updateBranchModules', () => {
       table_options: 'true',
       hardware_weight_machine_enable: 'true',
       ai_enabled: 'false',
-      ask_posnic_enabled: 'true',
+      ask_lakenode_enabled: 'true',
     });
     expect(result.status).toBe(true);
     expect(rows[0]).toMatchObject({
       table_options: true,
       hardware_weight_machine_enable: true,
       ai_enabled: false,
-      ask_posnic_enabled: true,
+      ask_lakenode_enabled: true,
       default_supplier: 'saved',
       print_type: 'thermal',
     });

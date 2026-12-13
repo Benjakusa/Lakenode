@@ -23,7 +23,7 @@ test('save lock rejects repeated submission and unlocks for retry without cleari
   const $=jquery(dom.window);
   const src=fs.readFileSync('frontend/static/script/js/modules/js/items.js','utf8');
   const block=src.slice(src.indexOf('    _saving:'),src.indexOf('    stockMessage:'));
-  const app={items:null};app.items=new Function('$','PosnicPro','return ({'+block+'});')($,app);
+  const app={items:null};app.items=new Function('$','LakenodePro','return ({'+block+'});')($,app);
   $('#items_name').val('Tea');
   assert.equal(app.items.beginSave(),true);assert.equal(app.items.beginSave(),false);
   assert.equal($('#item_save_bar button[type="submit"]').prop('disabled'),true);
@@ -38,7 +38,7 @@ test('upload failures release the save lock and retain the draft',()=>{
   const app={i18n:{t:(_k,v)=>v},alert(){},post(_p,a,b){ok=a;fail=b;},items:{imageParams:[],finishSave(){finished++;},item(){saved++;}}};
   const src=fs.readFileSync('frontend/static/script/js/modules/js/items.js','utf8');
   const block=src.slice(src.indexOf('    itemImageFormSubmit:'),src.indexOf('    updateItemAvailability:'));
-  const upload=new Function('$','PosnicPro','return ({'+block+'}).itemImageFormSubmit;')($,app);
+  const upload=new Function('$','LakenodePro','return ({'+block+'}).itemImageFormSubmit;')($,app);
   $('#items_name').val('Tea');upload();fail({responseText:'not JSON'});
   assert.equal(finished,1);assert.equal(saved,0);assert.equal($('#items_name').val(),'Tea');
   upload();ok({type:'error',message:'Upload failed'});assert.equal(finished,2);assert.equal(saved,0);
@@ -52,8 +52,8 @@ test('stale price previews cannot replace newer prices or open-price mode',async
   const app={i18n:{t:(_k,v)=>v},local:{get:()=>''},post(p,ok){calls.push({p,ok});},items:{}};
   const src=fs.readFileSync('frontend/static/script/js/modules/js/items.js','utf8');
   const block=src.slice(src.indexOf('    _saving:'),src.indexOf('    // Ask before upload/save;'));
-  const helpers=src.slice(0,src.indexOf('PosnicPro.items ='));
-  app.items=new Function('$','PosnicPro',helpers+'return ({'+block+'});')($,app);
+  const helpers=src.slice(0,src.indexOf('LakenodePro.items ='));
+  app.items=new Function('$','LakenodePro',helpers+'return ({'+block+'});')($,app);
   app.items.selectAttr=()=>0;
   $('#items_selling_price').val('100');app.items.refreshCreateSummary();
   await new Promise(r=>setTimeout(r,330));

@@ -12,8 +12,8 @@ const value = () => ({
   valid_until: new Date(Date.now() + 86400000).toISOString(),
 });
 beforeEach(() => {
-  process.env.ASK_POSNIC_BILLING_URL = 'https://billing.example.test/api/managed-ai/entitlement';
-  process.env.ASK_POSNIC_BILLING_TOKEN = 'server-token';
+  process.env.ASK_LAKENODE_BILLING_URL = 'https://billing.example.test/api/managed-ai/entitlement';
+  process.env.ASK_LAKENODE_BILLING_TOKEN = 'server-token';
 });
 afterAll(() => {
   process.env = original;

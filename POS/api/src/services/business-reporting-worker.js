@@ -30,11 +30,11 @@ function createDesktopReportingWorker(
 ) {
   const local = db.collection('business_reporting_local');
   const community =
-    process.env.POSNIC_BUSINESS_LOCAL_REPORTING === '1'
+    process.env.LAKENODE_BUSINESS_LOCAL_REPORTING === '1'
       ? require('./business-local-reporting').createLocalReportingBridge(db, { now })
       : null;
   let snapshots;
-  const stockEnabled = () => process.env.POSNIC_BUSINESS_STOCK_ALERTS === '1';
+  const stockEnabled = () => process.env.LAKENODE_BUSINESS_STOCK_ALERTS === '1';
   const sender = () =>
     (snapshots ??= createStockSnapshotSender(db, {
       now,
@@ -62,7 +62,7 @@ function createDesktopReportingWorker(
       snapshots?.stop();
     },
     async tick() {
-      if (running || stopped || process.env.POSNIC_DESKTOP !== '1' || isMultiTenant()) return;
+      if (running || stopped || process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant()) return;
       running = true;
       let job;
       try {
@@ -243,7 +243,7 @@ function createDesktopReportingWorker(
   };
 }
 function startDesktopReporting(db) {
-  if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant()) return () => {};
+  if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant()) return () => {};
   const worker = createDesktopReportingWorker(db);
   const recovery = require('./business-decision-recovery').createDecisionRecovery(db);
   const timer = setInterval(() => {

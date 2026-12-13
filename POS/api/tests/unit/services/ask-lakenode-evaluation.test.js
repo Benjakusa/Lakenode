@@ -1,7 +1,7 @@
 'use strict';
 
-const evaluation = require('../../fixtures/ask-posnic-evaluation.json');
-const assistant = require('../../../src/services/ask-posnic.service');
+const evaluation = require('../../fixtures/ask-lakenode-evaluation.json');
+const assistant = require('../../../src/services/ask-lakenode.service');
 
 describe('AI Assist release evaluation', () => {
   test('contains the required 100 supported and adversarial questions', () => {

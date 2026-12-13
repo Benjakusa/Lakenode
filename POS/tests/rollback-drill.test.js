@@ -37,7 +37,7 @@ test('the real release artifact stages, activates, and auto-reverts when it cann
     'frontend/public is not built - build the frontend before the suite'
   );
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-drill-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-drill-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   // 1. The release side, verbatim: the same script the release workflow runs,
@@ -46,8 +46,8 @@ test('the real release artifact stages, activates, and auto-reverts when it cann
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-asset-bundle.js'), manifestPath], {
     env: {
       ...process.env,
-      POSNIC_ASSET_SIGNING_KEY: PRIVATE_PEM,
-      POSNIC_ASSET_PUBLIC_KEY: PUBLIC_PEM,
+      LAKENODE_ASSET_SIGNING_KEY: PRIVATE_PEM,
+      LAKENODE_ASSET_PUBLIC_KEY: PUBLIC_PEM,
     },
     stdio: 'pipe',
   });
@@ -96,15 +96,15 @@ test('the real release artifact stages, activates, and auto-reverts when it cann
 test('tampered bytes in an otherwise-genuine release are refused at stage', (t) => {
   // The zip travels unsigned; the manifest is what makes it trustworthy.
   // Prove that swapping one file's bytes after signing is caught.
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-drill-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-drill-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   const manifestPath = path.join(tmp, 'asset-manifest.json');
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-asset-bundle.js'), manifestPath], {
     env: {
       ...process.env,
-      POSNIC_ASSET_SIGNING_KEY: PRIVATE_PEM,
-      POSNIC_ASSET_PUBLIC_KEY: PUBLIC_PEM,
+      LAKENODE_ASSET_SIGNING_KEY: PRIVATE_PEM,
+      LAKENODE_ASSET_PUBLIC_KEY: PUBLIC_PEM,
     },
     stdio: 'pipe',
   });

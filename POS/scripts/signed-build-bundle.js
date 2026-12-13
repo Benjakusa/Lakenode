@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const yaml = require('js-yaml');
 
 function bundle(dir, version, commit, publisher) {
-  const name = `Posnic-${version}-windows-x64-installer.exe`;
+  const name = `Lakenode-${version}-windows-x64-installer.exe`;
   const exe = path.join(dir, name);
   const bytes = fs.readFileSync(exe);
   const hash = crypto.createHash('sha512').update(bytes).digest('base64');

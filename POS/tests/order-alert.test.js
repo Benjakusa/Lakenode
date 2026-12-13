@@ -179,13 +179,13 @@ test('it listens on the process bus the API emits on', () => {
    */
   const win = fakeWindow();
   const alert = new OrderAlert({ getWindow: () => win });
-  process.emit('posnic:order-attention', { alert: 'waiting', saleId: 'via-bus' });
+  process.emit('lakenode:order-attention', { alert: 'waiting', saleId: 'via-bus' });
   assert.strictEqual(win.played.length, 1, 'the event did not arrive over the process bus');
   assert.strictEqual(alert.pendingCount, 1);
   alert.dispose();
 
   /* And it lets go when disposed, or every reload leaves another listener
      behind and one order plays five sounds. */
-  process.emit('posnic:order-attention', { alert: 'waiting', saleId: 'after-dispose' });
+  process.emit('lakenode:order-attention', { alert: 'waiting', saleId: 'after-dispose' });
   assert.strictEqual(win.played.length, 1, 'the listener outlived dispose()');
 });

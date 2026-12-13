@@ -110,7 +110,7 @@ describe('a new shop’s feature switches', () => {
      * about it - which is how this started.
      */
     const client = require('fs').readFileSync(
-      require('path').join(__dirname, '../../../../frontend/static/script/js/core/PosnicPro.js'),
+      require('path').join(__dirname, '../../../../frontend/static/script/js/core/LakenodePro.js'),
       'utf8'
     );
     const gated = new Set([...client.matchAll(/on\('(module_[a-z_]+)'\)/g)].map((m) => m[1]));

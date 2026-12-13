@@ -1,7 +1,7 @@
 /* global window */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.PosnicBillingSearch = factory();
+  else root.LakenodeBillingSearch = factory();
 })(typeof window !== 'undefined' ? window : this, function () {
   function normalize(value) {
     return String(value == null ? '' : value)

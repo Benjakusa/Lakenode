@@ -4,7 +4,7 @@ const { randomUUID, randomBytes, createHash } = require('node:crypto');
 const { ObjectId } = require('mongodb');
 const { isIP } = require('node:net');
 const BaseModel = require('../models/base.model');
-const { scope } = require('./ask-posnic-platform.service');
+const { scope } = require('./ask-lakenode-platform.service');
 const { website } = require('./ai-assist-beta');
 
 const workers = new WeakMap();

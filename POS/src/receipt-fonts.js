@@ -29,7 +29,7 @@ function fontsFor(text) {
   return [...selected];
 }
 
-function family(font) { return 'Posnic' + font.family; }
+function family(font) { return 'Lakenode' + font.family; }
 
 function cssFor(selected) {
   return selected.map(font => {

@@ -63,7 +63,7 @@ if (!CHROME) {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function browser() {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-shoot-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-shoot-'));
   const child = spawn(
     CHROME,
     [

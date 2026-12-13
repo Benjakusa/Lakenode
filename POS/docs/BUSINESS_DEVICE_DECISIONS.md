@@ -1,6 +1,6 @@
 # Business decision device transport
 
-This transport remains behind `POSNIC_BUSINESS_DECISIONS=1`. Authenticated
+This transport remains behind `LAKENODE_BUSINESS_DECISIONS=1`. Authenticated
 checkout routes, cashier UI and receipt recovery are implemented. Operator
 resolution of a missing receipt, broader bill combinations and native release
 qualification remain incomplete. Keep the production flag disabled.
@@ -94,10 +94,10 @@ explicit branch membership and sales permission are checked again by the service
   The gate rechecks the cashier and actual final pricing, then atomically consumes
   the permit. Hold and other operation types reject this approval contract.
 
-The desktop shell's `POSNIC_SYNC_PAIRED=1` selects Cloud transport. Explicit
-Community mode needs `POSNIC_BUSINESS_LOCAL_DECISIONS=1` and stores a server-owned
+The desktop shell's `LAKENODE_SYNC_PAIRED=1` selects Cloud transport. Explicit
+Community mode needs `LAKENODE_BUSINESS_LOCAL_DECISIONS=1` and stores a server-owned
 installation identity. A paired till never falls back to the local ledger.
-Both paths require `POSNIC_DESKTOP=1`; a Cloud tenant cannot run checkout through
+Both paths require `LAKENODE_DESKTOP=1`; a Cloud tenant cannot run checkout through
 these routes. Register locking retains its existing identity; the immutable
 decision receipt carries the separately verified installation identity.
 
@@ -134,7 +134,7 @@ and `business-access.integration.cjs`. The preview suite exercises the actual
 checkout controller and Mongoose sale writer, an authenticated owner decision,
 changed-bill rejection, duplicate checkout and recovery after user disablement.
 The companion Gateway contract suite is `tests/business-decisions.integration.cjs`
-with `POSNIC_BUSINESS_TEST_API_ROOT` pointing to this checkout's `api` directory.
+with `LAKENODE_BUSINESS_TEST_API_ROOT` pointing to this checkout's `api` directory.
 It exercises real Gateway HTTP handling and the tenant service through a
 controlled HTTPS adapter; it is not physical-device or deployed-network evidence.
 

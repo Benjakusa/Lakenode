@@ -101,7 +101,7 @@ function page(t, desktop = true) {
   t.after(() => dom.window.close());
   const w = dom.window, $ = require('jquery')(w), store = {};
   w.$ = w.jQuery = $;
-  w.PosnicPro = { escapeHtml: value => $('<i>').text(value).html(), i18n: { t: (_k, text) => text },
+  w.LakenodePro = { escapeHtml: value => $('<i>').text(value).html(), i18n: { t: (_k, text) => text },
     local: { get: key => store[key], set: (key, value) => { store[key] = value; } } };
   let saved = initial();
   if (desktop) w.electronAPI = { preferences: {}, printer: {
@@ -110,7 +110,7 @@ function page(t, desktop = true) {
     list: async () => [{ name: 'Counter' }, { name: 'Office' }, { name: 'Estimates' }],
   } };
   w.eval(read('frontend/static/script/js/core/print-settings.js'));
-  return { w, $, store, settings: w.PosnicPro.printSettings, saved: () => clone(saved) };
+  return { w, $, store, settings: w.LakenodePro.printSettings, saved: () => clone(saved) };
 }
 
 test('invoice and quotation controls appear only for enabled features and update without reload', async (t) => {
@@ -172,11 +172,11 @@ test('sales send each saved layout and copy count only to its configured printer
   const values = initial(); values.sales.push({ name: 'Office', pageSize: 'a5', copies: 2 });
   p.w.electronAPI.printer.getDocumentSettings = async () => clone(values);
   p.w.electronAPI.printer.print = async (html, options) => { prints.push({ html, options: clone(options) }); return { success: true }; };
-  p.w.PosnicPro.alert = (_level, msg) => errors.push(msg);
-  p.w.PosnicPro.afterPrint = () => {};
+  p.w.LakenodePro.alert = (_level, msg) => errors.push(msg);
+  p.w.LakenodePro.afterPrint = () => {};
   p.w.eval(read('api/src/helpers/receipt-design.js'));
   p.w.eval(read('frontend/static/script/js/core/receipt-designer.js'));
-  await p.w.PosnicPro.receiptDesigner.printSale({ branch_name: 'Test Shop', items: [{ item_name: 'Cup', item_price: 20, item_quantity: 1 }], items_total: 20 });
+  await p.w.LakenodePro.receiptDesigner.printSale({ branch_name: 'Test Shop', items: [{ item_name: 'Cup', item_price: 20, item_quantity: 1 }], items_total: 20 });
   assert.deepEqual(errors, []);
   assert.deepEqual(prints.map(x => [x.options.printerName, x.options.pageSize, x.options.copies]), [['Counter', '80mm', 1], ['Office', 'a5', 2]]);
   assert.match(prints[0].html, /data-receipt-design="80"/);
@@ -189,19 +189,19 @@ test('sales send each saved layout and copy count only to its configured printer
 test('A4 override uses the sheet profile instead of sending A4 to the thermal printer', async t => {
   const p = page(t), prints = [], errors = [];
   p.w.electronAPI.printer.print = async (_html, options) => { prints.push(clone(options)); return { success: true }; };
-  p.w.PosnicPro.alert = (_level, message) => errors.push(message);
-  p.w.PosnicPro.afterPrint = () => {};
+  p.w.LakenodePro.alert = (_level, message) => errors.push(message);
+  p.w.LakenodePro.afterPrint = () => {};
   p.w.eval(read('api/src/helpers/receipt-design.js'));
   p.w.eval(read('frontend/static/script/js/core/receipt-designer.js'));
   const sale = { branch_name: 'Shop', items: [{ item_name: 'Tea', item_quantity: 1, item_price: 200 }], items_total: 200 };
-  await p.w.PosnicPro.receiptDesigner.printSale(sale, 'a4');
+  await p.w.LakenodePro.receiptDesigner.printSale(sale, 'a4');
   assert.equal(prints.length, 1);
   assert.equal(prints[0].printerName, 'Office');
   assert.equal(prints[0].thermalRaster, false);
   assert.equal(prints[0].pageSize, 'a4');
   const values = initial(); values.invoice.printerName = '';
   p.w.electronAPI.printer.getDocumentSettings = async () => clone(values);
-  await p.w.PosnicPro.receiptDesigner.printSale(sale, 'a4');
+  await p.w.LakenodePro.receiptDesigner.printSale(sale, 'a4');
   assert.equal(prints.length, 1);
   assert.match(errors[0], /Choose a sheet printer/);
 });
@@ -234,10 +234,10 @@ test('an explicitly chosen sales printer never falls back to the system default'
 test('invoice and quotation PDFs use actual A4, A5 and Letter pages with content inside the paper', () => {
   const { jsPDF } = require('../frontend/static/script/js/jspdf.umd.min.js');
   const source = read('frontend/static/script/js/modules/js/sales.js');
-  const from = source.indexOf('PosnicPro.quotes = {'), end = source.indexOf('\n};', from) + 3;
-  const PosnicPro = { i18n: { t: (_key, text) => text }, local: { get: () => 'Rs' } };
-  vm.runInNewContext(source.slice(from, end), { PosnicPro });
-  const builder = PosnicPro.quotes._buildPdf;
+  const from = source.indexOf('LakenodePro.quotes = {'), end = source.indexOf('\n};', from) + 3;
+  const LakenodePro = { i18n: { t: (_key, text) => text }, local: { get: () => 'Rs' } };
+  vm.runInNewContext(source.slice(from, end), { LakenodePro });
+  const builder = LakenodePro.quotes._buildPdf;
   for (const [paper, width, height] of [['a4', 210, 297], ['a5', 148, 210], ['letter', 215.9, 279.4]]) {
     for (const invoice of [false, true]) {
       const positions = [];

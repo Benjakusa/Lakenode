@@ -23,7 +23,7 @@
                          the trip was never needed. -->
                     <button type="button" data-module="item" data-access="write" id="item_import_btn"
                         class="btn btn-sm btn-primary-rgba"
-                        onclick="PosnicPro.importTableFile('items');">
+                        onclick="LakenodePro.importTableFile('items');">
                         <i class="feather icon-upload mr-1"></i><lang class="lang_item_import_link">Import from a file</lang>
                     </button>
                 </div>
@@ -369,7 +369,7 @@
                                         <input type="text" class="form-control clear_text_item" id="items_itemid"
                                             name="items_itemid" minlength="1" maxlength="20"
                                             placeholder="Enter SKU Code" data-t-placeholder="lang_enter_sku_code" autocomplete="off"
-                                            onkeyup="PosnicPro.items.loadOnchangeSku();" />
+                                            onkeyup="LakenodePro.items.loadOnchangeSku();" />
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-control-placeholder" for="items_barcodeid">
@@ -379,7 +379,7 @@
                                             <span style="padding-left:50px">
                                                 <input type="checkbox" class="custom-control-input" id="same_as_sku"
                                                     name="same_as_sku"
-                                                    onclick="PosnicPro.items.sameAsSku(this.checked);" />
+                                                    onclick="LakenodePro.items.sameAsSku(this.checked);" />
                                                 <label class="custom-control-label" for="same_as_sku">
                                                     <span class="text-dark" style="font-size:11px;">
                                                         <lang class="lang_same_sku"> Same as SKU </lang>
@@ -627,7 +627,7 @@
                                              Hidden until the API says this shop has AI
                                              configured: the shop pays its own provider, so a
                                              button that exists without a key is a button that
-                                             fails when pressed. PosnicPro.items.aiDescribe
+                                             fails when pressed. LakenodePro.items.aiDescribe
                                              fills the textarea; nothing is saved until the
                                              person saves the item. -->
                                         <a href="javascript:void(0)" id="items_ai_describe"
@@ -635,7 +635,7 @@
                                            data-toggle="tooltip" data-placement="top"
                                            data-original-title="Draft a description from the item's own details"
                                            data-t-title="lang_ai_describe_hint"
-                                           onclick="PosnicPro.items.aiDescribe();">
+                                           onclick="LakenodePro.items.aiDescribe();">
                                             <i class="fa fa-magic mr-1"></i><lang class="lang_ai_describe">Write it for me</lang>
                                         </a>
                                     </div>
@@ -651,7 +651,7 @@
                                             <div class="Neon Neon-theme-dragdropbox">
                                                 <input type="hidden" id="item_upload_image_status" value="no">
                                                 <input type="file" name="ImageItemMultiple[]" id="item_upload_image"
-                                                    onchange="PosnicPro.items.item_image_preview(this)"
+                                                    onchange="LakenodePro.items.item_image_preview(this)"
                                                     accept=".gif, .jpg, .png, .jpeg, .bmp" multiple>
                                                 <div class="Neon-input-dragDrop">
                                                     <div class="Neon-input-inner">
@@ -904,8 +904,8 @@
                                                     type="number" aria-describedby="basic-addon1"
                                                     class="form-control border-control text-right" min="0" max="100"
                                                     minlength="1" maxlength="4"
-                                                    onkeyup="this.value = PosnicPro.minmax(this.value, 0, 100)"
-                                                    onkeypress="return PosnicPro.isNumber(event)" value="0" aria-label="Items discount percentage" data-t-aria-label="lang_items_discount_percentage">
+                                                    onkeyup="this.value = LakenodePro.minmax(this.value, 0, 100)"
+                                                    onkeypress="return LakenodePro.isNumber(event)" value="0" aria-label="Items discount percentage" data-t-aria-label="lang_items_discount_percentage">
                                             </div>
                                         </div>
                                     </div>
@@ -1309,14 +1309,14 @@
                     <div class="card item-save-bar" id="item_save_bar">
                         <div class="card-body py-2 text-right"><div id="item_ready_summary" class="item-ready-summary text-left" role="status"><span id="item_price_preview"></span><span id="item_availability_preview"></span></div>
                             <button type="button" class="btn btn-outline-secondary infobar-settings-reset"
-                                id="items_reset" onclick="PosnicPro.items.itemClearForm();"><i
+                                id="items_reset" onclick="LakenodePro.items.itemClearForm();"><i
                                     class="feather icon-refresh-ccw mr-2"></i>
                                 <lang class="lang_clear_title"> Clear</lang>
                             </button>
                             <button type="button"
                                 class="btn btn-outline-secondary infobar-settings-reset items_edit_reset"
                                 id="items_edit_reset"
-                                onclick="PosnicPro.items.resetEditButton(this.getAttribute('data-id'));"><i
+                                onclick="LakenodePro.items.resetEditButton(this.getAttribute('data-id'));"><i
                                     class="feather icon-refresh-ccw mr-2"></i>
                                 <lang class="lang_reset_title"> Reset</lang>
                             </button>

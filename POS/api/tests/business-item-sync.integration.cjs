@@ -8,8 +8,8 @@ const { withOriginalItemFacts } = require('../src/services/business-item-origin'
 
 // Explicit checkout dependency: this exercises the shipped agent and Gateway,
 // rather than a test implementation of their document transport.
-const root = process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT;
-assert.ok(root, 'Set POSNIC_BUSINESS_TEST_GATEWAY_ROOT to the Gateway checkout');
+const root = process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT;
+assert.ok(root, 'Set LAKENODE_BUSINESS_TEST_GATEWAY_ROOT to the Gateway checkout');
 const express = require(path.join(root, 'apps/sync-gateway/node_modules/express'));
 const { MongoClient: SyncMongoClient } = require(
   path.join(root, 'apps/sync-agent/node_modules/mongodb')
@@ -30,8 +30,8 @@ let mongo, client, syncClient, server, source, syncSource, destination, cloud, g
 const branchId = new ObjectId();
 
 test('actual register preparation passes negotiated agent/Gateway validation and discards a reopened Cloud source', async () => {
-  const priorDesktop = process.env.POSNIC_DESKTOP;
-  process.env.POSNIC_DESKTOP = '1';
+  const priorDesktop = process.env.LAKENODE_DESKTOP;
+  process.env.LAKENODE_DESKTOP = '1';
   const localDb = client.db('register_source'),
     remoteDb = client.db('register_cloud');
   const branch = {
@@ -142,8 +142,8 @@ test('actual register preparation passes negotiated agent/Gateway validation and
     );
   } finally {
     worker.stop();
-    if (priorDesktop === undefined) delete process.env.POSNIC_DESKTOP;
-    else process.env.POSNIC_DESKTOP = priorDesktop;
+    if (priorDesktop === undefined) delete process.env.LAKENODE_DESKTOP;
+    else process.env.LAKENODE_DESKTOP = priorDesktop;
   }
 });
 before(async () => {
@@ -301,8 +301,8 @@ test('original item facts survive actual incremental push and pull after partial
 });
 
 test('actual desktop preparation negotiates, publishes and replaces item rankings through the agent and Gateway', async () => {
-  const priorDesktop = process.env.POSNIC_DESKTOP;
-  process.env.POSNIC_DESKTOP = '1';
+  const priorDesktop = process.env.LAKENODE_DESKTOP;
+  process.env.LAKENODE_DESKTOP = '1';
   const branch = {
     _id: new ObjectId(),
     license: new ObjectId(),
@@ -456,7 +456,7 @@ test('actual desktop preparation negotiates, publishes and replaces item ranking
     assert.deepEqual(unavailable.itemInsights, second.summary.itemInsights);
   } finally {
     worker.stop();
-    if (priorDesktop === undefined) delete process.env.POSNIC_DESKTOP;
-    else process.env.POSNIC_DESKTOP = priorDesktop;
+    if (priorDesktop === undefined) delete process.env.LAKENODE_DESKTOP;
+    else process.env.LAKENODE_DESKTOP = priorDesktop;
   }
 });

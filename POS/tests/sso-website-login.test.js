@@ -43,14 +43,14 @@ test('nothing points at the PHP endpoint any more', () => {
     .replace(/^\s*\/\/.*$/gm, '');
   assert.ok(!/user\.php/.test(body),
     'still calling user.php - that script and the machine serving it are gone');
-  assert.ok(!/api\.posnic\.com/.test(body),
+  assert.ok(!/api\.lakenode\.com/.test(body),
     'still naming api.posnic.com, whose DNS record points at a released IP');
 });
 
 test('it calls the website, and the website is configurable', () => {
   const body = ssoMethod();
   assert.match(body, /\/api\/sso\/token/, 'must mint against the website service');
-  assert.match(body, /POSNIC_SITE_URL/,
+  assert.match(body, /LAKENODE_SITE_URL/,
     'the site base must be overridable - dev work should not hit production');
   assert.match(body, /process\.env\.SSO_URL/,
     'the explicit override must survive, it is how a local website is tested');
@@ -116,12 +116,12 @@ test('the website mints and consumes the token safely', (t) => {
 
   /* The shop key gates minting; without that check any caller could mint a
      session for any account. */
-  assert.match(server, /key !== process\.env\.POSNIC_KEY \|\| secret !== process\.env\.POSNIC_SECRET/,
+  assert.match(server, /key !== process\.env\.LAKENODE_KEY \|\| secret !== process\.env\.LAKENODE_SECRET/,
     'minting must be gated on the shop key');
 
   /* An unset key must not become "no key required". */
-  assert.match(server, /!process\.env\.POSNIC_KEY \|\| !process\.env\.POSNIC_SECRET/,
-    'an unset POSNIC_KEY must refuse, not allow');
+  assert.match(server, /!process\.env\.LAKENODE_KEY \|\| !process\.env\.LAKENODE_SECRET/,
+    'an unset LAKENODE_KEY must refuse, not allow');
 
   /* The session is set from the stored userId, never from what the caller
      asked for - otherwise the mint call chooses who you become. */

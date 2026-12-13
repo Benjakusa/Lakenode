@@ -1,4 +1,4 @@
-# Getting Posnic registered with India's GST system
+# Getting Lakenode registered with India's GST system
 
 Which government programmes exist, what each one actually gives you, what it
 demands in return, and when to apply. Written so that a decision about time and
@@ -19,7 +19,7 @@ would need before any of this matters.
 ## The answer in three lines
 
 1. **Register on the NIC e-invoice sandbox today.** It is free, self-service
-   and instant. No email, no application, no approval. Nothing about Posnic
+   and instant. No email, no application, no approval. Nothing about Lakenode
    needs to be finished first.
 2. **Email the government for production credentials only when you can attach
    a test report of roughly 390 logged operations**, have up to four static
@@ -55,7 +55,7 @@ e-invoice ERP onboarding. A registered ERP's name appears inside the
 government's own portal, in the dropdown a taxpayer picks from when creating
 their API user
 ([NIC API credentials](https://einv-apisandbox.nic.in/apicredentials.html)).
-That is a real, defensible statement: Posnic is integrated with the NIC
+That is a real, defensible statement: Lakenode is integrated with the NIC
 e-invoice system. It is not an endorsement, and it should never be described as
 one.
 
@@ -142,7 +142,7 @@ sets minimum volumes per API:
 | Get GSTIN details | 30 | 10 |
 | Authentication | 30 | 10 |
 
-That is roughly **390 logged operations**, run through Posnic itself. An older
+That is roughly **390 logged operations**, run through Lakenode itself. An older
 NIC FAQ states a smaller figure of fifty successes and fifty failures per API;
 build to the larger of the two. The report also wants a named project manager
 and technical point of contact, the GSTINs and user ids used, and a date range,
@@ -152,7 +152,7 @@ submitted as a PDF.
 
 - [ ] Sandbox integration complete and stable, including cancellation and the
       signed-QR verification.
-- [ ] Roughly 390 operations run and logged through Posnic, not through NIC's
+- [ ] Roughly 390 operations run and logged through Lakenode, not through NIC's
       tester.
 - [ ] The completed test summary template as a PDF.
 - [ ] A named project manager and technical contact.
@@ -165,7 +165,7 @@ submitted as a PDF.
       offline desktop POS is the open question in
       [INDIA_EINVOICING_DESIGN.md](INDIA_EINVOICING_DESIGN.md).
 
-### Why the ERP category exists, and why it is Posnic's market
+### Why the ERP category exists, and why it is Lakenode's market
 
 NIC's own access matrix
 ([API client page](https://einv-apisandbox.nic.in/einvapiclient/)) sets it out:
@@ -233,7 +233,7 @@ What actually makes this unrealistic for a small team is everything else:
   each of eleven sections and seventy per cent overall. It scores GSTR-1
   filing, GSTR-2A reconciliation against a purchase register, draft GSTR-3B,
   digital signature integration, multi-GSTIN and multi-role handling, a mobile
-  interface, and capacity for a hundred thousand transactions a month. Posnic
+  interface, and capacity for a hundred thousand transactions a month. Lakenode
   today would score badly on most of those, and the
   [returns gap analysis](INDIA_GST_RETURNS_GAPS.md) says why.
 
@@ -248,7 +248,7 @@ Their contact details are published on the empanelled list. This is exactly the
 application-provider model GSTN describes, and it is how most billing software
 offers return filing.
 
-## What Posnic can offer today with no government relationship at all
+## What Lakenode can offer today with no government relationship at all
 
 This is worth being clear about, because it is sellable now.
 
@@ -258,7 +258,7 @@ GSTR-2, alongside offline tools for GSTR-3B, GSTR-9 and others
 portal serves its bulk generation tools, last updated 1 February 2026. Both
 consume files.
 
-So a shop can file today if Posnic produces a correct file and they upload it.
+So a shop can file today if Lakenode produces a correct file and they upload it.
 No registration, no credentials, no email to anybody. The difference between
 that and "automatic filing" is one file transfer, and the work that makes it
 possible is entirely in
@@ -375,7 +375,7 @@ to mid-market buyers.
   explicit disclaimer that it "acts solely as a facilitator" and "does not
   endorse or guarantee the quality, reliability, or accuracy of these
   offerings". This is the arrangement most often misrepresented as official
-  approval. If Posnic ever appears there, describe it as a member-benefit
+  approval. If Lakenode ever appears there, describe it as a member-benefit
   tie-up.
 - **No state commercial-tax department publishes an approved-software list.**
   Searches across state portals found none. Under GST the design is

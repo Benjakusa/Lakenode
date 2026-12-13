@@ -21,7 +21,7 @@ function recordId(draftId, step, collectionName) {
   return new ObjectId(
     crypto
       .createHash('sha256')
-      .update(`ask-posnic:${draftId}:${collectionName}:${step}`)
+      .update(`ask-lakenode:${draftId}:${collectionName}:${step}`)
       .digest('hex')
       .slice(0, 24)
   );
@@ -30,7 +30,7 @@ function recordId(draftId, step, collectionName) {
 // Only the authenticated action executor supplies this context. Normal form
 // submissions keep the repository's existing creation behavior.
 async function insertOnce(collection, doc, context) {
-  const action = context?.askPosnicAction;
+  const action = context?.askLakenodeAction;
   if (!action) return { ...(await collection.insertOne(doc)), document: doc };
   if (!doc.license || !doc.branch_id) throw new Error('Action records require a shop and outlet.');
   const id = recordId(action.id, action.step, collection.collectionName);
@@ -38,8 +38,8 @@ async function insertOnce(collection, doc, context) {
     _id: id,
     license: doc.license,
     branch_id: doc.branch_id,
-    ask_posnic_action_id: String(action.id),
-    ask_posnic_step: action.step,
+    ask_lakenode_action_id: String(action.id),
+    ask_lakenode_step: action.step,
   };
   const existing = await collection.findOne(match);
   if (existing) return { insertedId: existing._id, document: existing, reused: true };

@@ -16,7 +16,7 @@ for (const [moduleName, field, validator, key] of [
       w.eval(fs.readFileSync('frontend/static/script/js/utils.js', 'utf8'));
       const input = w.document.getElementById(field);
       const phone = w.intlTelInput(input, { initialCountry: 'in', separateDialCode: true });
-      w.PosnicPro = { [moduleName]: { [field]: phone } };
+      w.LakenodePro = { [moduleName]: { [field]: phone } };
       const start = source.indexOf('function (phone_number, element) {', source.indexOf('addMethod("' + validator + '"'));
       const end = source.indexOf(', "Enter a valid phone number");', start);
       const validate = w.eval('(' + source.slice(start, end) + ')');

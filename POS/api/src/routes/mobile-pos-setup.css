@@ -262,10 +262,10 @@ a {
 [hidden] {
   display: none !important;
 }
-.posnic-logo {
+.lakenode-logo {
   flex-shrink: 0;
 }
-.posnic-logo svg {
+.lakenode-logo svg {
   width: 105px;
   height: 35px;
 }

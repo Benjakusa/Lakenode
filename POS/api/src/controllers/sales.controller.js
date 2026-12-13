@@ -2151,11 +2151,11 @@ class SalesController extends BaseController {
 
       // Pre-resolve logo paths used in header/footer
       const defaultStoreLogo = path.join(__dirname, '../img/store.png');
-      const defaultPosnicLogo = path.join(__dirname, '../img/posnicicon.png');
+      const defaultLakenodeLogo = path.join(__dirname, '../img/lakenodeicon.png');
       // Footer branding: the white-label brand logo when this install has one,
-      // so a shop's daily report never carries our mark; posnic only as a last
+      // so a shop's daily report never carries our mark; lakenode only as a last
       // resort for an unbranded install.
-      const footerBrandLogo = require('../helpers/brand').brandLogoPath() || defaultPosnicLogo;
+      const footerBrandLogo = require('../helpers/brand').brandLogoPath() || defaultLakenodeLogo;
 
       // Match the logo resolution behaviour used by the shared
       // pdfGenerator utilities so branch logos load reliably for
@@ -2346,7 +2346,7 @@ class SalesController extends BaseController {
              * The brand this installation goes by, never the product name.
              *
              * This is a receipt the shop hands to its own customers, so a
-             * white-labelled install printing "Posnic" here is the most visible
+             * white-labelled install printing "Lakenode" here is the most visible
              * leak there is - worse than an error message, because it leaves
              * the building. Blank when there is no brand: an empty space is
              * right for every brand, and a wrong name is right for none.
@@ -8617,7 +8617,7 @@ class SalesController extends BaseController {
 
   /**
    * Cancel a KOT sale
-   * Frontend: PosnicPro.get('sales/cancel/' + saleId)
+   * Frontend: LakenodePro.get('sales/cancel/' + saleId)
    * Sets the sale status to 'Cancelled' and reverses stock/wallet changes
    *
    * @param {Object} req - Express request object

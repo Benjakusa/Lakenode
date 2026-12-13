@@ -20,7 +20,7 @@ const path = require('node:path');
 const FRONTEND = path.join(__dirname, '..', 'frontend');
 const htmlJs = fs.readFileSync(path.join(FRONTEND, 'gulpfile.js/html.js'), 'utf8');
 const core = fs.readFileSync(
-  path.join(FRONTEND, 'static/script/js/core/PosnicPro.js'), 'utf8');
+  path.join(FRONTEND, 'static/script/js/core/LakenodePro.js'), 'utf8');
 
 function deferSet() {
   const m = htmlJs.match(/PHONE_DEFER = new Set\(\[([\s\S]*?)\]\)/);
@@ -54,10 +54,10 @@ test('every defer-set pane has lazy-chunk JS, never boot-bundle JS', () => {
 });
 
 test('the core inflates panes for desktop and at the reports choke point', () => {
-  assert.match(core, /function __posnicInflatePanes\(\)/);
+  assert.match(core, /function __lakenodeInflatePanes\(\)/);
   assert.match(core, /template\.pane-defer/);
   /* desktop: inflate immediately unless the pointer is coarse */
-  assert.match(core, /pointer: coarse.*matches\)\)\s*\{\s*__posnicInflatePanes\(\)/s);
+  assert.match(core, /pointer: coarse.*matches\)\)\s*\{\s*__lakenodeInflatePanes\(\)/s);
   /* the one choke point: lazy.load('reports') inflates first */
-  assert.match(core, /if \(name === 'reports'\) \{ __posnicInflatePanes\(\); \}/);
+  assert.match(core, /if \(name === 'reports'\) \{ __lakenodeInflatePanes\(\); \}/);
 });

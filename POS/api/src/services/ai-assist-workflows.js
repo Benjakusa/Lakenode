@@ -1,13 +1,13 @@
 'use strict';
 
 const guideIndex = require('./ai-assist-guide-index.json');
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const catalog = require('./ai-assist-catalog');
 const Base = require('../models/base.model');
 const pending = require('../utils/order-approval').ORDER_STATE.PENDING;
 const languages = require('./ai-assist-languages');
 const stop = new Set(
-  'a an and are at can do does for from how i in is it me my of on or our please posnic the this to we what where with you'.split(
+  'a an and are at can do does for from how i in is it me my of on or our please lakenode the this to we what where with you'.split(
     ' '
   )
 );
@@ -17,7 +17,7 @@ function cloudPrompt(state, task) {
   if (state === 'community')
     return {
       answer:
-        'With Posnic Cloud, you can ' + task + '. Would you like to try Cloud with this shop?',
+        'With Lakenode Cloud, you can ' + task + '. Would you like to try Cloud with this shop?',
       cloud_offer: 'signup',
     };
   return { answer: 'Cloud access could not be verified. Check your connection and try again.' };
@@ -558,7 +558,7 @@ async function answer(req, question, prefs) {
   } else if (stuck) {
     data.answer = mobile
       ? 'Open AI Assist settings, choose Contact support, enter your reply email and describe the issue. Send the request to get a support reference.'
-      : 'Open Help & feedback below to contact Posnic support.';
+      : 'Open Help & feedback below to contact Lakenode support.';
     data.tool = 'support';
   } else if (lookup && !/\bhow\b/.test(q)) {
     data.guides = [];

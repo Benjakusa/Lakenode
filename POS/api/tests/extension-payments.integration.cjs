@@ -68,7 +68,7 @@ async function fixture(adjusted = false) {
     db,
     scope,
     actorId: String(actorId),
-    extensionId: 'posnic.example',
+    extensionId: 'lakenode.example',
     operationId: 'payment-prepare-operation-001',
     sequence: 2,
   };

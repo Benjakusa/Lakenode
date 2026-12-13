@@ -7,21 +7,21 @@ jest.mock('@aws-sdk/client-bedrock-runtime', () => ({
 const provider = require('../../../src/services/bedrock-provider');
 
 test('a dedicated Bedrock profile does not replace process-wide AWS credentials', async () => {
-  const prior = process.env.POSNIC_MANAGED_AI_AWS_PROFILE;
+  const prior = process.env.LAKENODE_MANAGED_AI_AWS_PROFILE;
   const originalGlobal = process.env.AWS_PROFILE;
-  process.env.POSNIC_MANAGED_AI_AWS_PROFILE = 'posnic-ask-bedrock';
+  process.env.LAKENODE_MANAGED_AI_AWS_PROFILE = 'lakenode-ask-bedrock';
   try {
     await provider.ask({ prompt: 'Synthetic request' });
     expect(require('@aws-sdk/credential-provider-ini').fromIni).toHaveBeenCalledWith({
-      profile: 'posnic-ask-bedrock',
+      profile: 'lakenode-ask-bedrock',
     });
     expect(require('@aws-sdk/client-bedrock-runtime').BedrockRuntimeClient).toHaveBeenCalledWith(
       expect.objectContaining({ credentials: expect.any(Function) })
     );
     expect(process.env.AWS_PROFILE).toBe(originalGlobal);
   } finally {
-    if (prior == null) delete process.env.POSNIC_MANAGED_AI_AWS_PROFILE;
-    else process.env.POSNIC_MANAGED_AI_AWS_PROFILE = prior;
+    if (prior == null) delete process.env.LAKENODE_MANAGED_AI_AWS_PROFILE;
+    else process.env.LAKENODE_MANAGED_AI_AWS_PROFILE = prior;
   }
 });
 

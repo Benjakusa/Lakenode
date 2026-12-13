@@ -2,7 +2,7 @@
 const { resolveAccess } = require('../utils/access-resolver');
 
 function remoteDiscountPolicy(user) {
-  if (process.env.POSNIC_BUSINESS_DECISIONS !== '1' || !user) return null;
+  if (process.env.LAKENODE_BUSINESS_DECISIONS !== '1' || !user) return null;
   const access = resolveAccess(user);
   if (['admin', 'super_admin'].includes(user.usertype || user.role))
     return { maxDiscountBasisPoints: 10000 };

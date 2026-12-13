@@ -10,26 +10,26 @@ const fail = (code, status = 503) => {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 function checkoutMode() {
   if (
-    process.env.POSNIC_DESKTOP !== '1' ||
+    process.env.LAKENODE_DESKTOP !== '1' ||
     isMultiTenant() ||
-    process.env.POSNIC_BUSINESS_DECISIONS !== '1'
+    process.env.LAKENODE_BUSINESS_DECISIONS !== '1'
   )
     return null;
-  if (process.env.POSNIC_SYNC_PAIRED === '1') return 'cloud';
-  return process.env.POSNIC_BUSINESS_LOCAL_DECISIONS === '1' ? 'community' : null;
+  if (process.env.LAKENODE_SYNC_PAIRED === '1') return 'cloud';
+  return process.env.LAKENODE_BUSINESS_LOCAL_DECISIONS === '1' ? 'community' : null;
 }
 
 /** Internal checkout adapter. The desktop shell decides the pairing mode;
  * callers cannot select a server or provide an installation identity. */
 function createCheckoutTransport(db, { now = Date.now, wait = sleep } = {}) {
   if (
-    process.env.POSNIC_DESKTOP !== '1' ||
+    process.env.LAKENODE_DESKTOP !== '1' ||
     isMultiTenant() ||
-    process.env.POSNIC_BUSINESS_DECISIONS !== '1'
+    process.env.LAKENODE_BUSINESS_DECISIONS !== '1'
   )
     fail('decisions_unavailable', 404);
-  const paired = process.env.POSNIC_SYNC_PAIRED === '1';
-  if (!paired && process.env.POSNIC_BUSINESS_LOCAL_DECISIONS !== '1')
+  const paired = process.env.LAKENODE_SYNC_PAIRED === '1';
+  if (!paired && process.env.LAKENODE_BUSINESS_LOCAL_DECISIONS !== '1')
     fail('decisions_unavailable', 404);
   const outbox = createDecisionOutbox(db, { now });
   const local = db.collection('business_decision_local');

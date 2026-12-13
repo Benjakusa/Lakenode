@@ -41,9 +41,9 @@ test('the picker finds native names, English names and regional codes', async ()
   const dom = new JSDOM('<div id="change_language"></div>', { runScripts: 'outside-only' });
   const w = dom.window;
   w.fetch = async () => ({ ok: true, json: async () => config.LANGUAGES });
-  w.PosnicPro = { local: { set() {} }, i18n: { t: (k, text) => text, ready: Promise.resolve(), code: () => 'en' } };
+  w.LakenodePro = { local: { set() {} }, i18n: { t: (k, text) => text, ready: Promise.resolve(), code: () => 'en' } };
   w.$ = () => ({ html() {} });
-  w.posnicLanguageStyling = () => {};
+  w.lakenodeLanguageStyling = () => {};
   w.eval(source.slice(start, end));
   await new Promise(resolve => setImmediate(resolve));
   const input = w.document.querySelector('[data-language-search]');
@@ -63,7 +63,7 @@ test('the picker finds native names, English names and regional codes', async ()
 test('glossary seeding retains brand names and future metadata', t => {
   const os = require('node:os');
   const { spawnSync } = require('node:child_process');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-glossary-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-glossary-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.mkdirSync(path.join(dir, 'tests/tools'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'languages'));
@@ -71,7 +71,7 @@ test('glossary seeding retains brand names and future metadata', t => {
   fs.writeFileSync(path.join(dir, 'tests/tools/i18n-coverage.js'),
     'console.log(JSON.stringify({context:{lang_save:{english:"Save"}}}))');
   const glossary = { _readme: [], languages: ['nl'], doNotTranslate: ['SKU'], notes: {},
-    brands: ['Posnic'], reviewPolicy: 'native speaker', terms: { Save: { nl: 'Opslaan' } } };
+    brands: ['Lakenode'], reviewPolicy: 'native speaker', terms: { Save: { nl: 'Opslaan' } } };
   fs.writeFileSync(path.join(dir, 'languages/_glossary.json'), JSON.stringify(glossary));
   const result = spawnSync(process.execPath, [path.join(dir, 'tests/tools/seed-from-glossary.js'), '--write'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);

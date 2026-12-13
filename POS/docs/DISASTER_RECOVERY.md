@@ -40,14 +40,14 @@ it is why the numbers below are as good as they are.
 | Disk fails, backups on the same disk | **Total loss** | — | Nothing to recover from |
 
 **That last row is the one that matters**, and it is the common case. The
-default backup folder is `Documents\Posnic-Backups` — the same disk as the data.
+default backup folder is `Documents\Lakenode-Backups` — the same disk as the data.
 It protects against mistakes, not against hardware.
 
 Improving your own RPO is a setting: hourly backups instead of daily takes the
 first row from 24 hours to 1. Improving RTO is a spare machine. Both are the
 shop's decisions, and they are the only ones that change these numbers.
 
-### Posnic Cloud
+### Lakenode Cloud
 
 | Scenario | RPO | RTO | Status |
 |---|---|---|---|
@@ -78,7 +78,7 @@ worth reading rather than clicking through.
 
 ### Onto a new machine
 
-1. Install Posnic and complete the setup wizard, so a database exists
+1. Install Lakenode and complete the setup wizard, so a database exists
 2. Copy the backup folder onto the new machine
 3. **Backup Manager → Restore**, and point it at the folder
 4. Reconfigure printers and hardware — device settings are per-machine
@@ -99,12 +99,12 @@ Every update takes a forced backup first and **cancels the update if that backup
 fails**, so there is always a copy from immediately before the version that
 caused the problem.
 
-### When Posnic will not start at all
+### When Lakenode will not start at all
 
 1. Restart the computer. It clears a stuck database process more often than
    anything else.
-2. Read the log: `%APPDATA%\posnic\app.log`
-3. The data is in `%APPDATA%\posnic\mongodb` — if the application is broken but
+2. Read the log: `%APPDATA%\lakenode\app.log`
+3. The data is in `%APPDATA%\lakenode\mongodb` — if the application is broken but
    that folder is intact, a reinstall over the top keeps it
 4. If the folder is damaged, restore from backup
 
@@ -115,7 +115,7 @@ is what puts it at risk, and it is the step people improvise under pressure.
 
 ## Recovering the service
 
-For Posnic Cloud, in order:
+For Lakenode Cloud, in order:
 
 1. **Confirm the blast radius** — one customer, or everyone
 2. **Say so publicly** before anyone has to ask
@@ -150,7 +150,7 @@ reveals that backups were never as restorable as everyone assumed.
 
 1. Leave automatic backups on
 2. Set up the Windows scheduled task, so backups happen when the till is off —
-   *Backup Manager → Settings → Backups when Posnic is closed*
+   *Backup Manager → Settings → Backups when Lakenode is closed*
 3. Get one copy **off the machine** — USB drive, another computer, or a synced
    folder
 4. **Restore one backup onto another computer once**, so you have done it before

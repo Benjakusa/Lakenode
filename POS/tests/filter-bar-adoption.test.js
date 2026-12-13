@@ -75,7 +75,7 @@ test('the old controls are REMOVED, not merely hidden', () => {
       );
     }
     assert.ok(
-      !/onclick="PosnicPro\.search\(/.test(s.html),
+      !/onclick="LakenodePro\.search\(/.test(s.html),
       `${s.key}: the old Apply button survives alongside the bar`,
     );
   }
@@ -159,7 +159,7 @@ test('the customer typeahead asks the server, not a cache of ten', () => {
    * The reported bug: the picker said "Nothing matches" for a customer whose
    * quotes were listed directly underneath it.
    *
-   * LF.suggest filters `rows`, which is recents plus PosnicPro.sales
+   * LF.suggest filters `rows`, which is recents plus LakenodePro.sales
    * ._customerSeed - and that seed is the FIRST TEN customers, fetched only by
    * renderRecentCustomers on the SALE screen. On the quotes page nothing calls
    * it, so the seed is null and the suggestions are recents alone, while the

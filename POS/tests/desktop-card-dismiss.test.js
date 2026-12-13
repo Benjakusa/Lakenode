@@ -31,7 +31,7 @@ const login = fs.readFileSync(
 
 /* The card's dismiss handler, from the x's onclick to the end of the body. */
 function dismissHandler() {
-  const start = login.indexOf("posnic_app_card_x').onclick");
+  const start = login.indexOf("lakenode_app_card_x').onclick");
   assert.notStrictEqual(start, -1, 'the dismiss handler moved or was renamed');
   const end = login.indexOf('})();', start);
   assert.notStrictEqual(end, -1, 'could not find the end of the injector');
@@ -62,7 +62,7 @@ test('storing the choice cannot throw out of the handler', () => {
 });
 
 test('reading the choice cannot throw out of the injector', () => {
-  const readAt = login.indexOf("getItem('posnic_web_ok')");
+  const readAt = login.indexOf("getItem('lakenode_web_ok')");
   assert.notStrictEqual(readAt, -1, 'the dismissal guard is gone - the card would show forever');
   const tryAt = login.lastIndexOf('try', readAt);
   const guardStart = login.indexOf("navigator.userAgent.indexOf('Electron')");
@@ -74,7 +74,7 @@ test('reading the choice cannot throw out of the injector', () => {
 
 test('the dismissal is not among the keys logout clears', () => {
   /*
-   * Logout clears named keys one by one. If posnic_web_ok were ever added to
+   * Logout clears named keys one by one. If lakenode_web_ok were ever added to
    * that list, every logout would resurrect the card on the very next page
    * the user sees - which is the login page carrying it.
    */
@@ -86,7 +86,7 @@ test('the dismissal is not among the keys logout clears', () => {
   assert.notStrictEqual(start, -1, 'logoutCheck moved');
   const scope = users.slice(start, start + 4000);
   assert.ok(
-    !scope.includes('posnic_web_ok'),
-    'logout must not clear posnic_web_ok - the dismissal is meant to outlive the session'
+    !scope.includes('lakenode_web_ok'),
+    'logout must not clear lakenode_web_ok - the dismissal is meant to outlive the session'
   );
 });

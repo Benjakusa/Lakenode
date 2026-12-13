@@ -36,7 +36,7 @@ const ACCEPTED = {
     reason:
       'This Zod 3 dependency belongs to chromium-bidi 14 inside the exact ' +
       'puppeteer 24 version pinned by whatsapp-web.js. Its schemas validate ' +
-      'WebDriver BiDi command parameters. Posnic launches Chromium through ' +
+      'WebDriver BiDi command parameters. Lakenode launches Chromium through ' +
       'whatsapp-web.js with Puppeteer\'s default CDP protocol; it never starts ' +
       'a WebDriver BiDi session or passes shop/customer arrays to that parser. ' +
       'The patch exists only in Zod 4, incompatible with chromium-bidi 14\'s ' +
@@ -64,7 +64,7 @@ const ACCEPTED = {
     reason:
       'Quadratic CPU consumption while resolving a `!!omap` tag - a denial of ' +
       'service that needs the attacker to choose the YAML being parsed. ' +
-      'Nothing in Posnic parses YAML from a shop, a customer, or any input at ' +
+      'Nothing in Lakenode parses YAML from a shop, a customer, or any input at ' +
       'all: we import js-yaml nowhere ourselves. The only production reach is ' +
       'electron-updater reading latest.yml, which our own release workflow ' +
       'generates and GitHub serves over HTTPS - so feeding it a malicious ' +

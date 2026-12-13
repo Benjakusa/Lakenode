@@ -13,7 +13,7 @@ async function context(req, write = false) {
 async function prepare(req) {
   const c = await context(req, true);
   const targets = scope.selected(c, req.body.apply_branches).filter((id) => id !== c.branchId);
-  if (targets.length && process.env.POSNIC_DESKTOP === '1')
+  if (targets.length && process.env.LAKENODE_DESKTOP === '1')
     throw new Error('Apply categories to other branches from the cloud account.');
   return { c, targets };
 }

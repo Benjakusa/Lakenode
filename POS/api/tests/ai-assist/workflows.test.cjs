@@ -10,13 +10,13 @@ let owner,cashier;
 const secret=crypto.randomBytes(32).toString('hex'),nativeFetch=global.fetch;
 let mongo,server,db,url,cloud,token,staffToken,subscriptionState;
 const scope={license,branch_id:branch};
-const assistant='/api/ask-posnic/';
+const assistant='/api/ask-lakenode/';
 
 before(async()=>{
   const binary=path.resolve(__dirname,'../../../mongodb/bin/mongod.exe');
   mongo=await MongoMemoryServer.create(fs.existsSync(binary)?{binary:{systemBinary:binary}}:{});
   Object.assign(process.env,{NODE_ENV:'test',MONGODB_URI:mongo.getUri('assist_workflows'),JWT_SECRET:secret,SESSION_SECRET:secret,
-    ASK_POSNIC_BILLING_TOKEN:'fixture',AI_ASSIST_WEBSITE_ORIGIN:'https://assist.invalid',POSNIC_MANAGED_AI_PROVIDER:'off',ASK_POSNIC_BILLING_URL:''});
+    ASK_LAKENODE_BILLING_TOKEN:'fixture',AI_ASSIST_WEBSITE_ORIGIN:'https://assist.invalid',LAKENODE_MANAGED_AI_PROVIDER:'off',ASK_LAKENODE_BILLING_URL:''});
   await mongoose.connect(process.env.MONGODB_URI);db=mongoose.connection.db;
   const Base=require('../../src/models/base.model');Base.mongoClient=mongoose.connection.getClient();Base.database=db;
   await db.collection('branches').insertOne({_id:branch,license,branch_name:'Test outlet',currency:'INR'});
@@ -30,7 +30,7 @@ before(async()=>{
     throw Error('Unexpected outbound request: '+u.pathname);
   };
   const app=express();app.use(express.json({limit:'2mb'}));app.use(require('../../src/db/request-db').attachDb);
-  app.use(assistant,require('../../src/routes/ask-posnic.routes'));
+  app.use(assistant,require('../../src/routes/ask-lakenode.routes'));
   app.use('/api/sales',require('../../src/routes/sales.routes'));
   app.use('/api/items',require('../../src/routes/items.routes'));
   app.use('/api/quotes',require('../../src/routes/quotes.routes'));
@@ -89,7 +89,7 @@ test('reopen a Community chat with its instructions and current permissions',asy
   assert.equal(saved.messages.at(-1).payload.answer,reply.answer);
   await call(path,{bearer:staffToken,status:404});
   await call(assistant+'history/invalid',{status:400});
-  await db.collection('ask_posnic_conversations').updateOne({_id:new ObjectId(reply.conversation_id)},
+  await db.collection('ask_lakenode_conversations').updateOne({_id:new ObjectId(reply.conversation_id)},
     {$push:{messages:{at:new Date(),role:'assistant',payload:{intent:'guided_help',refresh:true,page:'onlineorders',answer:'Private order total'}}}});
   assert.equal((await call(path)).messages.at(-1).payload.intent,'restricted');
   const continued=await post('ask',{question:'How do I make a sale?',conversation_id:reply.conversation_id});
@@ -99,7 +99,7 @@ test('reopen a Community chat with its instructions and current permissions',asy
 test('past question search uses literal text, pagination and the current operator and outlet',async()=>{
   const local={license:String(license),branch_id:String(branch),user_id:String(owner)};
   const messages=[{at:new Date(),role:'user',payload:{question:'Inventory review'}},{at:new Date(),role:'user',payload:{question:'Import A+B [CSV]?'}}];
-  const chats=db.collection('ask_posnic_conversations');
+  const chats=db.collection('ask_lakenode_conversations');
   await chats.insertMany([...Array.from({length:23},()=>({...local,messages})),
     {...local,user_id:String(cashier),messages},{...local,branch_id:String(otherBranch),messages},
     {...local,messages:[{role:'assistant',payload:{answer:'A+B [CSV]?'}}]}]);
@@ -165,7 +165,7 @@ test('reviewed response cases match their expected workflow and answer',async t=
   const cases=[{prompt:'Help me update bulk prices',intent:'guided_help',expected:'itemid and selling_price'},
     {prompt:'Add Diet Coke Rs70',intent:'catalog_review',expected:'Diet Coke',edition:'Cloud',expectedOffer:'none'},
     ...[['Community','signup'],['Expired','renew']].map(([edition,expectedOffer])=>({
-      prompt:'Print receipt BETA-1042',intent:'receipt_help',expected:'active Posnic Cloud',edition,expectedOffer
+      prompt:'Print receipt BETA-1042',intent:'receipt_help',expected:'active Lakenode Cloud',edition,expectedOffer
     })),
     {prompt:'How do I make a sale?',intent:'help',expected:'KOT',shopMode:'Restaurant',edition:'Community',expectedOffer:'none'}];
   if(process.env.ASSIST_EVAL_CASES){
@@ -464,7 +464,7 @@ test('a saved price remains confirmed when item history storage fails',async t=>
   assert.equal((await post('reviews/'+review.proposal+'/confirm')).answer,saved.answer);
   assert.equal(log.mock.callCount(),1);
   assert.equal((await db.collection('items').findOne({_id:id})).selling_price,75);
-  const audit=await db.collection('ask_posnic_audit').findOne({event:'assist_action_completed','detail.proposal':review.proposal});
+  const audit=await db.collection('ask_lakenode_audit').findOne({event:'assist_action_completed','detail.proposal':review.proposal});
   assert.equal(audit.user_id,String(owner));
   assert.deepEqual([audit.detail.previous_price,audit.detail.selling_price,audit.detail.history_missing],[50,75,true]);
 });
@@ -514,7 +514,7 @@ test('settings review checks access at execution and saves the reply language',a
   const proposal=await ask('Change response language to Tamil');assert.equal(proposal.setting_review.route,'response-language');
   const patch=opts=>call(assistant+proposal.setting_review.route,{method:'PATCH',body:proposal.setting_review.payload,...opts});
   await setMode('read');await patch({status:403});await setMode('ask');await patch({bearer:staffToken,status:403});await patch({});
-  assert.equal((await db.collection('ask_posnic_preferences').findOne({license:String(license)})).response_language,'ta');
+  assert.equal((await db.collection('ask_lakenode_preferences').findOne({license:String(license)})).response_language,'ta');
 });
 test('receipt footer reviews preserve literal wording and check the outlet permission again on save',async()=>{
   const footer='Ask about bulk prices and CSV imports';
@@ -539,7 +539,7 @@ test('receipt footer reviews preserve literal wording and check the outlet permi
   await call(route,{method:'PATCH',body:{footer},bearer:staffToken,status:403});
   await call(route,{method:'PATCH',body:{footer}});
   assert.equal((await db.collection('branches').findOne({_id:branch})).footer_print,footer);
-  const prefs=db.collection('ask_posnic_preferences');
+  const prefs=db.collection('ask_lakenode_preferences');
   await prefs.updateOne({license:String(license)},{$set:{store_conversations:false}},{upsert:true});
   try{
     assert.doesNotMatch((await ask('Change receipt footer')).answer,/double quotes/);
@@ -783,7 +783,7 @@ test('tax review records one complete rate at the selected outlet and checks per
 });
 
 test('Community operators can follow the English tax setup guide',async()=>{
-  await db.collection('ask_posnic_preferences').updateOne({license:String(license)},{$set:{response_language:'en'}},{upsert:true});
+  await db.collection('ask_lakenode_preferences').updateOne({license:String(license)},{$set:{response_language:'en'}},{upsert:true});
   cloud=false;
   const help=await ask('How do I add a tax rate?');
   assert.match(help.answer,/Tax Rates.*New.*Value.*Save/s);
@@ -791,14 +791,14 @@ test('Community operators can follow the English tax setup guide',async()=>{
 });
 
 test('checkout help follows a saved language and recognizes Tamil in automatic mode',async()=>{
-  const preferences=db.collection('ask_posnic_preferences');
+  const preferences=db.collection('ask_lakenode_preferences');
   await preferences.updateOne({license:String(license)},{$set:{response_language:'auto'}},{upsert:true});
   assert.match((await ask('விற்பனை செய்வது எப்படி?')).answer,/பார்கோடு|பார்கோடை/);
   await preferences.updateOne({license:String(license)},{$set:{response_language:'es'}});
   assert.match((await ask('How do I make a sale?')).answer,/Escanee el código/);
 });
 test('mixed-language mobile checkout questions use outlet-specific instructions without writing a bill',async t=>{
-  const preferences=db.collection('ask_posnic_preferences');
+  const preferences=db.collection('ask_lakenode_preferences');
   const previous=await preferences.findOne({license:String(license)});
   await preferences.updateOne({license:String(license)},{$set:{response_language:'auto'}},{upsert:true});
   t.after(()=>preferences.updateOne({license:String(license)},previous?.response_language?
@@ -912,7 +912,7 @@ test('restaurant outlet sends sales help and orders to KOT and settles the exist
 });
 test('French and Spanish Community checkout help follows the outlet workflow',async(t)=>{
   cloud=false;
-  const preferences=db.collection('ask_posnic_preferences'),key={license:String(license)};
+  const preferences=db.collection('ask_lakenode_preferences'),key={license:String(license)};
   const previous=await preferences.findOneAndUpdate(key,{$set:{response_language:'auto'}},{upsert:true});
   t.after(()=>preferences.updateOne(key,previous?.response_language?
     {$set:{response_language:previous.response_language}}:{$unset:{response_language:''}}));
@@ -1045,7 +1045,7 @@ test('OCR sends only selected text to the model and honors action permissions',a
   assert.equal(ask.mock.callCount(),1);
 });
 test('largest bill uses the outlet clock, authorized outlet and numeric totals; ties require a receipt choice',async t=>{
-  const {dateRange}=require('../../src/services/ask-posnic.service');
+  const {dateRange}=require('../../src/services/ask-lakenode.service');
   const timezone='America/New_York';
   const branches=db.collection('branches');
   await branches.updateOne({_id:branch},{$set:{time_zone:timezone}});
@@ -1796,27 +1796,27 @@ test('free-form requests use the model receipt tool and real item details',async
 });
 
 test('paid model selection is licensed per Cloud shop and enforced on each request',async t=>{
-  const ai=require('../../src/services/ai.service'),routing=require('../../src/services/ask-posnic-routing');
+  const ai=require('../../src/services/ai.service'),routing=require('../../src/services/ask-lakenode-routing');
   const seen=[];
   const original=routing.clarify;
   t.mock.method(routing,'clarify',async(q,kind,context)=>{
     seen.push((await ai.settingsFor(context)).model);
     return original(q,kind,context,async()=>({status:false}));
   });
-  const names=['POSNIC_MANAGED_AI_PROVIDER','POSNIC_AI_ASSIST_INCLUDED_BEDROCK','POSNIC_ASSIST_PREMIUM_LICENSES','POSNIC_ASSIST_PREMIUM_MODEL','POSNIC_MANAGED_AI_MODEL'];
+  const names=['LAKENODE_MANAGED_AI_PROVIDER','LAKENODE_AI_ASSIST_INCLUDED_BEDROCK','LAKENODE_ASSIST_PREMIUM_LICENSES','LAKENODE_ASSIST_PREMIUM_MODEL','LAKENODE_MANAGED_AI_MODEL'];
   const old=names.map(k=>process.env[k]);
   t.after(()=>names.forEach((k,i)=>{if(old[i]===undefined)delete process.env[k];else process.env[k]=old[i];}));
-  Object.assign(process.env,{POSNIC_MANAGED_AI_PROVIDER:'bedrock',POSNIC_AI_ASSIST_INCLUDED_BEDROCK:'1',POSNIC_ASSIST_PREMIUM_MODEL:'example-paid',POSNIC_MANAGED_AI_MODEL:'example-included',POSNIC_ASSIST_PREMIUM_LICENSES:'{}'});
+  Object.assign(process.env,{LAKENODE_MANAGED_AI_PROVIDER:'bedrock',LAKENODE_AI_ASSIST_INCLUDED_BEDROCK:'1',LAKENODE_ASSIST_PREMIUM_MODEL:'example-paid',LAKENODE_MANAGED_AI_MODEL:'example-included',LAKENODE_ASSIST_PREMIUM_LICENSES:'{}'});
   const body={question:'Which figure represents a typical checkout this week?',assist_model:'premium'};
   assert.equal((await call(assistant+'access')).models.premium,false);
   await post('ask',body,{status:403});
   await post('ask',{...body,assist_model:'arbitrary-model'},{status:400});
-  process.env.POSNIC_ASSIST_PREMIUM_LICENSES=JSON.stringify({[license]:new Date(Date.now()+60000).toISOString()});
+  process.env.LAKENODE_ASSIST_PREMIUM_LICENSES=JSON.stringify({[license]:new Date(Date.now()+60000).toISOString()});
   assert.equal((await call(assistant+'access')).models.premium,true);
   await Promise.all([post('ask',body),post('ask',{...body,assist_model:'standard'})]);
   assert.deepEqual(seen.sort(),['example-included','example-paid']);
   cloud=false;await post('ask',body,{status:403});
-  cloud=true;process.env.POSNIC_ASSIST_PREMIUM_LICENSES=JSON.stringify({[license]:'2020-01-01T00:00:00Z'});await post('ask',body,{status:403});
+  cloud=true;process.env.LAKENODE_ASSIST_PREMIUM_LICENSES=JSON.stringify({[license]:'2020-01-01T00:00:00Z'});await post('ask',body,{status:403});
 });
 
 test('revise an unpaid cash cart with item IDs and reject confirmation of an earlier total',async()=>{
@@ -1847,7 +1847,7 @@ test('standalone general questions get the POS boundary in Cloud and Community',
     assert.equal(reply.intent,'help');
     assert.ok(!reply.cloud_offer && !reply.sources?.length);
   }
-  const {outsideScope}=require('../../src/services/ask-posnic-conversation');
+  const {outsideScope}=require('../../src/services/ask-lakenode-conversation');
   assert.equal(outsideScope('Who is the president of our supplier?'),false);
   assert.equal(outsideScope('Sell one Weather Forecast for cash'),false);
 });
@@ -1880,7 +1880,7 @@ test('the operator mode follows the same JWT between bearer and cookie transport
 });
 
 test('model-directed customer review rechecks the current operator at confirmation', async t => {
-  const routing=require('../../src/services/ask-posnic-routing');
+  const routing=require('../../src/services/ask-lakenode-routing');
   const original=routing.clarify;
   const question='Please add Rowan with phone 2025550123 to our shop contacts';
   t.mock.method(routing,'clarify',(q,kind,context)=>original(q,kind,context,async()=>({
@@ -1923,7 +1923,7 @@ test('Community can discover form details and support through the normal chat en
   assert.match(fields.answer,/Name \(text, required/);
   assert.ok(fields.conversation_id);
   const support=await ask('How do I report an issue?');
-  assert.match(support.answer,/info@posnic\.com/);
+  assert.match(support.answer,/info@lakenode\.com/);
   assert.equal(support.action,undefined);
 });
 test('printer troubleshooting preempts record editing and respects edition on sample authorization',async()=>{

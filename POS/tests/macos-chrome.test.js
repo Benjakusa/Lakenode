@@ -37,7 +37,7 @@ test('macOS gets one set of window controls, not two', () => {
   );
   assert.match(
     MAIN,
-    /posnic-window-controls \{ display: none/,
+    /lakenode-window-controls \{ display: none/,
     'nothing hides the page-drawn buttons on macOS',
   );
 });

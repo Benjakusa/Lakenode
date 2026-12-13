@@ -6,10 +6,10 @@
  * The kitchen announcement was complete, tested, shipped, and unreachable for
  * its whole life. Both of its consumers opened with:
  *
- *     var bridge = window.posnic && window.posnic.kitchenCall;
+ *     var bridge = window.lakenode && window.lakenode.kitchenCall;
  *
- * and there has never been a `window.posnic`. The preload exposes three
- * worlds - electronAPI, electron, posnicKitchenScreen - and kitchenCall sits
+ * and there has never been a `window.lakenode`. The preload exposes three
+ * worlds - electronAPI, electron, lakenodeKitchenScreen - and kitchenCall sits
  * on the first, beside orderAlert, which every other consumer in the app reads
  * correctly.
  *
@@ -20,9 +20,9 @@
  *
  * Nothing caught it: the main process was right, the preload was right, the
  * page was right, the tests were right, and the two halves disagreed about one
- * word. Three true things pointed at that word - the app is called Posnic, the
- * ipc channels are `posnic:kitchen-call`, and the preload's own comments
- * documented the api as `posnic.kitchenCall`.
+ * word. Three true things pointed at that word - the app is called Lakenode, the
+ * ipc channels are `lakenode:kitchen-call`, and the preload's own comments
+ * documented the api as `lakenode.kitchenCall`.
  */
 
 const test = require('node:test');
@@ -166,7 +166,7 @@ test('EVERY PAGE READS THE BRIDGE OFF A GLOBAL THAT IS ACTUALLY EXPOSED', () => 
     for (const use of source.matchAll(/window\.([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)/g)) {
       const [, global, key] = use;
       /* Only names the preload actually publishes are this test's business.
-         A page reading window.document or window.PosnicPro is not. */
+         A page reading window.document or window.LakenodePro is not. */
       if (!owner[key]) continue;
       if (global !== owner[key]) {
         wrong.add(`${where.join('/')}: window.${global}.${key} - ${key} is on ${owner[key]}`);
@@ -186,7 +186,7 @@ test('the preload does not document an api under a name it does not expose', () 
   /* Where the wrong name came from. A comment is what somebody copies. */
   assert.doesNotMatch(
     PRELOAD,
-    /posnic\.kitchenCall\./,
-    'the comments still say posnic.kitchenCall'
+    /lakenode\.kitchenCall\./,
+    'the comments still say lakenode.kitchenCall'
   );
 });

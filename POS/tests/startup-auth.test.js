@@ -75,7 +75,7 @@ test('a connection failure preserves the unknown authentication state', async ()
 
 test('desktop login lasts across days off without changing cloud or handset lifetimes', () => {
   const { jwtLifetimeSeconds, handsetLifetimeSeconds, loginCookieDays } = require('../api/src/utils/token-lifetime');
-  const desktop = { POSNIC_DESKTOP: '1', JWT_EXPIRES_IN: '24h', JWT_COOKIE_EXPIRES_IN: '7' };
+  const desktop = { LAKENODE_DESKTOP: '1', JWT_EXPIRES_IN: '24h', JWT_COOKIE_EXPIRES_IN: '7' };
   assert.equal(jwtLifetimeSeconds(desktop), 400 * 86400);
   assert.equal(loginCookieDays(desktop), 400);
   assert.equal(jwtLifetimeSeconds({}), 86400);

@@ -6,7 +6,7 @@ test('scheduled report SMTP acceptance and rejection use a real loopback transpo
   try {
     execFileSync(
       process.execPath,
-      ['--test', path.join(__dirname, '../../fixtures/ask-posnic-smtp.cjs')],
+      ['--test', path.join(__dirname, '../../fixtures/ask-lakenode-smtp.cjs')],
       { timeout: 20000, encoding: 'utf8', stdio: 'pipe' }
     );
   } catch (error) {

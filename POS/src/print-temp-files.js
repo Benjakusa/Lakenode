@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const RETAIN_MS = 5 * 60 * 1000;
-const ownPdf = /^posnic-(?:kot|print|document)-[a-zA-Z0-9-]+\.pdf$/;
+const ownPdf = /^lakenode-(?:kot|print|document)-[a-zA-Z0-9-]+\.pdf$/;
 
 // No recursion, links, directories, arbitrary extensions or foreign prefixes.
 function cleanup(directory, now = Date.now()) {

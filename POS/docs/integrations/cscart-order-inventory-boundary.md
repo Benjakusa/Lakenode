@@ -107,9 +107,9 @@ Status names and functions can be configured by store owners, so a future
 connector should not assume that the letter alone represents a universal
 business meaning.
 
-These values are provider-side values. A future Posnic connector would need
+These values are provider-side values. A future Lakenode connector would need
 an explicit mapping rather than assuming the values are interchangeable with
-Posnic states.
+Lakenode states.
 
 ## Events and webhook boundary
 

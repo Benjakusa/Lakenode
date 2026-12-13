@@ -26,7 +26,7 @@
 (function () {
   "use strict";
 
-  var KEY = "posnic_show_transcript";
+  var KEY = "lakenode_show_transcript";
   var MOST = 200;
 
   function wanted() {

@@ -169,7 +169,7 @@
  *
  * Dots, not pixels. A receipt printer is 203dpi, which is 8 dots per mm, so
  * the printable width is 576 dots at 80mm (72mm of paper) and 384 at 58mm
- * (48mm). Those are the same numbers as PosnicPro.PAPER.content, and the
+ * (48mm). Those are the same numbers as LakenodePro.PAPER.content, and the
  * same 12 dots per character that makes 48 and 32 columns.
  */
 var DOTS = { '58': 384, '80': 576, '112': 832 };
@@ -314,7 +314,7 @@ function rasterOf(img, dots, maxRows, dither) {
  */
 var FOOTER_MAX_ROWS = 384;
 
-PosnicPro.receiptFooterImage = function (paperWidth) {
+LakenodePro.receiptFooterImage = function (paperWidth) {
     var handOn = null;
     try {
         var dots = DOTS[paperWidth] || DOTS['80'];
@@ -331,7 +331,7 @@ PosnicPro.receiptFooterImage = function (paperWidth) {
     }
 };
 
-PosnicPro.receiptLogo = function (paperWidth) {
+LakenodePro.receiptLogo = function (paperWidth) {
     var handOn = null;
     try {
         var dots = DOTS[paperWidth] || DOTS['80'];
@@ -392,7 +392,7 @@ PosnicPro.receiptLogo = function (paperWidth) {
         return '';
     }
 
-    PosnicPro.receiptData = function (html) {
+    LakenodePro.receiptData = function (html) {
         var $root = dropHidden($('<div></div>').html(html));
         var digits = Number($root.find('[data-currency-digits]').first().attr('data-currency-digits'));
         if (!Number.isInteger(digits) || digits < 0 || digits > 4) digits = 2;
@@ -485,9 +485,9 @@ PosnicPro.receiptLogo = function (paperWidth) {
 
         /* The switch is written to local storage as a boolean by one path and
            as a string by another, so compare the string either becomes. */
-        if (typeof PosnicPro !== 'undefined' && PosnicPro.local
-            && String(PosnicPro.local.get('print_url')) === 'true') {
-            footerLines.push(PosnicPro.BRAND_URL);
+        if (typeof LakenodePro !== 'undefined' && LakenodePro.local
+            && String(LakenodePro.local.get('print_url')) === 'true') {
+            footerLines.push(LakenodePro.BRAND_URL);
         }
 
         return {

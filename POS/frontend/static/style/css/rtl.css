@@ -1,7 +1,7 @@
 /*
  * Right-to-left layout, switched on by <html dir="rtl">.
  *
- * PosnicPro.i18n.mark() sets that attribute from the language code (Arabic,
+ * LakenodePro.i18n.mark() sets that attribute from the language code (Arabic,
  * Hebrew, Persian, Urdu...). The browser mirrors text, inline flow and table
  * columns from the one attribute; what it cannot know is which side the
  * sidebar and the top bar belong on, or that Bootstrap's .mr-2 meant "the gap

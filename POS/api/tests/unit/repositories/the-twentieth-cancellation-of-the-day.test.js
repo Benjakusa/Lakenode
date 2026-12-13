@@ -82,7 +82,7 @@ async function cancelledSale({ minutesAgo, printed, table }) {
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   db = mongoose.connection.db;
 }, 120000);
 

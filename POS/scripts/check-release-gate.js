@@ -28,7 +28,7 @@ const publish = build.publish || {};
 /* An explicit, deliberate escape hatch for a pre-release that is knowingly
    unsigned. Set in the workflow, never in the repository, so it cannot become
    the permanent state by being committed once. */
-const allowUnsigned = process.env.POSNIC_ALLOW_UNSIGNED_RELEASE === 'yes-i-know';
+const allowUnsigned = process.env.LAKENODE_ALLOW_UNSIGNED_RELEASE === 'yes-i-know';
 
 const problems = [];
 const notes = [];
@@ -55,7 +55,7 @@ if (parts.length < 3 || parts.some(Number.isNaN)) {
 if (isPublic && !verifies) {
   if (allowUnsigned) {
     notes.push('');
-    notes.push('Publishing with POSNIC_ALLOW_UNSIGNED_RELEASE set.');
+    notes.push('Publishing with LAKENODE_ALLOW_UNSIGNED_RELEASE set.');
     /*
      * Said precisely, because the old wording stopped being true and a release
      * note that overstates a problem is trusted no more than one that hides it.
@@ -83,7 +83,7 @@ if (isPublic && !verifies) {
         'code signing\n' +
         '  certificate configured, and a signed artifact verified on a clean ' +
         'machine first -\n' +
-        '  or set POSNIC_ALLOW_UNSIGNED_RELEASE=yes-i-know in the workflow to say ' +
+        '  or set LAKENODE_ALLOW_UNSIGNED_RELEASE=yes-i-know in the workflow to say ' +
         'this is a\n' +
         '  deliberate unsigned pre-release.\n' +
         '  See docs/RELEASE_RUNBOOK.md.'

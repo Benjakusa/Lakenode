@@ -35,25 +35,25 @@ test('missing expiry and future ISO dates stay visible',()=> {
  assert.equal(engine.expired('2025-01-01',now),true);
 });
 test('first shelf page completes after one request without downloading later pages',()=> {
- const calls=[];const context={PosnicPro:{sales:{},get(params,done){calls.push(params);done({type:'success',data:{items:[{name:'First'}],next_offset:48}});}}};
- vm.runInNewContext(section('PosnicPro.sales.loadSalesTilePage =','PosnicPro.sales.renderTilePages ='),context);
- let result;context.PosnicPro.sales.loadSalesTilePage(0,'',r=>result=r);
+ const calls=[];const context={LakenodePro:{sales:{},get(params,done){calls.push(params);done({type:'success',data:{items:[{name:'First'}],next_offset:48}});}}};
+ vm.runInNewContext(section('LakenodePro.sales.loadSalesTilePage =','LakenodePro.sales.renderTilePages ='),context);
+ let result;context.LakenodePro.sales.loadSalesTilePage(0,'',r=>result=r);
  assert.equal(calls.length,1);assert.equal(calls[0].data.limit,48);assert.equal(result.nextOffset,48);assert.equal(result.data[0].name,'First');
 });
 test('a late shelf page cannot overwrite a newer request or branch',()=>{
- const callbacks=[];const context={PosnicPro:{sales:{},get(p,done){callbacks.push(done);}}};
- vm.runInNewContext(section('PosnicPro.sales.loadSalesTilePage =','PosnicPro.sales.renderTilePages ='),context);
- context.PosnicPro.sales.loadSalesTilePage(0,'',()=>assert.fail('stale callback'));
- let result;context.PosnicPro.sales.loadSalesTilePage(0,'new-category',r=>result=r);
+ const callbacks=[];const context={LakenodePro:{sales:{},get(p,done){callbacks.push(done);}}};
+ vm.runInNewContext(section('LakenodePro.sales.loadSalesTilePage =','LakenodePro.sales.renderTilePages ='),context);
+ context.LakenodePro.sales.loadSalesTilePage(0,'',()=>assert.fail('stale callback'));
+ let result;context.LakenodePro.sales.loadSalesTilePage(0,'new-category',r=>result=r);
  callbacks[1]({type:'success',data:{items:[{name:'New shop'}],next_offset:null}});callbacks[0]({type:'success',data:{items:[{name:'Old shop'}],next_offset:null}});
  assert.equal(result.data[0].name,'New shop');
 });
 test('quantity confirmation validates stock and adds full item details; cancel adds nothing',async()=>{
  let options,resolve;const added=[],alerts=[];let focused=false;
  const item={item_id:'tea',name:'Tea',selling_price:50,track_inventory:true,negative_stock:false,available_quantity:5};
- const context={Number,Object,swal(o){options=o;return new Promise(r=>resolve=r);},$:selector=>({length:0,val:()=>1,focus(){focused=true;}}),PosnicPro:{i18n:{t:(k,f)=>f},alert:(...args)=>alerts.push(args),sales:{itemCache:{get:(id,cb)=>cb(item)},addSalesLineItems:row=>added.push(row)}}};
- vm.runInNewContext(section('PosnicPro.sales.askSearchQuantity =','/* Owner: typing here'),context);
- const ask=()=>context.PosnicPro.sales.askSearchQuantity({name:'Tea'},'tea');
+ const context={Number,Object,swal(o){options=o;return new Promise(r=>resolve=r);},$:selector=>({length:0,val:()=>1,focus(){focused=true;}}),LakenodePro:{i18n:{t:(k,f)=>f},alert:(...args)=>alerts.push(args),sales:{itemCache:{get:(id,cb)=>cb(item)},addSalesLineItems:row=>added.push(row)}}};
+ vm.runInNewContext(section('LakenodePro.sales.askSearchQuantity =','/* Owner: typing here'),context);
+ const ask=()=>context.LakenodePro.sales.askSearchQuantity({name:'Tea'},'tea');
  ask();assert.equal(options.input,'text');await assert.rejects(options.inputValidator('0'));await options.inputValidator('2');
  resolve('2');await new Promise(setImmediate);assert.equal(added[0].item_quantity,2);assert.equal(added[0].selling_price,50);assert.ok(focused);
  ask();resolve({value:'5'});await new Promise(setImmediate);assert.equal(added.length,1);assert.equal(alerts.length,1);

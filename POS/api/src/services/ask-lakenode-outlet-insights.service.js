@@ -3,7 +3,7 @@ const { reportableSales, reportSaleTotal } = require('../helpers/reportable-sale
 
 const { ObjectId } = require('mongodb');
 const BaseModel = require('../models/base.model');
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const moment = require('moment-timezone');
 
 const variants = (id) =>

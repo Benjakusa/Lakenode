@@ -52,7 +52,7 @@ function fail({ at = '/login.html', url = 'setting/getThemeSettings', status = 4
   const toasts = [];
   let wentTo = null;
 
-  const PosnicPro = {
+  const LakenodePro = {
     alert: (type, message) => toasts.push({ type, message }),
     i18n: { t: (key, english) => english },
     local: { get: () => username },
@@ -74,16 +74,16 @@ function fail({ at = '/login.html', url = 'setting/getThemeSettings', status = 4
 
   const body_ = 'function (xhr, status, error) ' + handlerSource();
   const run = new Function(
-    '$', 'PosnicPro', 'window', 'navigator', 'localStorage', 'console', 'url', 'failure', 'params',
+    '$', 'LakenodePro', 'window', 'navigator', 'localStorage', 'console', 'url', 'failure', 'params',
     'return ' + body_ + ';'
   )(
-    $, PosnicPro, fakeWindow, { userAgent: 'Mozilla' }, { removeItem() {}, setItem() {} },
+    $, LakenodePro, fakeWindow, { userAgent: 'Mozilla' }, { removeItem() {}, setItem() {} },
     { debug() {}, error() {}, log() {} },
     url, hasFailureCallback ? () => {} : null, {}
   );
 
   run(xhr, 'error', 'error');
-  return { toasts, wentTo, PosnicPro };
+  return { toasts, wentTo, LakenodePro };
 }
 
 test('provider errors preserve a restored desktop session without username metadata', () => {

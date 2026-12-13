@@ -12,7 +12,7 @@ test('paid history pages without gaps and reports the local payment day across D
   try {
     const db = client.db('history_acceptance');
     const scope = { license: new ObjectId(), branchId: new ObjectId() };
-    const descriptor = { id: 'posnic.example' },
+    const descriptor = { id: 'lakenode.example' },
       currency = { currencyCode: 'GBP', currencyDigits: 2, factor: 100 };
     await db
       .collection('branches')

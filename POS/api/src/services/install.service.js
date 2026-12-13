@@ -29,7 +29,7 @@ class InstallService {
   }
 
   /**
-   * Process installation and create new Posnic account
+   * Process installation and create new Lakenode account
    * @param {Object} data - Installation data from request
    * @returns {Promise<Object>}
    */
@@ -868,7 +868,7 @@ class InstallService {
    * enabled... by default enable only Recycle bin, Themes, Tax only."
    *
    * WHY IT LOOKED LIKE EVERYTHING WAS ON. Nothing was ever switched on. The
-   * client reads `settings[key] !== false` (PosnicPro.js), so a key that was
+   * client reads `settings[key] !== false` (LakenodePro.js), so a key that was
    * never saved reads as enabled - and a brand-new shop has none of them
    * saved. Ten features appeared switched on because ten features were
    * absent, which is not a decision anybody made.
@@ -1941,13 +1941,13 @@ class InstallService {
       const path = require('path');
       const fs = require('fs');
 
-      const dbName = process.env.DB_NAME || 'PosnicPro';
+      const dbName = process.env.DB_NAME || 'LakenodePro';
       let client;
       let adminDb;
       let connected = false;
 
       // Strategy 1: Try to connect WITH the provided credentials (user already exists)
-      const authUri = `mongodb://${dbUsername}:${encodeURIComponent(dbPassword)}@127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/admin?authSource=admin`;
+      const authUri = `mongodb://${dbUsername}:${encodeURIComponent(dbPassword)}@127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/admin?authSource=admin`;
 
       try {
         console.log('📡 Strategy 1: Connect with provided credentials...');
@@ -1963,7 +1963,7 @@ class InstallService {
       if (!connected) {
         try {
           console.log('📡 Strategy 2: Connect without authentication...');
-          const unauthUri = `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}`;
+          const unauthUri = `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}`;
           client = new MongoClient(unauthUri, { serverSelectionTimeoutMS: 5000 });
           await client.connect();
           adminDb = client.db('admin');
@@ -2069,7 +2069,7 @@ class InstallService {
 
       // Reconnect mongoose with authenticated URI for subsequent operations
       const mongoose = require('mongoose');
-      const newUri = `mongodb://${dbUsername}:${encodeURIComponent(dbPassword)}@127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro?authSource=admin`;
+      const newUri = `mongodb://${dbUsername}:${encodeURIComponent(dbPassword)}@127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro?authSource=admin`;
 
       if (mongoose.connection.readyState !== 0) {
         console.log('🔄 Reconnecting mongoose with authenticated connection...');
@@ -2089,7 +2089,7 @@ class InstallService {
         await BaseModel.mongoClient.close();
         const { MongoClient } = require('mongodb');
         BaseModel.mongoClient = await MongoClient.connect(newUri);
-        BaseModel.database = BaseModel.mongoClient.db('PosnicPro');
+        BaseModel.database = BaseModel.mongoClient.db('LakenodePro');
       }
 
       return true;
@@ -2178,15 +2178,15 @@ class InstallService {
        * server.js assigns the real URI to process.env.MONGODB_URI at startup -
        * after dotenv has run, so the assignment wins.
        */
-      const host = `127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}`;
+      const host = `127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}`;
 
       /* The real one. Needed in memory - the running session connects with it,
          and credentials-store keeps its host, port and database while dropping
          the password - but never written to .env. */
-      const newUri = `mongodb://${dbUsername}:${encodeURIComponent(dbPassword)}@${host}/PosnicPro?authSource=admin`;
+      const newUri = `mongodb://${dbUsername}:${encodeURIComponent(dbPassword)}@${host}/LakenodePro?authSource=admin`;
 
       /* What .env gets: everything except the credentials. */
-      const publicUri = `mongodb://${host}/PosnicPro?authSource=admin`;
+      const publicUri = `mongodb://${host}/LakenodePro?authSource=admin`;
 
       envContent += `\n# MongoDB connection (auto-generated during installation)\n`;
       envContent += `# The password is NOT stored here. It lives encrypted in\n`;
@@ -2328,7 +2328,7 @@ class InstallService {
         config = config.replace(/security:\s*\n/, 'security:\n  authorization: enabled\n');
       } else {
         // Add new security section
-        config += '\n# Security settings - Added by Posnic installation\n';
+        config += '\n# Security settings - Added by Lakenode installation\n';
         config += 'security:\n';
         config += '  authorization: enabled\n';
       }

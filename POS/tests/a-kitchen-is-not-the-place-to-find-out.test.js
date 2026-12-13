@@ -37,7 +37,7 @@ test('IT WALKS EVERY LINK IN THE CHAIN', () => {
   const links = [
     ['src/kitchen-call.js', 'the main process composes the announcement'],
     ['kitchen-announce', 'the switches can be read'],
-    ['posnic:kitchen-call', 'the bridge carries it to a page'],
+    ['lakenode:kitchen-call', 'the bridge carries it to a page'],
     ['autoplay-policy', 'audio is allowed without a user gesture'],
     ['kitchenCall', 'a page is listening'],
     ['speechSynthesis', 'that page can speak'],

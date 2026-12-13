@@ -24,7 +24,7 @@ beforeEach(() => {
 test('email PDF is generated without publishing financial data', async () => {
   const result = await documents.prepare(schedule, report);
   expect(result.buffer.subarray(0, 5).toString()).toBe('%PDF-');
-  expect(result.filename).toBe('posnic-summary-2026-10-20.pdf');
+  expect(result.filename).toBe('lakenode-summary-2026-10-20.pdf');
   expect(result.url).toBeNull();
   expect(mockUpload).not.toHaveBeenCalled();
   expect(documents.periodLabel(schedule, report)).toBe(

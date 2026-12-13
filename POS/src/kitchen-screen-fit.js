@@ -271,4 +271,4 @@ const screenFitExports = {
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = screenFitExports;
-else window.PosnicScreenFit = screenFitExports;
+else window.LakenodeScreenFit = screenFitExports;

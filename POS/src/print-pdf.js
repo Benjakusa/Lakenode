@@ -85,7 +85,7 @@ async function printPdfDocument(bytes, { parent, printerName = '', paperSize = '
     if (pdf.subarray(0, 5).toString('ascii') !== '%PDF-') {
       throw new Error('Invalid PDF document');
     }
-    file = path.join(app.getPath('temp'), `posnic-document-${randomUUID()}.pdf`);
+    file = path.join(app.getPath('temp'), `lakenode-document-${randomUUID()}.pdf`);
     fs.writeFileSync(file, pdf, { flag: 'wx', mode: 0o600 });
     if (process.platform === 'win32') {
       const { print } = require('pdf-to-printer');

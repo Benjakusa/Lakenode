@@ -2,7 +2,7 @@
  * Which server this menu reads from.
  *
  * The shop's own, always. This page is served BY the shop's process - at
- * <shop>.posnic.io/menu, at a custom domain, or at localhost on a self-hosted
+ * <shop>.lakenode.io/menu, at a custom domain, or at localhost on a self-hosted
  * install - so the API is the same origin the page came from and there is
  * nothing to configure.
  *
@@ -17,9 +17,9 @@ const CONFIG = {};
 
 /* A server set by hand, for a device on the shop's own network. Same key the
    ordering page and the table app use, so one device is configured once. */
-function posnicStoredApiUrl() {
+function lakenodeStoredApiUrl() {
   try {
-    const stored = localStorage.getItem("POSNIC_API_URL");
+    const stored = localStorage.getItem("LAKENODE_API_URL");
     return stored ? String(stored).trim().replace(/\/+$/, "") : "";
   } catch (e) {
     /* Private mode, or a browser set to refuse storage. The origin is the
@@ -28,10 +28,10 @@ function posnicStoredApiUrl() {
   }
 }
 
-function posnicApiBase() {
-  const stored = posnicStoredApiUrl();
+function lakenodeApiBase() {
+  const stored = lakenodeStoredApiUrl();
   if (stored) return stored;
   return String((window.location || {}).origin || "").replace(/\/+$/, "");
 }
 
-CONFIG.API_BASE_URL = posnicApiBase();
+CONFIG.API_BASE_URL = lakenodeApiBase();

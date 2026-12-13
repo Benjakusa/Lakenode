@@ -68,13 +68,13 @@ function passPage(dishes, answer) {
   const { window } = dom;
   const asked = [];
 
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (key, fallback) => fallback },
     alert: () => {},
     get: (url, data, ok) => {
       /* The module calls get() two ways - a url string, and an options
          object for the category list. Both shapes answer here, as the real
-         PosnicPro does. */
+         LakenodePro does. */
       const name = typeof url === 'string' ? url : url.url;
       if (String(name).includes('aiAvailability')) return ok({ data: { available: true } });
       if (String(name).includes('getCategoryAjaxList')) return ok({ suggestions: [] });
@@ -117,11 +117,11 @@ test('it asks about every dish, one at a time', async () => {
    * source regex cannot tell you whether the loop actually chains.
    */
   const page = passPage(menu(5), () => ({ type: 'success', data: { nutrition: { kcal: 280 } } }));
-  page.window.PosnicRequestDockUnused = null;
+  page.window.LakenodeRequestDockUnused = null;
 
-  page.window.PosnicPro.nutritionPass.look('');
+  page.window.LakenodePro.nutritionPass.look('');
   await settle();
-  page.window.PosnicPro.nutritionPass.start();
+  page.window.LakenodePro.nutritionPass.start();
   await settle();
 
   assert.strictEqual(page.asked.length, 5, 'not every dish was asked about');
@@ -130,7 +130,7 @@ test('it asks about every dish, one at a time', async () => {
     ['i1', 'i2', 'i3', 'i4', 'i5'],
     'the dishes were not walked in order'
   );
-  assert.strictEqual(page.window.PosnicPro.nutritionPass.state().done, 5);
+  assert.strictEqual(page.window.LakenodePro.nutritionPass.state().done, 5);
 });
 
 test('the button says how many it will ask about before it starts', async () => {
@@ -139,7 +139,7 @@ test('the button says how many it will ask about before it starts', async () => 
    * menu" with no number in front of it is not a choice anybody can make.
    */
   const page = passPage(menu(214), () => ({ type: 'success', data: {} }));
-  page.window.PosnicPro.nutritionPass.look('');
+  page.window.LakenodePro.nutritionPass.look('');
   await settle();
 
   const go = page.document.getElementById('nutrition_pass_go');
@@ -149,17 +149,17 @@ test('the button says how many it will ask about before it starts', async () => 
 
 test('Stop stops, and on the next dish rather than eventually', async () => {
   const page = passPage(menu(50), (body, n) => {
-    if (n === 3) page.window.PosnicPro.nutritionPass.stop();
+    if (n === 3) page.window.LakenodePro.nutritionPass.stop();
     return { type: 'success', data: {} };
   });
 
-  page.window.PosnicPro.nutritionPass.look('');
+  page.window.LakenodePro.nutritionPass.look('');
   await settle();
-  page.window.PosnicPro.nutritionPass.start();
+  page.window.LakenodePro.nutritionPass.start();
   await settle();
 
   assert.strictEqual(page.asked.length, 3, 'it kept going after Stop');
-  assert.strictEqual(page.window.PosnicPro.nutritionPass.state().running, false);
+  assert.strictEqual(page.window.LakenodePro.nutritionPass.state().running, false);
 });
 
 test('a refusal ends the run instead of asking fifty times', async () => {
@@ -173,9 +173,9 @@ test('a refusal ends the run instead of asking fifty times', async () => {
     return { type: 'success', data: {} };
   });
 
-  page.window.PosnicPro.nutritionPass.look('');
+  page.window.LakenodePro.nutritionPass.look('');
   await settle();
-  page.window.PosnicPro.nutritionPass.start();
+  page.window.LakenodePro.nutritionPass.start();
   await settle();
 
   assert.strictEqual(page.asked.length, 2, 'it ploughed on through a refusal');
@@ -196,13 +196,13 @@ test('an ordinary failure does NOT end the run', async () => {
     n === 2 ? { type: 'error', message: 'Could not place this dish' } : { type: 'success', data: {} }
   );
 
-  page.window.PosnicPro.nutritionPass.look('');
+  page.window.LakenodePro.nutritionPass.look('');
   await settle();
-  page.window.PosnicPro.nutritionPass.start();
+  page.window.LakenodePro.nutritionPass.start();
   await settle();
 
   assert.strictEqual(page.asked.length, 4, 'one unplaceable dish stopped the whole menu');
-  const state = page.window.PosnicPro.nutritionPass.state();
+  const state = page.window.LakenodePro.nutritionPass.state();
   assert.strictEqual(state.done, 3);
   assert.strictEqual(state.failed, 1);
 });
@@ -214,13 +214,13 @@ test('a dish the shop already answered is counted as left alone, not as done', a
     n === 2 ? { type: 'success', data: { skipped: true } } : { type: 'success', data: {} }
   );
 
-  page.window.PosnicPro.nutritionPass.look('');
+  page.window.LakenodePro.nutritionPass.look('');
   await settle();
   page.window.PosnitionUnused = null;
-  page.window.PosnicPro.nutritionPass.start();
+  page.window.LakenodePro.nutritionPass.start();
   await settle();
 
-  const state = page.window.PosnicPro.nutritionPass.state();
+  const state = page.window.LakenodePro.nutritionPass.state();
   assert.strictEqual(state.skipped, 1);
   assert.strictEqual(state.done, 2);
 });
@@ -243,7 +243,7 @@ test('the review screen shows the badges confirming would publish', async () => 
     },
   ];
   const page = passPage(estimated, () => ({ type: 'success', data: {} }));
-  page.window.PosnicPro.nutritionPass.loadReview('');
+  page.window.LakenodePro.nutritionPass.loadReview('');
   await settle();
 
   const rows = page.document.querySelectorAll('.nutrition-review-row');
@@ -265,7 +265,7 @@ test('confirming sends the ticked dishes, and only those', async () => {
     claims: [],
   }));
   const page = passPage(estimated, () => ({ type: 'success', message: '2 dishes confirmed' }));
-  page.window.PosnicPro.nutritionPass.loadReview('');
+  page.window.LakenodePro.nutritionPass.loadReview('');
   await settle();
 
   /* Untick the middle one, the way a shop would for a dish it disagrees with. */
@@ -293,7 +293,7 @@ test('the confirm button counts what is ticked', async () => {
     claims: [],
   }));
   const page = passPage(estimated, () => ({ type: 'success' }));
-  page.window.PosnicPro.nutritionPass.loadReview('');
+  page.window.LakenodePro.nutritionPass.loadReview('');
   await settle();
 
   const button = page.document.getElementById('nutrition_review_confirm');

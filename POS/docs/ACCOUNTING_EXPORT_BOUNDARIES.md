@@ -4,17 +4,17 @@ Related issues: #99 and parent #34
 
 Purpose
 
-This document defines a conservative first accounting-export path for Posnic.
+This document defines a conservative first accounting-export path for Lakenode.
 It describes what accounting-relevant data can be prepared for export and how
 that data differs between TallyPrime and Zoho Books.
 
 This is a documentation contract, not a live connector. It does not claim that
-Posnic currently synchronizes with either product, and it does not define an
+Lakenode currently synchronizes with either product, and it does not define an
 API integration.
 
-What Posnic currently has
+What Lakenode currently has
 
-The current Posnic sales model contains the core information needed for an
+The current Lakenode sales model contains the core information needed for an
 accounting handoff, including:
 
 sale/invoice identity and date (sales_id, date)
@@ -51,7 +51,7 @@ Category
 
 Export information
 
-Posnic source/notes
+Lakenode source/notes
 
 Sales
 
@@ -93,7 +93,7 @@ Returns / credit notes
 
 original document reference, returned item/quantity, return date/value and tax adjustment where available
 
-Posnic stores sale returns. A separate accounting credit-note number is not currently generated for these returns.
+Lakenode stores sale returns. A separate accounting credit-note number is not currently generated for these returns.
 
 The export should preserve identifiers that let an accounting user trace a
 payment or return back to its source sale. It should not silently turn a
@@ -102,7 +102,7 @@ return into a negative sale.
 Recommended first export format
 
 The safest first step is a reviewable export file, with CSV as the proposed
-human-readable interchange format for the generic Posnic export.
+human-readable interchange format for the generic Lakenode export.
 
 A possible export bundle is:
 
@@ -114,7 +114,7 @@ accounting-export/
   payments.csv
   returns.csv
 
-These filenames describe a proposed Posnic export contract. They are not
+These filenames describe a proposed Lakenode export contract. They are not
 claims that TallyPrime or Zoho Books will accept these exact files without
 mapping.
 
@@ -203,7 +203,7 @@ cgst
 sgst
 igst
 
-The actual exporter should only populate fields that exist in Posnic. Empty or
+The actual exporter should only populate fields that exist in Lakenode. Empty or
 unavailable fields should not be fabricated.
 
 TallyPrime assumptions
@@ -219,12 +219,12 @@ Sources:
 
 - [TallyHelp: Import Data from JSON or XML into TallyPrime](https://help.tallysolutions.com/import-data-from-xml-or-json/)
 
-Boundary for Posnic
+Boundary for Lakenode
 
-The generic Posnic CSV described above is a reviewable source export, not a
+The generic Lakenode CSV described above is a reviewable source export, not a
 claim of direct TallyPrime compatibility.
 
-A future Tally-specific adapter would need to map Posnic data to the destination
+A future Tally-specific adapter would need to map Lakenode data to the destination
 TallyPrime company's masters, ledgers, voucher types, tax configuration and
 other company-specific requirements. This issue does not define or implement
 that adapter.
@@ -273,12 +273,12 @@ Source:
 
 - [Zoho Books: Migrate from Tally to Zoho Books](https://www.zoho.com/in/books/help/migration/tally-to-zoho-books.html)
 
-Boundary for Posnic
+Boundary for Lakenode
 
 The proposed CSV export is compatible with the general kind of file-based
 workflow Zoho Books documents, but it must still be mapped to the import fields
 required by the target Zoho Books organization. This issue does not promise
-that Posnic's proposed headers are a drop-in Zoho Books import template.
+that Lakenode's proposed headers are a drop-in Zoho Books import template.
 
 Zoho Books also exposes APIs for invoices, customer payments and credit notes.
 Those APIs are deliberately out of scope for this issue.
@@ -292,7 +292,7 @@ Payments and partial payments
 
 Payments should remain separate from invoice totals in the export.
 
-Posnic supports payment entries containing an amount, date, method, reference
+Lakenode supports payment entries containing an amount, date, method, reference
 and notes, and its sale/invoice flow also tracks payment status, pending amount
 and balance. A future export should therefore be able to represent:
 
@@ -312,9 +312,9 @@ integration is proposed here.
 
 Returns and credit notes
 
-Posnic currently records sale returns and return totals/taxes. Its e-invoice
+Lakenode currently records sale returns and return totals/taxes. Its e-invoice
 validation also explicitly notes that a sale with a return requires a credit
-note with its own number for filing, and that Posnic does not currently produce
+note with its own number for filing, and that Lakenode does not currently produce
 that accounting credit-note number.
 
 Therefore the first export should:
@@ -323,15 +323,15 @@ preserve the original invoice/sale reference;
 
 export the returned item/quantity/value and tax adjustment where available;
 
-avoid pretending that a Posnic return is already a finalized accounting
+avoid pretending that a Lakenode return is already a finalized accounting
 credit note; and
 
 leave creation/mapping of the target accounting system's credit note to a
 future workflow.
 
 Zoho Books supports importing credit notes from CSV, TSV or XLS, so a future
-Zoho-specific export can map the Posnic return information to a credit-note
-workflow once the required Posnic credit-note identity and accounting rules are
+Zoho-specific export can map the Lakenode return information to a credit-note
+workflow once the required Lakenode credit-note identity and accounting rules are
 agreed.
 
 Source:
@@ -357,7 +357,7 @@ production database files or unredacted logs; or
 production accounting payloads.
 
 The export design must remain useful for the local/community edition and must
-not require Posnic Cloud.
+not require Lakenode Cloud.
 
 Out of scope
 
@@ -385,7 +385,7 @@ Suggested future boundary
 
 If a future connector is proposed, keep the layers separate:
 
-Posnic sales/invoice data
+Lakenode sales/invoice data
           |
           v
 reviewable normalized export

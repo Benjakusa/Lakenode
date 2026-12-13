@@ -186,12 +186,12 @@ test('a print to a printer that is not there fails, and says so', {
    */
   const { RawPrintService } = service;
   const svc = new RawPrintService();
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-print-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-print-test-'));
   const file = path.join(dir, 'job.bin');
   fs.writeFileSync(file, Buffer.from('hello', 'latin1'));
   try {
     await svc.warm();
-    const res = await svc.send({ printer: 'Posnic No Such Printer 9f3a', file, doc: 'test' });
+    const res = await svc.send({ printer: 'Lakenode No Such Printer 9f3a', file, doc: 'test' });
     assert.strictEqual(res.success, false, 'printing to a printer that does not exist reported success');
     assert.match(String(res.error), /Could not open printer|refused|not answer/);
   } finally {

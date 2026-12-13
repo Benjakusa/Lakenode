@@ -12,7 +12,7 @@ async function main(){
     await page.setContent('<main></main>');
     await page.evaluate(()=>{
       window.calls=[];
-      window.PosnicPro={local:{get:()=>null},request(options,ok){
+      window.LakenodePro={local:{get:()=>null},request(options,ok){
         const route=options.url.split('/').slice(1).join('/');
         if(route==='access')return ok({type:'success',data:{cloud:true,mode:options.data?JSON.parse(options.data).mode:'ask'}});
         const payload=JSON.parse(options.data);window.calls.push({route,payload});

@@ -1,7 +1,7 @@
 'use strict';
 
-const conversation = require('../../../src/services/ask-posnic-conversation');
-const assistant = require('../../../src/services/ask-posnic.service');
+const conversation = require('../../../src/services/ask-lakenode-conversation');
+const assistant = require('../../../src/services/ask-lakenode.service');
 
 test.each([
   ['What about yesterday?', 'yesterday'],

@@ -10,7 +10,7 @@ const { fitDocument, prepareDocument } = require('../../src/receipt-page-layout'
 const { hardenPrintWindow } = require('../../src/print-window-guard');
 app.on('window-all-closed', () => {});
 const root = path.join(__dirname, '../..');
-const output = process.argv[2] || path.join(app.getPath('temp'), 'posnic-receipt-document-proof.json');
+const output = process.argv[2] || path.join(app.getPath('temp'), 'lakenode-receipt-document-proof.json');
 // Electron can outlive the terminal pipe that launched it on Windows. Keep
 // diagnostic output in a file; never forward production console calls to it.
 const proofConsole = Object.fromEntries(['log', 'warn', 'error', 'info'].map(level =>

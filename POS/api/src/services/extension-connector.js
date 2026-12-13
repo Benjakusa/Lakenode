@@ -33,7 +33,7 @@ function connectorOperations(value) {
 }
 
 async function configuration() {
-  const filename = process.env.POSNIC_EXTENSION_CONNECTORS_FILE;
+  const filename = process.env.LAKENODE_EXTENSION_CONNECTORS_FILE;
   if (!filename || !path.isAbsolute(filename)) fail('extension_connector_unavailable', 503);
   const handle = await fs.open(filename, 'r');
   let entries;
@@ -130,7 +130,7 @@ async function requestConnector({
       method: 'POST',
       redirect: 'error',
       signal: controller.signal,
-      headers: { 'content-type': 'application/json', 'x-posnic-signature': signature },
+      headers: { 'content-type': 'application/json', 'x-lakenode-signature': signature },
       body,
     });
     if (!response.ok || !response.headers.get('content-type')?.startsWith('application/json'))

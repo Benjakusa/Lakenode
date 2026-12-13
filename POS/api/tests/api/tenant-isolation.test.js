@@ -131,7 +131,7 @@ describe('which database names may be served', () => {
   });
 
   test('a real tenant database name is accepted', () => {
-    for (const name of ['posnic_t_kiranastore', 'posnic_t_bala', 'ci_tenant_1_ab12cd']) {
+    for (const name of ['lakenode_t_kiranastore', 'lakenode_t_bala', 'ci_tenant_1_ab12cd']) {
       expect(assertUsableName(name)).toBe(name);
       expect(isServableName(name)).toBe(true);
     }
@@ -140,7 +140,7 @@ describe('which database names may be served', () => {
   test('a name is refused, never sanitised into a different one', () => {
     /* Trimming or stripping would turn a bad name into a valid name for some
        other database, which is a worse outcome than refusing. */
-    expect(() => assertUsableName(' posnic_t_a ')).toThrow();
-    expect(() => assertUsableName('posnic_t_a\n')).toThrow();
+    expect(() => assertUsableName(' lakenode_t_a ')).toThrow();
+    expect(() => assertUsableName('lakenode_t_a\n')).toThrow();
   });
 });

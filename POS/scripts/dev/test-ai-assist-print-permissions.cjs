@@ -13,7 +13,7 @@ async function main(){
         const mode=page.getByRole('combobox',{name:'AI Assist access'});
         async function changeMode(value){
             const [response]=await Promise.all([
-                page.waitForResponse(r=>r.request().method()==='PUT' && r.url().endsWith('/ask-posnic/access')),
+                page.waitForResponse(r=>r.request().method()==='PUT' && r.url().endsWith('/ask-lakenode/access')),
                 mode.selectOption(value)
             ]);
             assert.equal(response.status(),200);
@@ -26,7 +26,7 @@ async function main(){
         await changeMode('read');
         assert.equal(await approveItem.isDisabled(),true);
         await changeMode('ask');
-        const api=new URL('/api/ask-posnic/',url);
+        const api=new URL('/api/ask-lakenode/',url);
         const competing=await page.request.post(api+'ask',{data:{question:'Add Shared Counter Tea Rs70'}});
         assert.equal(competing.status(),200);
         const other=(await competing.json()).data;
@@ -76,7 +76,7 @@ async function main(){
         const apply=page.getByRole('button',{name:'Apply change',exact:true});
         await apply.waitFor();
         const saves=[];
-        await page.route('**/ask-posnic/receipt-footer',async route=>{
+        await page.route('**/ask-lakenode/receipt-footer',async route=>{
             const response=await route.fetch();
             assert.equal(response.status(),200);
             saves.push(route.request().postDataJSON().footer);
@@ -94,7 +94,7 @@ async function main(){
         assert.deepEqual(saves,['Thank you for shopping here','Thank you for shopping here']);
         assert.equal(await retry.count(),0);
         const savedMode=Promise.withResolvers(), showMode=Promise.withResolvers();
-        await page.route('**/ask-posnic/access',async route=>{
+        await page.route('**/ask-lakenode/access',async route=>{
             if(route.request().method()!=='PUT')return route.continue();
             const response=await route.fetch();
             savedMode.resolve();
@@ -107,7 +107,7 @@ async function main(){
         showMode.resolve();
         await pendingMode;
         // Simulate an older review response reaching the newly opened chat.
-        await page.route('**/ask-posnic/ask',route=>route.fulfill({json:{type:'success',data:{
+        await page.route('**/ask-lakenode/ask',route=>route.fulfill({json:{type:'success',data:{
             answer:'Review Counter Coffee',proposal:'stale-review'
         }}}));
         await input.fill('Add Counter Coffee Rs45');

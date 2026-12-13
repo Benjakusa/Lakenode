@@ -35,7 +35,7 @@ function settingsPath() {
   try {
     const base =
       (appRef && typeof appRef.getPath === "function" && appRef.getPath("userData")) ||
-      process.env.POSNIC_USER_DATA ||
+      process.env.LAKENODE_USER_DATA ||
       "";
     if (!base) return "";
     return path.join(base, "kitchen-announce.json");

@@ -20,7 +20,7 @@ const run = (file, args) =>
 async function synthesize(text, voice = '') {
   if (typeof text !== 'string' || !text.trim() || text.length > 2000)
     throw Error('Invalid speech text.');
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'posnic-voice-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'lakenode-voice-'));
   try {
     const input = path.join(dir, 'text.txt'),
       output = path.join(dir, 'voice.wav');

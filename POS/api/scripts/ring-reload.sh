@@ -15,8 +15,8 @@
 #   ~/apps/admin/provisioning/rings.json
 #   {
 #     "rings": [
-#       { "name": "canary", "match": ["posnic-shard-1"] },
-#       { "name": "beta",   "match": ["posnic-tenant-a*"] }
+#       { "name": "canary", "match": ["lakenode-shard-1"] },
+#       { "name": "beta",   "match": ["lakenode-tenant-a*"] }
 #     ]
 #   }
 #
@@ -61,7 +61,7 @@ online_names() {
     process.stdin.on("data", (c) => (d += c));
     process.stdin.on("end", () => {
       const list = JSON.parse(d)
-        .filter((p) => /^posnic-(tenant|shard)-/.test(p.name) && p.pm2_env.status === "online")
+        .filter((p) => /^lakenode-(tenant|shard)-/.test(p.name) && p.pm2_env.status === "online")
         .map((p) => p.name);
       console.log(list.join("\n"));
     });'
@@ -149,8 +149,8 @@ smoke() {
     # simply broken does the same. Neither is a reason to stop a rollout
     # that is otherwise healthy, so suspended shops are excluded and several
     # candidates are kept rather than betting the release on one.
-    hosts=$(grep -oE "^[a-z0-9-]+\.posnic\.io" /etc/nginx/tenants.map \
-      | grep -vxF -f <(grep -oE "^[a-z0-9-]+\.posnic\.io" /etc/nginx/suspended.map 2>/dev/null) \
+    hosts=$(grep -oE "^[a-z0-9-]+\.lakenode\.io" /etc/nginx/tenants.map \
+      | grep -vxF -f <(grep -oE "^[a-z0-9-]+\.lakenode\.io" /etc/nginx/suspended.map 2>/dev/null) \
       | head -5)
     if [ -z "$hosts" ]; then
       echo "::error::no unsuspended shop is routed, so the reload cannot be verified"
@@ -227,7 +227,7 @@ for ring in $rings_order; do
   # checked here rather than discovered by a shopkeeper.
   for name in $members; do
     case "$name" in
-      posnic-shard-*)
+      lakenode-shard-*)
         sleep 2
         st=$(process_status "$name")
         if [ "$st" != "online" ]; then

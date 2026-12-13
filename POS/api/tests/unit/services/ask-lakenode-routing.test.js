@@ -1,5 +1,5 @@
 'use strict';
-const { clarify, classifyGap } = require('../../../src/services/ask-posnic-routing');
+const { clarify, classifyGap } = require('../../../src/services/ask-lakenode-routing');
 test('the interpreter can suggest only a known report and period', async () => {
   const provider = (plan) => async () => ({ status: true, data: { text: JSON.stringify(plan) } });
   const ask = (plan) => clarify('What moved the most this week?', 'report', {}, provider(plan));

@@ -17,8 +17,8 @@ const getJwtConfig = () => ({
   },
 
   // Token issuer and audience
-  issuer: process.env.JWT_ISSUER || 'posnicpro-api',
-  audience: process.env.JWT_AUDIENCE || 'posnicpro-client',
+  issuer: process.env.JWT_ISSUER || 'lakenodepro-api',
+  audience: process.env.JWT_AUDIENCE || 'lakenodepro-client',
 
   // Algorithm for signing
   algorithm: 'HS256',
@@ -86,7 +86,7 @@ const rateLimiting = {
 const sessionConfig = {
   // Cookie settings
   cookie: {
-    name: 'posnicpro_session',
+    name: 'lakenodepro_session',
     httpOnly: true,
     secure: isProduction, // Only send over HTTPS in production
     sameSite: 'lax', // CSRF protection

@@ -22,7 +22,7 @@ const { WordingProfiles, createRegistry, resolveBundle } = require(path.join(pos
       license: new (require(path.join(pos, 'api/node_modules/mongodb')).ObjectId)('aaaaaaaaaaaaaaaaaaaaaaaa'),
     });
     const svc = new WordingProfiles(client.db('shop').collection('settings'), 'aaaaaaaaaaaaaaaaaaaaaaaa', labels);
-    let state = await svc.save({ name: 'English shop', locale: 'en', overrides: { 'posnic.lang_takeaway': 'Parcel' }, expectedRevision: 0 }, 'owner');
+    let state = await svc.save({ name: 'English shop', locale: 'en', overrides: { 'lakenode.lang_takeaway': 'Parcel' }, expectedRevision: 0 }, 'owner');
     state = await svc.publish({ id: state.profiles[0].id, expectedRevision: 1, branches: [branch] }, 'owner', [branch]);
     const app = express();
     app.use(express.json());
@@ -43,7 +43,7 @@ const { WordingProfiles, createRegistry, resolveBundle } = require(path.join(pos
     }
     assert.equal((await request('pull', { collection: 'settings', since: first.checkpoint })).docs.length, 0);
     assert.equal((await request('pull', { collection: 'settings' }, { 'x-test-tenant': 'another_shop' })).docs.length, 0);
-    state = await svc.save({ id: state.profiles[0].id, name: 'Shop wording', locale: 'en', overrides: { 'posnic.lang_takeaway': 'Pickup' }, expectedRevision: 2 }, 'owner');
+    state = await svc.save({ id: state.profiles[0].id, name: 'Shop wording', locale: 'en', overrides: { 'lakenode.lang_takeaway': 'Pickup' }, expectedRevision: 2 }, 'owner');
     state = await svc.publish({ id: state.profiles[0].id, expectedRevision: 3, branches: [branch] }, 'owner', [branch]);
     const offline = new WordingProfiles(client.db('till2').collection('settings'), 'aaaaaaaaaaaaaaaaaaaaaaaa', labels);
     assert.equal(resolveBundle(await offline.read(), branch, 'en', labels).values.lang_takeaway, 'Parcel');

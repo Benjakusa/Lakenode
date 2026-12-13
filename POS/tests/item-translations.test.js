@@ -50,14 +50,14 @@ function editor(t) {
   const w = dom.window;
   w.fetch = async () => { throw new Error('offline'); };
   w.confirm = () => true;
-  w.PosnicPro = {i18n:{t:(_key,value)=>value,code:()=> 'en'}, alert:()=>{}};
+  w.LakenodePro = {i18n:{t:(_key,value)=>value,code:()=> 'en'}, alert:()=>{}};
   w.eval(read('api/src/utils/item-localization.js'));
   w.eval(read('frontend/static/script/js/modules/js/item-translations.js'));
   const field = id => w.document.getElementById(id);
   field('items_name').value = item.name; field('items_description').value = item.description;
-  w.PosnicPro.itemTranslations.reset(item);
+  w.LakenodePro.itemTranslations.reset(item);
   function change(id, value) { field(id).value = value; field(id).dispatchEvent(new w.Event('change')); }
-  return {w,field,change, api:w.PosnicPro.itemTranslations};
+  return {w,field,change, api:w.LakenodePro.itemTranslations};
 }
 
 test('compact editor switches languages without losing unsaved text; saves and resets offline', t => {
@@ -109,7 +109,7 @@ test('customer menu offers available native-language options and resolves Dutch 
   w.i18n.registerItems([item]);
   const select=w.document.querySelector('[data-catalogue-language]');
   assert.ok(select); assert.equal(select.value,'nl');
-  assert.equal(w.PosnicItemText.display(item,w.i18n.lang).name,'Koffie');
+  assert.equal(w.LakenodeItemText.display(item,w.i18n.lang).name,'Koffie');
   assert.ok(select.textContent.includes('Nederlands'));
 });
 
@@ -127,7 +127,7 @@ test('script and region locales fall back progressively without changing the ori
 test('AI suggestions are reviewed separately; typing during requests is never overwritten', t => {
   const e = editor(t);
   let success;
-  e.w.PosnicPro.post = (_params, ok) => { success = ok; };
+  e.w.LakenodePro.post = (_params, ok) => { success = ok; };
   e.field('item_translation_ai').click();
   assert.equal(e.api.ready(), false);
   e.field('item_translation_name').value = 'My own translation';
@@ -146,7 +146,7 @@ test('AI suggestions are reviewed separately; typing during requests is never ov
 
 test('late AI replies cannot cross language switches or a new item', t => {
   const e = editor(t); const callbacks=[];
-  e.w.PosnicPro.post = (_params, ok) => callbacks.push(ok);
+  e.w.LakenodePro.post = (_params, ok) => callbacks.push(ok);
   e.field('item_translation_ai').click();
   e.field('item_translation_chips').children[1].click();
   callbacks[0]({type:'success',data:{locale:'nl',name:'Late'}});
@@ -158,7 +158,7 @@ test('late AI replies cannot cross language switches or a new item', t => {
 
 test('AI failures and discarded suggestions leave manual editing and saving available', t => {
   const e=editor(t);let fail,success;
-  e.w.PosnicPro.post=(_p,ok,bad)=>{success=ok;fail=bad;};
+  e.w.LakenodePro.post=(_p,ok,bad)=>{success=ok;fail=bad;};
   e.field('item_translation_ai').click();fail();assert.equal(e.api.ready(),true);
   e.field('item_translation_ai').click();success({type:'success',data:{locale:'nl',name:'Draft'}});
   e.field('item_translation_ai_discard').click();

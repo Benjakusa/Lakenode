@@ -9,7 +9,7 @@
  * then says the other. A machine with no window open stays silent, which is
  * correct - there is nobody there to hear it.
  *
- * DESKTOP ONLY, BY CONSTRUCTION. There is no posnic.kitchenCall in a browser,
+ * DESKTOP ONLY, BY CONSTRUCTION. There is no lakenode.kitchenCall in a browser,
  * so this file does nothing at all outside the desktop app rather than needing
  * a flag to turn it off.
  */
@@ -19,10 +19,10 @@
   /*
    * THE NAME THE PRELOAD ACTUALLY EXPOSES.
    *
-   * This read `window.posnic.kitchenCall` and there has never been a
-   * `window.posnic`. The preload puts this bridge on `electronAPI`, beside
+   * This read `window.lakenode.kitchenCall` and there has never been a
+   * `window.lakenode`. The preload puts this bridge on `electronAPI`, beside
    * orderAlert, which every other consumer in the app reads correctly - and
-   * its own comments document it as `posnic.kitchenCall`, which is where the
+   * its own comments document it as `lakenode.kitchenCall`, which is where the
    * wrong name came from.
    *
    * So this returned on the first line of every till that ever ran it. The
@@ -31,10 +31,10 @@
    * listening before it began. The only noise anybody heard was the order
    * alert, which reads the right global.
    *
-   * `posnic` is still accepted, because if it is ever exposed under that name
+   * `lakenode` is still accepted, because if it is ever exposed under that name
    * this must not break a second time.
    */
-  var api = window.electronAPI || window.posnic;
+  var api = window.electronAPI || window.lakenode;
   var bridge = api && api.kitchenCall;
   if (!bridge || typeof bridge.on !== 'function') return;
 

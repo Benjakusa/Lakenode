@@ -53,7 +53,7 @@ test('nothing appears during a scheduled task', () => {
   const body = call.slice(0, call.indexOf('});') + 3);
 
   assert.match(body, /--scheduled-task=/, 'the scheduled task is not excluded');
-  assert.match(body, /__posnicStartHidden/, 'a start minimised to the tray is not excluded');
+  assert.match(body, /__lakenodeStartHidden/, 'a start minimised to the tray is not excluded');
 });
 
 test('it is shown before the work that makes startup slow', () => {

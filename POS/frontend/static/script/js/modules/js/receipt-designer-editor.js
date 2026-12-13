@@ -3,7 +3,7 @@
     var engine, schema, branch, design, saved, format, selected, box, observer;
     var undo = [], qrTimer, previewTimer, frameRevision = 0, saving = false, drag = null;
     var workspaceDialog, restoreWorkspace, printing = false, previewFit = 'page', editorRevision = 0, savedOptions;
-    var esc = function (value) { return PosnicPro.escapeHtml(String(value == null ? '' : value)); };
+    var esc = function (value) { return LakenodePro.escapeHtml(String(value == null ? '' : value)); };
     var t = function (value) { return engine.label(value); };
     var names = { store: 'Store details', transaction: 'Receipt details', items: 'Items', totals: 'Totals', logo: 'Store logo', text: 'Text', field: 'Dynamic field', qr: 'QR code', image: 'Image', barcode: 'Receipt barcode', divider: 'Divider', signature: 'Authorised signatory' };
     function restaurant() { return branch.table_options === true || branch.table_options === 'true' || branch.table_options === 'enable'; }
@@ -27,20 +27,20 @@
     var sampleInterstate = false;
     function sampleTaxEnabled() { return ![false, 'false', 'disable'].includes(branch.module_tax_enable); }
     function sampleIndianGst() {
-        var country = String(branch.branch_country || branch.country || branch.sortname || PosnicPro.local.get('country_setting') || '').trim().toLowerCase();
+        var country = String(branch.branch_country || branch.country || branch.sortname || LakenodePro.local.get('country_setting') || '').trim().toLowerCase();
         return country ? ['india', 'in', 'ind'].includes(country) : ['gst_on', 'enable', true, 'true'].includes(branch.indian_gst) || ['enable', true, 'true'].includes(branch.gst);
     }
     var sampleQuoteQr;
     function loadQuoteQr() {
         if (sampleQuoteQr || !design.quoteFooter || !design.quoteFooter.showQr) return;
-        PosnicPro.post({ url: 'setting/receiptDesignQr', data: JSON.stringify({ text: 'https://www.posnic.com/tools/thirukural/1' }) }, function (res) {
+        LakenodePro.post({ url: 'setting/receiptDesignQr', data: JSON.stringify({ text: 'https://www.posnic.com/tools/thirukural/1' }) }, function (res) {
             if (res.type === 'success' && res.data && schema.image(res.data.src)) { sampleQuoteQr = res.data.src; schedulePreview(); }
         });
     }
     function sample() {
         var item = function (name, price, qty) { return { item_name: name, item_price: price, item_quantity: qty, item_unit: 'ea', total_amount: price * qty, hsn_code: '1234' }; };
         var tax = sampleTaxEnabled() ? 2.25 : 0;
-        var taxRows = !tax ? [] : sampleIndianGst() ? (sampleInterstate ? [{ label: t('IGST') + ' 5%', amount: tax }] : [{ label: t('CGST') + ' 2.5%', amount: 1.13 }, { label: t('SGST') + ' 2.5%', amount: 1.12 }]) : [{ label: t(schema.taxLabel(branch, PosnicPro.local.get('country_setting'))) + ' 5%', amount: tax }];
+        var taxRows = !tax ? [] : sampleIndianGst() ? (sampleInterstate ? [{ label: t('IGST') + ' 5%', amount: tax }] : [{ label: t('CGST') + ' 2.5%', amount: 1.13 }, { label: t('SGST') + ' 2.5%', amount: 1.12 }]) : [{ label: t(schema.taxLabel(branch, LakenodePro.local.get('country_setting'))) + ' 5%', amount: tax }];
         var sampleQuote = design.quoteFooter && design.quoteFooter.source === 'thirukkural'
             ? { source: 'thirukkural', number: 1, text: 'அகர முதல எழுத்தெல்லாம் ஆதி\nபகவன் முதற்றே உலகு.', qr: design.quoteFooter.showQr ? sampleQuoteQr : undefined }
             : design.quoteFooter && design.quoteFooter.source === 'custom'
@@ -65,7 +65,7 @@
         workspaceDialog = dialog;
         var toggle = box.find('[data-action="expand"]');
         function label(expanded) {
-            toggle.attr('aria-expanded', String(expanded)).find('span').text(t(expanded ? PosnicPro.i18n.t('lang_rd_exit_full_screen', 'Exit full screen') : PosnicPro.i18n.t('lang_rd_full_screen', 'Full screen')));
+            toggle.attr('aria-expanded', String(expanded)).find('span').text(t(expanded ? LakenodePro.i18n.t('lang_rd_exit_full_screen', 'Exit full screen') : LakenodePro.i18n.t('lang_rd_full_screen', 'Full screen')));
             toggle.find('i').attr('class', 'feather icon-' + (expanded ? 'minimize' : 'maximize'));
         }
         restoreWorkspace = function () {
@@ -99,7 +99,7 @@
         box.find('.rd-print-status').text(t('Preparing sample…'));
         return Promise.all(checked.blocks.filter(function (b) { return b.type === 'qr' && !b.src; }).map(function (b) {
             return new Promise(function (resolve, reject) {
-                PosnicPro.post({ url: 'setting/receiptDesignQr', data: JSON.stringify({ text: b.text }) }, function (res) {
+                LakenodePro.post({ url: 'setting/receiptDesignQr', data: JSON.stringify({ text: b.text }) }, function (res) {
                     if (res.type !== 'success' || !res.data || !schema.image(res.data.src)) { reject(new Error(res.message || t('Could not generate QR code.'))); return; }
                     b.src = res.data.src; resolve();
                 }, function () { reject(new Error(t('Could not generate QR code. Check your connection and try again.'))); });
@@ -112,7 +112,7 @@
             return engine.print(html, atFormat, { sample: true });
         }).then(function (result) {
             if (revision !== editorRevision) return;
-            box.find('.rd-print-status').text(result && result.success ? t(result.dialog ? PosnicPro.i18n.t('lang_rd_print_dialog_closed', 'Print dialog closed') : PosnicPro.i18n.t('lang_rd_sample_sent', 'Sample sent to printer')) : '');
+            box.find('.rd-print-status').text(result && result.success ? t(result.dialog ? LakenodePro.i18n.t('lang_rd_print_dialog_closed', 'Print dialog closed') : LakenodePro.i18n.t('lang_rd_sample_sent', 'Sample sent to printer')) : '');
         }).catch(function (error) {
             if (revision === editorRevision) box.find('.rd-print-status').text(error.message || t('Print failed'));
         }).finally(function () {
@@ -163,7 +163,7 @@
     function inspector(b) {
         var html = '<div class="rd-inspector">';
         if (b.type === 'text' || b.type === 'qr') {
-            html += '<label for="rd-block-text">' + esc(t(b.type === 'qr' ? PosnicPro.i18n.t('lang_rd_qr_content', 'QR content') : PosnicPro.i18n.t('lang_rd_text_to_print', 'Text to print'))) + '</label><textarea id="rd-block-text" data-prop="text" rows="3" maxlength="1000" placeholder="' + esc(t(b.type === 'qr' ? PosnicPro.i18n.t('lang_rd_website_payment_link_or_other_text', 'Website, payment link or other text') : PosnicPro.i18n.t('lang_rd_enter_your_message', 'Enter your message'))) + '">' + esc(b.text) + '</textarea>';
+            html += '<label for="rd-block-text">' + esc(t(b.type === 'qr' ? LakenodePro.i18n.t('lang_rd_qr_content', 'QR content') : LakenodePro.i18n.t('lang_rd_text_to_print', 'Text to print'))) + '</label><textarea id="rd-block-text" data-prop="text" rows="3" maxlength="1000" placeholder="' + esc(t(b.type === 'qr' ? LakenodePro.i18n.t('lang_rd_website_payment_link_or_other_text', 'Website, payment link or other text') : LakenodePro.i18n.t('lang_rd_enter_your_message', 'Enter your message'))) + '">' + esc(b.text) + '</textarea>';
             if (b.type === 'qr') html += '<small>' + esc(t('The exact content above is encoded in the QR code.')) + '</small><span class="rd-qr-status" role="status"></span>';
         }
         if (b.type === 'image') html += '<label for="rd-image-file">' + esc(t('Upload image')) + '</label><input id="rd-image-file" type="file" accept="image/png,image/jpeg,image/webp"><small>' + esc(t('PNG, JPEG or WebP. Up to 5 MB.')) + '</small>' + (b.src ? '<img class="rd-image-thumb" src="' + esc(b.src) + '" alt="' + esc(t('Uploaded image')) + '">' : '');
@@ -174,13 +174,13 @@
         if (b.type === 'barcode') html += '<p class="rd-help">' + esc(t('Code 128 barcode of the saved receipt number. Appears after the sale is saved.')) + '</p>';
         if (b.type === 'items') html += '<label class="rd-inline"><input type="checkbox" data-prop="showRowNumbers" ' + (b.showRowNumbers ? 'checked' : '') + '> ' + esc(t('Show item row numbers')) + '</label>';
         if (b.type === 'items') html += '<label>' + esc(t('Row number label')) + '<input type="text" maxlength="12" data-prop="rowNumberLabel" value="' + esc(b.rowNumberLabel == null ? 'S.No' : b.rowNumberLabel) + '"></label><label class="rd-inline"><input type="checkbox" data-prop="showUnit" ' + (b.showUnit ? 'checked' : '') + '> ' + esc(t('Show separate Unit column')) + '</label>';
-        if (b.type === 'items' && schema.fieldAvailable('hsn', branch)) html += '<label class="rd-inline"><input type="checkbox" data-prop="hsn" ' + (b.hsn ? 'checked' : '') + '> ' + esc(t('Show HSN / SAC codes')) + '</label><p class="rd-help">' + esc(t(b.itemLayout === 'columns' ? PosnicPro.i18n.t('lang_long_names_are_shortened_to_keep_quantity', 'Long names are shortened to keep quantity in its own column.') : PosnicPro.i18n.t('lang_rd_item_names_wrap_onto_the_next_line_prices_and_quantities_stay_readable_', 'Item names wrap onto the next line. Prices and quantities stay readable.'))) + '</p>';
+        if (b.type === 'items' && schema.fieldAvailable('hsn', branch)) html += '<label class="rd-inline"><input type="checkbox" data-prop="hsn" ' + (b.hsn ? 'checked' : '') + '> ' + esc(t('Show HSN / SAC codes')) + '</label><p class="rd-help">' + esc(t(b.itemLayout === 'columns' ? LakenodePro.i18n.t('lang_long_names_are_shortened_to_keep_quantity', 'Long names are shortened to keep quantity in its own column.') : LakenodePro.i18n.t('lang_rd_item_names_wrap_onto_the_next_line_prices_and_quantities_stay_readable_', 'Item names wrap onto the next line. Prices and quantities stay readable.'))) + '</p>';
         if (b.type === 'items' && !schema.formats[format].height) html += '<label for="rd-item-layout">' + esc(t('Item layout')) + '</label><select id="rd-item-layout" data-prop="itemLayout"><option value="detailed"' + (!b.itemLayout || b.itemLayout === 'detailed' ? ' selected' : '') + '>' + esc(t('Detailed - quantity and unit price below')) + '</option><option value="compact"' + (b.itemLayout === 'compact' ? ' selected' : '') + '>' + esc(t('Compact - item × quantity and amount')) + '</option><option value="columns"' + (b.itemLayout === 'columns' ? ' selected' : '') + '>' + esc(t('Fixed columns - item, rate, quantity, amount')) + '</option></select>';
         if (b.type === 'items') html += '<label>' + esc(t('Item column heading')) + '<input class="form-control" type="text" maxlength="40" data-prop="heading" placeholder="' + esc(t('Item')) + '" value="' + esc(b.heading || '') + '"></label>';
         if (b.type === 'items' && b.itemLayout === 'columns') html += '<label>' + esc(t('Maximum item name characters')) + '<input type="number" min="8" max="80" data-prop="nameMaxChars" value="' + (b.nameMaxChars || 24) + '"></label>';
         if (b.type === 'transaction' && !schema.formats[format].height) html += '<label><input type="checkbox" data-prop="showTitle" ' + (b.showTitle !== false ? 'checked' : '') + '> ' + esc(t('Show invoice / receipt title')) + '</label>';
         if (b.type === 'transaction') {
-            html += '<label>' + esc(t('Custom left label')) + '<input class="form-control" type="text" maxlength="40" data-prop="labelText" placeholder="' + esc(PosnicPro.i18n.t('lang_bill_no', 'Bill no')) + '" value="' + esc(b.labelText || '') + '"></label><small>' + esc(t('Custom text replaces the receipt title. Clear to use the default.')) + '</small>';
+            html += '<label>' + esc(t('Custom left label')) + '<input class="form-control" type="text" maxlength="40" data-prop="labelText" placeholder="' + esc(LakenodePro.i18n.t('lang_bill_no', 'Bill no')) + '" value="' + esc(b.labelText || '') + '"></label><small>' + esc(t('Custom text replaces the receipt title. Clear to use the default.')) + '</small>';
             [['dateFormat', 'Date format', [['auto', t('Use default')], ['dmy', 'DD/MM/YYYY'], ['dmy-short', 'DD/MM/YY'], ['mdy', 'MM/DD/YYYY'], ['ymd', 'YYYY-MM-DD']]],
              ['timeFormat', 'Time format', [['auto', t('Use default')], ['12h', '07:05 PM'], ['24h', '19:05'], ['none', t('None')]]]].forEach(function (setting) {
                 html += '<label>' + esc(t(setting[1])) + '<select data-prop="' + setting[0] + '">' + setting[2].map(function (option) {
@@ -189,7 +189,7 @@
             });
         }
         if (b.type === 'store') {
-            html += '<p class="rd-help">' + esc(PosnicPro.i18n.t('lang_rd_store_override_help', 'Receipt only. Leave custom text blank to use branch details. Untick a line to hide it.')) + '</p>';
+            html += '<p class="rd-help">' + esc(LakenodePro.i18n.t('lang_rd_store_override_help', 'Receipt only. Leave custom text blank to use branch details. Untick a line to hide it.')) + '</p>';
             var storeFields = [
                 ['nameText', 'showName', t('Store name'), branch.branch_name || branch.store_name || '', 200],
                 ['addressText', 'showAddress', t('Address'), branch.printing_address || branch.store_address || '', 1000],
@@ -229,8 +229,8 @@
         }).join(''));
         box.find('.rd-block-count').text(layout().blocks.filter(visible).length + ' / 40');
         box.find('[data-action="undo"]').prop('disabled', !undo.length);
-        if (PosnicPro.branchSignature && box.find('.rd-signature-settings').length) {
-            PosnicPro.branchSignature.mount(box.find('.rd-signature-settings'), { branchId: branch._id || branch.id || PosnicPro.local.get('branch_id_set'), source: branch.quote_default_signature });
+        if (LakenodePro.branchSignature && box.find('.rd-signature-settings').length) {
+            LakenodePro.branchSignature.mount(box.find('.rd-signature-settings'), { branchId: branch._id || branch.id || LakenodePro.local.get('branch_id_set'), source: branch.quote_default_signature });
         }
     }
     function renderFormats() {
@@ -270,7 +270,7 @@
         if (!text.trim()) { box.find('.rd-qr-status').text(t('Enter content to generate a QR code.')); return; }
         box.find('.rd-qr-status').text(t('Generating QR code…'));
         qrTimer = setTimeout(function () {
-            PosnicPro.post({ url: 'setting/receiptDesignQr', data: JSON.stringify({ text: text }) }, function (res) {
+            LakenodePro.post({ url: 'setting/receiptDesignQr', data: JSON.stringify({ text: text }) }, function (res) {
                 var current = design.layouts[atFormat].blocks.find(function (v) { return v.id === id; });
                 if (!current || current.text !== text) return;
                 if (res.type === 'success') { current.src = res.data.src; box.find('.rd-qr-status').text(t('QR code ready')); schedulePreview(); }
@@ -302,7 +302,7 @@
         try { payload = schema.normalize(design); } catch (error) { status(error.message, true); return; }
         saving = true; box.find('[data-action="save"]').prop('disabled', true); status(t('Saving designs…'));
         var sent = editableState(design), sentOptions = printOptions();
-        PosnicPro.put({ url: 'setting/updateCommonSettings', data: JSON.stringify(Object.assign({ receipt_designs: payload,
+        LakenodePro.put({ url: 'setting/updateCommonSettings', data: JSON.stringify(Object.assign({ receipt_designs: payload,
             print_type: schema.formats[payload.defaultFormat].height ? 'a4' : 'standard' }, sentOptions)) }, function (res) {
             saving = false; box.find('[data-action="save"]').prop('disabled', false);
             if (res.type !== 'success' || !res.data.receipt_designs) { status(res.message || t('Could not save designs.'), true); return; }
@@ -313,7 +313,7 @@
             } else { saved = sent; status(t('Saved. You have newer unsaved changes.')); }
             branch.receipt_designs = res.data.receipt_designs;
             var type = schema.formats[res.data.receipt_designs.defaultFormat].height ? 'a4' : 'standard';
-            $('#print_type').val(type); PosnicPro.local.set('print_type', type);
+            $('#print_type').val(type); LakenodePro.local.set('print_type', type);
         }, function (xhr) {
             saving = false; box.find('[data-action="save"]').prop('disabled', false);
             status(xhr && xhr.responseJSON && xhr.responseJSON.message || t('Could not save designs. Your changes are still here.'), true);
@@ -324,20 +324,20 @@
         if (button.prop('disabled')) return;
         var values = printOptions(), payload = { printall: values.printall, bill_print_copies: values.bill_print_copies };
         button.prop('disabled', true);
-        if (PosnicPro.printSettings && await PosnicPro.printSettings.save() === false) {
+        if (LakenodePro.printSettings && await LakenodePro.printSettings.save() === false) {
             button.prop('disabled', false);
             return;
         }
-        PosnicPro.put({ url: 'setting/updateCommonSettings', data: JSON.stringify(payload) }, function (res) {
+        LakenodePro.put({ url: 'setting/updateCommonSettings', data: JSON.stringify(payload) }, function (res) {
             button.prop('disabled', false);
-            if (res.type !== 'success') { note.text(res.message || PosnicPro.i18n.t('lang_print_save_failed', 'Could not save print settings.')); return; }
+            if (res.type !== 'success') { note.text(res.message || LakenodePro.i18n.t('lang_print_save_failed', 'Could not save print settings.')); return; }
             Object.assign(branch, payload);
             savedOptions = JSON.stringify(Object.assign(JSON.parse(savedOptions), payload));
-            PosnicPro.local.set('printall', payload.printall);
-            note.text(PosnicPro.i18n.t('lang_print_settings_saved', 'Print settings saved.'));
+            LakenodePro.local.set('printall', payload.printall);
+            note.text(LakenodePro.i18n.t('lang_print_settings_saved', 'Print settings saved.'));
         }, function (xhr) {
             button.prop('disabled', false);
-            note.text(xhr && xhr.responseJSON && xhr.responseJSON.message || PosnicPro.i18n.t('lang_print_save_failed', 'Could not save print settings.'));
+            note.text(xhr && xhr.responseJSON && xhr.responseJSON.message || LakenodePro.i18n.t('lang_print_save_failed', 'Could not save print settings.'));
         });
     }
     function updateQuoteControls() {
@@ -350,7 +350,7 @@
     function load(data) {
         closeWorkspace(); editorRevision++; printing = false;
         clearTimeout(qrTimer); clearTimeout(previewTimer);
-        engine = PosnicPro.receiptDesigner; schema = engine.contract; branch = data;
+        engine = LakenodePro.receiptDesigner; schema = engine.contract; branch = data;
         box = $('#receipt-designer'); if (!box.length) return;
         var controls = {};
         ['printall', 'bill_print_copies', 'branch_fssai_number'].forEach(function (id) { controls[id] = $('#' + id).closest('.form-group').detach(); });
@@ -358,12 +358,12 @@
         if (observer) observer.disconnect();
         design = data.receipt_designs ? schema.normalize(data.receipt_designs) : engine.defaults(data);
         saved = editableState(design); format = design.defaultFormat; selected = null; undo = [];
-        box.html('<div class="rd-topbar"><h3 id="rd-title">' + esc(t('Receipt designer')) + '</h3><div class="rd-save-area"><span class="rd-status" role="status">' + esc(t(data.receipt_designs ? PosnicPro.i18n.t('lang_rd_all_designs_saved', 'All designs saved') : PosnicPro.i18n.t('lang_rd_starting_from_your_current_receipt_settings', 'Starting from your current receipt settings'))) + '</span><button type="button" class="btn btn-outline-primary btn-sm" data-action="print-sample" title="' + esc(t('Print this format with sample data and your unsaved changes.')) + '"><i class="feather icon-printer" aria-hidden="true"></i> ' + esc(t('Print sample')) + '</button><button type="button" class="btn btn-outline-primary btn-sm" data-action="expand" aria-expanded="false"><i class="feather icon-maximize" aria-hidden="true"></i> <span>' + esc(t('Full screen')) + '</span></button><button type="button" class="btn btn-primary btn-sm" data-action="save">' + esc(t('Save designs')) + '</button></div></div>' +
+        box.html('<div class="rd-topbar"><h3 id="rd-title">' + esc(t('Receipt designer')) + '</h3><div class="rd-save-area"><span class="rd-status" role="status">' + esc(t(data.receipt_designs ? LakenodePro.i18n.t('lang_rd_all_designs_saved', 'All designs saved') : LakenodePro.i18n.t('lang_rd_starting_from_your_current_receipt_settings', 'Starting from your current receipt settings'))) + '</span><button type="button" class="btn btn-outline-primary btn-sm" data-action="print-sample" title="' + esc(t('Print this format with sample data and your unsaved changes.')) + '"><i class="feather icon-printer" aria-hidden="true"></i> ' + esc(t('Print sample')) + '</button><button type="button" class="btn btn-outline-primary btn-sm" data-action="expand" aria-expanded="false"><i class="feather icon-maximize" aria-hidden="true"></i> <span>' + esc(t('Full screen')) + '</span></button><button type="button" class="btn btn-primary btn-sm" data-action="save">' + esc(t('Save designs')) + '</button></div></div>' +
             '<div class="rd-formats" role="group" aria-label="' + esc(t('Edit paper format')) + '" aria-describedby="rd-formats-help">' + Object.keys(schema.formats).map(function (f) { return '<div class="rd-format-card"><button type="button" class="rd-format-edit" data-format="' + f + '" title="' + esc(schema.formats[f].height ? schema.formats[f].width + ' × ' + schema.formats[f].height + ' mm' : t('Receipt roll')) + '"><i class="feather icon-' + (schema.formats[f].height ? 'file-text' : 'printer') + '" aria-hidden="true"></i>' + esc(t(schema.formats[f].name)) + '</button><button type="button" class="rd-format-default" data-default-format="' + f + '"></button></div>'; }).join('') + '</div><p id="rd-formats-help" class="sr-only">' + esc(t('Editing a design does not change the default.')) + ' ' + esc(t('Save designs to apply your changes.')) + '</p><p class="rd-print-status" role="status"></p>' +
             '<div class="rd-workspace"><aside class="rd-library"><h4>' + esc(t('Add a block')) + '</h4><p>' + esc(t('Click to add. Drag blocks to reorder.')) + '</p><div class="rd-library-buttons">' + ['text', 'qr', 'image', 'logo', 'barcode', 'divider', 'signature'].map(function (type) { return '<button type="button" data-add="' + type + '"><span>+</span>' + esc(t(names[type])) + '</button>'; }).join('') + '</div><h4>' + esc(t('Sale fields')) + '</h4><div class="rd-library-buttons">' + Object.keys(schema.fields).filter(function (f) { return schema.fieldAvailable(f, branch); }).map(function (field) { return '<button type="button" data-add="field" data-field="' + field + '"><span>+</span>' + esc(t(schema.fields[field])) + '</button>'; }).join('') + '</div></aside>' +
             '<section class="rd-layout"><div class="rd-section-heading"><h4>' + esc(t('Your layout')) + ' <small class="rd-block-count"></small></h4><div>' + button('reset-template', 'Reset template', 'refresh-cw') + button('undo', 'Undo', 'rotate-ccw', 'disabled') + '</div></div><div class="rd-reset-confirm" hidden><p>' + esc(t('Reset this format to the standard template? Other formats and branch details are kept. Save designs to apply.')) + '</p><button type="button" class="btn btn-outline-primary btn-sm" data-action="confirm-reset">' + esc(t('Reset template')) + '</button> <button type="button" class="btn btn-light btn-sm" data-action="cancel-reset">' + esc(t('Cancel')) + '</button></div><div class="rd-font-control"><label for="rd-text-size">' + esc(t('Default text size')) + '</label><select id="rd-text-size" aria-describedby="rd-font-scope">' + [8,9,10,11,12,13,14,16,18].map(function (n) { return '<option value="' + n + '">' + n + ' px</option>'; }).join('') + '</select><small id="rd-font-scope">' + esc(t('Applies to this paper format. Select a block to override its text size or make it bold.')) + '</small></div><ol class="rd-block-list"></ol><p class="rd-help">' + esc(t('Store details, receipt details, items and totals are always included.')) + '</p></section>' +
             '<aside class="rd-preview"><div class="rd-section-heading"><h4>' + esc(t('Live preview')) + '</h4><select class="rd-preview-fit" aria-label="' + esc(t('Preview zoom')) + '"><option value="page">' + esc(t('Fit whole receipt')) + '</option><option value="width">' + esc(t('Fit width')) + '</option></select></div><div class="rd-preview-stage"><div class="rd-preview-page"></div></div><div class="rd-preview-footer"><strong class="rd-preview-name"></strong><span class="rd-dimensions"></span><span class="rd-sample-label">' + esc(t('Sample sale')) + '</span></div></aside></div>' +
-            '<section class="rd-print-options"><div class="rd-document-settings"><label for="rd-custom-heading">' + esc(t('Optional document heading')) + '</label><input id="rd-custom-heading" class="form-control" maxlength="60" value="' + esc(design.customHeading || '') + '"><small>' + esc(t('Blank adds no heading. Display text does not change the document type.')) + '</small><label><input type="checkbox" id="rd-branding" ' + (design.showBranding !== false ? 'checked' : '') + '> ' + esc(t('Show footer text')) + '</label><label for="rd-branding-text">' + esc(t('Footer text')) + '</label><textarea id="rd-branding-text" class="form-control" rows="2" maxlength="200" placeholder="Made with Posnic &middot; posnic.com" data-t-placeholder="lang_made_with_posnic_posnic_com">' + esc(design.brandingText || '') + '</textarea><small>' + esc(t('Leave blank to use the default. Applies to all paper sizes.')) + '</small></div><div class="rd-existing-options"></div></section>');
+            '<section class="rd-print-options"><div class="rd-document-settings"><label for="rd-custom-heading">' + esc(t('Optional document heading')) + '</label><input id="rd-custom-heading" class="form-control" maxlength="60" value="' + esc(design.customHeading || '') + '"><small>' + esc(t('Blank adds no heading. Display text does not change the document type.')) + '</small><label><input type="checkbox" id="rd-branding" ' + (design.showBranding !== false ? 'checked' : '') + '> ' + esc(t('Show footer text')) + '</label><label for="rd-branding-text">' + esc(t('Footer text')) + '</label><textarea id="rd-branding-text" class="form-control" rows="2" maxlength="200" placeholder="Made with Lakenode &middot; posnic.com" data-t-placeholder="lang_made_with_posnic_posnic_com">' + esc(design.brandingText || '') + '</textarea><small>' + esc(t('Leave blank to use the default. Applies to all paper sizes.')) + '</small></div><div class="rd-existing-options"></div></section>');
         var quotePolicy = design.quoteFooter || { source: 'none', order: 'sequential', quotes: [] };
         box.find('.rd-print-options').prepend('<fieldset class="rd-quote-settings"><legend><lang class="lang_receipt_quotes">Receipt quotes</lang></legend><label for="rd-quote-source"><lang class="lang_library">Library</lang></label><select id="rd-quote-source" class="form-control"><option value="none" data-t="lang_off">Off</option><option value="thirukkural" data-t="lang_thirukkural_1_330_tamil_couplets">Thirukkural - 1,330 Tamil couplets</option><option value="custom" data-t="lang_my_quotes">My quotes</option></select><label for="rd-quote-order"><lang class="lang_order">Order</lang></label><select id="rd-quote-order" class="form-control"><option value="sequential" data-t="lang_in_bill_number_order">In bill-number order</option><option value="random" data-t="lang_random">Random</option></select><div class="rd-quote-qr-options"><label class="rd-checkbox"><input type="checkbox" id="rd-quote-qr"> <lang class="lang_quote_qr_meaning">QR for Tamil and English meaning</lang></label><label for="rd-quote-qr-size"><lang class="lang_quote_qr_size">QR size</lang></label><select id="rd-quote-qr-size" class="form-control"><option value="18">18 mm</option><option value="22">22 mm</option><option value="26">26 mm</option></select></div><small>Saved with each new sale. Reprints keep the same quote. Bill-number order can skip numbers and runs separately on offline tills. Remove your greeting text block if you want only a quote.</small><label for="rd-quote-list"><lang class="lang_my_quotes_separate_entries_with_a_blank_li">My quotes - separate entries with a blank line</lang></label><textarea id="rd-quote-list" class="form-control" rows="4"></textarea></fieldset>');
         box.find('#rd-quote-source').val(quotePolicy.source);
@@ -380,7 +380,7 @@
             checkpoint(); totals.taxDisplay = this.value; renderList(); changed();
         });
         if (sampleTaxEnabled()) {
-            box.find('.rd-preview-footer').append('<label>' + esc(PosnicPro.i18n.t('lang_rd_sample_tax_help', 'Example tax: 5%. Actual receipts use saved sale taxes.')) + (sampleIndianGst() ? '<select id="rd-sample-tax"><option value="intra">CGST + SGST</option><option value="inter" data-t="lang_igst_tax_receiving">IGST</option></select>' : '') + '</label>');
+            box.find('.rd-preview-footer').append('<label>' + esc(LakenodePro.i18n.t('lang_rd_sample_tax_help', 'Example tax: 5%. Actual receipts use saved sale taxes.')) + (sampleIndianGst() ? '<select id="rd-sample-tax"><option value="intra">CGST + SGST</option><option value="inter" data-t="lang_igst_tax_receiving">IGST</option></select>' : '') + '</label>');
             box.find('#rd-sample-tax').val(sampleInterstate ? 'inter' : 'intra').on('change', function () { sampleInterstate = this.value === 'inter'; schedulePreview(); });
         }
         // Keep the existing settings controls and values; only their presentation changes.
@@ -438,7 +438,7 @@
             else if (action === 'cancel-reset') { box.find('.rd-reset-confirm').prop('hidden', true); box.find('[data-action="reset-template"]').trigger('focus'); }
             else if (action === 'confirm-reset') { checkpoint(); design.layouts[format] = engine.standardLayout(format); selected = null; renderEditor(); changed(); box.find('[data-action="reset-template"]').trigger('focus'); }
             else if (action === 'hardware') $('#open_hardware_manager').trigger('click');
-            else if (action === 'undo' && undo.length) { design = undo.pop(); renderEditor(); status(t(dirty() ? PosnicPro.i18n.t('lang_rd_unsaved_changes', 'Unsaved changes') : PosnicPro.i18n.t('lang_rd_all_designs_saved', 'All designs saved'))); }
+            else if (action === 'undo' && undo.length) { design = undo.pop(); renderEditor(); status(t(dirty() ? LakenodePro.i18n.t('lang_rd_unsaved_changes', 'Unsaved changes') : LakenodePro.i18n.t('lang_rd_all_designs_saved', 'All designs saved'))); }
             else if (action === 'select') { selected = selected === id ? null : id; renderList(); }
             else if (action === 'remove' && at >= 0 && schema.required.indexOf(layout().blocks[at].type) === -1) { checkpoint(); layout().blocks.splice(at, 1); renderList(); changed(); }
             else if (action === 'up' || action === 'down') move(id, at + (action === 'up' ? -1 : 1));
@@ -447,7 +447,7 @@
         }).on('change.receiptDesigner', '#rd-text-size', function () {
             checkpoint(); layout().fontSize = Number(this.value); changed();
         }).on('input.receiptDesigner change.receiptDesigner', '#branch_fssai_number, #printall, #bill_print_copies', function () {
-            status(t(dirty() ? PosnicPro.i18n.t('lang_rd_unsaved_changes', 'Unsaved changes') : PosnicPro.i18n.t('lang_rd_all_designs_saved', 'All designs saved'))); schedulePreview();
+            status(t(dirty() ? LakenodePro.i18n.t('lang_rd_unsaved_changes', 'Unsaved changes') : LakenodePro.i18n.t('lang_rd_all_designs_saved', 'All designs saved'))); schedulePreview();
         }).on('input.receiptDesigner change.receiptDesigner', '[data-prop]', function (event) {
             if (event.type === 'change' && this.tagName === 'TEXTAREA') return;
             var b = layout().blocks.find(function (v) { return v.id === selected; }); if (!b) return;
@@ -484,12 +484,12 @@
         });
         box.find('.rd-preview-fit').val(previewFit);
         $(window).off('hashchange.receiptDesignerWorkspace').on('hashchange.receiptDesignerWorkspace', closeWorkspace);
-        $(window).off('posnic:signature-saved.receiptDesigner').on('posnic:signature-saved.receiptDesigner', function (_event, data) {
-            if (data.branchId !== String(branch._id || branch.id || PosnicPro.local.get('branch_id_set'))) return;
+        $(window).off('lakenode:signature-saved.receiptDesigner').on('lakenode:signature-saved.receiptDesigner', function (_event, data) {
+            if (data.branchId !== String(branch._id || branch.id || LakenodePro.local.get('branch_id_set'))) return;
             branch.quote_default_signature = data.signature;
             schedulePreview();
         });
         renderEditor();
     }
-    PosnicPro.receiptDesignerEditor = { load: load, save: save, printSample: printSample };
+    LakenodePro.receiptDesignerEditor = { load: load, save: save, printSample: printSample };
 }());

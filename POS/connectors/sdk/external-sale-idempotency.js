@@ -114,7 +114,7 @@ function generateIdempotencyKey({ provider, store, externalOrderId, version = 1,
     throw new Error(`Invalid externalOrderId format: "${cleanOrderId}"`);
   }
 
-  return `posnic:extsale:${cleanProvider}:${cleanStore}:${cleanOrderId}:v${numVersion}`;
+  return `lakenode:extsale:${cleanProvider}:${cleanStore}:${cleanOrderId}:v${numVersion}`;
 }
 
 /**

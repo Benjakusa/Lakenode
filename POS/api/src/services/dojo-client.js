@@ -111,7 +111,7 @@ function createDojoClient(config, { transport = globalThis.fetch, timeoutMs = 15
       }),
   });
 }
-// A successful terminal display alone cannot authorize a Posnic sale.
+// A successful terminal display alone cannot authorize a Lakenode sale.
 function verifySale(intent, session, expected) {
   if (
     !intent ||

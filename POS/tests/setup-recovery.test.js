@@ -6,13 +6,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { resetSavedData, hash, saveRecovery } = require('../src/setup-recovery');
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-setup-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-setup-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const userData = path.join(root, 'data'), recoveryRoot = path.join(root, 'recovery');
   fs.mkdirSync(path.join(userData, 'mongodb', 'data'), { recursive: true });
   fs.writeFileSync(path.join(userData, 'mongodb', 'data', 'collection.wt'), 'unsynced sale');
   fs.writeFileSync(path.join(userData, 'preferences.json'), '{"receipt_printer":"counter"}');
-  fs.writeFileSync(path.join(userData, 'posnic-cloud.json'), '{"token":"old"}');
+  fs.writeFileSync(path.join(userData, 'lakenode-cloud.json'), '{"token":"old"}');
   fs.writeFileSync(path.join(userData, '.credential-key.json'), 'key');
   fs.mkdirSync(path.join(userData, 'uploads'));
   fs.writeFileSync(path.join(userData, 'uploads', 'product.jpg'), 'product image');
@@ -24,7 +24,7 @@ test('fresh setup archives every selected byte before removing the old shop; har
   assert.equal(fs.existsSync(path.join(options.userData, 'mongodb')), false);
   assert.equal(fs.readFileSync(path.join(archive, 'uploads/product.jpg'), 'utf8'), 'product image');
   assert.equal(fs.existsSync(path.join(options.userData, 'uploads')), false);
-  assert.equal(fs.existsSync(path.join(options.userData, 'posnic-cloud.json')), false);
+  assert.equal(fs.existsSync(path.join(options.userData, 'lakenode-cloud.json')), false);
   assert.equal(fs.existsSync(path.join(options.userData, 'preferences.json')), true);
   assert.equal(fs.readFileSync(path.join(archive, '.credential-key.json'), 'utf8'), 'key');
   const manifest = JSON.parse(fs.readFileSync(path.join(archive, 'recovery-manifest.json')));
@@ -42,7 +42,7 @@ test('unwritable recovery and recovery inside active data abort before deletion'
   assert.throws(() => resetSavedData(options));
   assert.throws(() => resetSavedData({ ...options, recoveryRoot: path.join(options.userData, 'recovery') }));
   assert.equal(fs.readFileSync(path.join(options.userData, 'mongodb/data/collection.wt'), 'utf8'), 'unsynced sale');
-  assert.equal(fs.existsSync(path.join(options.userData, 'posnic-cloud.json')), true);
+  assert.equal(fs.existsSync(path.join(options.userData, 'lakenode-cloud.json')), true);
 });
 test('recovery refuses paths outside the owned data directory', t => {
   const options = fixture(t);
@@ -52,5 +52,5 @@ test('failed restore check retains the original database and cloud binding', asy
   const options = fixture(t);
   await assert.rejects(resetSavedData({ ...options, verifyRestore: async () => { throw Error('unreadable database'); } }), /unreadable/);
   assert.equal(fs.readFileSync(path.join(options.userData, 'mongodb/data/collection.wt'), 'utf8'), 'unsynced sale');
-  assert.ok(fs.existsSync(path.join(options.userData, 'posnic-cloud.json')));
+  assert.ok(fs.existsSync(path.join(options.userData, 'lakenode-cloud.json')));
 });

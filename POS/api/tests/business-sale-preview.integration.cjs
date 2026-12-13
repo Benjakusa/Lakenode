@@ -30,14 +30,14 @@ after(async () => {
 
 test('Community checkout uses authenticated owner approval, final pricing and one durable execution receipt', async () => {
   const flags = [
-    'POSNIC_DESKTOP',
-    'POSNIC_BUSINESS_DECISIONS',
-    'POSNIC_BUSINESS_LOCAL_DECISIONS',
-    'POSNIC_SYNC_PAIRED',
+    'LAKENODE_DESKTOP',
+    'LAKENODE_BUSINESS_DECISIONS',
+    'LAKENODE_BUSINESS_LOCAL_DECISIONS',
+    'LAKENODE_SYNC_PAIRED',
   ];
   const prior = Object.fromEntries(flags.map((key) => [key, process.env[key]]));
   try {
-    for (const key of flags) process.env[key] = key === 'POSNIC_SYNC_PAIRED' ? '0' : '1';
+    for (const key of flags) process.env[key] = key === 'LAKENODE_SYNC_PAIRED' ? '0' : '1';
     const crypto = require('node:crypto'),
       bcrypt = require('bcryptjs');
     const { createCheckoutDecisions } = require('../src/services/business-checkout-decisions');

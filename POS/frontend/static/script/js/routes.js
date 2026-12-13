@@ -6,14 +6,14 @@ var currentHash = '';
  */
 function withModule(module, run) {
     var indianReport = ['gstrone', 'gstrtwo', 'gstrtwob', 'gstrthree', 'gstrnine', 'gstreadiness'].includes(String(module).toLowerCase());
-    if (indianReport && !['india', 'in', 'ind'].includes(String(PosnicPro.local.get('country_setting') || '').trim().toLowerCase())) {
+    if (indianReport && !['india', 'in', 'ind'].includes(String(LakenodePro.local.get('country_setting') || '').trim().toLowerCase())) {
         hasher.setHash('taxsummaryreport');
         return;
     }
-    if (PosnicPro[module]) { run(); return; }
-    if (PosnicPro.lazy && PosnicPro.lazy._sets && PosnicPro.lazy._sets.reports) {
-        PosnicPro.lazy.load('reports').then(function () {
-            if (PosnicPro[module]) { run(); }
+    if (LakenodePro[module]) { run(); return; }
+    if (LakenodePro.lazy && LakenodePro.lazy._sets && LakenodePro.lazy._sets.reports) {
+        LakenodePro.lazy.load('reports').then(function () {
+            if (LakenodePro[module]) { run(); }
             else { console.error('[routes] unknown module: ' + module); }
         });
         return;
@@ -25,167 +25,167 @@ $(document).ready(function () {
     var DEFAULT_HASH = 'dashboard';
     var RECORD_ID = 1;
     crossroads.addRoute('{module}/new', function (module) {
-        withModule(module, function () { PosnicPro[module].showAdd(); });
+        withModule(module, function () { LakenodePro[module].showAdd(); });
     });
     crossroads.addRoute('{module}/{id}/return', function (module, id) {
         // A sales refund is a restricted action - a cashier who can't refund on
         // their own needs a manager to approve it before the return screen opens.
-        if (module === 'sales' && PosnicPro.posCan && !PosnicPro.posCan('refund')) {
-            PosnicPro.requireManagerApproval('refund',
+        if (module === 'sales' && LakenodePro.posCan && !LakenodePro.posCan('refund')) {
+            LakenodePro.requireManagerApproval('refund',
                 { saleId: id, prompt: "A refund needs a manager's approval." },
                 function (approval) {
                     // Stash the token so the return submission can prove approval
                     // to the server (valid ~5 min, i.e. long enough to finish).
-                    PosnicPro._refundApprovalToken = approval && approval.approval_token;
-                    withModule(module, function () { PosnicPro[module].view.returnPage(module, id); });
+                    LakenodePro._refundApprovalToken = approval && approval.approval_token;
+                    withModule(module, function () { LakenodePro[module].view.returnPage(module, id); });
                 });
             return;
         }
-        withModule(module, function () { PosnicPro[module].view.returnPage(module, id); });
+        withModule(module, function () { LakenodePro[module].view.returnPage(module, id); });
     });
     crossroads.addRoute('{module}/{id}/edit', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showEdit(id); });
+        withModule(module, function () { LakenodePro[module].showEdit(id); });
     });
     crossroads.addRoute('{module}/{id}/delete', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showDelete(id); });
+        withModule(module, function () { LakenodePro[module].showDelete(id); });
     });
     crossroads.addRoute('{module}/{id}/transaction', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showTransaction(id); });
+        withModule(module, function () { LakenodePro[module].showTransaction(id); });
     });
     crossroads.addRoute('{module}/{id}/pdf', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showPdf(id); });
+        withModule(module, function () { LakenodePro[module].showPdf(id); });
     });
     crossroads.addRoute('{module}/{id}/received', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showReceived(id); });
+        withModule(module, function () { LakenodePro[module].showReceived(id); });
     });
     crossroads.addRoute('{module}/{id}/print', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showPrint(id); });
+        withModule(module, function () { LakenodePro[module].showPrint(id); });
     });
     crossroads.addRoute('{module}/new/{id}/print', function (module, id) {
-        withModule(module, function () { PosnicPro[module].showPrint(id); });
+        withModule(module, function () { LakenodePro[module].showPrint(id); });
     });
     crossroads.addRoute('{module}/{id}/whatsapp', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showWhatsapp(id); });
+        withModule(module, function () { LakenodePro[module].showWhatsapp(id); });
     });
     crossroads.addRoute('{module}/{id}/{phone}/{name}/sms', function (module, id, phone, name) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showSMS(id, phone, name); });
+        withModule(module, function () { LakenodePro[module].showSMS(id, phone, name); });
     });
     crossroads.addRoute('{module}/{id}/returnprint', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showReturnPrint(id); });
+        withModule(module, function () { LakenodePro[module].showReturnPrint(id); });
     });
     crossroads.addRoute('{module}/{id}/restore', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].restoreDetails(id); });
+        withModule(module, function () { LakenodePro[module].restoreDetails(id); });
     });
     crossroads.addRoute('{module}/{id}/hold', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showHold(id); });
+        withModule(module, function () { LakenodePro[module].showHold(id); });
     });
     crossroads.addRoute('kotorder/new/{table_number}/', function (table_number) {
-        if (PosnicPro.kotorder && typeof PosnicPro.kotorder.showAdd === 'function') {
-            PosnicPro.kotorder.preSelectedTable = table_number;
+        if (LakenodePro.kotorder && typeof LakenodePro.kotorder.showAdd === 'function') {
+            LakenodePro.kotorder.preSelectedTable = table_number;
 
-            if (PosnicPro.sales) {
-                PosnicPro.sales.selectedTable = null;
+            if (LakenodePro.sales) {
+                LakenodePro.sales.selectedTable = null;
             }
 
-            PosnicPro.kotorder.showAdd();
+            LakenodePro.kotorder.showAdd();
             $('.kotorder').click();
         }
     });
     crossroads.addRoute('kotorder/new/{table_number}/{pax_count}', function (table_number, pax_count) {
-        if (PosnicPro.kotorder && typeof PosnicPro.kotorder.showAdd === 'function') {
-            PosnicPro.kotorder.preSelectedTable = table_number;
-            PosnicPro.kotorder.preSelectedPax = pax_count;
+        if (LakenodePro.kotorder && typeof LakenodePro.kotorder.showAdd === 'function') {
+            LakenodePro.kotorder.preSelectedTable = table_number;
+            LakenodePro.kotorder.preSelectedPax = pax_count;
 
-            if (PosnicPro.sales) {
-                PosnicPro.sales.selectedTable = null;
+            if (LakenodePro.sales) {
+                LakenodePro.sales.selectedTable = null;
             }
 
-            PosnicPro.kotorder.showAdd();
+            LakenodePro.kotorder.showAdd();
             $('.kotorder').click();
         }
     });
     crossroads.addRoute('kot/{table_number}', function (table_number) {
-        if (PosnicPro.kot && typeof PosnicPro.kot.showDataTablePage === 'function') {
-            PosnicPro.kot.showDataTablePage('kot', table_number);
+        if (LakenodePro.kot && typeof LakenodePro.kot.showDataTablePage === 'function') {
+            LakenodePro.kot.showDataTablePage('kot', table_number);
             $('.kot').click();
         }
     });
     crossroads.addRoute('extensions/{extensionId}/find/{target}/{recordId}', function (extensionId, target, recordId) {
         if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(target) || !/^[A-Za-z0-9_-]{1,96}$/.test(recordId)) return;
-        withModule('extensions', function () { PosnicPro.extensions.showDetails(extensionId, null, {target: target, id: recordId}); });
+        withModule('extensions', function () { LakenodePro.extensions.showDetails(extensionId, null, {target: target, id: recordId}); });
     });
     crossroads.addRoute('{module}/{id}', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showDetails(id); });
+        withModule(module, function () { LakenodePro[module].showDetails(id); });
     });
     crossroads.addRoute('{module}/{id}/barcode', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showBarcode(id); });
+        withModule(module, function () { LakenodePro[module].showBarcode(id); });
     });
     crossroads.addRoute('{module}/{id}/clone', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showClone(id); });
+        withModule(module, function () { LakenodePro[module].showClone(id); });
     });
     crossroads.addRoute('{module}/{id}/change', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showChange(id); });
+        withModule(module, function () { LakenodePro[module].showChange(id); });
     });
     crossroads.addRoute('{module}/{id}/details', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showModuleDetails(id); });
+        withModule(module, function () { LakenodePro[module].showModuleDetails(id); });
     });
     crossroads.addRoute('{module}/{id}/product', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showModuleProductDetails(id); });
+        withModule(module, function () { LakenodePro[module].showModuleProductDetails(id); });
     });
     crossroads.addRoute('{module}/{id}/sales', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showModuleSalesDetails(id); });
+        withModule(module, function () { LakenodePro[module].showModuleSalesDetails(id); });
     });
     crossroads.addRoute('{module}/{id}/receivings', function (module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].showModuleReceivingsDetails(id); });
+        withModule(module, function () { LakenodePro[module].showModuleReceivingsDetails(id); });
     });
     crossroads.addRoute('{module}', function (module) {
         withModule(module, function () {
-            if (typeof PosnicPro[module].showDataTablePage === 'function') {
-                PosnicPro[module].showDataTablePage(module);
+            if (typeof LakenodePro[module].showDataTablePage === 'function') {
+                LakenodePro[module].showDataTablePage(module);
                 $('.' + module).click();
                 // A first visit can finish after parseHash when the reports bundle loads.
-                if (currentHash === module && PosnicPro.reportGroupForRoute(module)) markSidebar(module);
+                if (currentHash === module && LakenodePro.reportGroupForRoute(module)) markSidebar(module);
             } else {
                 console.error('Module not found or showDataTablePage not defined for:', module);
             }
         });
     });
     crossroads.addRoute('{page}/new/{name}', function (module, name) {
-        withModule(module, function () { PosnicPro[module].triggerAddNew(module); });
+        withModule(module, function () { LakenodePro[module].triggerAddNew(module); });
     });
     crossroads.addRoute('{page}/default/{name}', function (module, name) {
-        withModule(module, function () { PosnicPro[module].triggerDefault(name); });
+        withModule(module, function () { LakenodePro[module].triggerDefault(name); });
     });
 
     crossroads.addRoute('{page}/{module}/{name}', function (page, module) {
-        withModule(module, function () { PosnicPro[module].triggerModules(); });
+        withModule(module, function () { LakenodePro[module].triggerModules(); });
     });
     crossroads.addRoute('{page}/{module}/{id}/edit', function (page, module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].triggerTaxEdit(id); });
+        withModule(module, function () { LakenodePro[module].triggerTaxEdit(id); });
     });
     crossroads.addRoute('{page}/{module}/{id}/delete', function (page, module, id) {
         RECORD_ID = id;
-        withModule(module, function () { PosnicPro[module].triggerTaxDelete(id); });
+        withModule(module, function () { LakenodePro[module].triggerTaxDelete(id); });
     });
     crossroads.routed.add(function (request, data) {
         crossroads.resetState()
@@ -220,7 +220,7 @@ $(document).ready(function () {
          * own and belongs under Restaurant.
          */
         var parts = String(hash || '').split('/');
-        var group = PosnicPro.reportGroupForRoute(parts[0]);
+        var group = LakenodePro.reportGroupForRoute(parts[0]);
         var link = group ? $menu.find('#rgrp_' + group.name.toLowerCase() + '_page') : null;
         while (parts.length && !link) {
             var candidate = $menu.find('a[href="#/' + parts.join('/') + '"]').first();

@@ -7,11 +7,11 @@ const start = source.indexOf('    addToLineItemsList: function (item_id)');
 const end = source.indexOf('    clickEffect:', start);
 function choose(item, SaleAction) {
   const added = [], errors = [];
-  const PosnicPro = { alert: (_, message) => errors.push(message), i18n: { t: (_, text) => text },
+  const LakenodePro = { alert: (_, message) => errors.push(message), i18n: { t: (_, text) => text },
     sales: { SaleAction, itemCache: { get: (_, cb) => cb(item) },
       itemsMenu: { clickEffect() {} }, addSalesLineItems: item => added.push(item) } };
   const method = vm.runInNewContext('({' + source.slice(start, end) + '}).addToLineItemsList',
-    { PosnicPro, $: () => ({ removeClass() {} }), window: { location: { hash: '' } } });
+    { LakenodePro, $: () => ({ removeClass() {} }), window: { location: { hash: '' } } });
   method('item'); return { added, errors };
 }
 test('visible sold-out tiles cannot add tracked stock to a sale', () => {

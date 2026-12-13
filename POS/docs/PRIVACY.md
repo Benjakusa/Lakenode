@@ -1,7 +1,7 @@
 # Privacy
 
-What Posnic does with your data, in plain terms. This covers the desktop
-application in this repository. Posnic Cloud is a separate paid service and has
+What Lakenode does with your data, in plain terms. This covers the desktop
+application in this repository. Lakenode Cloud is a separate paid service and has
 its own section at the end.
 
 **Last updated:** 4 August 2026
@@ -13,7 +13,7 @@ computer and sends nothing anywhere. There is no account, no signup, no
 analytics and no telemetry. We cannot see your sales, your customers or your
 stock, because they never reach us.
 
-Posnic also ships integrations you can switch on — emailing a receipt, sending
+Lakenode also ships integrations you can switch on — emailing a receipt, sending
 an SMS, taking an online payment. Those exist because shops asked for them, and
 each one sends data to a provider **you** choose and configure. None is on by
 default; none involves us. [What you can switch
@@ -26,9 +26,9 @@ Everything lives in a database on your own computer, in your user profile:
 
 | System | Location |
 |---|---|
-| Windows | `%APPDATA%\Posnic\` |
-| macOS | `~/Library/Application Support/Posnic/` |
-| Linux | `~/.config/Posnic/` |
+| Windows | `%APPDATA%\Lakenode\` |
+| macOS | `~/Library/Application Support/Lakenode/` |
+| Linux | `~/.config/Lakenode/` |
 
 That includes your items, sales, customers, suppliers, staff accounts, settings
 and logs. Nobody else has a copy unless you make one.
@@ -50,7 +50,7 @@ assign. Disable it in *Config → Settings*.
 **The bundled database, on first run.** A one-time download of MongoDB from
 `mongodb.com` if the installer did not include it.
 
-**Posnic Cloud, only if you subscribe and sign in.** Covered below.
+**Lakenode Cloud, only if you subscribe and sign in.** Covered below.
 
 **Nothing else runs by itself.** No analytics library, no crash reporter, no
 usage statistics, no "anonymous" beacons. This is verifiable rather than a
@@ -77,7 +77,7 @@ policy refuses Google's domains outright.
 | Online payments | Yes | Payment amount, order reference, payment status | Razorpay, using your own merchant keys | Removing the gateway keys |
 | Google Analytics | Yes | Page views and usage events from this shop's pages, under Google's own collection | Google, into the Analytics account whose measurement id you enter | Switching the toggle off (Settings → Integrations → Analytics) |
 | S3 file storage | Yes | Item and user images you upload | The S3 bucket you own | Leaving storage set to local |
-| Posnic Cloud sync | Yes | Your shop data, as described below | Us | Not subscribing, or disconnecting |
+| Lakenode Cloud sync | Yes | Your shop data, as described below | Us | Not subscribing, or disconnecting |
 
 If none of these is configured — which is how the app installs — then apart from
 the three checks above, nothing your shop does reaches the network at all. Pull
@@ -101,7 +101,7 @@ them would need the same public process as any other decision.
 ## Your customers' data
 
 If you record customer names, phone numbers or addresses, that data is yours and
-your responsibility. Posnic is the tool; you are the one holding the
+your responsibility. Lakenode is the tool; you are the one holding the
 information.
 
 Depending on where you trade you may have obligations to those customers — in
@@ -122,7 +122,7 @@ SMS gives your customer's phone number to an SMS company. That may be entirely
 proper — it is usually why the customer gave it to you — but it is your
 disclosure to make, and the provider's terms are between you and them.
 
-## Posnic Cloud
+## Lakenode Cloud
 
 Optional, paid, and not part of this repository.
 
@@ -170,7 +170,7 @@ that is the point of the design.
 
 ### Where it is
 
-Posnic Cloud data is intended to be held **in India**. If that ever changes we
+Lakenode Cloud data is intended to be held **in India**. If that ever changes we
 will use a lawful transfer mechanism and update
 [docs/SUBPROCESSORS.md](SUBPROCESSORS.md) with 30 days' notice first.
 

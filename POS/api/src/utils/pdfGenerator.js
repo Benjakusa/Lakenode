@@ -469,11 +469,11 @@ function generateInvoicePDF(options) {
 
   // Footer branding logo (left side). Prefer the white-label brand logo so a
   // shop trading under its own brand never hands its customer a bill stamped
-  // with ours; fall back to the posnic mark only when nothing is configured.
-  const defaultLogoPath = path.join(__dirname, '../img/posnicicon.png');
-  const posnicLogoPath =
-    config.posnicLogo ||
-    branch?.posnic_logo ||
+  // with ours; fall back to the lakenode mark only when nothing is configured.
+  const defaultLogoPath = path.join(__dirname, '../img/lakenodeicon.png');
+  const lakenodeLogoPath =
+    config.lakenodeLogo ||
+    branch?.lakenode_logo ||
     require('../helpers/brand').brandLogoPath() ||
     defaultLogoPath;
 
@@ -481,7 +481,7 @@ function generateInvoicePDF(options) {
   const currentPage = doc.bufferedPageRange().count;
 
   try {
-    doc.image(posnicLogoPath, xL, footerY + 8, { width: 35, height: 15 });
+    doc.image(lakenodeLogoPath, xL, footerY + 8, { width: 35, height: 15 });
   } catch (err) {
     doc
       .fontSize(9)
@@ -604,10 +604,10 @@ function generateReceivingPDF(options) {
   // Header Layout matching design
 
   // Add watermark text. A white-label reseller gets their own brand name; every
-  // other install shows the short mark "Posnic" (never the full "Posnic
+  // other install shows the short mark "Lakenode" (never the full "Lakenode
   // Innovations Pvt ltd" company name).
   const watermarkFontName = hasDejavu ? 'DejaVuSansCondensed' : 'Helvetica';
-  const watermarkText = config.watermarkText || require('../helpers/brand').brandName() || 'Posnic';
+  const watermarkText = config.watermarkText || require('../helpers/brand').brandName() || 'Lakenode';
   addWatermark(doc, watermarkText, {
     fontName: watermarkFontName,
     fontSize: hasDejavu ? 52 : 50,
@@ -961,12 +961,12 @@ function generateReceivingPDF(options) {
   // Horizontal line above footer
   doc.moveTo(50, footerY).lineTo(545, footerY).stroke();
 
-  // Footer branding logo (left side). White-label brand logo first, posnic mark
+  // Footer branding logo (left side). White-label brand logo first, lakenode mark
   // only as a last resort - see generateInvoicePDF footer for the rationale.
-  const defaultLogoPath = path.join(__dirname, '../img/posnicicon.png');
-  const posnicLogoPath =
-    config.posnicLogo ||
-    branch?.posnic_logo ||
+  const defaultLogoPath = path.join(__dirname, '../img/lakenodeicon.png');
+  const lakenodeLogoPath =
+    config.lakenodeLogo ||
+    branch?.lakenode_logo ||
     require('../helpers/brand').brandLogoPath() ||
     defaultLogoPath;
 
@@ -974,9 +974,9 @@ function generateReceivingPDF(options) {
   const footerTextY = footerY + 10;
   const currentPage = doc.bufferedPageRange().count;
 
-  // Posnic logo on left
+  // Lakenode logo on left
   try {
-    doc.image(posnicLogoPath, 50, footerY + 8, { width: 35, height: 15 });
+    doc.image(lakenodeLogoPath, 50, footerY + 8, { width: 35, height: 15 });
   } catch (err) {
     doc
       .fontSize(10)

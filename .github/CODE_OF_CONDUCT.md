@@ -2,7 +2,7 @@
 
 ## The point of this
 
-Posnic is used by shopkeepers, and built largely by people who are not
+Lakenode is used by shopkeepers, and built largely by people who are not
 professional programmers writing in their first language. A project that is
 unpleasant to participate in loses exactly the contributors it most needs: the
 person who found a real bug but is not certain how to describe it.

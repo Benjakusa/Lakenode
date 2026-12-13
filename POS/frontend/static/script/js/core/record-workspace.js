@@ -4,18 +4,18 @@
     function label(key, fallback) {
         // Literal keys keep the translation extractor and staff editor in sync.
         switch (key) {
-        case 'lang_record_checkout': fallback = PosnicPro.i18n.t('lang_record_checkout', 'Checkout'); break;
-        case 'lang_record_receipts': fallback = PosnicPro.i18n.t('lang_record_receipts', 'Receipts & sharing'); break;
-        case 'lang_record_controls': fallback = PosnicPro.i18n.t('lang_record_controls', 'Controls'); break;
-        case 'lang_record_regional': fallback = PosnicPro.i18n.t('lang_record_regional', 'Regional & tax'); break;
-        case 'lang_vieweditprofile_title': fallback = PosnicPro.i18n.t('lang_vieweditprofile_title', 'Profile Details'); break;
-        case 'lang_record_print_details': fallback = PosnicPro.i18n.t('lang_record_print_details', 'Printing details'); break;
-        case 'lang_record_access': fallback = PosnicPro.i18n.t('lang_record_access', 'Access & branches'); break;
-        case 'lang_record_setup': fallback = PosnicPro.i18n.t('lang_record_setup', 'Registers & setup'); break;
+        case 'lang_record_checkout': fallback = LakenodePro.i18n.t('lang_record_checkout', 'Checkout'); break;
+        case 'lang_record_receipts': fallback = LakenodePro.i18n.t('lang_record_receipts', 'Receipts & sharing'); break;
+        case 'lang_record_controls': fallback = LakenodePro.i18n.t('lang_record_controls', 'Controls'); break;
+        case 'lang_record_regional': fallback = LakenodePro.i18n.t('lang_record_regional', 'Regional & tax'); break;
+        case 'lang_vieweditprofile_title': fallback = LakenodePro.i18n.t('lang_vieweditprofile_title', 'Profile Details'); break;
+        case 'lang_record_print_details': fallback = LakenodePro.i18n.t('lang_record_print_details', 'Printing details'); break;
+        case 'lang_record_access': fallback = LakenodePro.i18n.t('lang_record_access', 'Access & branches'); break;
+        case 'lang_record_setup': fallback = LakenodePro.i18n.t('lang_record_setup', 'Registers & setup'); break;
         }
         var node = document.createElement('lang');
         node.className = key;
-        node.textContent = PosnicPro.i18n ? PosnicPro.i18n.t(key, fallback) : fallback;
+        node.textContent = LakenodePro.i18n ? LakenodePro.i18n.t(key, fallback) : fallback;
         return node;
     }
     function section(parent, key, title) {
@@ -159,7 +159,7 @@
     function contacts(kind, formId) {
         var form = document.getElementById(formId);
         if (!form) return;
-        var basics = section(form, kind === 'customer' ? 'lang_newcustomer_title' : 'lang_newsupplier_title', kind === 'customer' ? PosnicPro.i18n.t('lang_newcustomer_title', 'Customer') : PosnicPro.i18n.t('lang_newsupplier_title', 'Supplier'));
+        var basics = section(form, kind === 'customer' ? 'lang_newcustomer_title' : 'lang_newsupplier_title', kind === 'customer' ? LakenodePro.i18n.t('lang_newcustomer_title', 'Customer') : LakenodePro.i18n.t('lang_newsupplier_title', 'Supplier'));
         moveFields(form, basics, [kind + '_name', kind + '_phone', kind + '_email']);
         var address = section(form, 'lang_address_title', 'Address');
         moveFields(form, address, [kind + '_address', kind + '_country', kind + '_state', kind + '_city']);
@@ -335,6 +335,6 @@
             if (!row.textContent.trim() && !row.querySelector('input,select,textarea,button,a,img')) row.remove();
         });
     }
-    PosnicPro.recordWorkspace = { init: init };
+    LakenodePro.recordWorkspace = { init: init };
     $(init);
 }());

@@ -1,5 +1,5 @@
 'use strict';
-const grounding = require('../../../src/services/ask-posnic-grounding.service');
+const grounding = require('../../../src/services/ask-lakenode-grounding.service');
 const source = {
   title: 'Returns',
   text: 'Returns are allowed only within 30 days. A manager must approve each return.',
@@ -42,7 +42,7 @@ test('constructs citation markers from validated evidence and meters a separate 
   expect(answer).toMatchObject({ mode: 'rag', reason: 'checked_claims' });
   expect(answer.text).toContain('[1]');
   expect(ask).toHaveBeenCalledTimes(2);
-  expect(ask.mock.calls[1][0].feature).toBe('ask_posnic_grounding_check');
+  expect(ask.mock.calls[1][0].feature).toBe('ask_lakenode_grounding_check');
   expect(JSON.parse(ask.mock.calls[1][0].prompt).full_sources[0].passage).toBe(source.text);
 });
 

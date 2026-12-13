@@ -24,7 +24,7 @@ const path = require('path');
 const DIR = path.join(__dirname, '..', 'frontend', 'static', 'Import_sample_files');
 
 /*
- * The parser from PosnicPro.js, copied rather than imported.
+ * The parser from LakenodePro.js, copied rather than imported.
  *
  * It lives inside a jQuery ready handler in a browser bundle with no exports,
  * so there is nothing to require. Copying it means this test can drift from the

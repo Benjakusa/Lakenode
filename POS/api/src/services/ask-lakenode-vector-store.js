@@ -10,9 +10,9 @@ const {
 const { clientConfig, EMBEDDING_DIMENSIONS } = require('./bedrock-provider');
 
 function configuration() {
-  const bucket = process.env.ASK_POSNIC_VECTOR_BUCKET || '',
-    index = process.env.ASK_POSNIC_VECTOR_INDEX || '',
-    namespace = process.env.ASK_POSNIC_VECTOR_NAMESPACE || '';
+  const bucket = process.env.ASK_LAKENODE_VECTOR_BUCKET || '',
+    index = process.env.ASK_LAKENODE_VECTOR_INDEX || '',
+    namespace = process.env.ASK_LAKENODE_VECTOR_NAMESPACE || '';
   if (![bucket, index, namespace].every((value) => /^[a-z0-9][a-z0-9-]{2,62}$/.test(value)))
     return null;
   return { vectorBucketName: bucket, indexName: index, namespace };

@@ -16,7 +16,7 @@
  * Public - and it picks the profile per network, not per machine. When the
  * shopkeeper answers the "Allow access" prompt, Windows writes the rule for
  * whichever profile the machine happened to be on at that moment, and only
- * that one. The owner's own till has two inbound Allow rules for Posnic and
+ * that one. The owner's own till has two inbound Allow rules for Lakenode and
  * both say Public, because both were created on a phone hotspot. The day that
  * machine joins a network Windows classifies as Private - which is what
  * happens the moment anybody answers Yes to "make this PC discoverable" - the
@@ -42,8 +42,8 @@ const { spawn } = require('child_process');
 
 /* The rule this app creates, if the shop asks it to. RULE_ID is Windows' own
    identifier and has to be unique, which is what makes the fix repeatable. */
-const RULE_ID = 'Posnic-Handsets-Inbound';
-const RULE_LABEL = 'Posnic (handset ordering)';
+const RULE_ID = 'Lakenode-Handsets-Inbound';
+const RULE_LABEL = 'Lakenode (handset ordering)';
 
 /* Windows reports a domain-joined network under a longer name than the one it
    scopes rules with. Everything else already matches. */
@@ -238,14 +238,14 @@ function explain(result) {
   const where = result && result.network ? '"' + result.network + '"' : 'this network';
   switch (result && result.kind) {
     case 'blocked':
-      return 'Windows Firewall is blocking Posnic on ' + where + '. This is what happens when the '
+      return 'Windows Firewall is blocking Lakenode on ' + where + '. This is what happens when the '
         + '"Allow access" prompt was answered with Cancel: Windows remembers that answer and never asks again.';
     case 'wrong-profile':
-      return 'Windows Firewall allows Posnic on ' + (result.allowed || []).join(' and ')
+      return 'Windows Firewall allows Lakenode on ' + (result.allowed || []).join(' and ')
         + ' networks, but ' + where + ' is a ' + result.category
         + ' network, so that permission does not apply to it.';
     case 'no-rule':
-      return 'Windows Firewall has no rule letting Posnic accept connections on ' + where + '.';
+      return 'Windows Firewall has no rule letting Lakenode accept connections on ' + where + '.';
     default:
       return '';
   }

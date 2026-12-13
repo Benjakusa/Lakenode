@@ -38,15 +38,15 @@ test("an explicit data profile cannot attach to another profiles database", asyn
   manager.checkBundledMongoExists = () => true;
   manager.isPortOpen = async () => true;
   manager._ownsRunningMongo = () => false;
-  const previous = process.env.POSNIC_USER_DATA;
-  process.env.POSNIC_USER_DATA = "test-isolation";
+  const previous = process.env.LAKENODE_USER_DATA;
+  process.env.LAKENODE_USER_DATA = "test-isolation";
   try {
     await assert.rejects(manager.start(), { code: "MONGODB_PROFILE_MISMATCH" });
     assert.equal(manager.isRunning, false);
     assert.equal(manager.usingExternal, false);
   } finally {
-    if (previous === undefined) delete process.env.POSNIC_USER_DATA;
-    else process.env.POSNIC_USER_DATA = previous;
+    if (previous === undefined) delete process.env.LAKENODE_USER_DATA;
+    else process.env.LAKENODE_USER_DATA = previous;
   }
 });
 

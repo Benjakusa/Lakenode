@@ -44,7 +44,7 @@ class InventoryCountRepository extends BaseModel {
       created_by: context.userName || '',
       created_by_id: context.userId || null,
     };
-    const result = await require('../services/ask-posnic-action-identity').insertOnce(
+    const result = await require('../services/ask-lakenode-action-identity').insertOnce(
       await this.getCollection(this.collectionName),
       doc,
       context

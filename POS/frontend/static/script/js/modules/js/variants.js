@@ -1,86 +1,86 @@
-PosnicPro.variants = {
+LakenodePro.variants = {
     variantAction: 'add',
     showAdd: function () {
         var loader = $(".loader-variant");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.HideSideBarModal();
-        PosnicPro.showAddModal('variant');
+        LakenodePro.HideSideBarModal();
+        LakenodePro.showAddModal('variant');
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
         $('#v-pills-inventory-tab,.variant_new_shortcut').addClass('active');
         $('#v-pills-inventory').addClass('show active');
         $('.vertical-menu li a#view_variants_page').addClass('active');
-        PosnicPro.variants.addVariantButton();
+        LakenodePro.variants.addVariantButton();
         $('#variant_reset').show();
         $('.variant_edit_reset').hide();
         $('.add_new_tooltip').tooltip("hide");
         $('#variant_id').val('');
-        if (PosnicPro.variants.variantAction === 'edit') {
-            PosnicPro.variants.variantClearForm();
+        if (LakenodePro.variants.variantAction === 'edit') {
+            LakenodePro.variants.variantClearForm();
         }
-        PosnicPro.variants.variantAction = 'add';
+        LakenodePro.variants.variantAction = 'add';
     },
     showEdit: function (id) {
         var loader = $(".loader-variant");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.showEditModal('variants');
-        PosnicPro.variants.editVariant(id);
+        LakenodePro.showEditModal('variants');
+        LakenodePro.variants.editVariant(id);
         $('#variant_reset').hide();
         $('.variant_edit_reset').show();
         $('.variant_edit_reset').attr("id", id);
-        PosnicPro.variants.variantAction = 'edit';
+        LakenodePro.variants.variantAction = 'edit';
     },
     showDelete: function (id) {
-        PosnicPro.deleteTableRowData(id, 'variants');
+        LakenodePro.deleteTableRowData(id, 'variants');
     },
     /* Deep link #/variants/<id>: the list with that variant open in the
        right pane. Recognises its own setHash echo. */
     showDetails: function (id) {
-        if (PosnicPro.listDoc.activeId('variants') === String(id)
+        if (LakenodePro.listDoc.activeId('variants') === String(id)
             && $('#variants_detail_card').is(':visible')) { return; }
-        PosnicPro.variants._chrome();
-        PosnicPro.variants.loadList(1);
-        PosnicPro.variants.openDoc(id);
+        LakenodePro.variants._chrome();
+        LakenodePro.variants.loadList(1);
+        LakenodePro.variants.openDoc(id);
     },
     openDoc: function (id) {
         var esc = function (t) { return $('<span>').text(t == null ? '' : t).html(); };
         var actions = '<button type="button" class="btn btn-sm btn-light" data-module="item" data-access="write" data-toggle="tooltip" title="Edit this variant" data-t-title="lang_edit_this_variant" aria-label="Edit" data-t-aria-label="lang_edit_title"'
             + ' onclick="hasher.setHash(\'variants/' + esc(id) + '/edit\');"><i class="feather icon-edit-2"></i></button>'
             + '<button type="button" class="btn btn-sm btn-light" data-module="item" data-access="delete" data-toggle="tooltip" title="Delete this variant" data-t-title="lang_delete_this_variant" aria-label="Delete" data-t-aria-label="lang_delete"'
-            + ' onclick="PosnicPro.listDoc.close(\'variants\'); hasher.setHash(\'variants/' + esc(id) + '/delete\');"><i class="feather icon-trash-2"></i></button>';
-        PosnicPro.listDoc.open({ key: 'variants', id: id, title: PosnicPro.i18n.t('lang_newvariant_title', 'Variant'), actions: actions });
-        PosnicPro.ACLForModule('item');
-        PosnicPro.get('variants/' + id, function (response) {
+            + ' onclick="LakenodePro.listDoc.close(\'variants\'); hasher.setHash(\'variants/' + esc(id) + '/delete\');"><i class="feather icon-trash-2"></i></button>';
+        LakenodePro.listDoc.open({ key: 'variants', id: id, title: LakenodePro.i18n.t('lang_newvariant_title', 'Variant'), actions: actions });
+        LakenodePro.ACLForModule('item');
+        LakenodePro.get('variants/' + id, function (response) {
             var d = response && response.data;
             if (response.type !== 'success' || !d) {
-                PosnicPro.listDoc.body('variants', '<div class="text-danger p-3"><lang class="lang_could_not_open_this_variant">Could not open this variant.</lang></div>');
+                LakenodePro.listDoc.body('variants', '<div class="text-danger p-3"><lang class="lang_could_not_open_this_variant">Could not open this variant.</lang></div>');
                 return;
             }
             var values = (d.fields || []).map(function (f) { return f && f.name; }).filter(Boolean);
-            PosnicPro.listDoc.title('variants', d.name || 'Variant');
-            PosnicPro.listDoc.body('variants', PosnicPro.listDoc.table(
-                PosnicPro.listDoc.row('Values', values.length
+            LakenodePro.listDoc.title('variants', d.name || 'Variant');
+            LakenodePro.listDoc.body('variants', LakenodePro.listDoc.table(
+                LakenodePro.listDoc.row('Values', values.length
                     ? values.map(function (v) { return '<span class="badge badge-secondary-inverse mr-1">' + esc(v) + '</span>'; }).join(' ')
                     : '-')
-                + PosnicPro.listDoc.row('Added', d.created_date ? esc(PosnicPro.convertDate(d.created_date)) : '')
-                + PosnicPro.listDoc.row('Updated', d.updated_date ? esc(PosnicPro.convertDate(d.updated_date)) : '')));
+                + LakenodePro.listDoc.row('Added', d.created_date ? esc(LakenodePro.convertDate(d.created_date)) : '')
+                + LakenodePro.listDoc.row('Updated', d.updated_date ? esc(LakenodePro.convertDate(d.updated_date)) : '')));
         }, function () {
-            PosnicPro.listDoc.body('variants', '<div class="text-danger p-3"><lang class="lang_could_not_open_this_variant">Could not open this variant.</lang></div>');
+            LakenodePro.listDoc.body('variants', '<div class="text-danger p-3"><lang class="lang_could_not_open_this_variant">Could not open this variant.</lang></div>');
         });
     },
     /* The name the OLD table machinery answered to - the save flow and the
        shared clearListFilters/refresh doors still call it. */
     variantsTable: function () {
-        PosnicPro.variants.loadList(1);
-        var id = PosnicPro.listDoc.activeId('variants');
-        if (id) { PosnicPro.variants.openDoc(id); }
+        LakenodePro.variants.loadList(1);
+        var id = LakenodePro.listDoc.activeId('variants');
+        if (id) { LakenodePro.variants.openDoc(id); }
     },
     _page: 1,
     PAGE_SIZE: 25,
     _lastRows: [],
     _chrome: function () {
-        PosnicPro.HideSideBarModal();
+        LakenodePro.HideSideBarModal();
         $('.page_loader,#osk-container').hide();
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $('.vertical-menu li a').removeClass('active');
@@ -92,34 +92,34 @@ PosnicPro.variants = {
         $('#image_sidebar_itemvariant').show();
     },
     showDataTablePage: function () {
-        PosnicPro.variants._chrome();
-        PosnicPro.variants.variantsTable();
+        LakenodePro.variants._chrome();
+        LakenodePro.variants.variantsTable();
     },
     mountFilters: function (force) {
         if (!$('#variants_filter_panel').length) { return; }
         if (!force && $('#variants_filter_panel').data('mounted')) { return; }
         $('#variants_filter_panel').data('mounted', true);
-        PosnicPro.listFilter.mount({
+        LakenodePro.listFilter.mount({
             key: 'variants',
             rows: '#variants_list_rows',
-            onRefresh: function () { return PosnicPro.variants.loadList(); },
+            onRefresh: function () { return LakenodePro.variants.loadList(); },
             container: '#variants_filter_panel',
             button: '#variants_filter_btn',
-            dateField: PosnicPro.i18n.t('lang_created_date', 'Created date'),
-            searchPlaceholder: PosnicPro.i18n.t('lang_search_variant_name', 'Search variant name'),
+            dateField: LakenodePro.i18n.t('lang_created_date', 'Created date'),
+            searchPlaceholder: LakenodePro.i18n.t('lang_search_variant_name', 'Search variant name'),
             searchFields: [
-                { value: 'name', label: PosnicPro.i18n.t('lang_name_title', 'Name') }
+                { value: 'name', label: LakenodePro.i18n.t('lang_name_title', 'Name') }
             ],
-            onChange: function () { PosnicPro.variants.loadList(1); }
+            onChange: function () { LakenodePro.variants.loadList(1); }
         });
     },
     loadList: function (page) {
-        PosnicPro.variants.mountFilters();
-        var self = PosnicPro.variants;
+        LakenodePro.variants.mountFilters();
+        var self = LakenodePro.variants;
         if (page) { self._page = page; }
-        var filters = PosnicPro.listFilter.legacyFilters('variants', { dateKey:'created_date' });
+        var filters = LakenodePro.listFilter.legacyFilters('variants', { dateKey:'created_date' });
         var esc = function (t) { return $('<span>').text(t == null ? '' : t).html(); };
-        PosnicPro.listFilter.request('variants', {
+        LakenodePro.listFilter.request('variants', {
             url: 'variants',
             data: { page: self._page, limit: self.PAGE_SIZE, filters: JSON.stringify(filters) }
         }, function (response) {
@@ -127,9 +127,9 @@ PosnicPro.variants = {
             var list = data.list || [];
             self._lastRows = list;
             if (!list.length) {
-                var filtered = PosnicPro.listFilter.activeCount('variants') > 0;
+                var filtered = LakenodePro.listFilter.activeCount('variants') > 0;
                 $('#variants_list_rows').html('<div class="text-center text-muted p-t-20 p-b-20">'
-                    + (filtered ? PosnicPro.i18n.t('lang_no_variants_match_this_filter', 'No variants match this filter.') : PosnicPro.i18n.t('lang_no_variants_yet_press_new_to_add_the_first', 'No variants yet - press New to add the first.')) + '</div>');
+                    + (filtered ? LakenodePro.i18n.t('lang_no_variants_match_this_filter', 'No variants match this filter.') : LakenodePro.i18n.t('lang_no_variants_yet_press_new_to_add_the_first', 'No variants yet - press New to add the first.')) + '</div>');
                 $('#variants_list_paging').html('');
                 return;
             }
@@ -138,28 +138,28 @@ PosnicPro.variants = {
             list.forEach(function (r) {
                 var values = (r.fields || []).map(function (f) { return f && f.name; }).filter(Boolean).join(', ');
                 html += '<tr class="md-row variants-row highlight-select'
-                    + (PosnicPro.listDoc.activeId('variants') === String(r._id) ? ' is-active' : '') + '" data-id="' + esc(r._id) + '" style="cursor:pointer;">'
+                    + (LakenodePro.listDoc.activeId('variants') === String(r._id) ? ' is-active' : '') + '" data-id="' + esc(r._id) + '" style="cursor:pointer;">'
                     + '<td>' + esc(r.name) + '</td>'
                     + '<td class="vr-col-values q-muted">' + esc(values || '-') + '</td>'
                     + '</tr>';
             });
             html += '</tbody></table></div>';
             $('#variants_list_rows').html(html);
-            PosnicPro.ACLForModule('item');
+            LakenodePro.ACLForModule('item');
             self.renderPager(Number(data.total) || list.length);
         }, function () {
             $('#variants_list_rows').html('<div class="text-center text-muted p-t-20 p-b-20"><lang class="lang_could_not_load_variants_try_again">Could not load variants - try again.</lang></div>');
         });
     },
     renderPager: function (total) {
-        var self = PosnicPro.variants;
+        var self = LakenodePro.variants;
         var p = self._page, size = self.PAGE_SIZE;
         var pages = Math.ceil(total / size) || 1;
-        var label = total + ' ' + (total === 1 ? PosnicPro.i18n.t('lang_variant', 'variant') : PosnicPro.i18n.t('lang_variants_2', 'variants'));
+        var label = total + ' ' + (total === 1 ? LakenodePro.i18n.t('lang_variant', 'variant') : LakenodePro.i18n.t('lang_variants_2', 'variants'));
         if (pages > 1) { label = 'Page ' + p + ' of ' + pages + ' · ' + label; }
         var btn = function (to, text, off, cls) {
             return '<button type="button" class="btn btn-sm ' + (cls || 'btn-secondary-rgba') + ' q-pg-btn"' + (off ? ' disabled' : '')
-                + ' onclick="PosnicPro.variants.goPage(' + to + ');">' + text + '</button>';
+                + ' onclick="LakenodePro.variants.goPage(' + to + ');">' + text + '</button>';
         };
         var html = '';
         if (pages > 1) {
@@ -176,12 +176,12 @@ PosnicPro.variants = {
     },
     goPage: function (n) {
         if (!n || n < 1) { return; }
-        PosnicPro.variants._page = n;
-        PosnicPro.variants.loadList();
+        LakenodePro.variants._page = n;
+        LakenodePro.variants.loadList();
     },
     exportCsv: function () {
         var rows = [['Name', 'Values']];
-        (PosnicPro.variants._lastRows || []).forEach(function (r) {
+        (LakenodePro.variants._lastRows || []).forEach(function (r) {
             rows.push([r.name, (r.fields || []).map(function (f) { return f && f.name; }).filter(Boolean).join(', ')]);
         });
         var csv = rows.map(function (r) {
@@ -201,11 +201,11 @@ PosnicPro.variants = {
         var method = 'POST';
         var url = 'variants';
         if ($('#variant_id').val() === '') {
-            PosnicPro.action = 'add';
+            LakenodePro.action = 'add';
         } else {
             method = 'PUT';
             url += '/' + $('#variant_id').val();
-            PosnicPro.action = 'edit';
+            LakenodePro.action = 'edit';
         }
 
         var variant = $(".variant_list")
@@ -215,37 +215,37 @@ PosnicPro.variants = {
         var variantType = {
             product_type: variant
         }
-        var formData = PosnicPro.getFormData($('.variant_add'));
+        var formData = LakenodePro.getFormData($('.variant_add'));
         var params = {
             method: method,
             url: url,
             data: JSON.stringify(Object.assign(formData, variantType))
         };
-        PosnicPro.request(params, function (response) {
+        LakenodePro.request(params, function (response) {
 
             loader.find(".loadingSpinner:first").remove();
             if (response.type === 'success') {
                 $(".variant_add").trigger('reset');
                 $('.variant-wrapper .variant-fields .variant-input:nth-child(n+2)').remove();
-                PosnicPro.alert(response.type, response.message);
-                if (PosnicPro.action === 'add') {
-                    PosnicPro.variants.variantsTable('variants');
+                LakenodePro.alert(response.type, response.message);
+                if (LakenodePro.action === 'add') {
+                    LakenodePro.variants.variantsTable('variants');
                     $('#show_last_created_variant').show();
                     var path = '#/variants/' + response.data;
                     $('#last_created_variant').attr('href', path);
                 }
-                if (PosnicPro.action === 'edit') {
+                if (LakenodePro.action === 'edit') {
                     hasher.setHash('variants');
                     $(".infobar-settings-sidebar-overlay").css({"background": "transparent", "position": "initial"});
                     $("#infobar-settings-sidebar-variant").removeClass("sidebarshow");
                 }
-                PosnicPro.items.loadSelectVariant();
+                LakenodePro.items.loadSelectVariant();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
         return false;
     },
@@ -261,15 +261,15 @@ PosnicPro.variants = {
                 id: id
             }
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 $('#variants_new').modal('show');
                 data = response.data;
-                PosnicPro.record_id = id;
-                $('#variant_id').val(PosnicPro.record_id);
+                LakenodePro.record_id = id;
+                $('#variant_id').val(LakenodePro.record_id);
                 $('#variant_name').val(data.name);
-                    $('#variant_title').text(PosnicPro.i18n.t('lang_action_edit', 'Edit'));
-                    $('#variant_button_title').text(PosnicPro.i18n.t('lang_updatebtn_title', 'Update'));
+                    $('#variant_title').text(LakenodePro.i18n.t('lang_action_edit', 'Edit'));
+                    $('#variant_button_title').text(LakenodePro.i18n.t('lang_updatebtn_title', 'Update'));
                 $('.variant-wrapper .variant-fields .variant-input:nth-child(n+2)').remove();
                 let $test = $('.variant-input:parent');
                 $('.add-variant-field', $test).hide();
@@ -284,23 +284,23 @@ PosnicPro.variants = {
                 $('.add-variant-field', $newtest).show();
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     resetEditButton: function (id) {
-        PosnicPro.variants.editVariant(id);
+        LakenodePro.variants.editVariant(id);
         let $firstChild = $('.variant-input:first-child');
         $('.add-variant-field', $firstChild).show();
     },
     addVariantButton: function () {
         var loader = $(".loader-variant");
         loader.find(".loadingSpinner:first").remove();
-            $('#variant_title').text(PosnicPro.i18n.t('lang_new_title', 'Add'));
-            $('#variant_button_title').text(PosnicPro.i18n.t('lang_save_title', 'Save'));
+            $('#variant_title').text(LakenodePro.i18n.t('lang_new_title', 'Add'));
+            $('#variant_button_title').text(LakenodePro.i18n.t('lang_save_title', 'Save'));
         $('.update-button').attr('disabled', 'disabled').removeClass('btn-outline-success');
         $('#variant_id').val('');
     },
@@ -318,11 +318,11 @@ PosnicPro.variants = {
 /* Standard list wiring: Filter button, row click into the edit sidebar,
    row action buttons that must not also open the row. */
 $(document).on('click', '#variants_filter_btn', function () {
-    PosnicPro.variants.mountFilters(true);
-    PosnicPro.listFilter.toggle('variants');
+    LakenodePro.variants.mountFilters(true);
+    LakenodePro.listFilter.toggle('variants');
 });
 $(document).on('click', '#variants_list_rows tr.variants-row', function () {
-    PosnicPro.variants.openDoc($(this).data('id'));
+    LakenodePro.variants.openDoc($(this).data('id'));
 });
 
 $(function () {
@@ -366,7 +366,7 @@ $(function () {
     $(".variant_add").submit(function (event) {
         event.preventDefault();
         if ($(this).valid()) { // Check form validity
-            PosnicPro.variants.variant();
+            LakenodePro.variants.variant();
             var $firstChild = $('.variant-input:first-child');
             $('.add-variant-field', $firstChild).show();
         }

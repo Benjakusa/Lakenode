@@ -51,10 +51,10 @@ rotation, overlapping ticks and desktop preparation without an open app.
 ## Optional phone delivery
 
 `/api/business/v1/notifications/device` exposes session-scoped status,
-registration and opt-out. Configure `POSNIC_BUSINESS_PUSH_ENABLED=1`,
-`POSNIC_BUSINESS_EXPO_PROJECT_ID` and secret `POSNIC_BUSINESS_EXPO_ACCESS_TOKEN`
+registration and opt-out. Configure `LAKENODE_BUSINESS_PUSH_ENABLED=1`,
+`LAKENODE_BUSINESS_EXPO_PROJECT_ID` and secret `LAKENODE_BUSINESS_EXPO_ACCESS_TOKEN`
 only on a deployment that owns that project. Enable enhanced push security in
-Expo. Do not distribute Posnic's project credential to Community operators; the
+Expo. Do not distribute Lakenode's project credential to Community operators; the
 official Community app still needs a separate scoped relay.
 
 The Inbox insertion also records pending phone work. A durable event/device
@@ -116,4 +116,4 @@ mute inheritance, category overrides and failed native-settings lookup recovery.
 
 ## Provider ownership
 
-Posnic operates the push project and credentials for Posnic Cloud; shop owners do not configure a provider. Community owners may choose their own provider project (with a separately built app) or Posnic-managed delivery. The latter requires an authenticated, scoped relay before it is available in the official app; this relay is not implemented yet. Never share Posnic provider credentials with Community servers. Missing delivery configuration leaves the authenticated Inbox usable.
+Lakenode operates the push project and credentials for Lakenode Cloud; shop owners do not configure a provider. Community owners may choose their own provider project (with a separately built app) or Lakenode-managed delivery. The latter requires an authenticated, scoped relay before it is available in the official app; this relay is not implemented yet. Never share Lakenode provider credentials with Community servers. Missing delivery configuration leaves the authenticated Inbox usable.

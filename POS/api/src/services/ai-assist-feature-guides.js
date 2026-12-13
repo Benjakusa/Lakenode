@@ -2,9 +2,9 @@
 
 const ai = require('./ai.service');
 const { allowed } = require('./ai-assist-operator');
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const { includedCloudAssist } = require('./ai-assist-usage');
-const { privateCredentialQuestion } = require('./ask-posnic-retrieval');
+const { privateCredentialQuestion } = require('./ask-lakenode-retrieval');
 
 // Feature names and setup paths correspond to the Features switches and module pages.
 const features = {
@@ -64,7 +64,7 @@ const features = {
   },
 };
 const discovery =
-  /\b(enable|set ?up|turn on|switch on|feature|available|support|possible|is there|do we have|does posnic|can (?:i|we|my|our|a|the|customers?|waiters?|staff)|how (?:do|can|to)|what can)\b/i;
+  /\b(enable|set ?up|turn on|switch on|feature|available|support|possible|is there|do we have|does lakenode|can (?:i|we|my|our|a|the|customers?|waiters?|staff)|how (?:do|can|to)|what can)\b/i;
 const goal =
   /\b(i wish|i want|we want|i need|we need|is there a way|without (?:walking|going)|instead of walking)\b/i;
 function localMatch(question) {
@@ -221,7 +221,7 @@ async function localized(req, question, prefs, text) {
   try {
     const settings = await ai.settingsFor(context);
     if (!(await ai.available(context, settings))) return text;
-    const result = await require('./ask-posnic-grounding.service').answerWithCache(
+    const result = await require('./ask-lakenode-grounding.service').answerWithCache(
       question,
       [{ title: 'Outlet feature setup', text }],
       prefs,
@@ -242,7 +242,7 @@ async function localized(req, question, prefs, text) {
 async function direct(req, question, prefs) {
   if (!platform.capabilityAllowed(prefs, 'help', req.user)) return null;
   const overview =
-    /^(?:what|which) (?:other )?features (?:are available|do (?:we|you|i) have|does posnic (?:have|support))(?: (?:here|at this outlet|in posnic))?[?!. ]*$/i.test(
+    /^(?:what|which) (?:other )?features (?:are available|do (?:we|you|i) have|does lakenode (?:have|support))(?: (?:here|at this outlet|in lakenode))?[?!. ]*$/i.test(
       question
     );
   const status = question

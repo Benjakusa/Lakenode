@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const controller = require('../controllers/ask-posnic.controller');
+const controller = require('../controllers/ask-lakenode.controller');
 const { protect } = require('../middleware/auth');
 const { knowledgeUpload } = require('../middleware/upload');
 const { rateLimit } = require('express-rate-limit');
@@ -39,7 +39,7 @@ router.post(
   '/restaurant/enable',
   endpoint(async (req, res) => {
     await access.requireMode(req, 'settings');
-    const platform = require('../services/ask-posnic-platform.service');
+    const platform = require('../services/ask-lakenode-platform.service');
     const { allowed } = require('../services/ai-assist-operator');
     const prefs = await platform.getPreferences(req);
     const branch = platform.scope(req).branch_id;
@@ -85,7 +85,7 @@ router.post(
   '/printer/sample',
   endpoint(async (req, res) => {
     await access.requireMode(req, 'write');
-    const prefs = await require('../services/ask-posnic-platform.service').getPreferences(req);
+    const prefs = await require('../services/ask-lakenode-platform.service').getPreferences(req);
     if (!require('../services/ai-assist-receipts').canPrintReceipt(req, prefs))
       return res
         .status(403)
@@ -114,7 +114,7 @@ const reviewRestaurantLines = endpoint(async (req, res) => {
   let lines;
   const linesText = forCart ? req.body.qty + ' x ' + req.body.item_id : req.body?.lines_text;
   try {
-    ({ lines } = await require('../services/ask-posnic-sale-draft.service').prepare(model, {
+    ({ lines } = await require('../services/ask-lakenode-sale-draft.service').prepare(model, {
       lines_text: linesText,
     }));
   } catch (error) {
@@ -146,7 +146,7 @@ router.post(
 router.post(
   '/reports/sales',
   endpoint(async (req, res) => {
-    const platform = require('../services/ask-posnic-platform.service');
+    const platform = require('../services/ask-lakenode-platform.service');
     const dashboard = require('../controllers/dashboard.controller');
     const prefs = await platform.getPreferences(req);
     if (
@@ -189,7 +189,7 @@ router.get(
   '/orders/status',
   endpoint(async (req, res) => {
     const service = require('../services/ai-assist-workflows'),
-      prefs = await require('../services/ask-posnic-platform.service').getPreferences(req);
+      prefs = await require('../services/ask-lakenode-platform.service').getPreferences(req);
     res.json({ type: 'success', data: { answer: await service.orderStatus(req, prefs) } });
   })
 );
@@ -213,7 +213,7 @@ router.use((req, res, next) => {
 const assistSettings = require('../services/ai-assist-settings');
 function changeSetting(route) {
   return endpoint(async (req, res) => {
-    const platform = require('../services/ask-posnic-platform.service');
+    const platform = require('../services/ask-lakenode-platform.service');
     await assistSettings.authorize(req, route, await platform.getPreferences(req));
     assistSettings.validate(route, req.body);
     if (route === 'receipt-footer' || route === 'receipt-auto-print') {
@@ -227,7 +227,7 @@ function changeSetting(route) {
     const { language } = req.body,
       scope = platform.scope(req);
     const db = await require('../models/base.model').getDb();
-    await db.collection('ask_posnic_preferences').updateOne(
+    await db.collection('ask_lakenode_preferences').updateOne(
       { license: scope.license },
       {
         $set: {
@@ -290,7 +290,7 @@ router.post('/exchanges/:id/rating', endpoint(archive.rate));
 router.post(
   '/ask',
   models.authorize,
-  require('../services/ask-posnic-metrics.service').observe,
+  require('../services/ask-lakenode-metrics.service').observe,
   archive.resume,
   archive.capture,
   controller.ask.bind(controller)
@@ -305,7 +305,7 @@ router.post(
 );
 router.post('/documents/import-bundle', controller.importKnowledgeBundle.bind(controller));
 router.patch('/documents/:id/status', controller.documentStatus.bind(controller));
-const historyStore = require('../services/ask-posnic-platform.service');
+const historyStore = require('../services/ask-lakenode-platform.service');
 router.get('/history/manage', endpoint(historyStore.historyPage));
 router.get('/history/:id', endpoint(controller.history.bind(controller)));
 router.delete('/history/:id', endpoint(historyStore.removeChat));

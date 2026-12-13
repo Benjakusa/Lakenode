@@ -20,7 +20,7 @@ test('reset only accepts the verified local database folder, never a remote data
     async close() { closed++; }
   }
   await verifyLocalDatabase({ uri: 'mongodb://127.0.0.1:47017', dataPath, MongoClient: Client });
-  await assert.rejects(verifyLocalDatabase({ uri: 'mongodb://127.0.0.1:47017', dataPath: path.resolve('other-data'), MongoClient: Client }), /Another Posnic/);
+  await assert.rejects(verifyLocalDatabase({ uri: 'mongodb://127.0.0.1:47017', dataPath: path.resolve('other-data'), MongoClient: Client }), /Another Lakenode/);
   await assert.rejects(verifyLocalDatabase({ uri: 'mongodb://cloud.example', dataPath, MongoClient: Client }), /Only this computer/);
   assert.equal(closed, 2);
 });

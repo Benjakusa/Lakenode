@@ -1,9 +1,9 @@
 'use strict';
 
-// Deployment copy also lives in Intranet/ask-posnic-retrieval.js. Keep the two
+// Deployment copy also lives in Intranet/ask-lakenode-retrieval.js. Keep the two
 // files byte-identical: draft previews and customer retrieval must rank alike.
 const STOP_WORDS = new Set(
-  'a an and are as at be by can could do does for from how i in is it me my of on or our please posnic should tell the this to we what when where which with would you your why many has have if then than after before another using happens need needs supported long much shown marked immediately'.split(
+  'a an and are as at be by can could do does for from how i in is it me my of on or our please lakenode should tell the this to we what when where which with would you your why many has have if then than after before another using happens need needs supported long much shown marked immediately'.split(
     ' '
   )
 );
@@ -78,7 +78,7 @@ const manual = require('./ai-assist-manual-topic');
 function manualAnswer(doc) {
   if (
     doc.kind !== 'markdown' ||
-    doc.origin !== 'posnic-intranet' ||
+    doc.origin !== 'lakenode-intranet' ||
     !/^guide-[a-f0-9]{32}$/.test(doc.central_id || '') ||
     typeof doc.content !== 'string'
   )

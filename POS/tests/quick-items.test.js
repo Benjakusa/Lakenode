@@ -29,7 +29,7 @@ function boot() {
 
   const sent = [];
   const alerts = [];
-  const PosnicPro = {
+  const LakenodePro = {
     local: { get: () => null },
     alert: (type, message) => alerts.push(type + ': ' + message),
     /* The words a module writes now come through i18n. Answer the way the
@@ -53,10 +53,10 @@ function boot() {
     },
   };
 
-  new dom.window.Function('PosnicPro', '$', 'window', 'document',
-    fs.readFileSync(MODULE, 'utf8'))(PosnicPro, $, dom.window, dom.window.document);
+  new dom.window.Function('LakenodePro', '$', 'window', 'document',
+    fs.readFileSync(MODULE, 'utf8'))(LakenodePro, $, dom.window, dom.window.document);
 
-  return { dom, $, PosnicPro, sent, alerts };
+  return { dom, $, LakenodePro, sent, alerts };
 }
 
 function paste($, dom, $cell, text) {
@@ -66,13 +66,13 @@ function paste($, dom, $cell, text) {
 }
 
 test('quick add posts what the full form would post', () => {
-  const { $, PosnicPro, sent } = boot();
-  PosnicPro.quickitems.showDataTablePage();
+  const { $, LakenodePro, sent } = boot();
+  LakenodePro.quickitems.showDataTablePage();
 
   $('#qa_name').val('Sugar 1kg');
   $('#qa_selling_price').val('45.50');
   $('#qa_quantity').val('12');
-  PosnicPro.quickitems.save();
+  LakenodePro.quickitems.save();
 
   assert.strictEqual(sent.length, 1);
   const item = sent[0];
@@ -89,30 +89,30 @@ test('quick add posts what the full form would post', () => {
 });
 
 test('the form clears and keeps focus for the next item', () => {
-  const { $, PosnicPro } = boot();
-  PosnicPro.quickitems.showDataTablePage();
+  const { $, LakenodePro } = boot();
+  LakenodePro.quickitems.showDataTablePage();
   $('#qa_name').val('Tea');
   $('#qa_selling_price').val('10');
-  PosnicPro.quickitems.save();
+  LakenodePro.quickitems.save();
 
   assert.strictEqual($('#qa_name').val(), '');
   assert.strictEqual($('#qa_selling_price').val(), '');
-  assert.strictEqual(PosnicPro.quickitems.added.length, 1);
+  assert.strictEqual(LakenodePro.quickitems.added.length, 1);
 });
 
 test('an item with no name is refused rather than posted', () => {
-  const { $, PosnicPro, sent, alerts } = boot();
-  PosnicPro.quickitems.showDataTablePage();
+  const { $, LakenodePro, sent, alerts } = boot();
+  LakenodePro.quickitems.showDataTablePage();
   $('#qa_name').val('   ');
-  PosnicPro.quickitems.save();
+  LakenodePro.quickitems.save();
 
   assert.strictEqual(sent.length, 0);
   assert.match(alerts.join(' '), /needs a name/);
 });
 
 test('the grid grows a row as the last one is filled', () => {
-  const { $, PosnicPro } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
+  const { $, LakenodePro } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
   const before = $('#bulk_rows tr').length;
   assert.ok(before > 0, 'the grid should open with rows ready');
 
@@ -122,8 +122,8 @@ test('the grid grows a row as the last one is filled', () => {
 
 test('a block pasted from a spreadsheet lands in the right cells', () => {
   // Excel puts tabs between cells and newlines between rows on the clipboard.
-  const { $, dom, PosnicPro } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
+  const { $, dom, LakenodePro } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
 
   paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
     'Rice 5kg\t480\t410\t20\t8901234567890\tGrocery\n'
@@ -141,8 +141,8 @@ test('a block pasted from a spreadsheet lands in the right cells', () => {
 test('the grid shows name and price only until asked for more', () => {
   // CSV import already handles a list that exists as a file, with every field.
   // This page is for typing, where the two things you type are name and price.
-  const { $, PosnicPro } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
+  const { $, LakenodePro } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
 
   // jsdom does no layout, so jQuery's :hidden is true for every element here.
   // The display style is what the code actually sets, and what can be checked.
@@ -153,44 +153,44 @@ test('the grid shows name and price only until asked for more', () => {
   assert.strictEqual(shown($row.find('[data-col="selling_price"]')), true);
   assert.strictEqual(shown($row.find('[data-col="barcode"]')), false);
 
-  PosnicPro.bulkitems.toggleColumns();
+  LakenodePro.bulkitems.toggleColumns();
   assert.strictEqual(shown($row.find('[data-col="barcode"]')), true);
 
   // Rows added after the toggle must match the columns already on screen.
-  PosnicPro.bulkitems.addRows(1);
+  LakenodePro.bulkitems.addRows(1);
   assert.strictEqual(shown($('#bulk_rows tr').last().find('[data-col="barcode"]')), true);
 });
 
 test('a paste wider than the visible grid opens the rest of it', () => {
   // Filling a column nobody can see would save data the person pasting never
   // got to check.
-  const { $, dom, PosnicPro } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
-  assert.strictEqual(PosnicPro.bulkitems.extraShown, false);
+  const { $, dom, LakenodePro } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
+  assert.strictEqual(LakenodePro.bulkitems.extraShown, false);
 
   paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
     'Rice 5kg\t480\t410\t20\t8901234567890\tGrocery');
 
-  assert.strictEqual(PosnicPro.bulkitems.extraShown, true, 'hidden columns should have opened');
+  assert.strictEqual(LakenodePro.bulkitems.extraShown, true, 'hidden columns should have opened');
   const $barcode = $('#bulk_rows tr').eq(0).find('[data-col="barcode"]');
   assert.strictEqual($barcode.val(), '8901234567890');
   assert.notStrictEqual($barcode.closest('td')[0].style.display, 'none');
 });
 
 test('a name-and-price paste leaves the extra columns closed', () => {
-  const { $, dom, PosnicPro } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
+  const { $, dom, LakenodePro } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
 
   paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
     'Rice 5kg\t480\nSugar 1kg\t45');
 
-  assert.strictEqual(PosnicPro.bulkitems.extraShown, false);
+  assert.strictEqual(LakenodePro.bulkitems.extraShown, false);
   assert.strictEqual($('#bulk_rows tr').eq(1).find('[data-col="name"]').val(), 'Sugar 1kg');
 });
 
 test('a paste longer than the grid grows it to fit', () => {
-  const { $, dom, PosnicPro } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
+  const { $, dom, LakenodePro } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
   const lines = [];
   for (let i = 0; i < 40; i++) lines.push('Item ' + i + '\t' + i);
 
@@ -201,12 +201,12 @@ test('a paste longer than the grid grows it to fit', () => {
 });
 
 test('saving the grid posts every named row once', () => {
-  const { $, dom, PosnicPro, sent } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
+  const { $, dom, LakenodePro, sent } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
   paste($, dom, $('#bulk_rows tr').first().find('[data-col="name"]'),
     'Rice 5kg\t480\t410\t20\t8901234567890\tGrocery\nSalt 1kg\t22\t18\t50\t\tGrocery');
 
-  PosnicPro.bulkitems.saveAll();
+  LakenodePro.bulkitems.saveAll();
   assert.strictEqual(sent.length, 2);
 
   const rice = sent.find((s) => s.name === 'Rice 5kg');
@@ -218,7 +218,7 @@ test('saving the grid posts every named row once', () => {
   assert.strictEqual(rice.category_name, 'Grocery');
 
   // Pressing Save all twice must not enter the shop's stock twice.
-  PosnicPro.bulkitems.saveAll();
+  LakenodePro.bulkitems.saveAll();
   assert.strictEqual(sent.length, 2, 'a second press posted rows again');
   assert.strictEqual(
     $('#bulk_rows tr').eq(0).find('[data-col="name"]').prop('readonly'), true,
@@ -226,27 +226,27 @@ test('saving the grid posts every named row once', () => {
 });
 
 test('a category the shop does not have is reported, not saved as a label', () => {
-  const { $, PosnicPro, sent } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
+  const { $, LakenodePro, sent } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
   $('#bulk_rows tr').eq(0).find('[data-col="name"]').val('Mystery');
   $('#bulk_rows tr').eq(0).find('[data-col="category"]').val('Nonesuch');
 
-  PosnicPro.bulkitems.saveAll();
+  LakenodePro.bulkitems.saveAll();
 
   assert.strictEqual(sent.length, 0);
   assert.match($('#bulk_rows tr').eq(0).find('.bulk-status').text(), /no category/);
 });
 
 test('clearing the grid leaves saved rows alone', () => {
-  const { $, PosnicPro } = boot();
-  PosnicPro.bulkitems.showDataTablePage();
+  const { $, LakenodePro } = boot();
+  LakenodePro.bulkitems.showDataTablePage();
   $('#bulk_rows tr').eq(0).find('[data-col="name"]').val('Saved one');
   $('#bulk_rows tr').eq(1).find('[data-col="name"]').val('Not yet');
-  PosnicPro.bulkitems.saveAll();
+  LakenodePro.bulkitems.saveAll();
 
   // Row 0 is now saved; row 1 was saved too, so type into a fresh row.
   $('#bulk_rows tr').last().find('[data-col="name"]').val('Draft');
-  PosnicPro.bulkitems.clear();
+  LakenodePro.bulkitems.clear();
 
   assert.strictEqual($('#bulk_rows tr').eq(0).find('[data-col="name"]').val(), 'Saved one',
     'a saved row must not be blanked - that would suggest it was undone');

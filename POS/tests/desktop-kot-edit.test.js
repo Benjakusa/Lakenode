@@ -9,7 +9,7 @@ function setup(items) {
   const w = dom.window, $ = require('jquery')(w), requests = [];
   w.$ = $;
   w.setTimeout = () => {};
-  w.PosnicPro = { kot: {}, i18n: { t: (_, fallback) => fallback }, alert() {},
+  w.LakenodePro = { kot: {}, i18n: { t: (_, fallback) => fallback }, alert() {},
     escapeHtml: value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;'),
     get(params, done) {
       done(typeof params === 'string'
@@ -19,7 +19,7 @@ function setup(items) {
     put(params, done) { requests.push(JSON.parse(params.data)); done({ type: 'success' }); },
   };
   w.eval(source.slice(0, source.indexOf('\n};') + 3));
-  w.PosnicPro.kot.refreshTables = () => {};
+  w.LakenodePro.kot.refreshTables = () => {};
   return { w, $, requests, close: () => w.close() };
 }
 const saved = { item_id: 'water', line_id: 'captain-1', item_quantity: 1, item_price: 28.57,
@@ -28,7 +28,7 @@ const saved = { item_id: 'water', line_id: 'captain-1', item_quantity: 1, item_p
 
 test('desktop quick Add retains existing preparation and inclusive selling price', () => {
   const x = setup([saved]);
-  x.w.PosnicPro.kot.addProductToKOT('order', 'new-product');
+  x.w.LakenodePro.kot.addProductToKOT('order', 'new-product');
   assert.equal(x.requests.length, 1);
   assert.deepEqual(x.requests[0].items[0], { product_id: 'water', line_id: 'captain-1',
     quantity: 1, price: 30, held: true, seat: 2, course: 'Main', allergies: ['milk'],
@@ -39,7 +39,7 @@ test('desktop quick Add retains existing preparation and inclusive selling price
 
 test('quick Add never borrows the price of an unrelated search result', () => {
   const x = setup([saved]);
-  x.w.PosnicPro.kot.addProductToKOT('order', 'not-found');
+  x.w.LakenodePro.kot.addProductToKOT('order', 'not-found');
   assert.equal(x.requests.length, 0);
   assert.equal(x.$('.loadingSpinner').length, 0);
   x.close();
@@ -48,7 +48,7 @@ test('quick Add never borrows the price of an unrelated search result', () => {
 test('desktop Modify sends separate saved lines and preserves fractional quantities', () => {
   const second = { ...saved, line_id: 'captain-2', seat: 3, item_description: 'With ice' };
   const x = setup([saved, second]);
-  const kot = x.w.PosnicPro.kot;
+  const kot = x.w.LakenodePro.kot;
   x.$('body').append(kot.buildTableDetailsPanel('4', [{ _id: 'order', items: [saved, second] }], 1));
   kot.updateTotalDisplay = () => {};
   kot.initModifyUpdateHandlers();
@@ -73,7 +73,7 @@ test('server compatibility does not guess among duplicate preparations or duplic
 test('removing one preparation does not remove another row for the same product', () => {
   const second = { ...saved, line_id: 'captain-2', seat: 3 };
   const x = setup([saved, second]);
-  const kot = x.w.PosnicPro.kot;
+  const kot = x.w.LakenodePro.kot;
   x.$('body').append(kot.buildTableDetailsPanel('4', [{ _id: 'order', items: [saved, second] }], 1));
   x.$.expr.pseudos.visible = () => true;
   kot.updateTotalDisplay = () => {};
@@ -89,7 +89,7 @@ test('Add Item saves the entered quantity and preserves existing preparation det
   x.$('body').append('<div id="kot_add_item_modal"><div class="modal-content"></div></div>');
   x.$('#kot_add_item_modal').data('sale-id', 'order');
   let completed;
-  x.w.PosnicPro.kot.addItemToOrder('new-product', 2.5, value => { completed = value; });
+  x.w.LakenodePro.kot.addItemToOrder('new-product', 2.5, value => { completed = value; });
   assert.equal(completed, true);
   assert.equal(x.requests[0].items[0].line_id, 'captain-1');
   assert.equal(x.requests[0].items[0].price, 30);
@@ -105,7 +105,7 @@ test('quantity selection cancels cleanly and repeated Enter cannot submit twice'
   x.$('body').append('<input id="search">');
   const $search = x.$('#search');
   let calls = 0, finish;
-  x.w.PosnicPro.kot.searchQuantity($search, { item_name: 'Tea' }, (_data, qty, done) => {
+  x.w.LakenodePro.kot.searchQuantity($search, { item_name: 'Tea' }, (_data, qty, done) => {
     calls++; assert.equal(qty, 3); finish = done;
   });
   const $qty = x.$('.kot-search-quantity input');

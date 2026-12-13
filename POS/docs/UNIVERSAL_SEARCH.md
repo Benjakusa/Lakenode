@@ -27,7 +27,7 @@ The host already searches the installed extension's launch destination. To expos
 
 Here tickets is a top-level array in the extension's own branch namespace. Each entry supplies a stable reference such as SR-12 and its authorized display title. Expose only fields that all staff with this extension's read permission may see. A static create-form destination can declare action equal to create. A package can declare up to 12 destinations. The host validates field names, destination IDs, package digest, install state, branch and read permission.
 
-On selection the host opens the verified package view. Its existing posnic-extension-connect message includes an optional searchDestination object such as {"target":"ticket","id":"SR-12"}. The package should navigate to that record, or handle it having disappeared. A static destination receives id equal to page. Opening a result carries no command or write authorization.
+On selection the host opens the verified package view. Its existing lakenode-extension-connect message includes an optional searchDestination object such as {"target":"ticket","id":"SR-12"}. The package should navigate to that record, or handle it having disappeared. A static destination receives id equal to page. Opening a result carries no command or write authorization.
 
 ## Verification
 

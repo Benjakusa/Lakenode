@@ -4,8 +4,8 @@
 // alters prices, paid catalogs, account settings or AWS resources.
 const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
-const snapshots = [require('../infra/ask-posnic-bedrock-pricing.json'), require('../infra/ask-posnic-embedding-pricing.json')];
-const profile = process.env.AWS_PROFILE || 'posnic-admin';
+const snapshots = [require('../infra/ask-lakenode-bedrock-pricing.json'), require('../infra/ask-lakenode-embedding-pricing.json')];
+const profile = process.env.AWS_PROFILE || 'lakenode-admin';
 const evidence = [];
 for (const expected of snapshots) for (const [side, usageType, sku] of [['in', expected.inputUsageType, expected.inputSku], ['out', expected.outputUsageType, expected.outputSku]].filter((row) => row[1])) {
   const result = JSON.parse(execFileSync('aws', ['pricing', 'get-products', '--service-code', 'AmazonBedrock', '--filters', `Type=TERM_MATCH,Field=regionCode,Value=${expected.region}`, `Type=TERM_MATCH,Field=usagetype,Value=${usageType}`, '--region', 'us-east-1', '--profile', profile, '--max-results', '10', '--output', 'json', '--no-cli-pager'], { encoding: 'utf8', timeout: 30000 }));

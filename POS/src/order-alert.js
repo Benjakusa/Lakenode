@@ -320,7 +320,7 @@ class OrderAlert {
     this._onAttention = (payload) => this.handle(payload);
 
     try {
-      process.on("posnic:order-attention", this._onAttention);
+      process.on("lakenode:order-attention", this._onAttention);
     } catch (e) {
       /* Never fatal: a shop with no sound still takes orders. */
     }
@@ -442,7 +442,7 @@ class OrderAlert {
       /*
        * AND IT DOES NOT DECIDE ANYTHING.
        *
-       * This used to emit `posnic:order-decided` on the process bus and then
+       * This used to emit `lakenode:order-decided` on the process bus and then
        * delete the order from the pending map. NOTHING LISTENED to that event.
        * So the alarm went quiet - which reads as "somebody dealt with it" -
        * with the order still sitting there unanswered and the customer still
@@ -473,7 +473,7 @@ class OrderAlert {
     try {
       const win = this._getWindow();
       if (!win || win.isDestroyed()) return false;
-      win.webContents.send("posnic:order-alert", {
+      win.webContents.send("lakenode:order-alert", {
         alert,
         sound: dataUri(alert === "waiting" ? WAITING() : RECEIVED()),
         pending: this._pending.size,
@@ -489,7 +489,7 @@ class OrderAlert {
   dispose() {
     this._stopRepeating();
     try {
-      process.off("posnic:order-attention", this._onAttention);
+      process.off("lakenode:order-attention", this._onAttention);
     } catch (e) {
       /* nothing to do */
     }
@@ -537,7 +537,7 @@ function announceKitchenTicket(getWindow, ticket, wants) {
     const win = typeof getWindow === "function" ? getWindow() : null;
     if (!win || win.isDestroyed()) return false;
 
-    win.webContents.send("posnic:kitchen-call", {
+    win.webContents.send("lakenode:kitchen-call", {
       sound: ting ? dataUri(TING(wants && wants.arrivalBell)) : "",
       /*
        * A SECOND, SMALLER BELL, AND WHERE IT GOES.

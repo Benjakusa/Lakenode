@@ -8,14 +8,14 @@
  * receiving screen's partial all call this instead of carrying their own
  * arithmetic.
  *
- * UMD-ish on purpose: the browser gets window.PosnicTaxEngine, the parity
+ * UMD-ish on purpose: the browser gets window.LakenodeTaxEngine, the parity
  * test require()s the same file.
  */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
         module.exports = factory();
     } else {
-        root.PosnicTaxEngine = factory();
+        root.LakenodeTaxEngine = factory();
     }
 })(typeof self !== 'undefined' ? self : this, function () {
     'use strict';

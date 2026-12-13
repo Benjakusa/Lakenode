@@ -78,7 +78,7 @@ async function announcedDuring(fn) {
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   db = mongoose.connection.db;
 }, 120000);
 

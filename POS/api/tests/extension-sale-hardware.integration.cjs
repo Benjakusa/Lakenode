@@ -14,7 +14,7 @@ test('drawer claims require a paid scoped cash sale and survive concurrent retry
     const db = client.db('drawer_acceptance');
     const scope = { license: new ObjectId(), branchId: new ObjectId() };
     const actor = { userId: String(new ObjectId()), permissions: ['read', 'write'] };
-    const descriptor = { id: 'posnic.example' };
+    const descriptor = { id: 'lakenode.example' };
     const sale = {
       _id: new ObjectId(),
       license: scope.license,
@@ -33,7 +33,7 @@ test('drawer claims require a paid scoped cash sale and survive concurrent retry
       claimCashDrawer({ ...input, scope: { ...scope, branchId: new ObjectId() } }),
       { status: 404 }
     );
-    await assert.rejects(claimCashDrawer({ ...input, descriptor: { id: 'posnic.other' } }), {
+    await assert.rejects(claimCashDrawer({ ...input, descriptor: { id: 'lakenode.other' } }), {
       status: 404,
     });
     await assert.rejects(claimCashDrawer({ ...input, saleId: 'invalid' }), { status: 422 });

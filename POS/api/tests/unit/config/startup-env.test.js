@@ -7,7 +7,7 @@ const { spawnSync } = require('child_process');
 test.each(['server.js', 'shard.js'])(
   '%s loads API settings when PM2 starts in another directory',
   (file) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-api-env-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-api-env-'));
     try {
       const api = path.join(root, 'api');
       const launcher = path.join(root, 'provisioner');
@@ -15,9 +15,9 @@ test.each(['server.js', 'shard.js'])(
       fs.mkdirSync(launcher);
       fs.writeFileSync(
         path.join(api, '.env'),
-        'POSNIC_TEST_STORAGE=s3\nPOSNIC_TEST_DATABASE=shared\n'
+        'LAKENODE_TEST_STORAGE=s3\nLAKENODE_TEST_DATABASE=shared\n'
       );
-      fs.writeFileSync(path.join(launcher, '.env'), 'POSNIC_TEST_LAUNCHER=yes\n');
+      fs.writeFileSync(path.join(launcher, '.env'), 'LAKENODE_TEST_LAUNCHER=yes\n');
       const source = fs.readFileSync(path.join(__dirname, '../../../', file), 'utf8');
       const start = source.indexOf("const dotenv = require('dotenv');");
       const end = source.indexOf(
@@ -35,10 +35,10 @@ test.each(['server.js', 'shard.js'])(
         ') : require(n), ' +
         JSON.stringify(api) +
         ');' +
-        'console.log(JSON.stringify([process.env.POSNIC_TEST_STORAGE,process.env.POSNIC_TEST_DATABASE,process.env.POSNIC_TEST_LAUNCHER]));';
-      const env = { ...process.env, POSNIC_TEST_DATABASE: 'this-tenant' };
-      delete env.POSNIC_TEST_STORAGE;
-      delete env.POSNIC_TEST_LAUNCHER;
+        'console.log(JSON.stringify([process.env.LAKENODE_TEST_STORAGE,process.env.LAKENODE_TEST_DATABASE,process.env.LAKENODE_TEST_LAUNCHER]));';
+      const env = { ...process.env, LAKENODE_TEST_DATABASE: 'this-tenant' };
+      delete env.LAKENODE_TEST_STORAGE;
+      delete env.LAKENODE_TEST_LAUNCHER;
       const result = spawnSync(process.execPath, ['-e', program], {
         cwd: launcher,
         env,

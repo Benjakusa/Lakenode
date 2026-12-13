@@ -9,8 +9,8 @@
  *
  * The contract (deliberately coarse in v1, same honesty as the bell):
  *   POST <url>  body {event:'change', entity, at, shop}
- *   headers     X-Posnic-Signature: sha256=<HMAC-SHA256(body, secret)>
- *               X-Posnic-Delivery: <delivery id>   X-Posnic-Event: change
+ *   headers     X-Lakenode-Signature: sha256=<HMAC-SHA256(body, secret)>
+ *               X-Lakenode-Delivery: <delivery id>   X-Lakenode-Event: change
  * The payload carries NO business data - the receiver fetches through its
  * own scoped credentials, so a leaked webhook secret alone leaks nothing.
  *
@@ -106,9 +106,9 @@ async function attempt(db, delivery, sub) {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-posnic-signature': sign(sub.secret, body),
-        'x-posnic-delivery': String(delivery._id),
-        'x-posnic-event': delivery.payload.event,
+        'x-lakenode-signature': sign(sub.secret, body),
+        'x-lakenode-delivery': String(delivery._id),
+        'x-lakenode-event': delivery.payload.event,
       },
       body,
       signal: AbortSignal.timeout(TIMEOUT_MS),

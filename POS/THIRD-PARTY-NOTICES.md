@@ -1,9 +1,9 @@
 # Third-party notices
 
-Posnic's own source is distributed under GNU AGPL-3.0-only (see
+Lakenode's own source is distributed under GNU AGPL-3.0-only (see
 [LICENSE](LICENSE)). Windows, macOS and Linux release packages also carry
 software written by other people under their own licences. Those components
-and known package notices are listed here. The root Posnic licence does not
+and known package notices are listed here. The root Lakenode licence does not
 replace a bundled component's licence.
 
 This covers what ships **inside the installer**. Node packages pulled in at build
@@ -23,10 +23,10 @@ them for a given build.
 **Official licensing information:**
 <https://www.mongodb.com/legal/licensing/community-edition>
 
-Posnic keeps a shop's data in a MongoDB instance running on the shop's own
+Lakenode keeps a shop's data in a MongoDB instance running on the shop's own
 computer. The server binary is redistributed unmodified.
 
-MongoDB states that SSPL is not an OSI-approved open-source licence. Posnic's
+MongoDB states that SSPL is not an OSI-approved open-source licence. Lakenode's
 own source and the MongoDB binary are recorded as separately licensed
 components. Review the exact licences, package contents and intended use or
 distribution rather than assigning one licence to the complete bundle. This
@@ -224,7 +224,7 @@ those two are genuinely dead. `materialdesignicons.css` in that folder is
 byte-identical to the copy under `material-design/css/` and is a plain
 duplicate.
 
-Any set that turns out to carry terms Posnic cannot meet needs replacing rather
+Any set that turns out to carry terms Lakenode cannot meet needs replacing rather
 than simply deleting, since ten of them are in use.
 
 ---

@@ -60,12 +60,12 @@ test('the copy really does load in a browser, with no module around it', () => {
     undefined
   );
 
-  assert.ok(root.PosnicDishFacts, 'the browser copy did not register a global');
+  assert.ok(root.LakenodeDishFacts, 'the browser copy did not register a global');
 
   /* And it is the real thing, not an empty object that happens to exist. */
-  const earned = root.PosnicDishFacts.claimsFor({ kcal: 280, protein_g: 38 }, []);
+  const earned = root.LakenodeDishFacts.claimsFor({ kcal: 280, protein_g: 38 }, []);
   assert.ok(earned.includes('high_protein'));
-  assert.deepStrictEqual(root.PosnicDishFacts.claimsFor({}, []), []);
+  assert.deepStrictEqual(root.LakenodeDishFacts.claimsFor({}, []), []);
 });
 
 test('the bundle actually loads the copy, or the item screen has no preview', () => {

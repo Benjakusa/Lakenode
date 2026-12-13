@@ -1,18 +1,18 @@
 # Security Policy
 
-Posnic handles business-critical sales data. We take security reports
+Lakenode handles business-critical sales data. We take security reports
 seriously and appreciate responsible disclosure.
 
 ## Reporting a vulnerability
 
 **Please do not open a public issue for security problems.**
 
-Email **[info@posnic.com](mailto:info@posnic.com?subject=Private%20Posnic%20security%20report)**
-with the subject **Private Posnic security report** and include:
+Email **[info@posnic.com](mailto:info@posnic.com?subject=Private%20Lakenode%20security%20report)**
+with the subject **Private Lakenode security report** and include:
 
 - A description of the issue and its impact
 - Steps to reproduce (proof of concept if possible)
-- The Posnic version affected
+- The Lakenode version affected
 
 We aim to acknowledge reports within 72 hours and to ship fixes for confirmed
 vulnerabilities in the next release. We'll credit you in the release notes
@@ -20,7 +20,7 @@ unless you prefer otherwise.
 
 ## The security model, stated plainly
 
-Posnic runs a database on a shop's own computer and must start selling after a
+Lakenode runs a database on a shop's own computer and must start selling after a
 power cut with nobody present. That single requirement decides most of what
 follows, so it is worth being explicit rather than leaving people to discover it.
 
@@ -43,7 +43,7 @@ be lying.
 *Malware running as the user the till runs as.* It can read the same files the
 application reads. Encrypting credentials raises the effort — it stops casual
 reading and generic credential stealers — but anything written specifically to
-attack Posnic will get there, and once this repository is public, how to do so
+attack Lakenode will get there, and once this repository is public, how to do so
 is public too.
 
 **Why it cannot be fixed by hiding things better**
@@ -55,7 +55,7 @@ enter something before the till can sell — trades an outage every morning for 
 threat that physical control of the machine already defeats.
 
 We would rather write this down than imply protection that is not there. If you
-are assessing Posnic for a business where the till is not physically controlled,
+are assessing Lakenode for a business where the till is not physically controlled,
 these are the properties to weigh.
 
 **What to do about it**
@@ -68,7 +68,7 @@ Those three steps do more than anything in this codebase can. The
 ## Scope
 
 - This repository (desktop app, API, web UI)
-- The Posnic Cloud service (please report cloud issues to the same address)
+- The Lakenode Cloud service (please report cloud issues to the same address)
 
 ## Out of scope
 
@@ -77,7 +77,7 @@ Those three steps do more than anything in this codebase can. The
   application on that machine can defend — see the security model above.
 - Reading the local credential file, or the MongoDB data files, as the same
   Windows user the till runs as. Same reason.
-- Vulnerabilities in third-party dependencies without a demonstrated Posnic
+- Vulnerabilities in third-party dependencies without a demonstrated Lakenode
   impact (but do tell us so we can update)
 
 Everything else is in scope, including anything reachable over the network, by a

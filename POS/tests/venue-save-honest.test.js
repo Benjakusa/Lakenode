@@ -26,7 +26,7 @@ const path = require('node:path');
 const JS = fs.readFileSync(
   path.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'modules', 'js', 'settings.js'), 'utf8');
 
-const channels = JS.slice(JS.indexOf('PosnicPro.salesChannels = {'), JS.indexOf('PosnicPro.partnerPresets = {'));
+const channels = JS.slice(JS.indexOf('LakenodePro.salesChannels = {'), JS.indexOf('LakenodePro.partnerPresets = {'));
 assert.ok(channels.length > 1000, 'the salesChannels namespace could not be found');
 
 test('a venue with a name and no code is given one, and shown it', () => {
@@ -41,7 +41,7 @@ test('a venue with a name and no code is given one, and shown it', () => {
 test('two venues sharing a code is refused before the request, naming both', () => {
   assert.match(channels, /venueProblems: function \(\)/, 'there is no venue check');
   const save = channels.slice(channels.indexOf('    save: function () {'));
-  assert.match(save, /^\s*save: function \(\) \{\s*var problem = PosnicPro\.salesChannels\.venueProblems\(\);\s*if \(problem\) \{ PosnicPro\.alert\('warning', problem\); return; \}/m,
+  assert.match(save, /^\s*save: function \(\) \{\s*var problem = LakenodePro\.salesChannels\.venueProblems\(\);\s*if \(problem\) \{ LakenodePro\.alert\('warning', problem\); return; \}/m,
     'save does not ask venueProblems first');
   const check = channels.slice(channels.indexOf('venueProblems: function ()'), channels.indexOf('    save: function () {'));
   assert.match(check, /lang_venue_code_clash/, 'the clash has no sentence');
@@ -49,10 +49,10 @@ test('two venues sharing a code is refused before the request, naming both', () 
 });
 
 test('after a save, the rows are re-read from the server', () => {
-  const at = channels.indexOf("data: JSON.stringify(PosnicPro.salesChannels.payload())");
+  const at = channels.indexOf("data: JSON.stringify(LakenodePro.salesChannels.payload())");
   assert.ok(at > -1, 'the channel save request could not be found');
   const success = channels.slice(at, at + 1200);
-  assert.match(success, /PosnicPro\.salesChannels\.load\(\);/,
+  assert.match(success, /LakenodePro\.salesChannels\.load\(\);/,
     'a row the server normalised or dropped stays on screen looking saved');
 });
 

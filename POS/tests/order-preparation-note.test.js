@@ -5,7 +5,7 @@ const load = Module._load;
 let Manager;
 try {
   Module._load = function(request) {
-    if (request === 'electron') return {app:{getPath:()=>require('node:os').tmpdir(),getName:()=> 'posnic-test'},BrowserWindow:class {}};
+    if (request === 'electron') return {app:{getPath:()=>require('node:os').tmpdir(),getName:()=> 'lakenode-test'},BrowserWindow:class {}};
     return load.apply(this,arguments);
   };
   Manager = require('../src/kot-manager');

@@ -8,7 +8,7 @@
  * "tax_value":0} - and the installer inserted it. That is not a researched
  * "this country has no sales tax". It is missing data wearing the costume of
  * an answer, and it gave a shop in Angola a real tax record, a tax column on
- * its receipts, and the clear implication that Posnic knows the Angolan
+ * its receipts, and the clear implication that Lakenode knows the Angolan
  * regime. It does not.
  *
  * "Tax not configured for your country yet - switch it on in Settings when

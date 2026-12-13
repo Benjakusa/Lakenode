@@ -20,7 +20,7 @@ class SessionFilterUtil {
       return null;
     }
 
-    const dbName = process.env.MONGODB_URI?.split('/')?.pop()?.split('?')[0] || 'PosnicPro';
+    const dbName = process.env.MONGODB_URI?.split('/')?.pop()?.split('?')[0] || 'LakenodePro';
 
     return req.app.locals.mongoClient.db(dbName);
   }
@@ -45,7 +45,7 @@ class SessionFilterUtil {
       return null;
     }
 
-    const dbName = process.env.MONGODB_URI?.split('/')?.pop()?.split('?')[0] || 'PosnicPro';
+    const dbName = process.env.MONGODB_URI?.split('/')?.pop()?.split('?')[0] || 'LakenodePro';
 
     try {
       const userSessionsCollection = db.collection(this.collectionName);

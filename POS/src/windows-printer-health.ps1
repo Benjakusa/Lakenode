@@ -36,7 +36,7 @@ try {
         $external = $null
         try {
             $external = @(Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object {
-                $_.ProcessId -ne $PID -and $_.CommandLine -notmatch 'Read-PowerSetting' -and $_.Name -match '^(powershell|pwsh)(.exe)?$' -and $_.CommandLine -match 'posnic-printer-keepalive\.ps1'
+                $_.ProcessId -ne $PID -and $_.CommandLine -notmatch 'Read-PowerSetting' -and $_.Name -match '^(powershell|pwsh)(.exe)?$' -and $_.CommandLine -match 'lakenode-printer-keepalive\.ps1'
             }).Count -gt 0
         } catch { }
         @{

@@ -1,12 +1,12 @@
-# Contributing to Posnic
+# Contributing to Lakenode
 
-Thanks for helping make Posnic better! Contributions of every kind are
+Thanks for helping make Lakenode better! Contributions of every kind are
 welcome: bug reports, fixes, features, translations, docs, and reports of
 hardware quirks from real shops.
 
 ## Getting started
 
-If this is your first Posnic contribution, start with the
+If this is your first Lakenode contribution, start with the
 [contributor quickstart](../docs/CONTRIBUTOR_QUICKSTART.md). It has the local
 setup commands, common test commands, and task map for translations, GST,
 e-invoicing, AI helper work, integrations and hardware evidence.
@@ -19,7 +19,7 @@ npm --prefix api install
 npm start
 ```
 
-You do **not** need to install MongoDB. Posnic bundles its own and picks a port
+You do **not** need to install MongoDB. Lakenode bundles its own and picks a port
 derived from the application name, so it never collides with a database you
 already run. The first launch takes a few minutes while it unpacks.
 
@@ -118,7 +118,7 @@ Reproducible observations are useful contributions. They help turn a broad
 feature statement into a versioned result with an exact input, environment and
 limitation.
 
-- If you are reviewing Posnic independently, start with the public
+- If you are reviewing Lakenode independently, start with the public
   [review brief](https://www.posnic.com/assets/posnic-independent-review-brief.txt)
   and [24-control protocol](https://www.posnic.com/assets/posnic-independent-review-protocol.csv).
   Review access does not require payment, positive coverage, a backlink or
@@ -131,7 +131,7 @@ limitation.
 - Test an exact printer, scanner, cash drawer, scale or display against the
   [hardware matrix](../docs/HARDWARE_MATRIX.md), then submit the structured
   [hardware evidence form](https://github.com/Posnic/POS/issues/new?template=hardware_evidence.yml).
-- If you operate, piloted, installed, evaluated or stopped using Posnic, read
+- If you operate, piloted, installed, evaluated or stopped using Lakenode, read
   the [adoption evidence policy](../docs/ADOPTION_EVIDENCE.md) and submit a
   structured
   [deployment evidence report](https://github.com/Posnic/POS/issues/new?template=deployment_evidence.yml).
@@ -146,7 +146,7 @@ problems still go through [SECURITY.md](SECURITY.md), never a public issue.
 
 ## Human attribution only
 
-Posnic credits people, not tools. Do not list an AI assistant, agent, model,
+Lakenode credits people, not tools. Do not list an AI assistant, agent, model,
 bot, automation, or coding tool as an author, contributor, co-author, reviewer,
 maintainer, credit, or DCO sign-off. Commit trailers and project metadata must
 name the human contributor only.
@@ -182,7 +182,7 @@ request and remembers it afterwards.
 
 **You keep the copyright in your work.** It is a licence, not an assignment, and
 you stay free to use and publish your own contribution anywhere else. What it
-adds beyond the DCO is the right to *sublicense*: Posnic publishes this project
+adds beyond the DCO is the right to *sublicense*: Lakenode publishes this project
 under AGPL-3.0 and intends to keep doing so, and the same right lets us ship a
 branded, signed and supported build commercially. That paid edition is what pays
 for the work on the open one. Without the sublicense right we could not offer it
@@ -193,12 +193,12 @@ in the agreement lets us take that away.
 
 ## What makes a great bug report
 
-- Posnic version (Help → About) and your operating system
+- Lakenode version (Help → About) and your operating system
 - Steps to reproduce, what you expected, what happened
 - The log file:
-  - Windows `%APPDATA%\posnic\app.log`
-  - macOS `~/Library/Application Support/posnic/app.log`
-  - Linux `~/.config/posnic/app.log`
+  - Windows `%APPDATA%\lakenode\app.log`
+  - macOS `~/Library/Application Support/lakenode/app.log`
+  - Linux `~/.config/lakenode/app.log`
 - For hardware issues: printer/scanner model and connection type
 
 ## Scope notes

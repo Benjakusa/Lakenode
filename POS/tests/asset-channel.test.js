@@ -53,7 +53,7 @@ test('the release signer round-trips against the verifier on the till', () => {
   const privPem = privateKey.export({ type: 'pkcs8', format: 'pem' });
 
   // A fake built frontend: enough files to pass the script's sanity floor.
-  const assets = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-assets-src-'));
+  const assets = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-assets-src-'));
   for (let i = 0; i < 60; i++) {
     const dir = path.join(assets, i % 2 ? 'script' : 'style');
     fs.mkdirSync(dir, { recursive: true });
@@ -62,7 +62,7 @@ test('the release signer round-trips against the verifier on the till', () => {
   const out = path.join(assets, 'manifest.json');
 
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-asset-bundle.js'), out, assets], {
-    env: { ...process.env, POSNIC_ASSET_SIGNING_KEY: privPem, POSNIC_ASSET_PUBLIC_KEY: pubPem },
+    env: { ...process.env, LAKENODE_ASSET_SIGNING_KEY: privPem, LAKENODE_ASSET_PUBLIC_KEY: pubPem },
   });
 
   const manifest = JSON.parse(fs.readFileSync(out, 'utf8'));
@@ -78,7 +78,7 @@ test('the release signer round-trips against the verifier on the till', () => {
 test('the signer refuses a key that does not match the shipped public key', () => {
   const a = crypto.generateKeyPairSync('ed25519');
   const b = crypto.generateKeyPairSync('ed25519');
-  const assets = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-assets-mismatch-'));
+  const assets = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-assets-mismatch-'));
   for (let i = 0; i < 60; i++) fs.writeFileSync(path.join(assets, `f${i}.txt`), String(i));
 
   assert.throws(() =>
@@ -86,8 +86,8 @@ test('the signer refuses a key that does not match the shipped public key', () =
       path.join(assets, 'm.json'), assets], {
       env: {
         ...process.env,
-        POSNIC_ASSET_SIGNING_KEY: a.privateKey.export({ type: 'pkcs8', format: 'pem' }),
-        POSNIC_ASSET_PUBLIC_KEY: b.publicKey.export({ type: 'spki', format: 'pem' }),
+        LAKENODE_ASSET_SIGNING_KEY: a.privateKey.export({ type: 'pkcs8', format: 'pem' }),
+        LAKENODE_ASSET_PUBLIC_KEY: b.publicKey.export({ type: 'spki', format: 'pem' }),
       },
       stdio: 'pipe',
     })

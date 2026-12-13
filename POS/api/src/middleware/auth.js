@@ -166,7 +166,7 @@ const signLegacyToken = (user, req, branchId, expiresIn) => {
     email: user.email || '',
     usertype: user.usertype || user.role || '',
     session_id: encryptedSessionId,
-    // Branch context (PHP: $_SESSION['PosnicPro']['settings']['_id'])
+    // Branch context (PHP: $_SESSION['LakenodePro']['settings']['_id'])
     branch_id: branchId
       ? String(branchId)
       : req.session?.selectedBranchId || req.session?.branch_id || '',
@@ -368,14 +368,14 @@ const protect = async (req, res, next) => {
      * 0.5) A scoped integration token (integration platform step 2).
      *
      * Recognised by its prefix and FAIL-CLOSED: a caller who explicitly
-     * presented a posnic_ token gets a clean 401 on any mismatch rather
+     * presented a lakenode_ token gets a clean 401 on any mismatch rather
      * than silently falling through to session auth - an integration must
      * never half-authenticate as something else. A valid token joins at
      * continueWithTenant like every other caller, carrying exactly the ACL
      * matrix it was minted with.
      */
     const bearer = req.headers.authorization || '';
-    if (bearer.startsWith('Bearer posnic_')) {
+    if (bearer.startsWith('Bearer lakenode_')) {
       const { resolveScopedToken } = require('../utils/api-tokens');
       const principal = req.db ? await resolveScopedToken(req.db, bearer.slice(7)) : null;
       if (!principal) {
@@ -461,7 +461,7 @@ const protect = async (req, res, next) => {
     if (req.session && !req.captainSession) {
       req.session.userId = currentUser.id || currentUser._id?.toString();
       authVersion.stampSession(req, currentUser);
-      // Restore branch_id from JWT if session doesn't have it (PHP: $_SESSION['PosnicPro']['settings']['_id'])
+      // Restore branch_id from JWT if session doesn't have it (PHP: $_SESSION['LakenodePro']['settings']['_id'])
       if (!req.session.branch_id && decoded.branch_id) {
         req.session.branch_id = decoded.branch_id;
       }

@@ -18,7 +18,7 @@ function effectiveState(row, now) {
     : row.state;
 }
 async function actor(db, sessionId, now) {
-  if (process.env.POSNIC_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
+  if (process.env.LAKENODE_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
   const access = createBusinessAccess(db, { now: () => now });
   const identity = await access.sessionIdentity(sessionId);
   const context = await access.contextFor(identity.user);
@@ -289,7 +289,7 @@ async function claimDecision(
   executionId,
   { now = Date.now } = {}
 ) {
-  if (process.env.POSNIC_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
+  if (process.env.LAKENODE_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
   const ledger = createDecisionLedger(db, {
     now,
     async authorizeClaim(row) {

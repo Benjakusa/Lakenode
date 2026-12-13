@@ -43,7 +43,7 @@ let sales;
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   sales = mongoose.connection.db.collection('sales');
 
   /* The documented seam: initializeDB() leaves a database alone when

@@ -2,7 +2,7 @@
  * The installer never showed a licence.
  *
  * `nsis.license` was undefined, so the wizard went straight from welcome to
- * install location. Posnic is AGPL-3.0 and it also links to a paid cloud
+ * install location. Lakenode is AGPL-3.0 and it also links to a paid cloud
  * service, and a shop was never once shown either the licence or the fact that
  * this is a beta holding their sales with no warranty.
  *

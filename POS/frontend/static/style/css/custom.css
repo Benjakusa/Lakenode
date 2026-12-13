@@ -1109,7 +1109,7 @@ input[type="checkbox"]:checked:after, .checkbox input[type="checkbox"]:checked:a
 }
 @media screen {
     .page_loader:not(.config-embedded-page) > #containerbar > .breadcrumbbar {
-        margin-top:max(78px, calc(var(--posnic-header-height, 70px) + 4px)) !important;
+        margin-top:max(78px, calc(var(--lakenode-header-height, 70px) + 4px)) !important;
     }
 }
 #dailyreport_new .daily-report-title { white-space:nowrap; margin:0 0 12px; }
@@ -2374,7 +2374,7 @@ input:checked + .slider:before {
     border: 1px solid #2196f3;
 }
 /*
- * Skeleton loading rows (S1 feel-fast; filled by PosnicPro.skeleton).
+ * Skeleton loading rows (S1 feel-fast; filled by LakenodePro.skeleton).
  *
  * Grey-with-alpha on purpose: it reads correctly on every one of the 11
  * themes, light or dark, without touching the token system. The shimmer
@@ -2447,7 +2447,7 @@ input:checked + .slider:before {
     .global-search-trigger span { display: none; }
     .global-search-trigger { width: 36px; padding: 0; justify-content: center; }
 }
-#posnic-mobile-search { width: 36px; padding: 0; justify-content: center; }
+#lakenode-mobile-search { width: 36px; padding: 0; justify-content: center; }
 #cmdk-input::placeholder { color: var(--theme-text-secondary, #53647a); opacity: 1; }
 #cmdk-overlay {position:fixed;inset:clamp(10px,6vh,56px) 0 auto;width:min(820px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - clamp(10px,6vh,56px) - 10px);margin:0 auto;padding:0;border:0;border-radius:10px;color:var(--theme-text-primary,#16203a);background:var(--theme-card-bg,#fff);box-shadow:0 0 0 2px var(--theme-primary-color,#506fe4),0 16px 48px #172a5145;}
 #cmdk-overlay::backdrop {background:rgba(20,31,56,.35);}
@@ -2530,7 +2530,7 @@ input:checked + .slider:before {
 }
 
 /*
- * Shop-activity feed (S2; fed by the realtime channel, PosnicPro.bellFeed).
+ * Shop-activity feed (S2; fed by the realtime channel, LakenodePro.bellFeed).
  * Lives INSIDE the one notification bell's dropdown; the dot marks unseen
  * activity beside the numeric low-stock count.
  */
@@ -2734,24 +2734,24 @@ input:checked + .slider:before {
  * The injected report strip and the rail's menu panes get the same ease.
  */
 @media (prefers-reduced-motion: no-preference) {
-    @keyframes posnic-page-in {
+    @keyframes lakenode-page-in {
         from { opacity: 0; transform: translateY(8px); }
         to { opacity: 1; transform: none; }
     }
-    @keyframes posnic-tab-in {
+    @keyframes lakenode-tab-in {
         from { opacity: 0; transform: translateY(4px); }
         to { opacity: 1; transform: none; }
     }
     /* ease-out-expo: fast start, soft landing - the motion signature of
        the switch, shared by pages, injected strips and every tab pane so
        one gesture reads as one motion, not staged pops. */
-    .vertical-layout.page_loader { animation: posnic-page-in .26s cubic-bezier(0.16, 1, 0.3, 1); }
-    .report-group-tabs { animation: posnic-page-in .26s cubic-bezier(0.16, 1, 0.3, 1); }
+    .vertical-layout.page_loader { animation: lakenode-page-in .26s cubic-bezier(0.16, 1, 0.3, 1); }
+    .report-group-tabs { animation: lakenode-page-in .26s cubic-bezier(0.16, 1, 0.3, 1); }
     /* CONTENT panes only. The sidebar's section panes are .tab-pane too,
        and every page-show churns their active classes - animating them
        made the menu visibly re-render on every click. The menu must sit
        perfectly still; only the content moves. */
-    .contentbar .tab-content > .tab-pane.active { animation: posnic-tab-in .18s cubic-bezier(0.16, 1, 0.3, 1); }
+    .contentbar .tab-content > .tab-pane.active { animation: lakenode-tab-in .18s cubic-bezier(0.16, 1, 0.3, 1); }
 }
 
 /* Report menu groups: quiet uppercase labels, tighter than the Config
@@ -5808,19 +5808,19 @@ td.payable-total, td.pay_amount_total, td.discount-percentage-line-heigth { padd
 }
 
 /* ============================================================
- * THE GUIDED TOUR (#posnic_tour)
+ * THE GUIDED TOUR (#lakenode_tour)
  *
  * A spotlight on the real element and a card beside it. The hole is
  * cut with a giant box-shadow rather than four overlay panels: one
  * element, and the browser does the geometry.
  * ============================================================ */
-#posnic_tour .tour-backdrop {
+#lakenode_tour .tour-backdrop {
     position: fixed;
     inset: 0;
     z-index: 1090;
 }
 
-#posnic_tour .tour-spot {
+#lakenode_tour .tour-spot {
     position: fixed;
     z-index: 1091;
     border-radius: 10px;
@@ -5831,10 +5831,10 @@ td.payable-total, td.pay_amount_total, td.discount-percentage-line-heigth { padd
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #posnic_tour .tour-spot { transition: none; }
+    #lakenode_tour .tour-spot { transition: none; }
 }
 
-#posnic_tour .tour-card {
+#lakenode_tour .tour-card {
     position: fixed;
     z-index: 1092;
     max-width: 340px;
@@ -5847,19 +5847,19 @@ td.payable-total, td.pay_amount_total, td.discount-percentage-line-heigth { padd
     box-shadow: 0 12px 34px rgba(0, 0, 0, .28);
 }
 
-#posnic_tour .tour-title {
+#lakenode_tour .tour-title {
     font-size: 15px;
     font-weight: 600;
     margin-bottom: 4px;
 }
 
-#posnic_tour .tour-text {
+#lakenode_tour .tour-text {
     font-size: 13.5px;
     line-height: 1.5;
     color: var(--theme-text-secondary, #3a4459);
 }
 
-#posnic_tour .tour-foot {
+#lakenode_tour .tour-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -5867,31 +5867,31 @@ td.payable-total, td.pay_amount_total, td.discount-percentage-line-heigth { padd
     margin-top: 12px;
 }
 
-#posnic_tour .tour-actions {
+#lakenode_tour .tour-actions {
     display: flex;
     gap: 6px;
 }
 
 /* 44px targets: the tour runs on the same touch tills the rest of the
    product answers to. */
-#posnic_tour .tour-actions .btn {
+#lakenode_tour .tour-actions .btn {
     min-height: 36px;
     min-width: 56px;
 }
 
-#posnic_tour .tour-dots {
+#lakenode_tour .tour-dots {
     display: flex;
     gap: 5px;
 }
 
-#posnic_tour .tour-dot {
+#lakenode_tour .tour-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: var(--theme-border-color, #e5e8ef);
 }
 
-#posnic_tour .tour-dot.is-here {
+#lakenode_tour .tour-dot.is-here {
     background: var(--theme-primary-color, #506fe4);
 }
 

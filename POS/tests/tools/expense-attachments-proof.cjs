@@ -19,7 +19,7 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
     await page.setContent(styles + form);
     await page.addScriptTag({ path: path.join(root, 'frontend/static/script/js/jquery.min.js') });
     await page.evaluate(() => {
-      window.PosnicPro = { i18n: { t: (key, fallback) => fallback }, commonDate() {}, alert() {}, getFormData: () => ({ amount: 150, type: 'debit' }) };
+      window.LakenodePro = { i18n: { t: (key, fallback) => fallback }, commonDate() {}, alert() {}, getFormData: () => ({ amount: 150, type: 'debit' }) };
       window.hasher = { setHash() {} };
       document.querySelector('#infobar-settings-sidebar-expense').classList.add('sidebarshow');
       document.querySelector('#expenses_date').value = '2026/10/14';
@@ -30,7 +30,7 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
     });
     await page.addScriptTag({ path: path.join(root, 'frontend/static/script/js/modules/js/expenses.js') });
     const checks = await page.evaluate(async () => {
-      const files = PosnicPro.expenseFiles; const result = {};
+      const files = LakenodePro.expenseFiles; const result = {};
       const stream = 'BT /F1 16 Tf 30 100 Td (Receipt reference) Tj ET';
       const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 150] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream'];
       let pdf = '%PDF-1.4\n'; const offsets = [0];
@@ -48,7 +48,7 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
       $('#expenses_files_preview').empty();
       await files.open('', { pending: 0, name: a.name }, true, true);
       let uploadCount = 0, expenseWrites = [], saved = [];
-      PosnicPro.request = (params, success, failure) => {
+      LakenodePro.request = (params, success, failure) => {
         if (params.url === 'expenses' || params.method === 'PUT') {
           expenseWrites.push(params.method); return success({ type: 'success', data: { id: '012345678901234567890123' }, message: 'Saved' });
         }
@@ -57,16 +57,16 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
         const meta = { id: 'file-' + uploadCount, name: params.data.get('file').name, size: 20, type: params.data.get('file').type };
         saved.push(meta); success({ type: 'success', data: meta });
       };
-      PosnicPro.expenses.expensesTable = () => {};
-      PosnicPro.expenses.expenses();
+      LakenodePro.expenses.expensesTable = () => {};
+      LakenodePro.expenses.expenses();
       await new Promise(resolve => setTimeout(resolve, 20));
       result.afterFailure = { id: $('#expenses_id').val(), pending: files.pending.length, existing: files.existing.length, saving: files.saving, message: $('#expenses_files_status').text() };
-      PosnicPro.expenses.expenses();
+      LakenodePro.expenses.expenses();
       await new Promise(resolve => setTimeout(resolve, 20));
       result.methods = expenseWrites; result.uploads = uploadCount; result.pendingAfterRetry = files.pending.length;
       // Saving with no files makes no upload request.
       $('#expenses_amount').val('150');
-      PosnicPro.expenses.expenses(); await new Promise(resolve => setTimeout(resolve, 20));
+      LakenodePro.expenses.expenses(); await new Promise(resolve => setTimeout(resolve, 20));
       result.uploadsWithoutFile = uploadCount;
       files.choose([new File(['not image'], 'bad.exe', { type: 'application/octet-stream' })]);
       result.invalidRejected = files.pending.length === 0;
@@ -96,9 +96,9 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
       $('#expenses_expensesnote').val('Delivery expense');
     });
     await page.evaluate(async () => {
-      PosnicPro.expenseFiles.pending = [window.proofPdf];
-      await PosnicPro.expenseFiles.open('', { pending: 0, name: 'Supplier receipt.pdf' }, false, true);
-      PosnicPro.expenseFiles.pending = [];
+      LakenodePro.expenseFiles.pending = [window.proofPdf];
+      await LakenodePro.expenseFiles.open('', { pending: 0, name: 'Supplier receipt.pdf' }, false, true);
+      LakenodePro.expenseFiles.pending = [];
     });
     await page.waitForSelector('#expenses_files_preview iframe');
     await new Promise(resolve => setTimeout(resolve, 700));

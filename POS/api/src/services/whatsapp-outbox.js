@@ -140,7 +140,7 @@ async function claim(db, license, { limit = 10, now = new Date() } = {}) {
       }
       try {
         const scheduled = doc.scheduled;
-        const schedule = await db.collection('ask_posnic_schedules').findOne({
+        const schedule = await db.collection('ask_lakenode_schedules').findOne({
           _id: new ObjectId(scheduled.id),
           license: scheduled.license,
           branch_id: scheduled.branch_id,
@@ -158,7 +158,7 @@ async function claim(db, license, { limit = 10, now = new Date() } = {}) {
           )
         )
           throw new Error('Schedule changed or expired.');
-        await require('./ask-posnic-runner.service').authorize(db, schedule);
+        await require('./ask-lakenode-runner.service').authorize(db, schedule);
         const approved = await db
           .collection(OUTBOX)
           .updateOne(

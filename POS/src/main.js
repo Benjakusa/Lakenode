@@ -19,6 +19,8 @@ const {
   safeStorage
 } = electron;
 
+app.setName('Lakenode');
+
 /*
  * Every ipcMain handler in this file goes through the guard, which refuses a
  * message from any frame that is not one of this application's own pages.
@@ -59,13 +61,13 @@ const hasSingleInstanceLock = app.requestSingleInstanceLock({
 const profiles = new (require('./shop-profiles').ShopProfiles)(app.getPath('userData'));
 const runningProfile = profiles.state.active;
 let nextProfile = null;
-process.env.POSNIC_MULTIPLE_SHOPS = profiles.state.shops.length > 1 ? '1' : '0';
-process.env.POSNIC_ISOLATED_SHOP = runningProfile === 'original' ? '0' : '1';
+process.env.LAKENODE_MULTIPLE_SHOPS = profiles.state.shops.length > 1 ? '1' : '0';
+process.env.LAKENODE_ISOLATED_SHOP = runningProfile === 'original' ? '0' : '1';
 if (runningProfile !== 'original') {
   const directory = profiles.directory(runningProfile);
-  require('./user-data-path').configure(app, { POSNIC_USER_DATA: directory });
-  process.env.POSNIC_UPLOADS_DIR = path.join(directory, 'uploads');
-  process.env.FILE_UPLOAD_PATH = process.env.POSNIC_UPLOADS_DIR;
+  require('./user-data-path').configure(app, { LAKENODE_USER_DATA: directory });
+  process.env.LAKENODE_UPLOADS_DIR = path.join(directory, 'uploads');
+  process.env.FILE_UPLOAD_PATH = process.env.LAKENODE_UPLOADS_DIR;
 }
 
 /*
@@ -76,7 +78,7 @@ if (runningProfile !== 'original') {
  * away - or the previous instance is still closing and has not let go yet.
  *
  * The second case used to be handled as if it were the first: exit(0), no
- * window, no message. Closing Posnic and immediately reopening it is an
+ * window, no message. Closing Lakenode and immediately reopening it is an
  * ordinary thing to do, and for the ten seconds mongod takes to close its
  * files the icon simply did nothing. Clicking again did nothing again.
  *
@@ -93,7 +95,7 @@ if (!hasSingleInstanceLock) {
   }
 
   if (!waitingForPreviousShutdown) {
-    console.log('[Main] Another Posnic instance is already running');
+    console.log('[Main] Another Lakenode instance is already running');
     app.exit(0);
   } else {
     console.log(
@@ -104,7 +106,7 @@ if (!hasSingleInstanceLock) {
 }
 
 /*
- * posnic:// deep links ("Open my POS" on the website).
+ * lakenode:// deep links ("Open my POS" on the website).
  *
  * Only from a packaged build. A development run registers process.execPath,
  * which is electron.exe - so the browser then asks "Open Electron?" and names
@@ -115,14 +117,14 @@ if (!hasSingleInstanceLock) {
  * The installer registers the scheme properly through build.protocols in
  * package.json, which is where a shop's machine gets it. This line is for the
  * case where the app has been moved or the registration lost, and it can only
- * ever point at a real installed Posnic.
+ * ever point at a real installed Lakenode.
  *
  * A second launch via the protocol lands in the existing second-instance
  * handler, which focuses the window; a cold start just opens the app normally.
  */
 try {
   if (app.isPackaged && !customUserData) {
-    app.setAsDefaultProtocolClient('posnic');
+    app.setAsDefaultProtocolClient('lakenode');
   }
 } catch (err) {
   console.log('[Main] protocol registration skipped:', err.message);
@@ -155,7 +157,7 @@ const { AssetUpdater } = require('./asset-updater');
 // === FILE-BASED LOGGING (for packaged exe debugging) ===
 // Title bar height in pixels. Windows draws its own at roughly 32 and
 // shrinks it when maximised; 44 keeps the title readable either way.
-const TITLEBAR_HEIGHT = Number(process.env.POSNIC_TITLEBAR_HEIGHT) || 44;
+const TITLEBAR_HEIGHT = Number(process.env.LAKENODE_TITLEBAR_HEIGHT) || 44;
 const LOG_FILE = path.join(app.getPath('userData'), 'app.log');
 const OLD_LOG_FILE = path.join(app.getPath('userData'), 'app-old.log');
 const LOG_DATE_FILE = path.join(app.getPath('userData'), '.app-log-date');
@@ -187,7 +189,7 @@ const DEFAULT_LOG_LEVEL = app.isPackaged ? 'INFO' : 'DEBUG';
 const REQUESTED_LOG_LEVEL = String(
   process.argv.includes('--debug-logs')
     ? 'DEBUG'
-    : (process.env.POSNIC_LOG_LEVEL || DEFAULT_LOG_LEVEL)
+    : (process.env.LAKENODE_LOG_LEVEL || DEFAULT_LOG_LEVEL)
 ).toUpperCase();
 const ACTIVE_LOG_LEVEL = LOG_LEVELS[REQUESTED_LOG_LEVEL]
   ? REQUESTED_LOG_LEVEL
@@ -261,7 +263,7 @@ function ensureDailyLog() {
   if (activeDate !== today || !fs.existsSync(LOG_FILE)) {
     fs.writeFileSync(
       LOG_FILE,
-      `=== Posnic Daily Log: ${today} ===\n`,
+      `=== Lakenode Daily Log: ${today} ===\n`,
       'utf8'
     );
     fs.writeFileSync(LOG_DATE_FILE, today, 'utf8');
@@ -282,7 +284,7 @@ function rotateLogIfNeeded(incomingBytes = 0) {
 
     fs.writeFileSync(
       LOG_FILE,
-      `=== Posnic Daily Log: ${getLocalDateKey()} ===\n` +
+      `=== Lakenode Daily Log: ${getLocalDateKey()} ===\n` +
       `=== Log rotated at ${new Date().toISOString()} | previous=${path.basename(OLD_LOG_FILE)} | maxSizeMB=10 ===\n`,
       'utf8'
     );
@@ -292,7 +294,7 @@ function rotateLogIfNeeded(incomingBytes = 0) {
       // the active file and recording the rotation problem.
       fs.writeFileSync(
         LOG_FILE,
-        `=== Posnic Daily Log: ${getLocalDateKey()} ===\n` +
+        `=== Lakenode Daily Log: ${getLocalDateKey()} ===\n` +
         `=== Log rotation fallback at ${new Date().toISOString()} | error=${redactSecrets(error.message)} ===\n`,
         'utf8'
       );
@@ -537,7 +539,7 @@ updateHealthStatus({
  * life of the process. resolveLocalPorts then derived the real port from the
  * app name, wrote it to .ports.json, printed it at startup... and startServer()
  * set process.env.PORT back to the captured 5555 before handing over to
- * server.js. Stock Posnic advertised 42590 and served 5555.
+ * server.js. Stock Lakenode advertised 42590 and served 5555.
  *
  * Two things fell out of that. Derived ports exist so two brands can be
  * installed side by side without colliding, and both would have collided on
@@ -632,7 +634,7 @@ function focusPrimaryWindow() {
   mainWindow.focus();
   mainWindow.setAlwaysOnTop(false);
   pendingSecondInstanceFocus = false;
-  console.info('[Main] Existing Posnic window focused');
+  console.info('[Main] Existing Lakenode window focused');
 }
 
 if (hasSingleInstanceLock) {
@@ -654,7 +656,7 @@ if (hasSingleInstanceLock) {
       requestedPid: additionalData?.pid,
       argumentsCount: Array.isArray(argv) ? argv.length : 0
     });
-    global.__posnicStartHidden = false;
+    global.__lakenodeStartHidden = false;
     focusPrimaryWindow();
     // Windows Jump List tasks arrive as args on the second instance
     const openArg = (argv || []).find((a) => a.startsWith('--open='));
@@ -790,7 +792,7 @@ function withTimeout(label, operation, timeoutMs) {
 }
 
 function closeApiServer() {
-  process.emit('posnic:api-shutdown');
+  process.emit('lakenode:api-shutdown');
   const server = global.apiServer || apiServer;
   if (!server || typeof server.close !== 'function') return Promise.resolve();
 
@@ -814,7 +816,7 @@ function closeApiServer() {
  * but cannot be reported on: nothing could say which step was running or how
  * many were left. Written this way, the progress on screen is generated from
  * the same list that does the work, so the two cannot disagree about what
- * Posnic is doing - a screen that says "closing the database" while something
+ * Lakenode is doing - a screen that says "closing the database" while something
  * else is happening would be worse than no screen.
  *
  * The labels are what a shopkeeper would call these things. "Bundled MongoDB
@@ -998,7 +1000,7 @@ async function runScheduledTaskAndExit(taskName) {
     } else if (!process.env.MONGODB_URI) {
       /* No stored credentials: an install where MongoDB runs without
          authentication. The derived port still has to be right. */
-      process.env.MONGODB_URI = `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro`;
+      process.env.MONGODB_URI = `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro`;
     }
 
     const result = await getBackupManager().runBackup({
@@ -1039,7 +1041,7 @@ function loadPageAndReveal(url) {
 
     /* Tell the loading-screen timer to stand down: the real interface is on its
        way, and a loading screen shown now would abort this navigation. */
-    global.__posnicInterfaceLoading = true;
+    global.__lakenodeInterfaceLoading = true;
 
     let settled = false;
     const reveal = () => {
@@ -1047,8 +1049,8 @@ function loadPageAndReveal(url) {
       settled = true;
       cleanup();
       rememberSuccessfulStartup();
-      if (!global.__posnicStartHidden && !mainWindow.isVisible()) mainWindow.show();
-      if (!global.__posnicStartHidden) mainWindow.focus();
+      if (!global.__lakenodeStartHidden && !mainWindow.isVisible()) mainWindow.show();
+      if (!global.__lakenodeStartHidden) mainWindow.focus();
       if (pendingSecondInstanceFocus) focusPrimaryWindow();
       resolve();
     };
@@ -1066,7 +1068,7 @@ function loadPageAndReveal(url) {
          promise - revealed, failed, rejected - passes through cleanup, and a
          flag left set would suppress the loading screen for the rest of the
          session. */
-      global.__posnicInterfaceLoading = false;
+      global.__lakenodeInterfaceLoading = false;
       if (!mainWindow || mainWindow.isDestroyed()) return;
       mainWindow.webContents.removeListener('dom-ready', revealIfCorrectPage);
       mainWindow.webContents.removeListener('did-fail-load', fail);
@@ -1162,9 +1164,9 @@ ipcMain.handle('startup:retry', () => {
 ipcMain.handle('startup:open-log', () => shell.openPath(LOG_FILE));
 
 // ---------------------------------------------------------------------------
-// Posnic Cloud activation (used by the install wizard and the settings window)
+// Lakenode Cloud activation (used by the install wizard and the settings window)
 // ---------------------------------------------------------------------------
-const CLOUD_CONFIG_FILE = path.join(app.getPath('userData'), 'posnic-cloud.json');
+const CLOUD_CONFIG_FILE = path.join(app.getPath('userData'), 'lakenode-cloud.json');
 
 /*
  * A stable identity for this machine, so re-activating replaces this till's
@@ -1251,7 +1253,7 @@ function getMachineId() {
        has no business publishing it. Stable for the same input, which is all
        that is needed. */
     const id = require('crypto').createHash('sha256')
-      .update('posnic-machine:' + fromOs).digest('hex').slice(0, 32);
+      .update('lakenode-machine:' + fromOs).digest('hex').slice(0, 32);
     try { fs.writeFileSync(file, id, 'utf8'); } catch (e) { /* cache only */ }
     return id;
   }
@@ -1311,7 +1313,7 @@ async function connectVerifiedCloudDevice(activation, base) {
   let verifiedIdentity;
   try {
     await localClient.connect();
-    const db = localClient.db('PosnicPro');
+    const db = localClient.db('LakenodePro');
     const branches = await db.collection('branches').find({}, { projection: { _id: 1 } }).toArray();
     const userCount = await db.collection('users').countDocuments();
     const businessCounts = await Promise.all(['items', 'sales', 'customers', 'purchases'].map(
@@ -1334,14 +1336,14 @@ async function connectVerifiedCloudDevice(activation, base) {
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
     const binding = JSON.parse(fs.readFileSync(identityFile, 'utf8'));
-    if (binding.tenantDb !== verifiedIdentity.tenantDb) throw new Error('The local shop connection changed. Restart Posnic and try again.');
+    if (binding.tenantDb !== verifiedIdentity.tenantDb) throw new Error('The local shop connection changed. Restart Lakenode and try again.');
   }
 
   fs.writeFileSync(CLOUD_CONFIG_FILE, JSON.stringify({
     gatewayUrl,
     deviceToken,
     deviceId,
-    localDb: 'PosnicPro',
+    localDb: 'LakenodePro',
     statusPort: Number(process.env.SYNC_AGENT_PORT)
   }, null, 2), { mode: 0o600 });
   fs.chmodSync(CLOUD_CONFIG_FILE, 0o600);
@@ -1443,7 +1445,7 @@ const BRAND_DIR = path.join(app.getPath('userData'), 'brand');
 const ASSET_PUBLIC_KEY_FILE = path.join(process.resourcesPath || __dirname, 'asset-signing-key.pub');
 const assetUpdater = new AssetUpdater({
   updateGuard: () => require('./extension-update-policy').getExtensionUpdateHold(
-    process.env.POSNIC_EXTENSIONS_ROOT || path.join(app.getPath('userData'), 'extensions')),
+    process.env.LAKENODE_EXTENSIONS_ROOT || path.join(app.getPath('userData'), 'extensions')),
   root: path.join(app.getPath('userData'), 'assets'),
   baseline: path.join(process.resourcesPath || path.join(__dirname, '..'), 'frontend', 'public'),
   publicKey: (() => {
@@ -1471,7 +1473,7 @@ async function refreshCaptainDiscovery() {
     catch (error) { if (error.code !== 'ENOENT') throw error; }
     client = new (require('mongodb').MongoClient)(cloudLocalMongoUri(app, config.localUri), { serverSelectionTimeoutMS: 3000 });
     await client.connect();
-    await require('./cloud-captain-discovery').refresh({ config, savedTenant, db: client.db(config.localDb || 'PosnicPro') });
+    await require('./cloud-captain-discovery').refresh({ config, savedTenant, db: client.db(config.localDb || 'LakenodePro') });
   } finally {
     try { if (client) await client.close(); }
     finally { captainDiscoveryBusy = false; }
@@ -1656,7 +1658,7 @@ ipcMain.handle('cloud:pair', async (_event, { serverUrl, code, waitForShopMs } =
     }
     return await connectCloudDevice(await response.json(), base);
   } catch (e) {
-    return { ok: false, error: 'Could not reach Posnic. Check the internet connection.' };
+    return { ok: false, error: 'Could not reach Lakenode. Check the internet connection.' };
   }
 });
 
@@ -1680,7 +1682,7 @@ ipcMain.handle('cloud:pair', async (_event, { serverUrl, code, waitForShopMs } =
  * unauthenticated create-a-shop call on the public internet, since the flag
  * saying "I am the desktop app" is trivially forged.
  */
-const WEBSITE_API = process.env.POSNIC_WEBSITE_API || 'https://www.posnic.com';
+const WEBSITE_API = process.env.LAKENODE_WEBSITE_API || 'https://www.posnic.com';
 const browserCloudAuth = new (require('./browser-cloud-auth').BrowserCloudAuth)({
   website: WEBSITE_API,
   openExternal: (url) => shell.openExternal(url),
@@ -1707,7 +1709,7 @@ ipcMain.handle('cloud:authorize-browser', async (_event, { intent = 'login', ser
     return await connectCloudDevice(activation, serverUrl ? cloudServerUrl(serverUrl) : 'https://gateway.posnic.com');
   } catch (error) {
     return { ok: false, error: /fetch failed|ENOTFOUND|abort/i.test(error.message)
-      ? 'Could not reach Posnic Cloud. Check your internet connection and try again.' : error.message };
+      ? 'Could not reach Lakenode Cloud. Check your internet connection and try again.' : error.message };
   }
 });
 ipcMain.handle('cloud:cancel-authorization', () => { browserCloudAuth.cancel(); return { ok: true }; });
@@ -1722,7 +1724,7 @@ ipcMain.handle('cloud:captcha', async () => {
     if (!r.ok) return { ok: false, error: `spam check unavailable (${r.status})` };
     return { ok: true, challenge: await r.json() };
   } catch (e) {
-    return { ok: false, error: 'Could not reach Posnic. Check the internet connection.' };
+    return { ok: false, error: 'Could not reach Lakenode. Check the internet connection.' };
   }
 });
 
@@ -1754,7 +1756,7 @@ ipcMain.handle('cloud:create-account', async (_event, details = {}) => {
     }
     return { ok: true, subdomain: body.subdomain, webUrl: body.webUrl };
   } catch (e) {
-    return { ok: false, error: 'Could not reach Posnic. Check the internet connection.' };
+    return { ok: false, error: 'Could not reach Lakenode. Check the internet connection.' };
   }
 });
 
@@ -1765,7 +1767,7 @@ ipcMain.handle('cloud:check-data', async () => {
     const client = new MongoClient(cloudLocalMongoUri(app), { serverSelectionTimeoutMS: 3000 });
     try {
       await client.connect();
-      const db = client.db('PosnicPro');
+      const db = client.db('LakenodePro');
       const users = await db.collection('users').countDocuments();
       const branches = await db.collection('branches').countDocuments();
       return { ok: true, users, branches };
@@ -1800,8 +1802,8 @@ ipcMain.handle('connectors:enable', async (event, payload) => {
     if (!CONNECTOR_NAME_RE.test(String(name || ''))) {
       return { ok: false, error: 'Not a valid connector name' };
     }
-    if (typeof token !== 'string' || !token.startsWith('posnic_')) {
-      return { ok: false, error: 'That does not look like a Posnic API token' };
+    if (typeof token !== 'string' || !token.startsWith('lakenode_')) {
+      return { ok: false, error: 'That does not look like a Lakenode API token' };
     }
     if (!connectorSupervisor) return { ok: false, error: 'Connector runtime unavailable' };
     const file = path.join(app.getPath('userData'), 'connector-runtime', name + '.config.json');
@@ -1896,7 +1898,7 @@ ipcMain.handle('desktop:open', (_event, target) => {
     /* The renderer names an intent and this decides the address. Letting a page
        pass its own URL here would turn an allowlist into an open redirect for
        anything that can reach this channel. */
-    case 'releases': shell.openExternal('https://github.com/Posnic/POS/releases'); break;
+    case 'releases': shell.openExternal('https://github.com/Benjakusa/Lakenode/releases'); break;
     /*
      * WHERE MORE VOICES COME FROM.
      *
@@ -1951,7 +1953,7 @@ ipcMain.handle('desktop:behaviour-save', (_event, patch) => {
     return { success: false, error: 'Manage startup applications in your operating system settings.' };
   }
   if (!patch || typeof patch.openAtLogin !== 'boolean') {
-    return { success: false, error: 'Choose whether to start Posnic at login.' };
+    return { success: false, error: 'Choose whether to start Lakenode at login.' };
   }
   app.setLoginItemSettings({ openAtLogin: patch.openAtLogin, args: ['--hidden'] });
   return { success: true };
@@ -2010,6 +2012,7 @@ function createWindow(showStartupLoader = !isWarmStartup()) {
   console.log('Creating Electron window...');
 
   mainWindow = new BrowserWindow({
+    title: 'Lakenode',
     width: 1200,
     height: 800,
     minWidth: 1024,
@@ -2036,7 +2039,7 @@ function createWindow(showStartupLoader = !isWarmStartup()) {
      * two shades however carefully it was handed one colour, and a shop
      * reported it three times.
      *
-     * The page draws the buttons instead, in PosnicPro.js, so the strip is one
+     * The page draws the buttons instead, in LakenodePro.js, so the strip is one
      * element with one background and there is nothing left to disagree.
      */
     /*
@@ -2057,7 +2060,7 @@ function createWindow(showStartupLoader = !isWarmStartup()) {
     ...(process.platform === 'darwin'
       ? { trafficLightPosition: { x: 14, y: (TITLEBAR_HEIGHT - 16) / 2 } }
       : {}),
-    show: showStartupLoader && !global.__posnicStartHidden,
+    show: showStartupLoader && !global.__lakenodeStartHidden,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -2107,9 +2110,9 @@ function createWindow(showStartupLoader = !isWarmStartup()) {
    */
   if (process.platform === 'darwin') {
     const macChrome = `
-      .posnic-window-controls { display: none !important; }
+      .lakenode-window-controls { display: none !important; }
       /* Clear the traffic lights, which sit at the left of the same strip. */
-      .posnic-titlebar, .posnic-topbar { padding-left: 78px !important; }
+      .lakenode-titlebar, .lakenode-topbar { padding-left: 78px !important; }
     `;
     const applyMacChrome = () => {
       mainWindow.webContents.insertCSS(macChrome).catch(() => { /* page gone */ });
@@ -2191,7 +2194,7 @@ function createWindow(showStartupLoader = !isWarmStartup()) {
       closeToTrayHintShown = true;
       try {
         tray.displayBalloon({
-          title: 'Posnic is still running',
+          title: 'Lakenode is still running',
           content: 'Billing and sync continue in the background. Right-click this icon to open or quit.'
         });
       } catch (e) { /* balloon unsupported - fine */ }
@@ -2220,7 +2223,7 @@ function createWindow(showStartupLoader = !isWarmStartup()) {
      */
     setTimeout(() => {
       if (!mainWindow || mainWindow.isDestroyed()) return;
-      if (mainWindow.isVisible() || global.__posnicStartHidden) return;
+      if (mainWindow.isVisible() || global.__lakenodeStartHidden) return;
 
       /*
        * Not if the real interface is already on its way.
@@ -2235,7 +2238,7 @@ function createWindow(showStartupLoader = !isWarmStartup()) {
        * interface is seconds away and the loading screen would only get in
        * front of it.
        */
-      if (global.__posnicInterfaceLoading) {
+      if (global.__lakenodeInterfaceLoading) {
         console.log('Startup is taking a moment, but the interface is already loading');
         return;
       }
@@ -2586,7 +2589,7 @@ async function redirectToLogin() {
     console.log(`Server:          http://localhost:${apiPort()}`);
     console.log(`  - API Endpoint:  http://localhost:${apiPort()}/api`);
     console.log(`  - web:      http://localhost:${apiPort()}/public/login.html`);
-    console.log('Database:        PosnicPro');
+    console.log('Database:        LakenodePro');
     console.log('=======================================================\n');
   }
 }
@@ -2641,7 +2644,7 @@ function createMenu() {
           }
         },
         {
-          label: 'Posnic Cloud...',
+          label: 'Lakenode Cloud...',
           click: () => {
             openCloudManager();
           }
@@ -2920,7 +2923,7 @@ function applyWindowChrome(theme) {
 /*
  * About: what build is this, and where do I get help.
  *
- * The old one was a hardcoded "Posnic" gradient with a version number, which
+ * The old one was a hardcoded "Lakenode" gradient with a version number, which
  * told a white-labelled shop the wrong product name and told support nothing
  * it could act on. This carries the brand the build actually shipped with, the
  * numbers a support call opens with, and the one button that saves the call
@@ -3056,7 +3059,7 @@ ipcMain.handle('support:open-issue', (_event, details) => {
       '',
       '### This computer',
       '```',
-      `Posnic   ${s.app}`,
+      `Lakenode   ${s.app}`,
       `System   ${s.osName} ${s.platform}`,
       `Memory   ${s.memoryGB} GB`,
       `Electron ${s.electron} / Node ${s.node}`,
@@ -3068,7 +3071,7 @@ ipcMain.handle('support:open-issue', (_event, details) => {
       '_Paste the log here — the Contact Support window has a button that copies it._',
     ].join('\n');
 
-    const url = 'https://github.com/Posnic/POS/issues/new'
+    const url = 'https://github.com/Benjakusa/Lakenode/issues/new'
       + '?title=' + encodeURIComponent(String(d.subject || '').slice(0, 120))
       + '&body=' + encodeURIComponent(body);
 
@@ -3255,7 +3258,7 @@ function openAboutWindow() {
      file path against. */
   let logoTag = '';
   try {
-    const mark = path.join(__dirname, '..', 'builds', 'icon-256.png');
+    const mark = path.join(__dirname, '..', 'Assets', 'Logo.png');
     if (fs.existsSync(mark)) {
       logoTag = `<img alt="" src="data:image/png;base64,${fs.readFileSync(mark).toString('base64')}">`;
     }
@@ -3312,7 +3315,7 @@ function openAboutWindow() {
     })
     .join('');
 
-  const REPO = 'https://github.com/Posnic/POS';
+  const REPO = 'https://github.com/Benjakusa/Lakenode';
 
   // About has no privileged preload. Inline only bundled styles and validated
   // colour tokens so it still follows the shop without granting it IPC access.
@@ -3378,16 +3381,16 @@ function openAboutWindow() {
       ${logoTag}
       <h1>${esc(d.app.name)}</h1>
       <div class="ver">Version ${esc(d.app.version)}</div>
-      ${d.app.name === 'Posnic'
-        ? '<p class="by">by Posnic Innovations Private Limited &middot; Tamil Nadu, India</p>'
-        : `<p class="by">powered by Posnic &middot; ${esc(new URL(provider).hostname)}</p>`}
+      ${d.app.name === 'Lakenode'
+        ? '<p class="by">by Lakenode Innovations Private Limited &middot; Tamil Nadu, India</p>'
+        : `<p class="by">powered by Lakenode &middot; ${esc(new URL(provider).hostname)}</p>`}
     </div>
 
     <div class="body">
       <div class="sec">
         <h2>Your licence</h2>
         <table>${rows([
-          ['Edition', d.cloud.connected ? 'Posnic Cloud' : 'Community Edition (free)'],
+          ['Edition', d.cloud.connected ? 'Lakenode Cloud' : 'Community Edition (free)'],
           ['Cloud sync', asHtml(d.cloud.connected
             ? '<span class="pill on">connected</span>'
             : '<span class="pill off">not connected</span>')],
@@ -3411,7 +3414,7 @@ function openAboutWindow() {
       </div>
       <div class="repo">
         <div class="u">${esc(REPO)}</div>
-        <div class="n">Posnic is free software under the <b>GNU AGPL-3.0</b>. Every line running
+        <div class="n">Lakenode is free software under the <b>GNU AGPL-3.0</b>. Every line running
           on this computer is published there — you may read it, change it and pass it on.
           Select the address above to copy it.</div>
       </div>
@@ -3426,7 +3429,7 @@ function openAboutWindow() {
       </div>
       <div class="foot">
         Your sales and customers stay on this computer. Nothing here is sent anywhere
-        unless you connect Posnic Cloud.<br>
+        unless you connect Lakenode Cloud.<br>
         <b>Help &rarr; Contact Support</b> gathers all of this for you when you report a problem.
       </div>
     </div>
@@ -3658,9 +3661,9 @@ async function clearRendererStorage() {
   ]);
 }
 
-async function dropPosnicDatabase(resetUri) {
+async function dropLakenodeDatabase(resetUri) {
   const { MongoClient } = require('mongodb');
-  const uri = resetUri || process.env.MONGODB_URI || `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro`;
+  const uri = resetUri || process.env.MONGODB_URI || `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro`;
   const client = new MongoClient(uri, {
     serverSelectionTimeoutMS: 5000,
     connectTimeoutMS: 5000
@@ -3668,7 +3671,7 @@ async function dropPosnicDatabase(resetUri) {
 
   await client.connect();
   try {
-    await client.db('PosnicPro').dropDatabase();
+    await client.db('LakenodePro').dropDatabase();
   } finally {
     await client.close();
   }
@@ -3694,8 +3697,8 @@ async function removeFullAccountData(resetUri) {
   }
 
   try {
-    await dropPosnicDatabase(resetUri);
-    console.log('[AccountReset] PosnicPro database dropped');
+    await dropLakenodeDatabase(resetUri);
+    console.log('[AccountReset] LakenodePro database dropped');
   } catch (error) {
     if (resetUri) throw error;
     console.warn('[AccountReset] Database drop failed; local data files will still be removed if available:', error.message);
@@ -3757,8 +3760,8 @@ function confirmFullAccountRemoval() {
     defaultId: 0,
     cancelId: 0,
     title: 'Remove Account & Reset Installation',
-    message: 'Remove this Posnic account and database?',
-    detail: 'This will permanently remove the local Posnic database, login/session data, and installation setup state. Backup folders in Documents\\Posnic-Backups will not be deleted.'
+    message: 'Remove this Lakenode account and database?',
+    detail: 'This will permanently remove the local Lakenode database, login/session data, and installation setup state. Backup folders in Documents\\Lakenode-Backups will not be deleted.'
   }).then(first => {
     if (first.response !== 1) return;
 
@@ -3769,7 +3772,7 @@ function confirmFullAccountRemoval() {
       cancelId: 0,
       title: 'Final Confirmation',
       message: 'This action cannot be undone.',
-      detail: 'After removal, Posnic will restart and show the installation wizard again. Use this only when you intentionally want a fresh account.'
+      detail: 'After removal, Lakenode will restart and show the installation wizard again. Use this only when you intentionally want a fresh account.'
     });
   }).then(second => {
     if (!second || second.response !== 1) return;
@@ -3870,8 +3873,8 @@ function getBackupManager() {
   if (!backupManager) {
     backupManager = new BackupManager({
       userDataPath: app.getPath('userData'),
-      getMongoUri: () => process.env.MONGODB_URI || `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro`,
-      dbName: 'PosnicPro'
+      getMongoUri: () => process.env.MONGODB_URI || `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro`,
+      dbName: 'LakenodePro'
     });
 
     // Wrap runBackup to add notifications for scheduled (auto) backups
@@ -3934,12 +3937,12 @@ function requireBackupWindow(event, managerOnly = false) {
   if (!allowed) throw new Error('Open Backup Manager to use this action');
 }
 
-// Get default backup path (Documents/Posnic-Backups)
+// Get default backup path (Documents/Lakenode-Backups)
 ipcMain.handle('backup:get-default-path', (event) => {
   requireBackupWindow(event);
   try {
     const documentsPath = app.getPath('documents');
-    return path.join(documentsPath, 'Posnic-Backups');
+    return path.join(documentsPath, 'Lakenode-Backups');
   } catch (e) {
     return path.join(app.getPath('userData'), 'backups');
   }
@@ -4134,7 +4137,7 @@ ipcMain.handle('backup:get-history', (event) => {
 let tray = null;
 let trayBranches = { branches: [], currentName: null };
 let closeToTrayHintShown = false;
-global.__posnicStartHidden = process.argv.includes('--hidden');
+global.__lakenodeStartHidden = process.argv.includes('--hidden');
 
 // 16x16 red status dot, drawn in code (BGRA) - no image asset needed
 function makeStatusDot() {
@@ -4184,7 +4187,7 @@ function startSyncBadgeWatcher() {
 }
 
 function showMainWindowIfAllowed() {
-  if (global.__posnicStartHidden) return;
+  if (global.__lakenodeStartHidden) return;
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show();
 }
 
@@ -4199,31 +4202,9 @@ ipcMain.handle('tray:set-branches', (_event, data) => {
   return true;
 });
 
-/*
- * The application icon, in a format this operating system can read.
- *
- * .ico is a Windows container. macOS and Linux cannot load one, so every place
- * that asked for app.ico got nothing off Windows - the tray silently failed
- * with "Failed to load image from path", and the windows fell back to a
- * generic icon. A shop on Ubuntu had an unbranded application and no tray at
- * all, which is also how the "close to tray" behaviour quietly stopped
- * existing there.
- *
- * PNG works on all three, so only Windows needs the .ico - and it genuinely
- * does, because that is what Windows wants for a taskbar and tray at multiple
- * sizes from one file.
- */
+/* Use the user's Lakenode logo for app windows and the system tray. */
 function appIconPath() {
-  const file = process.platform === 'win32' ? 'app.ico' : 'app.png';
-  const candidates = app.isPackaged
-    ? [path.join(process.resourcesPath, file), path.join(process.resourcesPath, 'app.ico')]
-    : [
-        path.join(__dirname, '..', 'builds', file === 'app.png' ? 'icon-256.png' : 'app.ico'),
-        path.join(__dirname, '..', 'builds', 'app.ico'),
-      ];
-  /* The .ico is kept as a last resort rather than returning nothing: a wrong
-     icon is better than a missing window. */
-  return candidates.find((p) => { try { return fs.existsSync(p); } catch (e) { return false; } }) || candidates[0];
+  return path.join(__dirname, '..', 'Assets', 'Logo.png');
 }
 
 function createTray() {
@@ -4232,7 +4213,7 @@ function createTray() {
     if (!fs.existsSync(iconPath)) return;
 
     tray = new Tray(iconPath);
-    tray.setToolTip('Posnic');
+    tray.setToolTip('Lakenode');
 
     const rebuild = () => {
       const branchItems = trayBranches.branches.length
@@ -4260,8 +4241,8 @@ function createTray() {
 
       tray.setContextMenu(Menu.buildFromTemplate([
         {
-          label: 'Open Posnic',
-          click: () => { global.__posnicStartHidden = false; if (mainWindow) { mainWindow.show(); mainWindow.focus(); } }
+          label: 'Open Lakenode',
+          click: () => { global.__lakenodeStartHidden = false; if (mainWindow) { mainWindow.show(); mainWindow.focus(); } }
         },
         { type: 'separator' },
         ...branchItems,
@@ -4269,7 +4250,7 @@ function createTray() {
         { label: 'Hardware Manager', click: () => openHardwareManager() },
         { label: 'Backup Manager', click: () => openBackupManager() },
         { label: 'Updates & Recovery', click: () => openUpdateManager() },
-        { label: 'Posnic Cloud...', click: () => openCloudManager() },
+        { label: 'Lakenode Cloud...', click: () => openCloudManager() },
         { type: 'separator' },
         {
           label: 'Restart App',
@@ -4278,12 +4259,12 @@ function createTray() {
              at the end of it on the quit path that actually honours it. */
           click: () => { relaunchAfterQuit = true; app.quit(); }
         },
-        { label: 'Quit Posnic', click: () => app.quit() }
+        { label: 'Quit Lakenode', click: () => app.quit() }
       ]));
     };
     rebuild();
     tray.rebuildMenu = rebuild;
-    tray.on('click', () => { global.__posnicStartHidden = false; if (mainWindow) { mainWindow.show(); mainWindow.focus(); } });
+    tray.on('click', () => { global.__lakenodeStartHidden = false; if (mainWindow) { mainWindow.show(); mainWindow.focus(); } });
   } catch (err) {
     console.warn('[Tray] Could not create tray icon:', err.message);
   }
@@ -4346,7 +4327,7 @@ function openCloudManager() {
     minWidth: 480,
     minHeight: 560,
     icon: appIconPath(),
-    title: 'Posnic Cloud',
+    title: 'Lakenode Cloud',
     autoHideMenuBar: true,
     resizable: true,
     webPreferences: {
@@ -4363,7 +4344,7 @@ function openCloudManager() {
   cloudWindow.setMenuBarVisibility(false);
   cloudWindow.on('closed', () => { cloudWindow = null; });
   cloudWindow.loadFile('src/cloud-setup.html').catch((error) => {
-    console.error('Failed to load Posnic Cloud window:', error);
+    console.error('Failed to load Lakenode Cloud window:', error);
   });
 }
 
@@ -4400,7 +4381,7 @@ function openBackupManager() {
           <body style="font-family:Arial;padding:40px;background:#f5f6fa">
             <h2>Backup Manager could not be opened</h2>
             <p>${String(error.message || error)}</p>
-            <p>Please install the latest Posnic build.</p>
+            <p>Please install the latest Lakenode build.</p>
           </body>
         </html>
       `)}`);
@@ -4544,7 +4525,7 @@ app.whenReady().then(async () => {
      reader doubt everything under it. */
   const PLATFORM_NAME = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[process.platform]
     || process.platform;
-  console.log(`   Posnic for ${PLATFORM_NAME}`);
+  console.log(`   Lakenode for ${PLATFORM_NAME}`);
   console.log('='.repeat(55));
   console.log('');
 
@@ -4559,7 +4540,7 @@ app.whenReady().then(async () => {
     /* Not for a scheduled backup, which runs with nobody watching and must
        not put a window on the screen of whoever is logged in at ten at
        night; nor for a start minimised to the tray. */
-    hidden: global.__posnicStartHidden
+    hidden: global.__lakenodeStartHidden
       || process.argv.some((a) => a.startsWith('--scheduled-task=')),
   });
 
@@ -4598,13 +4579,13 @@ app.whenReady().then(async () => {
       userDataPath: app.getPath('userData'),
     });
     process.env.SYNC_AGENT_PORT = String(await resolveSyncStatusPort(ports));
-    process.env.POSNIC_MONGO_PORT = String(ports.mongoPort);
+    process.env.LAKENODE_MONGO_PORT = String(ports.mongoPort);
     process.env.PORT = String(ports.apiPort);
     if (!process.env.MONGODB_URI) {
       /* mongod is deliberately bound to IPv4 loopback only. `localhost` may
          resolve to ::1 first on Linux, which leaves a healthy bundled database
          unreachable and makes first launch look like an installation failure. */
-      process.env.MONGODB_URI = `mongodb://127.0.0.1:${ports.mongoPort}/PosnicPro`;
+      process.env.MONGODB_URI = `mongodb://127.0.0.1:${ports.mongoPort}/LakenodePro`;
     }
     console.log(`  - database port: ${ports.mongoPort}${ports.reused ? ' (as before)' : ''}`);
     console.log(`  - application port: ${ports.apiPort}`);
@@ -4642,7 +4623,7 @@ app.whenReady().then(async () => {
 
   // Clearing cache every time forces the frontend to reload every asset.
   // Keep it available as an opt-in troubleshooting operation.
-  if (process.env.POSNIC_CLEAR_CACHE === '1') {
+  if (process.env.LAKENODE_CLEAR_CACHE === '1') {
     await clearStartupBrowserCache();
   }
 
@@ -4655,7 +4636,7 @@ app.whenReady().then(async () => {
       { program: process.execPath, arguments: '--open=hardware', title: 'Hardware Manager', description: 'Printers, scanners, scales', iconPath: process.execPath, iconIndex: 0 },
       { program: process.execPath, arguments: '--open=backup', title: 'Backup Manager', description: 'Local backups', iconPath: process.execPath, iconIndex: 0 },
       { program: process.execPath, arguments: '--open=update', title: 'Software Update', description: 'Check for updates', iconPath: process.execPath, iconIndex: 0 },
-      { program: process.execPath, arguments: '--open=cloud', title: 'Posnic Cloud', description: 'Sync status', iconPath: process.execPath, iconIndex: 0 }
+      { program: process.execPath, arguments: '--open=cloud', title: 'Lakenode Cloud', description: 'Sync status', iconPath: process.execPath, iconIndex: 0 }
     ]);
   } catch (e) { /* non-Windows or unsupported */ }
 
@@ -4729,11 +4710,11 @@ app.whenReady().then(async () => {
           'error',
           'Database could not be started',
           error.code === 'MONGODB_PROFILE_MISMATCH' ? error.message :
-            'Automatic repair was attempted. Click Restart App; if this repeats, open the log file and contact Posnic support.'
+            'Automatic repair was attempted. Click Restart App; if this repeats, open the log file and contact Lakenode support.'
         );
         return; // do not start the API against a dead database
       }
-      console.log(` System MongoDB responding on ${process.env.POSNIC_MONGO_PORT} - continuing\n`);
+      console.log(` System MongoDB responding on ${process.env.LAKENODE_MONGO_PORT} - continuing\n`);
     }
     // If the database process dies mid-session (power event, OOM), restart it
     // once automatically instead of leaving the POS frozen.
@@ -4747,9 +4728,9 @@ app.whenReady().then(async () => {
         console.error('MongoDB restart failed:', restartError.message);
         updateHealthStatus({ status: 'error', mongodb: 'failed' });
         dialog.showErrorBox(
-          'Posnic - Database stopped',
+          'Lakenode - Database stopped',
           'The local database stopped and could not be restarted automatically.\n' +
-          'Please close and reopen Posnic. If the problem repeats, contact support.'
+          'Please close and reopen Lakenode. If the problem repeats, contact support.'
         );
       }
     };
@@ -4760,11 +4741,11 @@ app.whenReady().then(async () => {
       updateStartupStatus(
         'error',
         'Database not found',
-        'This installation is missing its database component. Please reinstall Posnic.'
+        'This installation is missing its database component. Please reinstall Lakenode.'
       );
       return;
     }
-    console.log(` Using system MongoDB on ${process.env.POSNIC_MONGO_PORT}\n`);
+    console.log(` Using system MongoDB on ${process.env.LAKENODE_MONGO_PORT}\n`);
   }
 
   // Initialize hardware manager
@@ -4933,7 +4914,7 @@ app.whenReady().then(async () => {
    * stopped alarm is a promise that somebody dealt with it.
    */
   try {
-    process.on('posnic:order-resolved', (payload) => {
+    process.on('lakenode:order-resolved', (payload) => {
       if (orderAlert && payload && payload.saleId) orderAlert.resolve(payload.saleId);
     });
   } catch (e) {
@@ -5017,7 +4998,7 @@ app.whenReady().then(async () => {
    *
    * Owner: "desktop app system got logged out or screen lock, then also our app
    * should keep wake." A sleeping till stops printing while the screen still
-   * says Posnic and nothing reports a fault - the waiter's phone says sent and
+   * says Lakenode and nothing reports a fault - the waiter's phone says sent and
    * no paper comes out.
    *
    * The drain is registered rather than called on a timer: a till asleep for two
@@ -5119,7 +5100,7 @@ async function reportHandsetReachability() {
     title: 'Handsets cannot reach this till',
     message: 'Staff phones running the Captain app will not be able to send orders to this computer.',
     detail: `${handsets.explain(result)}\n\n`
-      + 'Posnic itself is running normally. Allowing it through Windows Firewall needs an '
+      + 'Lakenode itself is running normally. Allowing it through Windows Firewall needs an '
       + 'administrator, so Windows will ask for permission first.',
     buttons: ['Allow through Windows Firewall', 'Not now', 'We do not use handsets'],
     defaultId: 0,
@@ -5142,7 +5123,7 @@ async function reportHandsetReachability() {
       title: 'Nothing was changed',
       message: 'Windows did not grant permission, so the firewall was left as it was.',
       detail: 'Nothing on this computer has changed. You can try again from the Windows Firewall '
-        + 'settings, or the next time Posnic starts.',
+        + 'settings, or the next time Lakenode starts.',
       buttons: ['OK'],
       noLink: true,
     });
@@ -5156,7 +5137,7 @@ async function reportHandsetReachability() {
     type: after.ok ? 'info' : 'warning',
     title: after.ok ? 'Handsets can reach this till' : 'Still blocked',
     message: after.ok
-      ? 'Windows Firewall now allows Posnic to accept connections from the shop network.'
+      ? 'Windows Firewall now allows Lakenode to accept connections from the shop network.'
       : 'The rule was added, but something is still refusing connections.',
     detail: after.ok
       ? 'Staff phones on the same Wi-Fi should find this till straight away. There is nothing '
@@ -5173,7 +5154,7 @@ async function reportHandsetReachability() {
  * refreshBrand() fetches branding from the cloud, but gives up immediately
  * when the till has not paired yet -- which is every fresh install. So a
  * customer who paid for white label, uploaded their logo and built their own
- * installer still met a Posnic sign-in screen, the first thing their staff
+ * installer still met a Lakenode sign-in screen, the first thing their staff
  * ever see. A branded build now carries the same three files the cloud would
  * have sent, and this copies them across on first launch.
  *
@@ -5274,7 +5255,7 @@ ipcMain.handle('install:credentials', () => getInstallCredentials());
  * Secrets this installation signs and encrypts with.
  *
  * These used to be constants in api/src/config/config.js, which meant every
- * Posnic in the world signed its tokens with the same string and guarded its
+ * Lakenode in the world signed its tokens with the same string and guarded its
  * kiosk endpoints with the same key. Anyone reading the source could mint a
  * valid session for any till. Publishing the repository turns that from a
  * latent problem into an open door.
@@ -5321,8 +5302,8 @@ function startServer() {
   // The setup endpoint checks these; without them it refuses every request,
   // including the wizard's own.
   const installCreds = getInstallCredentials();
-  process.env.POSNIC_KEY = installCreds.key;
-  process.env.POSNIC_SECRET = installCreds.secret;
+  process.env.LAKENODE_KEY = installCreds.key;
+  process.env.LAKENODE_SECRET = installCreds.secret;
 
   /*
    * Hand this machine's own secrets to the API before it reads its config.
@@ -5352,7 +5333,7 @@ function startServer() {
   // Where the API looks for this shop's white-label logo and name. Seeded
   // before the API reads it, so the very first page load is already branded.
   seedBrandFromBuild();
-  process.env.POSNIC_BRAND_DIR = BRAND_DIR;
+  process.env.LAKENODE_BRAND_DIR = BRAND_DIR;
 
   /*
    * Record urgent sync work as it happens.
@@ -5379,11 +5360,11 @@ function startServer() {
    * process IS the desktop shell, and the version users and the updater see is
    * the root app version - the api's own package version is meaningless here.
    */
-  process.env.POSNIC_DESKTOP = '1';
-  process.env.POSNIC_APP_VERSION = app.getVersion();
+  process.env.LAKENODE_DESKTOP = '1';
+  process.env.LAKENODE_APP_VERSION = app.getVersion();
 
   /*
-   * Is this till enrolled with Posnic Cloud?
+   * Is this till enrolled with Lakenode Cloud?
    *
    * The API cannot work this out for itself. resolveMode() answers 'desktop'
    * before it looks at anything else, so a paying Cloud customer's till reports
@@ -5397,7 +5378,7 @@ function startServer() {
    */
   try {
     const cloud = JSON.parse(fs.readFileSync(CLOUD_CONFIG_FILE, 'utf8'));
-    if (cloud && cloud.gatewayUrl && cloud.deviceToken) process.env.POSNIC_SYNC_PAIRED = '1';
+    if (cloud && cloud.gatewayUrl && cloud.deviceToken) process.env.LAKENODE_SYNC_PAIRED = '1';
   } catch (e) {
     /* No file, or unreadable: not paired, which is the safe answer. */
   }
@@ -5424,11 +5405,11 @@ function startServer() {
       console.warn(`[assets] ${boot.from} would not start - reverted to `
         + (boot.to || 'the installed version'));
     }
-    process.env.POSNIC_ASSET_DIR = assetUpdater.activeDir() || '';
+    process.env.LAKENODE_ASSET_DIR = assetUpdater.activeDir() || '';
   } catch (err) {
     // Never let the update mechanism be the reason a till will not open.
     console.error('[assets] boot check failed, serving installed assets:', err.message);
-    process.env.POSNIC_ASSET_DIR = '';
+    process.env.LAKENODE_ASSET_DIR = '';
   }
   console.log('Starting api Node.js Server...');
   console.log('MongoDB URI: ' + (process.env.MONGODB_URI || '(not set)'));
@@ -5683,7 +5664,7 @@ function startServer() {
       if (mainWindow) {
         if (!mainWindow.isVisible()) mainWindow.show();
         mainWindow.loadFile(path.join(__dirname, 'loading.html'), {
-          query: { startupError: 'Posnic could not start its local database', details: 'Posnic includes its own database. Your data has not been removed. Open Log for details or restart Posnic to try again.' }
+          query: { startupError: 'Lakenode could not start its local database', details: 'Lakenode includes its own database. Your data has not been removed. Open Log for details or restart Lakenode to try again.' }
         }).catch(error => console.error('Could not display startup recovery:', error));
       }
     }
@@ -5706,7 +5687,7 @@ function startServer() {
     if (mainWindow && !mainWindow.isDestroyed()) {
       if (!mainWindow.isVisible()) mainWindow.show();
       mainWindow.loadFile(path.join(__dirname, 'loading.html'), {
-        query: { startupError: 'Posnic could not start', details: String(error.message || error) }
+        query: { startupError: 'Lakenode could not start', details: String(error.message || error) }
       }).catch(loadError => console.error('Could not display startup recovery:', loadError));
     }
   });
@@ -5830,7 +5811,7 @@ app.on('before-quit', async event => {
     /* The note has to go even on the way out badly. findInProgress would
        eventually discard it anyway once it saw the pid was gone, but a pid the
        operating system has since reused would read as alive and make the next
-       launch wait forty-five seconds for a process that is not Posnic. */
+       launch wait forty-five seconds for a process that is not Lakenode. */
     try { shutdownState.clear(app.getPath('userData')); } catch (e) { /* best effort */ }
     app.exit(0);
   }, SHUTDOWN_TIMEOUTS.total);
@@ -5898,9 +5879,9 @@ app.on('before-quit', async event => {
           if (relaunchAfterQuit) {
               if (nextProfile) {
                 profiles.activate(nextProfile);
-                for (const name of ['MONGODB_URI', 'POSNIC_SYNC_PAIRED', 'POSNIC_EXTENSIONS_ROOT', 'POSNIC_KEY', 'POSNIC_SECRET',
-                  'JWT_SECRET', 'SESSION_SECRET', 'ENCRYPTION_KEY', 'ENCRYPTION_IV', 'KIOSK_API_KEY', 'POSNIC_BRAND_DIR', 'POSNIC_ASSET_DIR',
-                  'POSNIC_UPLOADS_DIR', 'FILE_UPLOAD_PATH']) delete process.env[name];
+                for (const name of ['MONGODB_URI', 'LAKENODE_SYNC_PAIRED', 'LAKENODE_EXTENSIONS_ROOT', 'LAKENODE_KEY', 'LAKENODE_SECRET',
+                  'JWT_SECRET', 'SESSION_SECRET', 'ENCRYPTION_KEY', 'ENCRYPTION_IV', 'KIOSK_API_KEY', 'LAKENODE_BRAND_DIR', 'LAKENODE_ASSET_DIR',
+                  'LAKENODE_UPLOADS_DIR', 'FILE_UPLOAD_PATH']) delete process.env[name];
               }
               console.log('[Shutdown] Restarting');
               app.relaunch();

@@ -124,7 +124,7 @@ test('CSV grouped prices import accurately and re-import retains item images', a
 test('European semicolon CSV reaches Mongo with exact prices, tax and fractional stock', async () => {
   const fs = require('fs');
   const path = require('path');
-  const source = fs.readFileSync(path.join(__dirname, '../../../frontend/static/script/js/core/PosnicPro.js'), 'utf8');
+  const source = fs.readFileSync(path.join(__dirname, '../../../frontend/static/script/js/core/LakenodePro.js'), 'utf8');
   const start = source.indexOf('parseImportCsv: function (input)');
   const method = source.slice(start, source.indexOf('    importTableFile:', start)).trim().replace(/,$/, '');
   const parse = Function('return ({' + method + '}).parseImportCsv')();

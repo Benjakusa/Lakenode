@@ -9,7 +9,7 @@ const express = require('express');
 const puppeteer = require('puppeteer');
 
 async function main() {
-  const root = process.env.POSNIC_WEB_FRONTEND || path.resolve(__dirname, '../../../web-frontend');
+  const root = process.env.LAKENODE_WEB_FRONTEND || path.resolve(__dirname, '../../../web-frontend');
   const account = fs.readFileSync(path.join(root, 'account.html'), 'utf8');
   const pane = account.match(/<div class="card pane" id="pane-managed-ai">[\s\S]*?(?=<div class="card pane" id="pane-orders">)/)[0];
   const styles = account.match(/<style>[\s\S]*?<\/style>/)[0];
@@ -21,7 +21,7 @@ async function main() {
     browser = await puppeteer.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
     const page = await browser.newPage(); const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const output = path.resolve(__dirname, '../../output/ask-posnic-ui'); fs.mkdirSync(output, { recursive: true });
+    const output = path.resolve(__dirname, '../../output/ask-lakenode-ui'); fs.mkdirSync(output, { recursive: true });
     for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 844]]) {
       await page.setViewport({ width, height });
       await page.goto(`http://127.0.0.1:${server.address().port}`, { waitUntil: 'networkidle0' });

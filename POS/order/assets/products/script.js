@@ -20,7 +20,7 @@
     /* Said on the menu as well as at the basket: somebody who learns about a
        thirty-minute wait only after building a whole order is right to be
        annoyed about the order in which they were told. */
-    document.addEventListener("posnic:shop", function () {
+    document.addEventListener("lakenode:shop", function () {
         if (typeof paintKitchenNotice === "function") paintKitchenNotice();
         /* And whether this table may call somebody over. */
         if (typeof paintCallButton === "function") paintCallButton();
@@ -395,8 +395,8 @@
     let spicePicker = null;
     function picker() {
         const box = el("dish-spice-box");
-        if (!spicePicker && box && window.PosnicSpice) {
-            spicePicker = window.PosnicSpice.mount(box, async (level) => {
+        if (!spicePicker && box && window.LakenodeSpice) {
+            spicePicker = window.LakenodeSpice.mount(box, async (level) => {
                 if (!openId) return;
                 const line = (await getCartData()).find((row) => String(row.id) === openId);
                 if (line) await setCartItemSpice(openId, level);
@@ -583,7 +583,7 @@
 
     /* updateQuantity says what changed; the sheet, if it is showing that
        dish, follows. */
-    document.addEventListener("posnic:order-changed", (e) => {
+    document.addEventListener("lakenode:order-changed", (e) => {
         if (!e.detail || !openId) return;
         if (String(e.detail.id) === openId) paintSheetQty(e.detail.quantity);
     });

@@ -1,12 +1,12 @@
-PosnicPro.expenses = {
+LakenodePro.expenses = {
     expenseAction: 'add',
     showAdd: function () {
-        if (PosnicPro.expenseFiles.saving) return;
-        PosnicPro.expenseFiles.reset();
+        if (LakenodePro.expenseFiles.saving) return;
+        LakenodePro.expenseFiles.reset();
         var loader = $(".loader-expense");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.HideSideBarModal();
-        PosnicPro.showAddModal('expense');
+        LakenodePro.HideSideBarModal();
+        LakenodePro.showAddModal('expense');
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
@@ -19,38 +19,38 @@ PosnicPro.expenses = {
         $('#expenses_id').val('');
         $('#expenses_date').addClass('commonDate');
         $('#expenses_date').removeClass('commonEditDate');
-        if (PosnicPro.expenses.expenseAction === 'edit') {
-            PosnicPro.expenses.expenseClearForm();
+        if (LakenodePro.expenses.expenseAction === 'edit') {
+            LakenodePro.expenses.expenseClearForm();
         }
-        PosnicPro.expenses.expenseAction = 'add';
+        LakenodePro.expenses.expenseAction = 'add';
     },
     showEdit: function (id) {
-        if (PosnicPro.expenseFiles.saving) return;
+        if (LakenodePro.expenseFiles.saving) return;
         var loader = $(".loader-category");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.showEditModal('expenses');
-        PosnicPro.expenses.editExpenses(id);
+        LakenodePro.showEditModal('expenses');
+        LakenodePro.expenses.editExpenses(id);
         $('#v-pills-manage').addClass('show active');
         $('#expense_reset').hide();
         $('.expense_edit_reset').show();
         $('.expense_edit_reset').attr("id", id);
         $('#expenses_date').removeClass('commonDate');
         $('#expenses_date').addClass('commonEditDate');
-        PosnicPro.expenses.expenseAction = 'edit';
+        LakenodePro.expenses.expenseAction = 'edit';
     },
     showDelete: function (id) {
-        PosnicPro.deleteTableRowData(id, 'expenses');
+        LakenodePro.deleteTableRowData(id, 'expenses');
     },
     showDetails: function (id) {
         var loader = $(".loader-view-expense");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.showViewModal('expenses');
-        PosnicPro.expenses.viewExpenses(id);
+        LakenodePro.showViewModal('expenses');
+        LakenodePro.expenses.viewExpenses(id);
     },
     expensesTable: function () {
         var loader = $(".loader-table-expense");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.appendViewDataTableBody('expenses');
+        LakenodePro.appendViewDataTableBody('expenses');
         var table = $('#view_expenses');
         var params = {
             url: 'expenses',
@@ -60,14 +60,14 @@ PosnicPro.expenses = {
                 filters: table.data('filters')
             }
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 $('#view_expenses_total').text(response.data.total);
                 table.data('total', response.data.total);
                 table.data('total_pages', response.data.total_pages);
                 table.data('current_page', response.data.current_page);
                 table.data('per_page', response.data.per_page);
-                PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                LakenodePro.paging(response.data.total_pages, response.data.current_page);
                 table.children('tbody').text('');
                 $('#view_expenses_total').text(response.data.total);
                 var rowTotal = response.data.total;
@@ -83,7 +83,7 @@ PosnicPro.expenses = {
                 $('#view_expenses_page_total').text(row_total);
                 var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                 $('#view_expenses_page_perpage_total').text(page_totals + response.data.list.length);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
                 for (var i = 0; i < response.data.list.length; i++) {
                     var row = response.data.list[i];
                     var row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -93,7 +93,7 @@ PosnicPro.expenses = {
                             '<a data-module = "expense" data-access = "delete" href="#/expenses/' + row._id + '/delete" data-id="expenses/' + row._id + '/delete" data-toggle="tooltip" title="Delete Expense" data-t-title="lang_delete_expense" class="point-cursor mobile_tooltip"><i class="feather icon-trash"></i></a>' +
                             '</div>' +
                             '<div data-toolbar="user-options" class="btn btn-round btn-primary-rgba round-pad" id="onclick-toolbar_' + i + '"><i class="feather icon-more-vertical-"></i></div>';
-                    var trow = '<tr class="pipeline"><th><input type="checkbox" class="expenses-row-id" id="' + row._id + '" name="id[]" value="' + row._id + '" onclick="PosnicPro.checkboxSelectOne(this,\'expenses\');"></th> <th scope="row" data-label="#">' + row_no + '</th><td class="text-right" data-label="Amount">' + currency + '&nbsp;<span class="number">' + row.amount + '</span></td><td data-label="Type">' + (row.type === 'credit' ? 'Money In' : row.type === 'debit' ? 'Money Out' : (row.type || '')) + '</td><td data-label="Category">' + row.category + '</td><td data-label="Approved by">' + row.approvedby + '</td><td data-label="Note">' + (row.description || '') + '</td>' +
+                    var trow = '<tr class="pipeline"><th><input type="checkbox" class="expenses-row-id" id="' + row._id + '" name="id[]" value="' + row._id + '" onclick="LakenodePro.checkboxSelectOne(this,\'expenses\');"></th> <th scope="row" data-label="#">' + row_no + '</th><td class="text-right" data-label="Amount">' + currency + '&nbsp;<span class="number">' + row.amount + '</span></td><td data-label="Type">' + (row.type === 'credit' ? 'Money In' : row.type === 'debit' ? 'Money Out' : (row.type || '')) + '</td><td data-label="Category">' + row.category + '</td><td data-label="Approved by">' + row.approvedby + '</td><td data-label="Note">' + (row.description || '') + '</td>' +
                             '<td class="text-center"><span>' + action + '</span></td>' +
                             '</tr>';
                     $('#view_expenses').children('tbody').append(trow);
@@ -118,52 +118,52 @@ PosnicPro.expenses = {
                     $('#last_created_expense').attr('href', '#/expenses/' + response.data.last_created_id);
                     $('#show_last_created_expense').show();
                 }
-                PosnicPro.setSelectedCheckbox(PosnicPro["expenses_checkbox"], 'expenses');
-                PosnicPro.ACLForModule('expense');
+                LakenodePro.setSelectedCheckbox(LakenodePro["expenses_checkbox"], 'expenses');
+                LakenodePro.ACLForModule('expense');
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     // Cash Book lives under Config > Modules now (user call).
     showDataTablePage: function () {
-        PosnicPro.settings.showDataTablePage();
+        LakenodePro.settings.showDataTablePage();
         $('#v-pills-cashbook-tab').click();
-        PosnicPro.expenses.paneInit();
+        LakenodePro.expenses.paneInit();
     },
     paneInit: function () {
         var loader = $(".loader-table-expense");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.dashboard.datePicker();
+        LakenodePro.dashboard.datePicker();
         $('#expenses_new,#expenses_view').modal('hide');
-        PosnicPro.expenses.expensesTable('expenses');
+        LakenodePro.expenses.expensesTable('expenses');
     },
     /*This expenses Function Used To Add & Edit */
     expenses: function () {
-        if (PosnicPro.expenseFiles.saving) return false;
+        if (LakenodePro.expenseFiles.saving) return false;
         if ($('#expenses_amount').val() !== '') {
-            PosnicPro.expenseFiles.saving = true;
+            LakenodePro.expenseFiles.saving = true;
             $('#expenseSubmitForm').prop('disabled', true);
             var loader = $(".loader-expense");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
             var method = 'POST';
             var url = 'expenses';
-            PosnicPro.action = 'add';
+            LakenodePro.action = 'add';
             if ($('#expenses_id').val() !== '') {
-                PosnicPro.action = 'edit';
+                LakenodePro.action = 'edit';
                 method = 'PUT';
                 url += '/' + $('#expenses_id').val();
             }
             var params = {
                 method: method,
                 url: url,
-                data: JSON.stringify(PosnicPro.getFormData($('#expenses_add_list_form')))
+                data: JSON.stringify(LakenodePro.getFormData($('#expenses_add_list_form')))
             };
-            PosnicPro.request(params, async function (response) {
+            LakenodePro.request(params, async function (response) {
                 if (response.type === 'success') {
                     var savedId = (typeof response.data === 'object' && response.data.id) ? response.data.id : response.data;
                     savedId = savedId || $('#expenses_id').val();
@@ -171,45 +171,45 @@ PosnicPro.expenses = {
                     // retries against this entry rather than creating a duplicate.
                     $('#expenses_id').val(savedId);
                     try {
-                        await PosnicPro.expenseFiles.save(savedId);
+                        await LakenodePro.expenseFiles.save(savedId);
                     } catch (error) {
-                        PosnicPro.expenseFiles.finish();
-                        PosnicPro.expenseFiles.render('#expenses_files_list', PosnicPro.expenseFiles.existing, savedId, true);
-                        $('#expenses_files_status').text(PosnicPro.i18n.t('lang_expense_file_retry', 'Entry saved, but some attachments could not be saved. Keep this form open and save again to retry.') + ' ' + error.message);
+                        LakenodePro.expenseFiles.finish();
+                        LakenodePro.expenseFiles.render('#expenses_files_list', LakenodePro.expenseFiles.existing, savedId, true);
+                        $('#expenses_files_status').text(LakenodePro.i18n.t('lang_expense_file_retry', 'Entry saved, but some attachments could not be saved. Keep this form open and save again to retry.') + ' ' + error.message);
                         return;
                     }
-                    PosnicPro.expenseFiles.reset();
-                    PosnicPro.expenseFiles.finish();
+                    LakenodePro.expenseFiles.reset();
+                    LakenodePro.expenseFiles.finish();
                     $("#expenses_add_list_form").trigger('reset');
                     $('#show_last_created_expense').show();
                     var expenseId = (typeof response.data === 'object' && response.data.id) ? response.data.id : response.data;
                     var path = '#/expenses/' + expenseId;
                     $('#last_created_expense').attr('href', path);
-                    PosnicPro.commonDate();
+                    LakenodePro.commonDate();
                     /* ONE reload, not two (saves patch): setHash fires the
                        route's own table load, so the direct call is only for
                        saves that keep the current hash. */
-                    if (PosnicPro.action === 'edit' && window.location.hash !== '#/expenses') {
+                    if (LakenodePro.action === 'edit' && window.location.hash !== '#/expenses') {
                         $(".infobar-settings-sidebar-overlay").css({"background": "transparent", "position": "initial"});
                         $("#infobar-settings-sidebar-expense").removeClass("sidebarshow");
                         hasher.setHash('expenses');
                     } else {
-                        if (PosnicPro.action === 'edit') {
+                        if (LakenodePro.action === 'edit') {
                             $(".infobar-settings-sidebar-overlay").css({"background": "transparent", "position": "initial"});
                             $("#infobar-settings-sidebar-expense").removeClass("sidebarshow");
                         }
-                        PosnicPro.expenses.expensesTable('expenses');
+                        LakenodePro.expenses.expensesTable('expenses');
                     }
                     loader.find(".loadingSpinner:first").remove();
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 } else {
-                    PosnicPro.expenseFiles.finish();
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.expenseFiles.finish();
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
-                PosnicPro.expenseFiles.finish();
+                LakenodePro.expenseFiles.finish();
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
             return false;
         }
@@ -218,23 +218,23 @@ PosnicPro.expenses = {
     viewExpenses: function (id) {
         var loader = $(".loader-view-expense");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.get('expenses/' + id, function (response) {
+        LakenodePro.get('expenses/' + id, function (response) {
             if (response.type === 'success') {
-                PosnicPro.record_id = id;
-                PosnicPro.expenses.viewExpensesData(response);
+                LakenodePro.record_id = id;
+                LakenodePro.expenses.viewExpensesData(response);
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     viewExpensesData: function (response) {
         $('#expenses_view').modal('show');
         var data = response.data;
-        PosnicPro.expenseFiles.load(data._id || PosnicPro.record_id, false);
+        LakenodePro.expenseFiles.load(data._id || LakenodePro.record_id, false);
 
         $.each(data, function (key, val) {
             if (val === '') {
@@ -244,16 +244,16 @@ PosnicPro.expenses = {
             }
         });
 
-        var updateDate = PosnicPro.convertDate(data.date);
+        var updateDate = LakenodePro.convertDate(data.date);
         $('#expenses_view_date').html(updateDate);
         $('#expenses_view_amount').number(data.amount, 2);
         // Show the money direction in shopkeeper terms, not raw credit/debit.
         $('#expenses_view_type').html(
             data.type === 'credit' ? 'Money In' : data.type === 'debit' ? 'Money Out' : (data.type || '')
         );
-        var updateCreateDate = PosnicPro.convertDate(data.created_date);
+        var updateCreateDate = LakenodePro.convertDate(data.created_date);
         $('#expenses_view_created_date').html(updateCreateDate);
-        var updateUpdateDate = PosnicPro.convertDate(data.updated_date);
+        var updateUpdateDate = LakenodePro.convertDate(data.updated_date);
         $('#expenses_view_updated_date').html(updateUpdateDate);
 
     },
@@ -269,14 +269,14 @@ PosnicPro.expenses = {
                 id: id
             }
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 $('#expenses_new').modal('show');
                 var data = response.data;
-                PosnicPro.record_id = id;
-                PosnicPro.commonEditDate(data.date);
-                $('#expenses_id').val(PosnicPro.record_id);
-                PosnicPro.expenseFiles.load(id, true);
+                LakenodePro.record_id = id;
+                LakenodePro.commonEditDate(data.date);
+                $('#expenses_id').val(LakenodePro.record_id);
+                LakenodePro.expenseFiles.load(id, true);
                 $('#expenses_amount').val(data.amount);
                 $('#expenses_tax').val(data.tax);
                 $("#expenses_type").val(data.type).change();
@@ -284,52 +284,52 @@ PosnicPro.expenses = {
                 $('#expenses_recipientname').val(data.recipientname);
                 $('#expenses_approvedby').val(data.approvedby);
                 $('#expenses_expensesnote').val(data.description);
-                $('#expenses_title').text(PosnicPro.i18n.t('lang_action_edit', 'Edit'));
-//                $('#expenses_button_title').text(PosnicPro.i18n.t('lang_refresh_title', 'Update'));
-                $('#expenses_button_title').text(PosnicPro.i18n.t('lang_updatebtn_title', 'Update'));
+                $('#expenses_title').text(LakenodePro.i18n.t('lang_action_edit', 'Edit'));
+//                $('#expenses_button_title').text(LakenodePro.i18n.t('lang_refresh_title', 'Update'));
+                $('#expenses_button_title').text(LakenodePro.i18n.t('lang_updatebtn_title', 'Update'));
 
                 $('.update-button').attr('disabled', 'disabled').removeClass('btn-outline-success');
                 $('#addExpenses').modal('show');
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     resetEditButton: function (id) {
-        PosnicPro.expenses.editExpenses(id);
+        LakenodePro.expenses.editExpenses(id);
     },
     addExpensesButton: function () {
         var loader = $(".loader-expense");
         loader.find(".loadingSpinner:first").remove();
-        $('#expenses_title').text(PosnicPro.i18n.t('lang_new_title', 'Add'));
-//        $('#expenses_button_title').text(PosnicPro.i18n.t('lang_save_title', 'Save'));
-        $('#expenses_button_title').text(PosnicPro.i18n.t('lang_save_title', 'Save'));
+        $('#expenses_title').text(LakenodePro.i18n.t('lang_new_title', 'Add'));
+//        $('#expenses_button_title').text(LakenodePro.i18n.t('lang_save_title', 'Save'));
+        $('#expenses_button_title').text(LakenodePro.i18n.t('lang_save_title', 'Save'));
 
         $('.update-button').attr('disabled', 'disabled').removeClass('btn-outline-success');
         $('#expenses_id').val('');
         $('#expenses_new .alert').remove();
         $('#expenses_date').addClass('commonDate');
         $('#expenses_date').removeClass('commonEditDate');
-        PosnicPro.commonDate();
+        LakenodePro.commonDate();
         $('#show_last_created_expense').hide();
     },
     exportExpense: function () {
-        PosnicPro.exportTableData(PosnicPro.expenses_checkbox, 'expenses');
+        LakenodePro.exportTableData(LakenodePro.expenses_checkbox, 'expenses');
     },
     deleteSelectedExpense: function () {
-        PosnicPro.deleteTableData(PosnicPro.expenses_checkbox, 'expenses');
+        LakenodePro.deleteTableData(LakenodePro.expenses_checkbox, 'expenses');
     },
     expenseClearForm: function () {
-        if (PosnicPro.expenseFiles.saving) return;
-        PosnicPro.expenseFiles.reset();
+        if (LakenodePro.expenseFiles.saving) return;
+        LakenodePro.expenseFiles.reset();
         $('#expenses_add_list_form')[0].reset();
         $('#expenses_expensesnote').html('');
         $('.error_expense').css('display', 'none');
-        PosnicPro.commonDate();
+        LakenodePro.commonDate();
     },
     validForm: function () {
         // validate signup form on keyup and submit
@@ -418,22 +418,22 @@ PosnicPro.expenses = {
         $("#expenses_add_list_form").submit(function (event) {
             event.preventDefault();
             if ($('#expenses_add_list_form').valid()) {            // checks form for validity
-                PosnicPro.expenses.expenses();
+                LakenodePro.expenses.expenses();
             }
         });
     }
 };
 
 $("#expenseSubmitForm").one('click', function () {
-    PosnicPro.expenses.validForm();
+    LakenodePro.expenses.validForm();
 });
 
 /* Optional evidence: drafts stay in memory until the expense has an ID. */
-PosnicPro.expenseFiles = {
+LakenodePro.expenseFiles = {
     pending: [], existing: [], removed: [], saving: false, generation: 0, viewGeneration: 0, previewUrls: [],
     request: function (params) {
         return new Promise(function (resolve, reject) {
-            PosnicPro.request(params, function (response) {
+            LakenodePro.request(params, function (response) {
                 if (response.type === 'success') resolve(response.data);
                 else reject(new Error(response.message || 'Attachment request failed'));
             }, function (xhr) {
@@ -461,7 +461,7 @@ PosnicPro.expenseFiles = {
         var viewGeneration = ++this.viewGeneration;
         $('#expenses_view_files_preview').empty();
         var host = editing ? '#expenses_files_list' : '#expenses_view_files_list';
-        $(host).text(PosnicPro.i18n.t('lang_loading_3', 'Loading…'));
+        $(host).text(LakenodePro.i18n.t('lang_loading_3', 'Loading…'));
         try {
             var files = await this.request({ url: 'expenses/' + id + '/attachments' });
             if (editing && generation !== this.generation) return;
@@ -474,15 +474,15 @@ PosnicPro.expenseFiles = {
         var self = this, target = $(host).empty();
         var rows = files.filter(function (file) { return !editing || self.removed.indexOf(file.id) < 0; });
         if (editing) rows = rows.concat(this.pending.map(function (file, index) { return { name: file.name, size: file.size, pending: index }; }));
-        if (!rows.length) target.append($('<small>').text(PosnicPro.i18n.t('lang_nothing_attached_yet', 'Nothing attached yet.')));
+        if (!rows.length) target.append($('<small>').text(LakenodePro.i18n.t('lang_nothing_attached_yet', 'Nothing attached yet.')));
         rows.forEach(function (file) {
             var row = $('<div class="border rounded p-2 mb-2">');
             row.append($('<div>').css('overflow-wrap', 'anywhere').text(file.name));
-            row.append($('<small class="d-block mb-1">').text((file.size / 1024 / 1024).toFixed(2) + ' MB' + (file.pending !== undefined ? ' · ' + PosnicPro.i18n.t('lang_not_saved', 'Not saved') : '')));
+            row.append($('<small class="d-block mb-1">').text((file.size / 1024 / 1024).toFixed(2) + ' MB' + (file.pending !== undefined ? ' · ' + LakenodePro.i18n.t('lang_not_saved', 'Not saved') : '')));
             function button(label, action) { return $('<button type="button" class="btn btn-sm btn-outline-primary mr-2 mb-1">').text(label).on('click', action); }
-            row.append(button(PosnicPro.i18n.t('lang_preview', 'Preview'), function () { self.open(id, file, false, editing); }));
-            row.append(button(PosnicPro.i18n.t('lang_download', 'Download'), function () { self.open(id, file, true, editing); }));
-            if (editing) row.append(button(PosnicPro.i18n.t('lang_remove', 'Remove'), function () {
+            row.append(button(LakenodePro.i18n.t('lang_preview', 'Preview'), function () { self.open(id, file, false, editing); }));
+            row.append(button(LakenodePro.i18n.t('lang_download', 'Download'), function () { self.open(id, file, true, editing); }));
+            if (editing) row.append(button(LakenodePro.i18n.t('lang_remove', 'Remove'), function () {
                 if (self.saving) return;
                 if (file.pending !== undefined) self.pending.splice(file.pending, 1);
                 else self.removed.push(file.id);
@@ -500,7 +500,7 @@ PosnicPro.expenseFiles = {
         if (combined.length > 5 || combined.reduce(function (sum, file) { return sum + file.size; }, 0) > 10 * 1024 * 1024 || Array.from(files).some(function (file) {
             return !file.size || file.size > 5 * 1024 * 1024 || ['application/pdf', 'image/jpeg', 'image/png'].indexOf(file.type) < 0;
         })) {
-            $('#expenses_files_status').text(PosnicPro.i18n.t('lang_expense_files_help', 'PDF, JPG or PNG. Up to 5 files, 5 MB each, 10 MB total. Files are saved when you save the entry.'));
+            $('#expenses_files_status').text(LakenodePro.i18n.t('lang_expense_files_help', 'PDF, JPG or PNG. Up to 5 files, 5 MB each, 10 MB total. Files are saved when you save the entry.'));
             return;
         }
         this.pending = this.pending.concat(Array.from(files));
@@ -524,7 +524,7 @@ PosnicPro.expenseFiles = {
             if (download) {
                 var a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
             } else {
-                preview.empty().append($('<button type="button" class="btn btn-sm btn-outline-secondary mb-2">').text(PosnicPro.i18n.t('lang_close_title', 'Close')).on('click', function () { preview.empty(); URL.revokeObjectURL(url); }));
+                preview.empty().append($('<button type="button" class="btn btn-sm btn-outline-secondary mb-2">').text(LakenodePro.i18n.t('lang_close_title', 'Close')).on('click', function () { preview.empty(); URL.revokeObjectURL(url); }));
                 if (blob.type === 'application/pdf') preview.append($('<iframe class="w-100 border rounded">').attr({ src: url, title: file.name }).css('height', '360px'));
                 else preview.append($('<img class="img-fluid rounded">').attr({ src: url, alt: file.name }));
             }
@@ -547,8 +547,8 @@ PosnicPro.expenseFiles = {
     }
 };
 $(document).on('change', '#expenses_files', function () {
-    PosnicPro.expenseFiles.choose(this.files); this.value = '';
+    LakenodePro.expenseFiles.choose(this.files); this.value = '';
 });
 $(document).on('click', '#expenses_choose_files', function () {
-    if (!PosnicPro.expenseFiles.saving) $('#expenses_files').trigger('click');
+    if (!LakenodePro.expenseFiles.saving) $('#expenses_files').trigger('click');
 });

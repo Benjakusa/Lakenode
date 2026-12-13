@@ -1,6 +1,6 @@
 'use strict';
 const { reportableSales, reportSaleTotal } = require('../helpers/reportable-sales');
-const { activeCatalog } = require('./ask-posnic-catalog');
+const { activeCatalog } = require('./ask-lakenode-catalog');
 
 function scopedMatch(model, range) {
   if (!model?.branchId || !model?.licenseId)

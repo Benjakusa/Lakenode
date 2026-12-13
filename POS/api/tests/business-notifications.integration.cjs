@@ -538,10 +538,10 @@ test('an actual desktop-prepared session becomes one incomplete-source Inbox sum
     date: new Date(due - 2 * 3600000),
     updated_date: new Date(due - 2 * 3600000),
   });
-  const old = process.env.POSNIC_DESKTOP;
+  const old = process.env.LAKENODE_DESKTOP;
   let prepared;
   try {
-    process.env.POSNIC_DESKTOP = '1';
+    process.env.LAKENODE_DESKTOP = '1';
     const branch = { ...f.context.branches[0], license: f.context.businessId };
     prepared =
       await require('../src/services/business-register-summary').prepareDesktopRegisterSummary(
@@ -551,8 +551,8 @@ test('an actual desktop-prepared session becomes one incomplete-source Inbox sum
         { now: () => due }
       );
   } finally {
-    if (old === undefined) delete process.env.POSNIC_DESKTOP;
-    else process.env.POSNIC_DESKTOP = old;
+    if (old === undefined) delete process.env.LAKENODE_DESKTOP;
+    else process.env.LAKENODE_DESKTOP = old;
   }
   await db.collection('business_reporting_publishers').insertOne({
     _id: f.branchId,

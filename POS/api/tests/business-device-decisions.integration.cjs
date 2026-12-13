@@ -12,9 +12,9 @@ const { createBusinessAccess, hash, proof, opaque } = require('../src/services/b
 const { decide } = require('../src/services/business-decisions');
 const bcrypt = require('bcryptjs');
 let mongo, client;
-const priorFlag = process.env.POSNIC_BUSINESS_DECISIONS;
+const priorFlag = process.env.LAKENODE_BUSINESS_DECISIONS;
 before(async () => {
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   mongo = await MongoMemoryServer.create({
     binary: process.env.MONGOMS_SYSTEM_BINARY
       ? { systemBinary: process.env.MONGOMS_SYSTEM_BINARY }
@@ -23,8 +23,8 @@ before(async () => {
   client = await MongoClient.connect(mongo.getUri());
 });
 after(async () => {
-  if (priorFlag === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-  else process.env.POSNIC_BUSINESS_DECISIONS = priorFlag;
+  if (priorFlag === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+  else process.env.LAKENODE_BUSINESS_DECISIONS = priorFlag;
   await client?.close();
   await mongo?.stop();
 });

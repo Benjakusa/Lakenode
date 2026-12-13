@@ -27,7 +27,7 @@ const CSS = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'style', 'css'
 const groups = require(path.join(ROOT, 'api', 'src', 'services', 'settings-groups'));
 
 const pane = HTML.slice(HTML.indexOf('id="v-pills-ai"'), HTML.indexOf('class="tab-pane fade"', HTML.indexOf('id="v-pills-ai"')));
-const ai = JS.slice(JS.indexOf('PosnicPro.settings.ai = {'));
+const ai = JS.slice(JS.indexOf('LakenodePro.settings.ai = {'));
 
 test('a saved key is shown as a state, not as an empty box', () => {
   for (const id of ['ai_key_status', 'ai_key_replace', 'ai_key_remove', 'ai_key_cancel']) {
@@ -44,7 +44,7 @@ test('the box hides while a key is saved, unless somebody asked to replace it', 
   assert.match(ai, /\$\('#ai_api_key'\)\.toggle\(on && \(!saved \|\| replacing\)\)/);
   assert.match(ai, /\$\('#ai_key_cancel'\)\.toggle\(on && saved && replacing\)/);
   /* a visit starts from the saved state, never from a half-finished replace */
-  assert.match(ai, /_howtoOpen = false;\r?\n\s*PosnicPro\.settings\.ai\._replacing = false;/);
+  assert.match(ai, /_howtoOpen = false;\r?\n\s*LakenodePro\.settings\.ai\._replacing = false;/);
 });
 
 test('remove says the word the API listens for, and only that word', () => {
@@ -53,7 +53,7 @@ test('remove says the word the API listens for, and only that word', () => {
   const m = ai.match(/CLEAR_SECRET: '([^']+)'/);
   assert.ok(m, 'the frontend has no clear sentinel');
   assert.strictEqual(m[1], groups.CLEAR_SECRET, 'frontend and API disagree on the clear sentinel');
-  assert.match(ai, /url: 'settings\/group\/secrets',\s*data: JSON\.stringify\(\{ ai_api_key: PosnicPro\.settings\.ai\.CLEAR_SECRET \}\)/);
+  assert.match(ai, /url: 'settings\/group\/secrets',\s*data: JSON\.stringify\(\{ ai_api_key: LakenodePro\.settings\.ai\.CLEAR_SECRET \}\)/);
   /* and it is never sent by the ordinary save path */
   const save = ai.slice(ai.indexOf('    save: function () {'));
   assert.ok(!save.includes('CLEAR_SECRET'), 'the ordinary save can clear the key');
@@ -63,7 +63,7 @@ test('remove asks first, and clears what the item screen remembered', () => {
   const remove = ai.slice(ai.indexOf('removeKey: function () {'), ai.indexOf('    save: function () {'));
   assert.match(remove, /swal\(\{/, 'the key can be removed without a question');
   assert.match(remove, /showCancelButton: true/);
-  assert.match(remove, /PosnicPro\.items\._aiAvailable = null/, 'the item screen would keep showing the AI button after the key is gone');
+  assert.match(remove, /LakenodePro\.items\._aiAvailable = null/, 'the item screen would keep showing the AI button after the key is gone');
   assert.match(remove, /_keySaved = false/);
 });
 
@@ -71,7 +71,7 @@ test('the three actions are wired', () => {
   assert.match(JS, /on\('click', '#ai_key_replace'/);
   assert.match(JS, /on\('click', '#ai_key_cancel'/);
   assert.match(JS, /on\('click', '#ai_key_remove'/);
-  assert.match(JS, /PosnicPro\.settings\.ai\.removeKey\(\)/);
+  assert.match(JS, /LakenodePro\.settings\.ai\.removeKey\(\)/);
 });
 
 test('the state is painted from theme tokens', () => {

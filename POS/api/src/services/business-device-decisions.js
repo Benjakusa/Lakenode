@@ -52,7 +52,7 @@ function view(row, now) {
 function createBusinessDeviceDecisions(db, { now = Date.now } = {}) {
   const ledger = createDecisionLedger(db, { now });
   async function scope(device, body, { recovery = false } = {}) {
-    if (process.env.POSNIC_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
+    if (process.env.LAKENODE_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
     if (!device || !key(device.deviceId) || !id(body.branchId) || !id(body.requesterId))
       fail('invalid_source');
     // Null is the directory's explicit unrestricted assignment. An empty
@@ -178,7 +178,7 @@ function createBusinessDeviceDecisions(db, { now = Date.now } = {}) {
   };
 }
 async function useDeviceGrant(db, token, action, body, { now = Date.now } = {}) {
-  if (process.env.POSNIC_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
+  if (process.env.LAKENODE_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
   if (!/^pbd1_[A-Za-z0-9_-]{43}$/.test(token || '') || !ACTIONS.includes(action))
     fail('device_grant_required', 401);
   const serialized = JSON.stringify(body);

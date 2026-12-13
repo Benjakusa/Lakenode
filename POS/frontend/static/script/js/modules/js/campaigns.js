@@ -7,7 +7,7 @@
  * customers with no phone are skipped on the server; a customer is never
  * messaged twice for the same campaign.
  */
-PosnicPro.campaigns = {
+LakenodePro.campaigns = {
   _rows: [],
   _selection: { customers: {}, category: {} },
   _searchVersion: 0,
@@ -54,7 +54,7 @@ PosnicPro.campaigns = {
     $("#campaign_message").after(
       '<aside class="campaign-preview-panel"><div class="campaign-preview-label"><lang class="lang_customer_preview">CUSTOMER PREVIEW</lang></div><p class="text-muted small"><lang class="lang_an_example_of_your_message">An example of your message</lang></p><div class="message-preview"><div id="campaign_message_preview"></div></div><p class="text-muted small mt-3"><lang class="lang_names_and_loyalty_details_are_filled_in_fo">Names and loyalty details are filled in for each customer.</lang></p></aside>',
     );
-    PosnicPro.campaigns.layoutComposer();
+    LakenodePro.campaigns.layoutComposer();
   },
 
   layoutComposer: function () {
@@ -68,7 +68,7 @@ PosnicPro.campaigns = {
       .children("p")
       .first()
       .text(
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_send_offers_greetings_and_updates_to_your",
           "Send offers, greetings and updates to your customers.",
         ),
@@ -101,13 +101,13 @@ PosnicPro.campaigns = {
     preview.appendTo(body.find(".campaign-preview-column"));
     $("#campaign_message")
       .siblings("label")
-      .text(PosnicPro.i18n.t("lang_your_message", "Your message"));
+      .text(LakenodePro.i18n.t("lang_your_message", "Your message"));
     $("#campaign_message").siblings(".mb-1").addClass("campaign-personalise");
     $("#campaign_selected")
       .removeClass("message-choices")
       .addClass("campaign-selection-chips");
     $("#campaign_picker > small").text(
-      PosnicPro.i18n.t(
+      LakenodePro.i18n.t(
         "lang_search_and_select_more_than_one_your_selec",
         "Search and select more than one. Your selections are kept.",
       ),
@@ -127,7 +127,7 @@ PosnicPro.campaigns = {
   },
 
   invalidateReview: function () {
-    ++PosnicPro.campaigns._reviewVersion;
+    ++LakenodePro.campaigns._reviewVersion;
     $("#campaign_review").prop("hidden", true);
     $("#campaigns_form_wrap").removeClass("is-reviewing");
     $(".campaign-compose-grid, .campaign-footer").prop("hidden", false);
@@ -139,7 +139,7 @@ PosnicPro.campaigns = {
   },
 
   showSelected: function () {
-    var self = PosnicPro.campaigns,
+    var self = LakenodePro.campaigns,
       kind = self.selectedKind(),
       selected = self._selection[kind] || {};
     $("#campaign_selected").html(
@@ -158,12 +158,12 @@ PosnicPro.campaigns = {
   },
 
   searchAudience: function (ids) {
-    var self = PosnicPro.campaigns,
+    var self = LakenodePro.campaigns,
       kind = self.selectedKind();
     if (kind !== "category" && kind !== "customers") return;
     var version = ++self._searchVersion;
     $("#campaign_matches").text("Loading…");
-    PosnicPro.get(
+    LakenodePro.get(
       "campaigns/audience-options?kind=" +
         kind +
         "&search=" +
@@ -234,44 +234,44 @@ PosnicPro.campaigns = {
   // --------------------------------- list ---------------------------------
 
   load: function () {
-    PosnicPro.campaigns.mountAudience();
+    LakenodePro.campaigns.mountAudience();
     $("#campaign_channel option").each(function () {
-      $(this).prop("disabled", !PosnicPro.messaging.can("send_" + this.value));
+      $(this).prop("disabled", !LakenodePro.messaging.can("send_" + this.value));
     });
     if ($("#campaign_channel option:selected").prop("disabled")) {
       $("#campaign_channel").val(
         $("#campaign_channel option:not(:disabled)").first().val(),
       );
     }
-    PosnicPro.campaigns.loadTierOptions();
-    if (!PosnicPro.messaging.can("view_history")) {
-      PosnicPro.campaigns.render([]);
+    LakenodePro.campaigns.loadTierOptions();
+    if (!LakenodePro.messaging.can("view_history")) {
+      LakenodePro.campaigns.render([]);
       return;
     }
-    PosnicPro.get("campaigns", function (res) {
+    LakenodePro.get("campaigns", function (res) {
       if (!res || res.type !== "success") {
-        PosnicPro.alert(
+        LakenodePro.alert(
           (res && res.type) || "error",
           (res && res.message) || "Failed to load campaigns",
         );
         return;
       }
-      PosnicPro.campaigns._rows = res.data || [];
-      PosnicPro.campaigns.render(res.data || []);
+      LakenodePro.campaigns._rows = res.data || [];
+      LakenodePro.campaigns.render(res.data || []);
     });
   },
 
   // Tier names come from the loyalty config so the segment matches real tiers.
   loadTierOptions: function () {
-    PosnicPro.get("loyalty/config", function (res) {
+    LakenodePro.get("loyalty/config", function (res) {
       var tiers = res && res.data && res.data.tiers ? res.data.tiers : [];
       var sel = $("#campaign_seg_tier").empty();
       tiers.forEach(function (t) {
         sel.append(
           '<option value="' +
-            PosnicPro.campaigns.esc(t.name) +
+            LakenodePro.campaigns.esc(t.name) +
             '">' +
-            PosnicPro.campaigns.esc(t.name) +
+            LakenodePro.campaigns.esc(t.name) +
             "</option>",
         );
       });
@@ -282,7 +282,7 @@ PosnicPro.campaigns = {
     seg = seg || {};
     switch (seg.type) {
       case "tier":
-        return "Tier: " + PosnicPro.campaigns.esc(seg.tier || "");
+        return "Tier: " + LakenodePro.campaigns.esc(seg.tier || "");
       case "min_points":
         return "≥ " + (seg.min_points || 0) + " points";
       case "category":
@@ -309,7 +309,7 @@ PosnicPro.campaigns = {
       '<span class="badge ' +
       (map[s] || "badge-secondary-inverse") +
       '">' +
-      PosnicPro.campaigns.esc(s || "draft") +
+      LakenodePro.campaigns.esc(s || "draft") +
       "</span>"
     );
   },
@@ -330,19 +330,19 @@ PosnicPro.campaigns = {
       body.append(
         "<tr>" +
           "<td><strong>" +
-          PosnicPro.campaigns.esc(c.name) +
+          LakenodePro.campaigns.esc(c.name) +
           "</strong>" +
           '<div class="text-muted small">' +
-          PosnicPro.campaigns.esc(c.message || "") +
+          LakenodePro.campaigns.esc(c.message || "") +
           "</div></td>" +
           '<td class="text-uppercase small">' +
-          PosnicPro.campaigns.esc(c.channel) +
+          LakenodePro.campaigns.esc(c.channel) +
           "</td>" +
           '<td class="small">' +
-          PosnicPro.campaigns.segLabel(c.segment) +
+          LakenodePro.campaigns.segLabel(c.segment) +
           "</td>" +
           "<td>" +
-          PosnicPro.campaigns.statusBadge(c.status) +
+          LakenodePro.campaigns.statusBadge(c.status) +
           "</td>" +
           '<td class="small">' +
           reach +
@@ -363,10 +363,10 @@ PosnicPro.campaigns = {
   // --------------------------------- form ---------------------------------
 
   newForm: function () {
-    PosnicPro.campaigns.fill({ channel: "whatsapp", segment: { type: "all" } });
+    LakenodePro.campaigns.fill({ channel: "whatsapp", segment: { type: "all" } });
     $("#campaign_form_id").val("");
     $("#campaign_form_title").text(
-      PosnicPro.i18n.t("lang_new_campaign", "New campaign"),
+      LakenodePro.i18n.t("lang_new_campaign", "New campaign"),
     );
     $("#campaign_preview_out").empty();
     $("#campaigns_form_wrap").show().siblings(".table-responsive").hide();
@@ -375,16 +375,16 @@ PosnicPro.campaigns = {
   },
 
   editForm: function (id) {
-    var c = (PosnicPro.campaigns._rows || []).find(function (x) {
+    var c = (LakenodePro.campaigns._rows || []).find(function (x) {
       return String(x._id) === String(id);
     });
     if (!c) return;
-    PosnicPro.campaigns.fill(c);
+    LakenodePro.campaigns.fill(c);
     $("#campaign_form_id").val(c._id);
     $("#campaign_form_title").text(
       c.status === "sent" || c.status === "partial"
-        ? PosnicPro.i18n.t("lang_campaign_sent", "Campaign (sent)")
-        : PosnicPro.i18n.t("lang_edit_campaign", "Edit campaign"),
+        ? LakenodePro.i18n.t("lang_campaign_sent", "Campaign (sent)")
+        : LakenodePro.i18n.t("lang_edit_campaign", "Edit campaign"),
     );
     $("#campaign_preview_out").empty();
     $("#campaigns_form_wrap").show().siblings(".table-responsive").hide();
@@ -397,8 +397,8 @@ PosnicPro.campaigns = {
   },
 
   fill: function (c) {
-    PosnicPro.campaigns.mountAudience();
-    PosnicPro.campaigns.invalidateReview();
+    LakenodePro.campaigns.mountAudience();
+    LakenodePro.campaigns.invalidateReview();
     c = c || {};
     var seg = c.segment || { type: "all" };
     $("#campaign_name").val(c.name || "");
@@ -413,7 +413,7 @@ PosnicPro.campaigns = {
       seg.lapsed_days != null ? seg.lapsed_days : 30,
     );
     $("#campaign_seg_category").val(seg.category_id || "");
-    var self = PosnicPro.campaigns;
+    var self = LakenodePro.campaigns;
     self._selection = { customers: {}, category: {} };
     (seg.customer_ids || []).forEach(function (id) {
       self._selection.customers[String(id)] = "Selected customer";
@@ -424,7 +424,7 @@ PosnicPro.campaigns = {
       },
     );
     $("#campaign_search").val("");
-    PosnicPro.campaigns.toggleSegFields();
+    LakenodePro.campaigns.toggleSegFields();
     if (
       self._selection[seg.type] &&
       Object.keys(self._selection[seg.type]).length
@@ -444,14 +444,14 @@ PosnicPro.campaigns = {
     $("#campaign_picker").prop("hidden", t !== "category" && t !== "customers");
     $('label[for="campaign_search"]').text(
       t === "category"
-        ? PosnicPro.i18n.t("lang_search_categories", "Search categories")
-        : PosnicPro.i18n.t(
+        ? LakenodePro.i18n.t("lang_search_categories", "Search categories")
+        : LakenodePro.i18n.t(
             "lang_search_customers_by_name_or_phone",
             "Search customers by name or phone",
           ),
     );
-    PosnicPro.campaigns.showSelected();
-    PosnicPro.campaigns.searchAudience();
+    LakenodePro.campaigns.showSelected();
+    LakenodePro.campaigns.searchAudience();
   },
 
   collectSegment: function () {
@@ -459,19 +459,19 @@ PosnicPro.campaigns = {
     var seg = { type: t };
     if (t === "tier") seg.tier = $("#campaign_seg_tier").val() || "";
     if (t === "min_points")
-      seg.min_points = PosnicPro.campaigns.num(
+      seg.min_points = LakenodePro.campaigns.num(
         $("#campaign_seg_min_points").val(),
         0,
       );
     if (t === "lapsed")
-      seg.lapsed_days = PosnicPro.campaigns.num(
+      seg.lapsed_days = LakenodePro.campaigns.num(
         $("#campaign_seg_lapsed_days").val(),
         30,
       );
     if (t === "category")
-      seg.category_ids = Object.keys(PosnicPro.campaigns._selection.category);
+      seg.category_ids = Object.keys(LakenodePro.campaigns._selection.category);
     if (t === "customers")
-      seg.customer_ids = Object.keys(PosnicPro.campaigns._selection.customers);
+      seg.customer_ids = Object.keys(LakenodePro.campaigns._selection.customers);
     return seg;
   },
 
@@ -480,19 +480,19 @@ PosnicPro.campaigns = {
       name: ($("#campaign_name").val() || "").trim(),
       channel: $("#campaign_channel").val() || "whatsapp",
       message: ($("#campaign_message").val() || "").trim(),
-      segment: PosnicPro.campaigns.collectSegment(),
+      segment: LakenodePro.campaigns.collectSegment(),
     };
   },
 
   save: function (after, failed) {
-    var data = PosnicPro.campaigns.collect();
+    var data = LakenodePro.campaigns.collect();
     if (
       (data.segment.type === "category" && !data.segment.category_ids.length) ||
       (data.segment.type === "customers" && !data.segment.customer_ids.length)
     ) {
-      PosnicPro.alert(
+      LakenodePro.alert(
         "error",
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_select_at_least_one_customer_or_category",
           "Select at least one customer or category.",
         ),
@@ -500,9 +500,9 @@ PosnicPro.campaigns = {
       return;
     }
     if (!data.name) {
-      PosnicPro.alert(
+      LakenodePro.alert(
         "error",
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_a_campaign_name_is_required",
           "A campaign name is required.",
         ),
@@ -510,9 +510,9 @@ PosnicPro.campaigns = {
       return;
     }
     if (!data.message) {
-      PosnicPro.alert(
+      LakenodePro.alert(
         "error",
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_a_message_is_required",
           "A message is required.",
         ),
@@ -523,25 +523,25 @@ PosnicPro.campaigns = {
     var done = function (res) {
       if (res && res.type === "success") {
         if (res.data && res.data._id) $("#campaign_form_id").val(res.data._id);
-        if (typeof after !== "function") PosnicPro.campaigns.load();
+        if (typeof after !== "function") LakenodePro.campaigns.load();
         if (typeof after === "function") after(res.data);
-        else PosnicPro.alert("success", res.message || "Saved");
+        else LakenodePro.alert("success", res.message || "Saved");
       } else {
         if (typeof failed === "function") failed();
-        PosnicPro.alert(
+        LakenodePro.alert(
           (res && res.type) || "error",
           (res && res.message) || "Could not save",
         );
       }
     };
     if (id)
-      PosnicPro.put(
+      LakenodePro.put(
         { url: "campaigns/" + id, data: JSON.stringify(data) },
         done,
         failed,
       );
     else
-      PosnicPro.post(
+      LakenodePro.post(
         { url: "campaigns", data: JSON.stringify(data) },
         done,
         failed,
@@ -550,24 +550,24 @@ PosnicPro.campaigns = {
   },
 
   remove: function (id) {
-    PosnicPro.delete("campaigns/" + id, function (res) {
-      PosnicPro.alert(
+    LakenodePro.delete("campaigns/" + id, function (res) {
+      LakenodePro.alert(
         (res && res.type) || "error",
         (res && res.message) || "Could not delete",
       );
-      if (res && res.type === "success") PosnicPro.campaigns.load();
+      if (res && res.type === "success") LakenodePro.campaigns.load();
     });
   },
 
   // ------------------------------- actions --------------------------------
 
   preview: function () {
-    var self = PosnicPro.campaigns,
+    var self = LakenodePro.campaigns,
       data = self.collect();
     if (!data.name || !data.message) {
-      PosnicPro.alert(
+      LakenodePro.alert(
         "error",
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_enter_a_campaign_name_and_message",
           "Enter a campaign name and message.",
         ),
@@ -579,9 +579,9 @@ PosnicPro.campaigns = {
       (seg.type === "category" && !seg.category_ids.length) ||
       (seg.type === "customers" && !seg.customer_ids.length)
     ) {
-      PosnicPro.alert(
+      LakenodePro.alert(
         "error",
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_select_at_least_one_customer_or_category",
           "Select at least one customer or category.",
         ),
@@ -593,7 +593,7 @@ PosnicPro.campaigns = {
       .prop("disabled", true)
       .text("Checking recipients…");
     var channel = $("#campaign_channel").val();
-    PosnicPro.post(
+    LakenodePro.post(
       {
         url: "campaigns/preview",
         data: JSON.stringify({ segment: seg, channel: channel }),
@@ -604,12 +604,12 @@ PosnicPro.campaigns = {
           .prop("disabled", false)
           .text("Review message →");
         if (!res || res.type !== "success" || !res.data) {
-          PosnicPro.alert("error", (res && res.message) || "Could not preview");
+          LakenodePro.alert("error", (res && res.message) || "Could not preview");
           return;
         }
         var d = res.data;
         var names = (d.sample || []).map(function (s) {
-          return PosnicPro.campaigns.esc(s.name || s.phone || "");
+          return LakenodePro.campaigns.esc(s.name || s.phone || "");
         });
         $("#campaign_review_reach").html(
           '<div class="alert alert-info mb-0"><strong>' +
@@ -649,7 +649,7 @@ PosnicPro.campaigns = {
 
   // The reviewed Send now action is the confirmation; no browser dialog.
   sendNow: function (dryRun) {
-    var self = PosnicPro.campaigns;
+    var self = LakenodePro.campaigns;
     if (
       self._sending ||
       $("#campaign_review").prop("hidden") ||
@@ -681,7 +681,7 @@ PosnicPro.campaigns = {
         failed();
         return;
       }
-      PosnicPro.post(
+      LakenodePro.post(
         {
           url: "campaigns/" + id + "/send",
           data: JSON.stringify({ dryRun: !!dryRun }),
@@ -694,11 +694,11 @@ PosnicPro.campaigns = {
             return;
           }
           var d = res.data || {};
-          PosnicPro.alert(
+          LakenodePro.alert(
             d.failed ? "error" : "success",
             (dryRun
-              ? PosnicPro.i18n.t("lang_dry_run", "Dry run: ")
-              : PosnicPro.i18n.t("lang_sent", "Sent: ")) +
+              ? LakenodePro.i18n.t("lang_dry_run", "Dry run: ")
+              : LakenodePro.i18n.t("lang_sent", "Sent: ")) +
               (d.sent || 0) +
               " sent, " +
               (d.failed || 0) +
@@ -729,29 +729,29 @@ PosnicPro.campaigns = {
   schedule: function () {
     var when = $("#campaign_schedule_at").val();
     if (!when) {
-      PosnicPro.alert(
+      LakenodePro.alert(
         "error",
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_pick_a_date_and_time_to_schedule",
           "Pick a date and time to schedule.",
         ),
       );
       return;
     }
-    PosnicPro.campaigns.save(function (data) {
+    LakenodePro.campaigns.save(function (data) {
       var id = data && data._id;
       if (!id) return;
-      PosnicPro.post(
+      LakenodePro.post(
         {
           url: "campaigns/" + id + "/schedule",
           data: JSON.stringify({ schedule_at: when }),
         },
         function (res) {
-          PosnicPro.alert(
+          LakenodePro.alert(
             (res && res.type) || "error",
             (res && res.message) || "Could not schedule",
           );
-          if (res && res.type === "success") PosnicPro.campaigns.load();
+          if (res && res.type === "success") LakenodePro.campaigns.load();
         },
       );
     });
@@ -772,36 +772,36 @@ PosnicPro.campaigns = {
 
 // Event wiring (delegated so it survives tab loads).
 $(document).on("click", "#campaigns_new", function () {
-  PosnicPro.campaigns.newForm();
+  LakenodePro.campaigns.newForm();
 });
 $(document).on("click", "#campaign_form_cancel", function () {
-  PosnicPro.campaigns.hideForm();
+  LakenodePro.campaigns.hideForm();
 });
 $(document).on("click", "#campaign_save_draft", function () {
-  PosnicPro.campaigns.save();
+  LakenodePro.campaigns.save();
 });
 $(document).on("click", "#campaign_preview_btn", function () {
-  PosnicPro.campaigns.preview();
+  LakenodePro.campaigns.preview();
 });
 $(document).on("click", "#campaign_test_btn", function () {
-  PosnicPro.campaigns.sendNow(true);
+  LakenodePro.campaigns.sendNow(true);
 });
 $(document).on("click", "#campaign_send_btn", function () {
-  PosnicPro.campaigns.sendNow(false);
+  LakenodePro.campaigns.sendNow(false);
 });
 $(document).on("click", "#campaign_schedule_btn", function () {
-  PosnicPro.campaigns.schedule();
+  LakenodePro.campaigns.schedule();
 });
 $(document).on("change", "#campaign_seg_type", function () {
-  PosnicPro.campaigns.toggleSegFields();
+  LakenodePro.campaigns.toggleSegFields();
 });
 $(document).on("click", ".campaign-edit", function () {
-  PosnicPro.campaigns.editForm($(this).data("id"));
+  LakenodePro.campaigns.editForm($(this).data("id"));
 });
 $(document).on("click", ".campaign-del", function () {
   var id = $(this).data("id");
   swal({
-    title: PosnicPro.i18n.t(
+    title: LakenodePro.i18n.t(
       "lang_delete_this_campaign",
       "Delete this campaign?",
     ),
@@ -813,28 +813,28 @@ $(document).on("click", ".campaign-del", function () {
     cancelButtonClass: "btn btn-light",
   }).then(
     function () {
-      PosnicPro.campaigns.remove(id);
+      LakenodePro.campaigns.remove(id);
     },
     function () {},
   );
 });
 $(document).on("click", ".campaign-merge", function () {
-  PosnicPro.campaigns.insertMerge($(this).data("field"));
-  PosnicPro.campaigns.previewText();
+  LakenodePro.campaigns.insertMerge($(this).data("field"));
+  LakenodePro.campaigns.previewText();
 });
 
 $(document).on("click", "[data-audience]", function () {
   $("#campaign_seg_type").val($(this).data("audience")).trigger("change");
 });
 $(document).on("input", "#campaign_search", function () {
-  clearTimeout(PosnicPro.campaigns._searchTimer);
-  ++PosnicPro.campaigns._searchVersion;
-  PosnicPro.campaigns._searchTimer = setTimeout(function () {
-    PosnicPro.campaigns.searchAudience();
+  clearTimeout(LakenodePro.campaigns._searchTimer);
+  ++LakenodePro.campaigns._searchVersion;
+  LakenodePro.campaigns._searchTimer = setTimeout(function () {
+    LakenodePro.campaigns.searchAudience();
   }, 250);
 });
 $(document).on("change", "[data-recipient]", function () {
-  var self = PosnicPro.campaigns,
+  var self = LakenodePro.campaigns,
     selected = self._selection[self.selectedKind()],
     id = String($(this).data("recipient"));
   if (this.checked) selected[id] = $(this).attr("data-name");
@@ -842,7 +842,7 @@ $(document).on("change", "[data-recipient]", function () {
   self.showSelected();
 });
 $(document).on("click", "[data-remove-recipient]", function () {
-  var self = PosnicPro.campaigns,
+  var self = LakenodePro.campaigns,
     id = String($(this).data("remove-recipient"));
   delete self._selection[self.selectedKind()][id];
   $("[data-recipient]").each(function () {
@@ -851,7 +851,7 @@ $(document).on("click", "[data-remove-recipient]", function () {
   self.showSelected();
 });
 $(document).on("input", "#campaign_message", function () {
-  PosnicPro.campaigns.previewText();
+  LakenodePro.campaigns.previewText();
 });
 $(document).on("click", "[data-message-preset]", function () {
   var kind = $(this).data("message-preset");
@@ -870,14 +870,14 @@ $(document).on("click", "[data-message-preset]", function () {
     $("[data-message-preset]").attr("aria-pressed", "false");
     $(button).attr("aria-pressed", "true");
     $("#campaign_message").trigger("input");
-    PosnicPro.campaigns.previewText();
+    LakenodePro.campaigns.previewText();
   }
   if (!$("#campaign_message").val().trim()) {
     applyStarter();
     return;
   }
   swal({
-    title: PosnicPro.i18n.t(
+    title: LakenodePro.i18n.t(
       "lang_replace_your_message",
       "Replace your message?",
     ),
@@ -894,14 +894,14 @@ $(document).on(
   "input change",
   "#campaign_name, #campaign_channel, #campaign_seg_type, .campaign-seg-field input, .campaign-seg-field select, #campaign_message, [data-recipient]",
   function () {
-    PosnicPro.campaigns.invalidateReview();
+    LakenodePro.campaigns.invalidateReview();
   },
 );
 $(document).on(
   "click",
   "[data-remove-recipient], [data-message-preset], .campaign-merge, #campaign_edit_again",
   function () {
-    PosnicPro.campaigns.invalidateReview();
+    LakenodePro.campaigns.invalidateReview();
   },
 );
 

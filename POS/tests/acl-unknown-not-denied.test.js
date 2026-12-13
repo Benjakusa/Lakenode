@@ -11,7 +11,7 @@ const { blockAt, stripComments } = require('./helpers/source-lookup');
  * was not hidden by a rule - it was DELETED from the page because the rules
  * had not arrived.
  *
- * PosnicPro.userACL starts as an empty string and becomes an object when
+ * LakenodePro.userACL starts as an empty string and becomes an object when
  * users/getUserAccessDetails answers. Until then every lookup missed,
  * checkAccess said no to everything, and ACLApply removed each control from
  * the DOM. To a shopkeeper that is indistinguishable from a feature their plan
@@ -21,7 +21,7 @@ const { blockAt, stripComments } = require('./helpers/source-lookup');
 const ROOT = path.join(__dirname, '..');
 const src = stripComments(
   fs.readFileSync(
-    path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'),
+    path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'),
     'utf8',
   ),
 );
@@ -31,7 +31,7 @@ const aclLoaded = (() => {
   const fn = blockAt(src, 'aclLoaded: function ()');
   // eslint-disable-next-line no-new-func
   return new Function(
-    'PosnicPro',
+    'LakenodePro',
     'return (' + fn.replace('aclLoaded: function ()', 'function ()') + ')',
   );
 })();
@@ -69,7 +69,7 @@ test('nothing is removed while the list is unknown', () => {
 
 test('the guard returns rather than falling through', () => {
   const fn = blockAt(src, 'ACLApply: function (element)');
-  assert.match(fn, /if \(!PosnicPro\.aclLoaded\(\)\) \{ return; \}/);
+  assert.match(fn, /if \(!LakenodePro\.aclLoaded\(\)\) \{ return; \}/);
 });
 
 test('boot does not throw when the permission call fails', () => {

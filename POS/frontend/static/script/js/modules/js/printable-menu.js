@@ -1,9 +1,9 @@
 (function () {
     'use strict';
-    var contract = window.PosnicPrintableMenuDesign;
-    var renderer = window.PosnicPrintableMenuRenderer;
+    var contract = window.LakenodePrintableMenuDesign;
+    var renderer = window.LakenodePrintableMenuRenderer;
     var data, design, result, stage, busy = false, dirty = false, generation = 0, timer;
-    var t = function (key, fallback) { return PosnicPro.i18n.t(key, fallback); };
+    var t = function (key, fallback) { return LakenodePro.i18n.t(key, fallback); };
     var el = function (id) { return document.getElementById(id); };
     function status(message) { if (el('pm-status')) el('pm-status').textContent = message; }
     function controls() {
@@ -14,7 +14,7 @@
     }
     function request(method, url, payload) {
         return new Promise(function (resolve, reject) {
-            PosnicPro[method]({ url: url, data: payload ? JSON.stringify(payload) : {} }, function (r) {
+            LakenodePro[method]({ url: url, data: payload ? JSON.stringify(payload) : {} }, function (r) {
                 if (!r || r.type !== 'success') reject(new Error(r && r.message || t('lang_pm_load_error', 'Could not load the menu. Try again.')));
                 else resolve(r.data);
             }, function (xhr) {
@@ -161,7 +161,7 @@
         var exportResult = result, exportTitle = design.title || data.name || 'Menu';
         busy = true; controls(); status(t('lang_pm_preparing', 'Preparing PDF…'));
         try {
-            await Promise.all([PosnicPro.lazy.load('jspdf'), PosnicPro.lazy.load('html2canvas')]);
+            await Promise.all([LakenodePro.lazy.load('jspdf'), LakenodePro.lazy.load('html2canvas')]);
             if (document.fonts) await document.fonts.ready;
             if (ticket !== generation) return;
             var C = window.jspdf && window.jspdf.jsPDF || window.jsPDF ||
@@ -210,7 +210,7 @@
                 status(t('lang_pm_large_pdf', 'PDF downloaded. Open the file to print this large menu.'));
                 return;
             }
-            if (print) await PosnicPro.printPdfDocument(doc, filename + '-menu', t('lang_pm_popup', 'Allow pop-ups to open the printable PDF, or use Download PDF.'), 'menu', exportResult.design.size);
+            if (print) await LakenodePro.printPdfDocument(doc, filename + '-menu', t('lang_pm_popup', 'Allow pop-ups to open the printable PDF, or use Download PDF.'), 'menu', exportResult.design.size);
             else doc.save(filename + '-menu.pdf');
             if (ticket !== generation) return;
             status(dirty ? t('lang_pm_unsaved', 'Unsaved design') : t('lang_pm_pdf_ready', 'PDF ready.'));
@@ -224,7 +224,7 @@
         controls();
     }
     $(document).on('change', '#branch_name', invalidate);
-    $(document).on('posnic:branch-changed', function () {
+    $(document).on('lakenode:branch-changed', function () {
         invalidate();
         if ($('#restaurantprintmenu-line').is(':visible')) load();
     });

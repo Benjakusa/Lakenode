@@ -19,7 +19,7 @@ const { AssetUpdater, MAX_BOOT_ATTEMPTS } = require('../src/asset-updater');
  */
 
 function tmpRoot() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-assets-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-assets-'));
 }
 
 const keys = crypto.generateKeyPairSync('ed25519');

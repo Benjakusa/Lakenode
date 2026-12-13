@@ -12,8 +12,8 @@ const fail = (code) => {
   throw new MetricError(code);
 };
 const localOnly = () => {
-  if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant()) fail('desktop_required');
-  if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') fail('stock_alerts_disabled');
+  if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant()) fail('desktop_required');
+  if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') fail('stock_alerts_disabled');
 };
 const validAssignment = (job) =>
   job &&
@@ -69,7 +69,7 @@ function createStockSnapshotSender(db, { send, now = Date.now } = {}) {
       if (stopped) fail('worker_stopped');
       if (
         !['cloud', 'community'].includes(mode) ||
-        (mode === 'community' && process.env.POSNIC_BUSINESS_LOCAL_REPORTING !== '1')
+        (mode === 'community' && process.env.LAKENODE_BUSINESS_LOCAL_REPORTING !== '1')
       )
         fail('invalid_stock_snapshot_transport');
       const observation = structuredClone(input);
@@ -326,7 +326,7 @@ function createStockSnapshotSender(db, { send, now = Date.now } = {}) {
 function createCommunityStockSnapshotTransport(db, { now = Date.now } = {}) {
   return async (publication, { mode, signal } = {}) => {
     localOnly();
-    if (mode !== 'community' || process.env.POSNIC_BUSINESS_LOCAL_REPORTING !== '1')
+    if (mode !== 'community' || process.env.LAKENODE_BUSINESS_LOCAL_REPORTING !== '1')
       fail('invalid_stock_snapshot_transport');
     if (signal?.aborted) fail('cancelled');
     const installation = await db

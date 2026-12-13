@@ -1,7 +1,7 @@
 # India GST e-invoicing: what the regime requires
 
 What the law, the Invoice Registration Portals (IRPs) and their APIs actually
-demand of an invoice, gathered so that Posnic's design can cite a source for
+demand of an invoice, gathered so that Lakenode's design can cite a source for
 each rule instead of a memory of one. Research date: **2 September 2026**.
 
 Primary sources are the NIC developer portal
@@ -44,7 +44,7 @@ the sandbox enablement timeline on the
 [NIC portal home](https://einv-apisandbox.nic.in/) corroborates the phases.)
 No notification lowering it further was found as of the research date; 2026
 secondary sources say 5 crore still applies for 2026-27 **[secondary]**.
-Posnic's `india_turnover_above_5cr` setting is therefore the right gate.
+Lakenode's `india_turnover_above_5cr` setting is therefore the right gate.
 
 **Exempt suppliers** (the exemption follows the *seller*, never the buyer):
 insurers, banks, financial institutions including NBFCs, goods transport
@@ -81,7 +81,7 @@ This is the reason for the design's `india_turnover_above_10cr` setting.
 **Dynamic QR on B2C invoices** (AATO above 500 crore, Notification 14/2020-CT
 as amended, Circular 146/02/2021) is a self-generated *payment* QR carrying
 payee UPI or bank details, invoice number and totals. It is unrelated to the
-IRP's signed QR and out of scope for Posnic's target shops
+IRP's signed QR and out of scope for Lakenode's target shops
 ([Circular 146](https://cbic-gst.gov.in/pdf/Circular_Refund_146.pdf)).
 
 ## 2. Where invoices are registered: the IRP landscape
@@ -252,7 +252,7 @@ unless noted.
   withdrawn slabs such as 12% remain in the master for legacy-dated documents.
   The exact current list is **UNCONFIRMED** in this document; fetch it from
   the portal's [Master Codes](https://einvoice1.gst.gov.in/Others/MasterCodes)
-  when the validation PR is written. Posnic's own `gst_rates_2025.json` says
+  when the validation PR is written. Lakenode's own `gst_rates_2025.json` says
   which slabs are live under GST 2.0.
 - **Arithmetic.** `AssAmt = TotAmt - Discount`. Intra-state:
   `CgstAmt = SgstAmt = AssAmt x GstRt / 2 / 100`. Inter-state:
@@ -449,7 +449,7 @@ and [IRIS](https://einvoice6.gst.gov.in/content/kb/troubleshooting-common-errors
 
 ## 10. Open-source references, and their licences
 
-Consulted for shape and behaviour. Posnic is AGPL-3.0-only; code from these
+Consulted for shape and behaviour. Lakenode is AGPL-3.0-only; code from these
 projects is not to be vendored into it without a licence review.
 
 | Project | Licence | What it shows |
@@ -479,11 +479,11 @@ on NIC, Cygnet or IRIS and carrying the integration.
 
 ## 12. Changes since 2025, and what is pending
 
-| Date | Change | Effect on Posnic |
+| Date | Change | Effect on Lakenode |
 |---|---|---|
 | Jan to Apr 2025 | portal 2FA mandatory for all taxpayers | portal only; no API effect |
 | 1 Jan 2025 | e-way bill not generated more than 180 days after the document date | only if e-way bills are ever added |
-| Feb 2025 return period | GSTR-1 Table 12 HSN phase 3: dropdown-only HSN, B2B/B2C split, 6 digits above 5 crore | Posnic's HSN values must match GSTN's list; the stale `hsn.json` matters |
+| Feb 2025 return period | GSTR-1 Table 12 HSN phase 3: dropdown-only HSN, B2B/B2C split, 6 digits above 5 crore | Lakenode's HSN values must match GSTN's list; the stale `hsn.json` matters |
 | 1 Apr 2025 | 30-day IRP window extended to AATO of 10 crore and above | the `india_turnover_above_10cr` warning |
 | Oct 2024, Oct 2025 | IMS live; partial ITC reversal on credit notes | credit-note accuracy is visible to buyers |
 | 22 Sep 2025 | GST 2.0: 5% / 18% / 40% slabs; 12% and 28% withdrawn except tobacco and pan masala; special rates 0.25%, 1.5%, 3% kept; compensation cess ended except tobacco | already reflected in `gst_rates_2025.json` and the readiness scan; the rate check must accept 40 |

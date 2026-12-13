@@ -5,13 +5,13 @@
  *   History        -> items/bulkPriceHistory (audit of every bulk run)
  * The object name (pricesettings) matches the route hash #/pricesettings.
  */
-PosnicPro.pricesettings = {
+LakenodePro.pricesettings = {
     _catsLoaded: false,
     _histPage: 1,
     _histSize: 15,
 
     showDataTablePage: function () {
-        if (typeof PosnicPro.HideSideBarModal === 'function') PosnicPro.HideSideBarModal();
+        if (typeof LakenodePro.HideSideBarModal === 'function') LakenodePro.HideSideBarModal();
         $('.page_loader').hide();
         $('.page-title-box').show();
         $('#v-pills-inventory-tab, #pricesettings_page').addClass('active');
@@ -24,9 +24,9 @@ PosnicPro.pricesettings = {
         // Refresh on every visit: categories may be added on another screen or
         // arrive from sync while this page's module remains loaded.
         var request = this._categoryRequest = (this._categoryRequest || 0) + 1;
-        var branch = PosnicPro.local.get('branch_id_set');
-        PosnicPro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (response) {
-            if (request !== PosnicPro.pricesettings._categoryRequest || branch !== PosnicPro.local.get('branch_id_set')) return;
+        var branch = LakenodePro.local.get('branch_id_set');
+        LakenodePro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (response) {
+            if (request !== LakenodePro.pricesettings._categoryRequest || branch !== LakenodePro.local.get('branch_id_set')) return;
             var previousMargin = $('#ps_margin_category').val();
             var previousCustom = $('#ps_custom_category').val();
             var opts = '<option value="" data-t="lang_choose_a_category_2">Choose a category</option>';
@@ -36,8 +36,8 @@ PosnicPro.pricesettings = {
             $('#ps_margin_category, #ps_custom_category').html(opts);
             $('#ps_margin_category').val(previousMargin || '');
             $('#ps_custom_category').val(previousCustom || '');
-            PosnicPro.pricesettings.setPriceCategories((response && response.suggestions) || []);
-            PosnicPro.pricesettings._catsLoaded = true;
+            LakenodePro.pricesettings.setPriceCategories((response && response.suggestions) || []);
+            LakenodePro.pricesettings._catsLoaded = true;
         });
     },
 
@@ -51,12 +51,12 @@ PosnicPro.pricesettings = {
         var scope = $('#ps_margin_scope').val();
         var margin = $('#ps_margin_value').val();
         if (margin === '' || isNaN(margin) || Number(margin) < 0) {
-            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_enter_a_valid_margin', 'Enter a valid margin %.'));
+            LakenodePro.alert('warning', LakenodePro.i18n.t('lang_enter_a_valid_margin', 'Enter a valid margin %.'));
             return null;
         }
         var category_id = scope === 'category' ? $('#ps_margin_category').val() : null;
         if (scope === 'category' && !category_id) {
-            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_choose_a_category', 'Choose a category.'));
+            LakenodePro.alert('warning', LakenodePro.i18n.t('lang_choose_a_category', 'Choose a category.'));
             return null;
         }
         return {
@@ -71,8 +71,8 @@ PosnicPro.pricesettings = {
         var form = this._marginForm();
         if (!form) return;
         var box = $('#ps_margin_result').html('<span class="text-muted"><lang class="lang_checking_2">Checking&hellip;</lang></span>').show();
-        PosnicPro.post({ url: 'items/marginPreview', data: JSON.stringify(form) }, function (r) {
-            if (r.type !== 'success') { box.hide(); PosnicPro.alert(r.type, r.message); return; }
+        LakenodePro.post({ url: 'items/marginPreview', data: JSON.stringify(form) }, function (r) {
+            if (r.type !== 'success') { box.hide(); LakenodePro.alert(r.type, r.message); return; }
             var d = r.data || {};
             var msg = '<b>' + (d.willChange || 0) + '</b> of ' + (d.total || 0) + ' item(s) would change.';
             if (d.noCost) msg += ' <span class="text-muted">' + d.noCost + ' have no cost price (left alone).</span>';
@@ -87,10 +87,10 @@ PosnicPro.pricesettings = {
         if (!form) return;
         form.skipViolations = $('#ps_margin_skip').is(':checked');
         $('#ps_margin_apply').prop('disabled', true);
-        PosnicPro.post({ url: 'items/bulkSetMargin', data: JSON.stringify(form) }, function (r) {
+        LakenodePro.post({ url: 'items/bulkSetMargin', data: JSON.stringify(form) }, function (r) {
             $('#ps_margin_apply').prop('disabled', false);
-            PosnicPro.alert(r.type, r.message);
-            if (r.type === 'success') { $('#ps_margin_result').hide(); PosnicPro.pricesettings.loadHistory(1); }
+            LakenodePro.alert(r.type, r.message);
+            if (r.type === 'success') { $('#ps_margin_result').hide(); LakenodePro.pricesettings.loadHistory(1); }
         }, function () { $('#ps_margin_apply').prop('disabled', false); });
     },
 
@@ -99,12 +99,12 @@ PosnicPro.pricesettings = {
         var scope = $('#ps_custom_scope').val();
         var value = $('#ps_custom_value').val();
         if (value === '' || isNaN(value) || Number(value) < 0) {
-            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_enter_a_valid_value', 'Enter a valid value.'));
+            LakenodePro.alert('warning', LakenodePro.i18n.t('lang_enter_a_valid_value', 'Enter a valid value.'));
             return null;
         }
         var category_id = scope === 'category' ? $('#ps_custom_category').val() : null;
         if (scope === 'category' && !category_id) {
-            PosnicPro.alert('warning', PosnicPro.i18n.t('lang_choose_a_category', 'Choose a category.'));
+            LakenodePro.alert('warning', LakenodePro.i18n.t('lang_choose_a_category', 'Choose a category.'));
             return null;
         }
         return {
@@ -121,8 +121,8 @@ PosnicPro.pricesettings = {
         var form = this._customForm();
         if (!form) return;
         var box = $('#ps_custom_result').html('<span class="text-muted"><lang class="lang_checking_2">Checking&hellip;</lang></span>').show();
-        PosnicPro.post({ url: 'items/bulkPricePreview', data: JSON.stringify(form) }, function (r) {
-            if (r.type !== 'success') { box.hide(); PosnicPro.alert(r.type, r.message); return; }
+        LakenodePro.post({ url: 'items/bulkPricePreview', data: JSON.stringify(form) }, function (r) {
+            if (r.type !== 'success') { box.hide(); LakenodePro.alert(r.type, r.message); return; }
             var d = r.data || {};
             var issues = (d.exceedsMrpCount || 0) + (d.belowCostCount || 0);
             var msg = '<b>' + (d.willChange || 0) + '</b> of ' + (d.total || 0) + ' item(s) would change.';
@@ -137,10 +137,10 @@ PosnicPro.pricesettings = {
         if (!form) return;
         form.skipViolations = $('#ps_custom_skip').is(':checked');
         $('#ps_custom_apply').prop('disabled', true);
-        PosnicPro.post({ url: 'items/bulkUpdatePrices', data: JSON.stringify(form) }, function (r) {
+        LakenodePro.post({ url: 'items/bulkUpdatePrices', data: JSON.stringify(form) }, function (r) {
             $('#ps_custom_apply').prop('disabled', false);
-            PosnicPro.alert(r.type, r.message);
-            if (r.type === 'success') { $('#ps_custom_result').hide(); PosnicPro.pricesettings.loadHistory(1); }
+            LakenodePro.alert(r.type, r.message);
+            if (r.type === 'success') { $('#ps_custom_result').hide(); LakenodePro.pricesettings.loadHistory(1); }
         }, function () { $('#ps_custom_apply').prop('disabled', false); });
     },
 
@@ -149,9 +149,9 @@ PosnicPro.pricesettings = {
         this._histPage = page || 1;
         var size = this._histSize;
         var skip = (this._histPage - 1) * size;
-        var currency = PosnicPro.local.get('currencySign') || '';
+        var currency = LakenodePro.local.get('currencySign') || '';
         var body = $('#ps_history_body').html('<tr><td colspan="5" class="text-center text-muted" style="padding:16px;"><lang class="lang_loading">Loading&hellip;</lang></td></tr>');
-        PosnicPro.get({ url: 'items/bulkPriceHistory', data: 'limit=' + size + '&skip=' + skip }, function (r) {
+        LakenodePro.get({ url: 'items/bulkPriceHistory', data: 'limit=' + size + '&skip=' + skip }, function (r) {
             var d = (r && r.data) || {};
             var runs = d.runs || [];
             var total = d.total || 0;
@@ -170,7 +170,7 @@ PosnicPro.pricesettings = {
                 var f = esc(run.label || run.field || 'Price');
                 var scope = run.scope === 'category' ? 'one category' : 'all items';
                 if (run.op === 'margin' || run.op === 'markup' || run.direction === 'margin') {
-                    return (run.op === 'markup' ? PosnicPro.i18n.t('lang_markup', 'Markup') : PosnicPro.i18n.t('lang_margin', 'Margin')) + ' ' + run.value + '% &rarr; ' + f + ', ' + scope;
+                    return (run.op === 'markup' ? LakenodePro.i18n.t('lang_markup', 'Markup') : LakenodePro.i18n.t('lang_margin', 'Margin')) + ' ' + run.value + '% &rarr; ' + f + ', ' + scope;
                 }
                 var arrow = run.direction === 'decrease' ? '<span class="text-danger">&darr;</span>' : '<span class="text-success">&uarr;</span>';
                 var by = run.op === 'percent' ? run.value + '%' : currency + ' ' + run.value;
@@ -190,10 +190,10 @@ PosnicPro.pricesettings = {
             var pages = Math.ceil(total / size) || 1;
             var from = skip + 1;
             var to = Math.min(skip + runs.length, total);
-            var cur = PosnicPro.pricesettings._histPage;
+            var cur = LakenodePro.pricesettings._histPage;
             var pager = '<span>Showing ' + from + '&ndash;' + to + ' of ' + total + '</span><span>' +
-                '<button class="btn btn-sm btn-light" ' + (cur <= 1 ? 'disabled' : '') + ' onclick="PosnicPro.pricesettings.loadHistory(' + (cur - 1) + ')">Prev</button> ' +
-                '<button class="btn btn-sm btn-light" ' + (cur >= pages ? 'disabled' : '') + ' onclick="PosnicPro.pricesettings.loadHistory(' + (cur + 1) + ')">Next</button>' +
+                '<button class="btn btn-sm btn-light" ' + (cur <= 1 ? 'disabled' : '') + ' onclick="LakenodePro.pricesettings.loadHistory(' + (cur - 1) + ')">Prev</button> ' +
+                '<button class="btn btn-sm btn-light" ' + (cur >= pages ? 'disabled' : '') + ' onclick="LakenodePro.pricesettings.loadHistory(' + (cur + 1) + ')">Next</button>' +
                 '</span>';
             $('#ps_history_pager').html(pager);
         });

@@ -33,8 +33,8 @@ test('sale tiles live in ONE self-wrapping grid - no manual row breaks', () => {
     /* Categories own a grid; both product surfaces use the shared pager grid. */
     const grids = sales.match(/class=["']row (mb-3 )?sale-tile-grid/g) || [];
     assert.ok(grids.length >= 2, 'a tile surface lost the sale-tile-grid class: ' + grids.length);
-    assert.match(sales, /PosnicPro\.sales\.renderTilePages\(\$\('#item-lists'\), tiles, /);
-    assert.match(sales, /listItems: function \(categoryId\) \{\s*PosnicPro.sales.itemsMenu.onlineProductList\(categoryId, 0\)/);
+    assert.match(sales, /LakenodePro\.sales\.renderTilePages\(\$\('#item-lists'\), tiles, /);
+    assert.match(sales, /listItems: function \(categoryId\) \{\s*LakenodePro.sales.itemsMenu.onlineProductList\(categoryId, 0\)/);
 });
 
 test('data-table name links are links, not headlines', () => {
@@ -75,7 +75,7 @@ test('a second sale gets a fresh countdown - the held state does not leak', () =
 test('a repeated notification announces itself - same-tag replacement is silent', () => {
     const push = sw.slice(sw.indexOf("addEventListener('push'"));
     assert.match(push, /renotify: true/);
-    assert.match(push, /tag: data\.tag \|\| 'posnic'/);
+    assert.match(push, /tag: data\.tag \|\| 'lakenode'/);
 });
 
 test('the settings save PATCHES - it does not repaint the world', () => {
@@ -87,7 +87,7 @@ test('the settings save PATCHES - it does not repaint the world', () => {
     const settings = fs.readFileSync(
         path.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'modules', 'js', 'settings.js'), 'utf8');
     const start = settings.indexOf('var was = {');
-    const handler = settings.slice(start, settings.indexOf('PosnicPro.alert(response.type,', start));
+    const handler = settings.slice(start, settings.indexOf('LakenodePro.alert(response.type,', start));
     assert.match(handler, /tableNow !== was\.table_options/);
     assert.match(handler, /keyboardNow !== was\.keyboard/);
     assert.match(handler, /notificationNow !== was\.notification/);

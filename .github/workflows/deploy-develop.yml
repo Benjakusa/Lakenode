@@ -1,4 +1,4 @@
-# Puts whatever is on develop onto develop.posnic.io, so anybody can try it.
+# Puts whatever is on develop onto develop.lakenode.io, so anybody can try it.
 #
 # THIS MACHINE RUNS UNREVIEWED CONTRIBUTOR CODE. That single fact decides
 # everything below.
@@ -92,7 +92,7 @@ jobs:
           rsync -az --delete \
             --exclude node_modules --exclude .env --exclude uploads \
             -e "ssh -i ~/.ssh/develop.pem" \
-            api/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/posnic-develop/api/"
+            api/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/lakenode-develop/api/"
           # HASHED BUNDLES ARE PROTECTED FROM --delete.
           #
           # A tab that is already open still asks for script/dashboard.<old>.js
@@ -110,17 +110,17 @@ jobs:
             --filter='protect public/script/*.js' \
             --filter='protect public/style/*.css' \
             -e "ssh -i ~/.ssh/develop.pem" \
-            frontend/public/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/posnic-develop/frontend/public/"
+            frontend/public/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/lakenode-develop/frontend/public/"
           rsync -az \
             -e "ssh -i ~/.ssh/develop.pem" \
-            languages/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/posnic-develop/languages/"
+            languages/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/lakenode-develop/languages/"
           # Retention: for every hashed bundle family (name.<hash8>.ext), keep
           # the newest 3 and remove the rest. An open tab survives at least two
           # more deploys; the instance never grows without bound. Same shape as
           # deploy-frontend.yml, which is where this was worked out.
           ssh -i ~/.ssh/develop.pem "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}" 'bash -s' <<'REMOTE'
           set -u
-          for d in ~/posnic-develop/frontend/public/script ~/posnic-develop/frontend/public/style; do
+          for d in ~/lakenode-develop/frontend/public/script ~/lakenode-develop/frontend/public/style; do
             [ -d "$d" ] || continue
             cd "$d"
             ls -1 2>/dev/null | grep -E '^[A-Za-z0-9_-]+\.[0-9a-f]{8}\.(js|css)$' \
@@ -146,9 +146,9 @@ jobs:
           rsync -az \
             -e "ssh -i ~/.ssh/develop.pem" \
             scripts/sandbox/reset.sh scripts/sandbox/seed.js scripts/sandbox/keep-branches.js \
-            "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/posnic-develop/"
+            "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/lakenode-develop/"
           ssh -i ~/.ssh/develop.pem "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}" \
-            'chmod +x ~/posnic-develop/reset.sh' || echo "sandbox: could not mark reset.sh executable"
+            'chmod +x ~/lakenode-develop/reset.sh' || echo "sandbox: could not mark reset.sh executable"
 
           # The sandbox's own nginx config lives in the repository (scripts/sandbox),
           # and the banner it injects is part of what people come here to see. Applied
@@ -182,16 +182,16 @@ jobs:
           # URL, which is exactly the surface anybody comes to develop to test.
           rsync -az --delete \
             -e "ssh -i ~/.ssh/develop.pem" \
-            menu/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/posnic-develop/menu/"
+            menu/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/lakenode-develop/menu/"
           rsync -az --delete \
             -e "ssh -i ~/.ssh/develop.pem" \
-            order/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/posnic-develop/order/"
+            order/ "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}:~/lakenode-develop/order/"
 
       - name: Install and restart
         run: |
           ssh -i ~/.ssh/develop.pem \
             "${{ secrets.DEVELOP_USER }}@${{ secrets.DEVELOP_HOST }}" \
-            'bash -lc "cd ~/posnic-develop/api && npm install --omit=dev --no-audit --no-fund && pm2 reload posnic-develop --update-env || pm2 start server.js --name posnic-develop"'
+            'bash -lc "cd ~/lakenode-develop/api && npm install --omit=dev --no-audit --no-fund && pm2 reload lakenode-develop --update-env || pm2 start server.js --name lakenode-develop"'
 
       - name: Prove it is actually serving
         run: |
@@ -217,9 +217,9 @@ jobs:
               # certificate, none of which this deploy touched.
               PUB=$(curl -s -o /dev/null -m 20 -w '%{http_code}' https://develop.posnic.io/public/login.html || echo 000)
               if [ "$PUB" = "200" ]; then
-                echo "develop.posnic.io is live"
+                echo "develop.lakenode.io is live"
               else
-                echo "::notice::develop.posnic.io answered ${PUB}. The deploy itself succeeded - check DNS, Cloudflare or the certificate."
+                echo "::notice::develop.lakenode.io answered ${PUB}. The deploy itself succeeded - check DNS, Cloudflare or the certificate."
               fi
               exit 0
             fi

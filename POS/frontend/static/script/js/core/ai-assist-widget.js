@@ -1,8 +1,8 @@
-/* global PosnicPro, $ */
+/* global LakenodePro, $ */
 'use strict';
 $(function () {
     if (document.getElementById('ai-assist-launch')) return;
-    const i18n = { t: (key, english) => PosnicPro.i18n?.t(key, english) ?? english };
+    const i18n = { t: (key, english) => LakenodePro.i18n?.t(key, english) ?? english };
     const icons={
         "expand": '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
         "restore": '<path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/>',
@@ -82,7 +82,7 @@ $(function () {
     captureButton.on('click',async()=>{
         captureButton.prop('disabled',true);
         try{
-            await PosnicPro.lazy.load('html2canvas');
+            await LakenodePro.lazy.load('html2canvas');
             const canvas=await window.html2canvas(panel[0],{scale:1,logging:false,onclone:(doc,copy)=>{
                 copy.querySelectorAll('header button,aside,form,.assist-queue,.assist-resize-grip').forEach(el=>el.remove());
                 Object.assign(copy.style,{position:'absolute',inset:'0 auto auto 0',width:panel[0].clientWidth+'px',height:'auto',maxHeight:'none',overflow:'visible'});
@@ -97,7 +97,7 @@ $(function () {
             const url=URL.createObjectURL(blob),link=document.createElement('a');
             link.href=url;link.download='ai-assist-chat.png';document.body.appendChild(link);link.click();link.remove();
             setTimeout(()=>URL.revokeObjectURL(url),60000);
-        }catch(error){PosnicPro.alert('error',i18n.t('lang_chat_screenshot_failed','Could not save the chat screenshot.'));}
+        }catch(error){LakenodePro.alert('error',i18n.t('lang_chat_screenshot_failed','Could not save the chat screenshot.'));}
         finally{captureButton.prop('disabled',false);}
     });
     const voiceStatus=panel.find('.assist-voice-status'), mic=panel.find('[data-do=mic]');
@@ -146,7 +146,7 @@ $(function () {
     $(document).on('pointerdown',e=>{
         if(!$(e.target).closest('.assist-lock.locked').length)panel.find('.assist-lock [role=tooltip]').prop('hidden',true);
     });
-    let branch = PosnicPro.local.get('branch_id_set'), conversation = null, access = {}, turn = 0, capture = null, sending = false;
+    let branch = LakenodePro.local.get('branch_id_set'), conversation = null, access = {}, turn = 0, capture = null, sending = false;
     let orderWatch=null;
     const fileUrls=new Set();
     let receiptContext=null, pendingCash=null;
@@ -160,14 +160,14 @@ $(function () {
         ['auto',i18n.t('lang_auto_approve_routine_changes','Auto-approve routine changes'),i18n.t('lang_assist_auto_desc','Allow supported changes within your POS permissions.')]
     ];
     function modelPreferenceKey(){
-        return 'assist.model.'+JSON.stringify([PosnicPro.local.get('username'),PosnicPro.local.get('branch_id_set')]);
+        return 'assist.model.'+JSON.stringify([LakenodePro.local.get('username'),LakenodePro.local.get('branch_id_set')]);
     }
     function modelOptions(){
         return [
             ['standard',access.models?.standardLabel||'Standard',i18n.t('lang_assist_standard_desc','Included with your plan.')],
             ...(access.models?.assigned||[]).map(m=>[m.id,m.label,({bedrock:'AWS Bedrock',openai:'OpenAI',anthropic:'Anthropic'})[m.provider]]),
             ...(access.models?.shop||[]).map(m=>[m.id,m.label,'Shop provider account']),
-            ...(access.models?.premium ? [['premium',access.models?.premiumLabel||'Advanced',access.models?.premium?i18n.t('lang_assist_paid_desc','Enabled for this shop.'):i18n.t('lang_assist_paid_locked','Paid upgrade through Posnic Support.')]] : [])
+            ...(access.models?.premium ? [['premium',access.models?.premiumLabel||'Advanced',access.models?.premium?i18n.t('lang_assist_paid_desc','Enabled for this shop.'):i18n.t('lang_assist_paid_locked','Paid upgrade through Lakenode Support.')]] : [])
         ];
     }
     function effortLevels(){
@@ -203,7 +203,7 @@ $(function () {
         $('<strong>').text(heading).appendTo(picker);
         if(isModel&&effortLevels().length){
             const group=$('<fieldset class="assist-effort">').appendTo(picker);
-            $('<legend>').text(PosnicPro.i18n.t('lang_reasoning_effort', 'Reasoning effort')).appendTo(group);
+            $('<legend>').text(LakenodePro.i18n.t('lang_reasoning_effort', 'Reasoning effort')).appendTo(group);
             for(const value of ['default',...effortLevels()]){
                 const button=$('<button type="button">').text(value[0].toUpperCase()+value.slice(1))
                     .attr('aria-pressed',String(currentEffort()===value)).appendTo(group);
@@ -239,10 +239,10 @@ $(function () {
         }
         render();
         if(search){
-            if(access.models?.canConfigure)$('<a class="assist-picker-row" href="#/settings/ai">').text('＋ Add your model').appendTo(picker).on('click',()=>{PosnicPro.openAssistModelEditor = true;
+            if(access.models?.canConfigure)$('<a class="assist-picker-row" href="#/settings/ai">').text('＋ Add your model').appendTo(picker).on('click',()=>{LakenodePro.openAssistModelEditor = true;
                 closePicker();
                 setOpen(false);
-                if(location.hash==='#/settings/ai') PosnicPro.settings.openSection('ai');});
+                if(location.hash==='#/settings/ai') LakenodePro.settings.openSection('ai');});
             search.on('input',render).trigger('focus');
         }else rows.find('[aria-pressed=true]').trigger('focus');
     }
@@ -266,7 +266,7 @@ $(function () {
             await changingAccess;
             if(scope!==scopeRevision)throw Error('The active sign-in or outlet changed.');
         }
-        return new Promise((resolve,reject) => PosnicPro.request({ url:'ask-posnic/'+url, method:method||(data?'POST':'GET'), ...(url==='ask'?{quietStatuses:[400]}:{}), ...(data?{data:JSON.stringify(data)}:{}) },
+        return new Promise((resolve,reject) => LakenodePro.request({ url:'ask-lakenode/'+url, method:method||(data?'POST':'GET'), ...(url==='ask'?{quietStatuses:[400]}:{}), ...(data?{data:JSON.stringify(data)}:{}) },
             r => r?.type==='success'?resolve(r.data):reject(Object.assign(new Error(r?.message || 'Request failed.'),{code:r?.code})),
             xhr => reject(Object.assign(new Error(xhr?.responseJSON?.message || 'AI Assist is unavailable.'),{code:xhr?.responseJSON?.code,status:xhr?.status,itemPicker:xhr?.responseJSON?.item_picker}))));
     }
@@ -276,7 +276,7 @@ $(function () {
         start.prop('hidden',true);
         if(user&&!title.text())title.text(text).attr('title',text).prop('hidden',false);
         const message=$('<div>').addClass(user?'assist-user':'assist-answer').toggleClass('assist-device-only',local).text(text).appendTo(feed);
-        if(!user&&!local)PosnicPro.palette?.linkPageMentions?.(message[0]);
+        if(!user&&!local)LakenodePro.palette?.linkPageMentions?.(message[0]);
         feed.scrollTop(feed[0].scrollHeight);
     }
     function answerLine(reply) {
@@ -332,9 +332,9 @@ $(function () {
                 lockFiles(unavailable);lockMic(unavailable);lockMode(unavailable);return;
             }
             const expired=data.state==='expired';
-            lockFiles(data.cloud?'':expired?'Renew Posnic Cloud to attach files and photos.':'Attach files and photos with Posnic Cloud.');
-            lockMode(data.cloud?'':expired?'Renew Posnic Cloud to read shop data and make changes.':'Community includes how-to help. Reading shop data and making changes require Posnic Cloud.');
-            lockMic(!data.cloud?(expired?'Renew Posnic Cloud to use voice dictation.':'Voice dictation is available in Posnic Cloud.'):data.voice?'':'Voice dictation hasn’t been configured for this Cloud shop.');
+            lockFiles(data.cloud?'':expired?'Renew Lakenode Cloud to attach files and photos.':'Attach files and photos with Lakenode Cloud.');
+            lockMode(data.cloud?'':expired?'Renew Lakenode Cloud to read shop data and make changes.':'Community includes how-to help. Reading shop data and making changes require Lakenode Cloud.');
+            lockMic(!data.cloud?(expired?'Renew Lakenode Cloud to use voice dictation.':'Voice dictation is available in Lakenode Cloud.'):data.voice?'':'Voice dictation hasn’t been configured for this Cloud shop.');
         }).catch(e=>{
             if(revision!==accessRevision)return;
             lockFiles(unavailable);lockMic(unavailable);lockMode(unavailable);line(e.message);
@@ -347,13 +347,13 @@ $(function () {
         resetSearch();historyRevision++;recent=[];search.val('');historyList.empty();
         $('.assist-history-settings [data-chat-rows],.assist-history-settings [data-chat-status]').empty();
         $('.assist-history-settings dialog[open]').each(function(){this.close();});
-        $('#posnic_feedback_dialog').removeData('assistSubmit');
+        $('#lakenode_feedback_dialog').removeData('assistSubmit');
     }
     function visible(){
-        const active=PosnicPro.local.get('branch_id_set');if(active!==branch){
+        const active=LakenodePro.local.get('branch_id_set');if(active!==branch){
             branch=active;clearSession();
         }
-        let prefs={};try { prefs=JSON.parse(PosnicPro.local.get('general_settings')||'{}')||{}; }catch{}
+        let prefs={};try { prefs=JSON.parse(LakenodePro.local.get('general_settings')||'{}')||{}; }catch{}
         const enabled= ![false,'false',0,'0'].includes(prefs.module_ai_assist_enable);
         launcher.toggle(enabled);
         if(!enabled && featureEnabled)clearSession();
@@ -382,7 +382,7 @@ $(function () {
                 if(revision!==turn)return;
                 if(data.confirmationRequired||!access.cloud||access.mode==='read'||(!confirmed&&access.mode!=='auto')){pending();return;}
                 if(!/^[a-f\d]{24}$/i.test(data.id))throw Error('Invalid receipt reference.');
-                if(typeof PosnicPro.sales?.view?.printSale==='function')PosnicPro.sales.view.printSale(data.id,'sale');
+                if(typeof LakenodePro.sales?.view?.printSale==='function')LakenodePro.sales.view.printSale(data.id,'sale');
                 else location.hash='/sales/'+data.id+'/print';
                 button.addClass('assist-print-requested');
                 glyph.html(icon('check'));
@@ -427,7 +427,7 @@ $(function () {
             parts.push(csvRow(Object.values(table.fields)));
             let page=1,total;
             do{
-                const data=await new Promise((resolve,reject)=>PosnicPro.get({url:table.url,data:{
+                const data=await new Promise((resolve,reject)=>LakenodePro.get({url:table.url,data:{
                     exact_period:true,branch:scope.branch_id,starting_date:scope.from,ending_date:scope.to,page,limit:100
                 }},r=>r?.type==='success'?resolve(r.data):reject(Error(r?.message||'Could not load report.')),
                 xhr=>reject(Error(xhr?.responseJSON?.message||'Could not load report.'))));
@@ -493,14 +493,14 @@ $(function () {
             const pdf=$('<button type="button">').text(i18n.t('lang_day_end_pdf','Day-End PDF')).appendTo(actions);
             pdf.on('click',async()=>{
                 const generation=scopeRevision;
-                const current=()=>generation===scopeRevision && pdf[0].isConnected && String(PosnicPro.local.get('branch_id_set'))===report.scope.branch_id;
+                const current=()=>generation===scopeRevision && pdf[0].isConnected && String(LakenodePro.local.get('branch_id_set'))===report.scope.branch_id;
                 if(!current()){status.text(i18n.t('lang_switch_to_the_report_outlet_to_download_it','Switch to the report outlet to download it.'));return;}
                 pdf.prop('disabled',true);status.text(i18n.t('lang_preparing_pdf','Preparing PDF…'));
                 try{
-                    const blob=await new Promise((resolve,reject)=>PosnicPro.get({url:'sales/dailyReportPdf',responseType:'blob',data:{branch:report.scope.branch_id,type:'Daily',starting_date:day,ending_date:day}},resolve,reject));
+                    const blob=await new Promise((resolve,reject)=>LakenodePro.get({url:'sales/dailyReportPdf',responseType:'blob',data:{branch:report.scope.branch_id,type:'Daily',starting_date:day,ending_date:day}},resolve,reject));
                     if(!current())return;
                     if(blob.type!=='application/pdf')throw Error();
-                    PosnicPro.reportExport._download(blob,'day-end-'+day+'.pdf');
+                    LakenodePro.reportExport._download(blob,'day-end-'+day+'.pdf');
                     status.text(i18n.t('lang_pdf_downloaded','PDF downloaded.'));
                 }catch(error){if(current())status.text(error?.status===403?i18n.t('lang_report_access_is_required','Report access is required.'):i18n.t('lang_day_end_pdf_failed','Could not download the Day-End PDF. Please try again.'));}
                 finally{pdf.prop('disabled',false);}
@@ -509,17 +509,17 @@ $(function () {
         if(report.recent_sales?.periodList){
             recordLink(actions,'#/sales',i18n.t('lang_view_all','View All')).on('click',event=>{
                 if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-                if(String(PosnicPro.local.get('branch_id_set'))!==report.scope.branch_id){event.preventDefault();return;}
-                PosnicPro.sales.assistHistoryScope=report.scope;
-                if(location.hash==='#/sales'){event.preventDefault();PosnicPro.sales.showDataTablePage();}
+                if(String(LakenodePro.local.get('branch_id_set'))!==report.scope.branch_id){event.preventDefault();return;}
+                LakenodePro.sales.assistHistoryScope=report.scope;
+                if(location.hash==='#/sales'){event.preventDefault();LakenodePro.sales.showDataTablePage();}
             });
         }
         const button=$('<button type="button">').text(i18n.t('lang_download_full_csv','Download full CSV')).appendTo(actions);
         const status=$('<small role="status">').appendTo(actions);
         button.on('click',async()=>{
             const generation=scopeRevision;
-            const current=()=>generation===scopeRevision&&button[0].isConnected&&String(PosnicPro.local.get('branch_id_set'))===report.scope.branch_id;
-            if(!current()){status.text(PosnicPro.i18n.t('lang_switch_to_the_report_outlet_to_download_it', 'Switch to the report outlet to download it.'));return;}
+            const current=()=>generation===scopeRevision&&button[0].isConnected&&String(LakenodePro.local.get('branch_id_set'))===report.scope.branch_id;
+            if(!current()){status.text(LakenodePro.i18n.t('lang_switch_to_the_report_outlet_to_download_it', 'Switch to the report outlet to download it.'));return;}
             button.prop('disabled',true);status.text('Preparing report…');
             try{
                 const count=await exportReport(report,current);
@@ -662,7 +662,7 @@ $(function () {
     }
     function cloudOffer(offer,question=''){
         if(offer!=='signup'&&offer!=='renew')return;
-        const renew=offer==='renew',signup=window.PosnicSignupLink;
+        const renew=offer==='renew',signup=window.LakenodeSignupLink;
         const pdfOffer=/\bpdf\b/i.test(question)&&/\b(sales?|purchases?|quotations?|orders?)\b/i.test(question);
         const surface=pdfOffer?'ai_assist_pdf':'ai_assist';
         const url=renew?'https://www.posnic.com/account.html?utm_medium='+surface+'#subscription':signup?.signupUrl(signup.info,surface)||'https://www.posnic.com/signup.html?utm_medium='+surface;
@@ -673,7 +673,7 @@ $(function () {
             $('<small>').text(i18n.t('lang_in_cloud_check_the_matched_items_supplier', 'In Cloud, check the matched items, supplier and total before saving the draft.')).appendTo(example);
         }
         $('<a class="assist-cloud-offer" target="_blank" rel="noopener noreferrer">').attr('href',url).text(renew?'Renew Cloud subscription':'Sign up for Cloud').appendTo(feed);
-        if(!renew&&window.electronAPI?.desktop?.open&&PosnicPro.userACL?.branch?.write)
+        if(!renew&&window.electronAPI?.desktop?.open&&LakenodePro.userACL?.branch?.write)
             $('<button type="button"><lang class="lang_connect_this_shop_to_cloud">Connect this shop to Cloud</lang></button>').appendTo(feed).on('click',async()=>{
                 try{await window.electronAPI.desktop.open('cloud');}catch{line('Open Cloud Sync in Desktop Settings to connect this shop.');}
             });
@@ -774,7 +774,7 @@ $(function () {
                 const desktop=!!window.electronAPI?.dictate;
                 voiceMessage(desktop?'Use the microphone window to dictate.':'Waiting for microphone…');
                 capture=desktop ? { result:window.electronAPI.dictate(),abort:()=>window.electronAPI.cancelDictation() }
-                  : window.PosnicAssistCapture(()=>voiceMessage('Listening… Pause to finish or tap the microphone.'));
+                  : window.LakenodeAssistCapture(()=>voiceMessage('Listening… Pause to finish or tap the microphone.'));
                 const current=capture;
                 mic.attr({'aria-pressed':'true','aria-label':desktop?'Dictation window open':'Finish dictation'});
                 try {
@@ -802,14 +802,14 @@ $(function () {
         const button=$(this),root=button.closest('.assist-history-settings'),manager=root.find('[data-chat-manager]');
         if(!button.is('[data-manage-chats],[data-more-chats],[data-clear-chats],[data-remove-chat]'))return;
         const list=root.find('[data-chat-rows]'),status=root.find('[data-chat-status]'),more=root.find('[data-more-chats]');
-        const scope=scopeRevision,outlet=PosnicPro.local.get('branch_id_set');
+        const scope=scopeRevision,outlet=LakenodePro.local.get('branch_id_set');
         if(root.data('loading'))return;
         if(button.is('[data-manage-chats]')){
             if(!manager[0].open)manager[0].showModal();
         }
         async function refresh(append){
             const page=await request('history/manage'+(append?'?before='+encodeURIComponent(more.data('cursor')):''));
-            if(scope!==scopeRevision||PosnicPro.local.get('branch_id_set')!==outlet)return;
+            if(scope!==scopeRevision||LakenodePro.local.get('branch_id_set')!==outlet)return;
             if(!append)list.empty();
             for(const chat of page.chats){
                 const row=$('<div class="assist-managed-chat">').appendTo(list);
@@ -826,12 +826,12 @@ $(function () {
             const chat=button.data('chat'),id=chat?.id;
             if(!confirm(chat?'Delete “'+chat.title+'” from your local history?':'Clear all your local chats in this outlet?'))return;
             await request(id?'history/'+encodeURIComponent(id):'history',undefined,'DELETE');
-            if(scope!==scopeRevision||PosnicPro.local.get('branch_id_set')!==outlet)return;
+            if(scope!==scopeRevision||LakenodePro.local.get('branch_id_set')!==outlet)return;
             if(!id||conversation===id)reset();
             drawer(false);
-            const module=PosnicPro.askposnic;
+            const module=LakenodePro.asklakenode;
             if(module&&(!id||module.conversationId===id)){
-                module.conversationId=null;$('#ask_posnic_thread').empty();
+                module.conversationId=null;$('#ask_lakenode_thread').empty();
             }
             $('#ask_history_list').empty();
             status.text(chat?'Chat deleted.':'Local history cleared.');
@@ -840,7 +840,7 @@ $(function () {
         finally{root.removeData('loading');}
     });
     $(document).on('click','[data-assist-support]',function(){
-        const dialog=$('#posnic_feedback_dialog'),source=this;
+        const dialog=$('#lakenode_feedback_dialog'),source=this;
         const currentChat=conversation,scope=scopeRevision;
         if(currentChat){
             dialog.data('assistSubmit',async function(data){
@@ -1304,20 +1304,20 @@ $(function () {
         let attempt=0;
         add.on('click',async()=>{
             if(add.prop('disabled')||changingAccess||!access.cloud||access.mode==='read')return;
-            const sales=PosnicPro.sales,table=PosnicPro.kotorder?.kotTableNumber;
+            const sales=LakenodePro.sales,table=LakenodePro.kotorder?.kotTableNumber;
             const cart=sales?.SaleTableLineItems,shop=branch,version=++attempt;
             const inCart=()=>location.hash==='#/sales/new'&&sales?.saleProcess==='KOT'&&sales.SaleAction==='add'&&
-                !sales.editSaleAction&&!sales.kotPaymentMode&&!sales.paymentOnlyMode&&!PosnicPro.kotorder?.editSaleId&&table&&table===PosnicPro.kotorder?.kotTableNumber&&
+                !sales.editSaleAction&&!sales.kotPaymentMode&&!sales.paymentOnlyMode&&!LakenodePro.kotorder?.editSaleId&&table&&table===LakenodePro.kotorder?.kotTableNumber&&
                 cart===sales.SaleTableLineItems&&!sales.submissionInProgress;
             if(!inCart()){status.text(i18n.t('lang_open_kot','Open KOT'));return;}
-            const ready=()=>inCart()&&shop===PosnicPro.local.get('branch_id_set')&&version===attempt&&
+            const ready=()=>inCart()&&shop===LakenodePro.local.get('branch_id_set')&&version===attempt&&
                 add[0].isConnected&&!changingAccess&&access.cloud&&access.mode!=='read'&&sales.searchItem(row.item_id)===false;
             add.attr('aria-busy','true');refreshApprovalButtons();status.text('');
             try{
                 if(sales.searchItem(row.item_id)!==false)throw Error('This dish is already in the ticket. Review its quantity in KOT.');
                 const fresh=await request('restaurant/cart-line',{item_id:row.item_id,qty:row.qty});
                 if(fresh.lines[0]?.item_name!==row.item_name)throw Error('The menu changed. Review the document lines again.');
-                const item=await new Promise((resolve,reject)=>PosnicPro.get('items/'+row.item_id,
+                const item=await new Promise((resolve,reject)=>LakenodePro.get('items/'+row.item_id,
                     r=>r?.type==='success'?resolve(r.data):reject(Error('The dish could not be loaded.')),
                     ()=>reject(Error('The dish could not be loaded.'))));
                 if(!ready())throw Error('The ticket or access changed. Check the current ticket before adding this dish.');
@@ -1597,7 +1597,7 @@ $(function () {
         let serial=0,timer;
         function show(choices){
             list.empty();
-            if(!choices.length)list.text(PosnicPro.i18n.t('lang_no_matching_items_try_another_name_or_code', 'No matching items. Try another name or code.'));
+            if(!choices.length)list.text(LakenodePro.i18n.t('lang_no_matching_items_try_another_name_or_code', 'No matching items. Try another name or code.'));
             choices.forEach(item=>{
                 const option=$('<button type="button" class="assist-inline-action">').appendTo(list);
                 $('<strong>').text(item.name).appendTo(option);
@@ -1659,7 +1659,7 @@ $(function () {
             if(local){
                 if(!access.cloud){
                     const offer=access.state==='expired'?'renew':access.state==='community'?'signup':null;
-                    line(offer==='renew'?'Renew Posnic Cloud to read attachments on this device.':offer?'Reading attachments on this device is available with Posnic Cloud.':'Reopen AI Assist to check file access for this outlet.',false,true);
+                    line(offer==='renew'?'Renew Lakenode Cloud to read attachments on this device.':offer?'Reading attachments on this device is available with Lakenode Cloud.':'Reopen AI Assist to check file access for this outlet.',false,true);
                     cloudOffer(offer);return;
                 }
                 if(named?.message){line(named.message,false,true);return;}
@@ -1730,14 +1730,14 @@ $(function () {
             if(r.restaurant_enable){
                 approvalButton(feed,'Enable Restaurant',revision,async button=>{
                     const saved=await request('restaurant/enable',{review_outlet:r.restaurant_enable,conversation_id:r.conversation_id});
-                    if(revision!==turn || String(PosnicPro.local.get('branch_id_set'))!==r.restaurant_enable)return;
+                    if(revision!==turn || String(LakenodePro.local.get('branch_id_set'))!==r.restaurant_enable)return;
                     button.remove();
-                    const general=PosnicPro.features?._blob?.();
-                    if(general){general.table_options=true;PosnicPro.local.set('general_settings',JSON.stringify(general));}
-                    PosnicPro.local.set('table_options','enable');
+                    const general=LakenodePro.features?._blob?.();
+                    if(general){general.table_options=true;LakenodePro.local.set('general_settings',JSON.stringify(general));}
+                    LakenodePro.local.set('table_options','enable');
                     $('#table_options').prop('checked',true);
-                    PosnicPro.applyKotVisibility(true);
-                    PosnicPro.settings?.applyModuleNav?.();
+                    LakenodePro.applyKotVisibility(true);
+                    LakenodePro.settings?.applyModuleNav?.();
                     line(saved.answer);
                     recordLink(feed,'#/settings/tableorder',i18n.t('lang_restaurant','Restaurant'));
                     recordLink(feed,'#/kot',i18n.t('lang_kot_title','KOT - Kitchen Order'));
@@ -1766,7 +1766,7 @@ $(function () {
                 });
             }
             if(r.refresh)$('<button type="button"><lang class="lang_refresh_orders">Refresh orders</lang></button>').appendTo(feed).on('click',()=>{input.val('Check new orders');panel.find('form').trigger('submit');});
-            if(r.tool==='diagnose_printer')PosnicPro.assistPrinter.show(feed,r,()=>request('printer/sample',{}),()=>access.cloud && access.mode!=='read' && revision===turn);
+            if(r.tool==='diagnose_printer')LakenodePro.assistPrinter.show(feed,r,()=>request('printer/sample',{}),()=>access.cloud && access.mode!=='read' && revision===turn);
             if(r.tool==='support')$('<button type="button" class="assist-choose-file" data-assist-support>').append('<lang class="lang_help_feedback">Help &amp; feedback</lang>').appendTo(feed);
             if(['attach','photo','sheet','pdf'].includes(r.tool)){
                 const actions=$('<div class="assist-file-actions">').appendTo(feed);
@@ -1825,8 +1825,8 @@ $(function () {
             if(r.action && access.cloud && access.mode!=='read'){
                 $('<button type="button" class="assist-choose-file">').text(r.action.label).appendTo(feed).on('click',()=>{
                     if(revision!==turn || !access.cloud || access.mode==='read')return;
-                    PosnicPro.askposnic.bind();
-                    PosnicPro.askposnic.prepareAction(r.action.type);
+                    LakenodePro.asklakenode.bind();
+                    LakenodePro.asklakenode.prepareAction(r.action.type);
                 });
             }
             feedback(r.exchange_id);
@@ -1859,10 +1859,10 @@ $(function () {
         }
         finally{pending.remove();if(revision===turn){sending=false;panel.find('form').removeAttr('aria-busy');drain();}}
     }
-    $(document).on('posnic:till-locked',clearSession);
+    $(document).on('lakenode:till-locked',clearSession);
     $(window).on('hashchange',visible).on('storage',e=>{
         const key=e.originalEvent.key;
-        if([null,'posnic_jwt_token','username'].includes(key))clearSession();
+        if([null,'lakenode_jwt_token','username'].includes(key))clearSession();
         if([null,'general_settings','branch_id_set'].includes(key))visible();
     }).on('pagehide',()=>capture?.abort());
     $(document).ajaxComplete(visible);reset();visible();

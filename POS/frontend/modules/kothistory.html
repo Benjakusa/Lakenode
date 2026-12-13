@@ -18,7 +18,7 @@
                 </div>
                 <div class="col-lg-2 col-xl-2 hide-button-action tb_filter" style="display:none;">
                     <select class="custom-select border-control" id="view_kothistory_fields" data-id="kothistory"
-                        onchange="PosnicPro.changePlaceholder(this)" aria-label="View kothistory fields" data-t-aria-label="lang_view_kothistory_fields">
+                        onchange="LakenodePro.changePlaceholder(this)" aria-label="View kothistory fields" data-t-aria-label="lang_view_kothistory_fields">
                         <option value="sales_id" selected>
                             <lang class="lang_id_title">Id</lang>
                         </option>
@@ -32,11 +32,11 @@
                 </div>
                 <div class="col-md-2 col-lg-2 col-xl-2 tb_search hide-button-action adjuce_left" style="display:none;">
                     <button type="button" class="btn btn-danger-rgba" data-id="kothistory"
-                        onclick="PosnicPro.dateRangefilterClear(this)">
+                        onclick="LakenodePro.dateRangefilterClear(this)">
                         <lang class="lang_clear_title">Clear</lang>
                     </button>
                     <button type="button" class="btn btn-primary-rgba" data-id="kothistory"
-                        onclick="PosnicPro.search(this, 'Table')">
+                        onclick="LakenodePro.search(this, 'Table')">
                         <lang class="lang_filter_title">Apply</lang>
                     </button>
                 </div>
@@ -90,7 +90,7 @@
                                                 </label>
                                             </div>
                                             <li class="list-inline-item">
-                                                <a href="javascript:PosnicPro.refreshDatatable('kothistory')"
+                                                <a href="javascript:LakenodePro.refreshDatatable('kothistory')"
                                                     data-id="kothistory" class="add_new_tooltip" data-toggle="tooltip"
                                                     title="Refresh" data-t-title="lang_wf_refresh">
                                                     <i class="feather icon-refresh-cw font-20"></i>
@@ -106,7 +106,7 @@
                         <div class="row">
                             <div class="col-12">
                                 <div id="kothistory_table_filter_buttons" class="btn-group btn-group-sm" role="group" style="box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-radius: 4px;">
-                                    <button type="button" class="btn btn-primary active" data-table="all" onclick="PosnicPro.kothistory.filterByTable('all')" style="min-width: 60px; font-weight: 500;">
+                                    <button type="button" class="btn btn-primary active" data-table="all" onclick="LakenodePro.kothistory.filterByTable('all')" style="min-width: 60px; font-weight: 500;">
                                         <lang class="lang_report_all">All</lang>
                                     </button>
                                 </div>
@@ -219,7 +219,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-primary mr-2" onclick="PosnicPro.kothistory.printCurrent();" style="display: none;">
+                <button type="button" class="btn btn-outline-primary mr-2" onclick="LakenodePro.kothistory.printCurrent();" style="display: none;">
                     <i class="feather icon-printer mr-2"></i>
                     <lang class="lang_printed">Print</lang>
                 </button>

@@ -36,7 +36,7 @@ let mem;
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
 }, 60000);
 
 afterAll(async () => {
@@ -223,11 +223,11 @@ describe('a bill asked for from the floor', () => {
 
     const heard = [];
     const listener = (payload) => heard.push(payload);
-    process.on('posnic:bill-requested', listener);
+    process.on('lakenode:bill-requested', listener);
     try {
       await repo.requestBillPrintModel(String(branch), 'T4', 'ravi');
     } finally {
-      process.removeListener('posnic:bill-requested', listener);
+      process.removeListener('lakenode:bill-requested', listener);
     }
 
     expect(heard).toHaveLength(1);
@@ -242,11 +242,11 @@ describe('a bill asked for from the floor', () => {
 
     const heard = [];
     const listener = () => heard.push(1);
-    process.on('posnic:bill-requested', listener);
+    process.on('lakenode:bill-requested', listener);
     try {
       await repo.requestBillPrintModel(String(branch), 'T-nothing-here', '');
     } finally {
-      process.removeListener('posnic:bill-requested', listener);
+      process.removeListener('lakenode:bill-requested', listener);
     }
 
     expect(heard).toHaveLength(0);

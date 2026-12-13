@@ -67,7 +67,7 @@ function stripTranslatedBlocks(input) {
     const openingEnd = input.indexOf('>', start + 6);
     const closing = openingEnd === -1 ? -1 : input.indexOf('</lang>', openingEnd + 1);
     if (openingEnd === -1 || closing === -1) return output + input.slice(cursor);
-    output += input.slice(cursor, start) + '<span data-posnic-lang></span>';
+    output += input.slice(cursor, start) + '<span data-lakenode-lang></span>';
     cursor = closing + 7;
   }
   return output;
@@ -97,11 +97,11 @@ function scan(file, rel) {
     let node;
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
-      if (!parent || parent.closest('[data-posnic-lang]')) continue;
+      if (!parent || parent.closest('[data-lakenode-lang]')) continue;
       if (rel && SEO_TITLE_PAGE.test(rel) && parent.closest('title')) continue;
       if (parent.closest('[data-t]')) continue;
       const raw = String(node.nodeValue || '').replace(/\u00a0/g, ' ').replace(/[—−]/g, '-').replace(/\s+/g, ' ').trim();
-      if (/^<span data-posnic-lang/i.test(raw)) continue;
+      if (/^<span data-lakenode-lang/i.test(raw)) continue;
       if (!raw || raw.length < 2 || SKIP_TEXT.test(raw) || NOT_WORDS(raw)) continue;
       found.push({ kind: 'text', text: raw });
     }

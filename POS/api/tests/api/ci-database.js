@@ -13,7 +13,7 @@
  * which works for exactly the shape Atlas puts on the clipboard
  * (mongodb+srv://user:pass@cluster.mongodb.net/?retryWrites=true) and fails
  * silently for every other shape. A secret that already names a database -
- * .../posnic?retryWrites=true - has no '/?' in it, so nothing is replaced, the
+ * .../lakenode?retryWrites=true - has no '/?' in it, so nothing is replaced, the
  * tests run in that database, and the cleanup drops a different, empty one. The
  * isolation is gone and nothing says so.
  *

@@ -1,5 +1,5 @@
 /*
- * The exact instructions for scheduling Posnic's overnight work, with the real
+ * The exact instructions for scheduling Lakenode's overnight work, with the real
  * paths filled in.
  *
  * Backups are a setInterval inside the application, so they only happen while
@@ -14,7 +14,7 @@
  *
  * The job itself runs inside main.js, launched as:
  *
- *     Posnic.exe --scheduled-task=backup
+ *     Lakenode.exe --scheduled-task=backup
  *
  * and not as a script under ELECTRON_RUN_AS_NODE, which was the first attempt.
  * Under that flag require('electron') fails, so safeStorage is unreachable -
@@ -44,9 +44,9 @@ const TASKS = ['backup'];
  * out whether this is required by the application or by a script.
  */
 function userDataPath() {
-  if (process.env.POSNIC_USER_DATA) return process.env.POSNIC_USER_DATA;
+  if (process.env.LAKENODE_USER_DATA) return process.env.LAKENODE_USER_DATA;
 
-  const name = 'posnic';
+  const name = 'lakenode';
   if (process.platform === 'win32') {
     return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), name);
   }
@@ -73,7 +73,7 @@ function describe({ task = 'backup', frequency = 'daily', time = '22:00' } = {})
     throw new Error(`unknown task "${task}"; known tasks: ${TASKS.join(', ')}`);
   }
 
-  /* Posnic.exe in a packaged build, node.exe from a checkout. Either way it is
+  /* Lakenode.exe in a packaged build, node.exe from a checkout. Either way it is
      the right answer for the machine it is read on. */
   const runner = process.execPath;
   const [rawHour, rawMinute] = String(time).split(':');
@@ -82,7 +82,7 @@ function describe({ task = 'backup', frequency = 'daily', time = '22:00' } = {})
 
   const FREQ = { daily: 'DAILY', weekly: 'WEEKLY', hourly: 'HOURLY' };
   const schedule = FREQ[String(frequency).toLowerCase()] || 'DAILY';
-  const taskLabel = `Posnic ${task.charAt(0).toUpperCase()}${task.slice(1)}`;
+  const taskLabel = `Lakenode ${task.charAt(0).toUpperCase()}${task.slice(1)}`;
 
   return {
     platform: process.platform,
@@ -114,8 +114,8 @@ function describe({ task = 'backup', frequency = 'daily', time = '22:00' } = {})
     },
 
     notes: [
-      'The task runs whether or not Posnic is open. It starts the database, takes the backup and stops again.',
-      'It needs the same Windows account Posnic runs under - the database password is tied to that account.',
+      'The task runs whether or not Lakenode is open. It starts the database, takes the backup and stops again.',
+      'It needs the same Windows account Lakenode runs under - the database password is tied to that account.',
       'A failed run reports a non-zero exit code, so Task Scheduler shows it as failed rather than silently doing nothing.',
       'Copy backups somewhere else as well. A backup on the same disk as the original is not a backup.',
     ],

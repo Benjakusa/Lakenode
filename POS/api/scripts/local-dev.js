@@ -2,7 +2,7 @@
 'use strict';
 
 /*
- * A whole Posnic on this machine, with nothing shared with production.
+ * A whole Lakenode on this machine, with nothing shared with production.
  *
  * Owner, before the vendor-stack upgrade: "create one local mongodb and
  * install all local... i dont want existing customer affected."
@@ -46,9 +46,9 @@ async function main() {
   const { MongoMemoryServer } = require('mongodb-memory-server');
   console.log('[local] starting embedded MongoDB (first run downloads it)…');
   const mongo = await MongoMemoryServer.create({
-    instance: { port: Number(DB_PORT), dbName: 'PosnicPro', dbPath: DB_DIR, storageEngine: 'wiredTiger' },
+    instance: { port: Number(DB_PORT), dbName: 'LakenodePro', dbPath: DB_DIR, storageEngine: 'wiredTiger' },
   });
-  const uri = mongo.getUri('PosnicPro');
+  const uri = mongo.getUri('LakenodePro');
   console.log('[local] mongodb ready on port ' + DB_PORT + ' (data kept in api/.local-db)');
 
   /*
@@ -70,8 +70,8 @@ async function main() {
       ENCRYPTION_IV: rand(),
       JWT_SECRET: rand(),
       KIOSK_API_KEY: rand(),
-      POSNIC_KEY: rand(),
-      POSNIC_SECRET: rand(),
+      LAKENODE_KEY: rand(),
+      LAKENODE_SECRET: rand(),
     };
     fs.writeFileSync(secretsFile, JSON.stringify(secrets, null, 2));
     console.log('[local] generated local-only secrets (api/.local-db/local-secrets.json)');
@@ -93,7 +93,7 @@ async function main() {
    * endpoint - the same path a genuine tenant takes - so the local copy
    * exercises production code rather than a special test fixture.
    */
-  const LOGIN = { user: 'local@posnic.test', pass: 'Local@12345' };
+  const LOGIN = { user: 'local@lakenode.test', pass: 'Local@12345' };
   setTimeout(async () => {
     try {
       const base = 'http://localhost:' + PORT;
@@ -111,8 +111,8 @@ async function main() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            key: process.env.POSNIC_KEY,
-            secret: process.env.POSNIC_SECRET,
+            key: process.env.LAKENODE_KEY,
+            secret: process.env.LAKENODE_SECRET,
             register_companyname: 'Local Test Shop',
             register_username: LOGIN.user,
             register_useremail: LOGIN.user,
@@ -145,7 +145,7 @@ async function main() {
       console.log('[local] shop install skipped: ' + e.message);
     }
     console.log('\n' + '='.repeat(66));
-    console.log('  POSNIC (LOCAL)  ->  http://localhost:' + PORT + '/login.html');
+    console.log('  LAKENODE (LOCAL)  ->  http://localhost:' + PORT + '/login.html');
     console.log('  login: ' + LOGIN.user + '   password: ' + LOGIN.pass);
     console.log('  database: local only (api/.local-db) - production untouched');
     console.log('='.repeat(66) + '\n');

@@ -52,7 +52,7 @@ test('after paying it is a receipt', () => {
   assert.match(titleBlock, /lang_receipt_title', 'RECEIPT'/);
   /* And the old default, which called both of them the same thing, is gone
      from this decision. */
-  assert.ok(!/print-title'\)\.html\(PosnicPro\.local\.get\('sale_title'\)\)/.test(VIEW),
+  assert.ok(!/print-title'\)\.html\(LakenodePro\.local\.get\('sale_title'\)\)/.test(VIEW),
     'the configurable sale title still overrides the document name');
 });
 

@@ -22,7 +22,7 @@ async function refresh() {
   el('state').textContent = state.remote ? 'Connected to support' : step === 'running' ? 'Recording locally' : step === 'done' ? 'Finished' : 'Ready';
   if (state.remote && step !== 'running') showStep('running');
   if (step === 'running' && !state.active) showStep('done');
-  el('session').textContent = state.active ? 'Use Posnic as usual to reproduce the problem. Checks end at ' + new Date(state.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.' : 'Start a new check to collect a fresh report.';
+  el('session').textContent = state.active ? 'Use Lakenode as usual to reproduce the problem. Checks end at ' + new Date(state.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.' : 'Start a new check to collect a fresh report.';
   const rows = state.health || [];
   const pending = state.checking || rows.some(row => row.status === 'pending');
   const attention = rows.filter(row => row.status === 'attention').length;
@@ -43,7 +43,7 @@ async function refresh() {
   el('connect').disabled = !!state.remote || busy || (mode === 'remote' && !state.uploadAvailable);
   el('upload').hidden = !state.remote; el('upload').disabled = !state.remote || busy;
   el('endpoint').textContent = 'Support service: ' + (state.endpoint || 'not configured');
-  el('remote').textContent = state.remote ? state.remote.error ? 'Connection interrupted. Reconnecting automatically...' : state.remote.lastUpload ? 'Connected. Support is monitoring. Keep using Posnic as usual.' : 'Connected. Sending your report...' : 'Recording on this computer. No report is being sent to support.';
+  el('remote').textContent = state.remote ? state.remote.error ? 'Connection interrupted. Reconnecting automatically...' : state.remote.lastUpload ? 'Connected. Support is monitoring. Keep using Lakenode as usual.' : 'Connected. Sending your report...' : 'Recording on this computer. No report is being sent to support.';
 
 }
 function action(id, fn) {

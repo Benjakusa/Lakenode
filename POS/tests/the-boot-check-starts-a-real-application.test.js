@@ -9,7 +9,7 @@
  *
  * Electron tests whether ELECTRON_RUN_AS_NODE is PRESENT, not what it says.
  * The workflow set it to "" to clear it, which on Windows defines it - so
- * Posnic.exe started as plain Node, aborted with 134 before it could log a
+ * Lakenode.exe started as plain Node, aborted with 134 before it could log a
  * word, and the check blamed the application.
  *
  * A check that fails when the thing it checks is fine is worse than no check:

@@ -10,7 +10,7 @@
                 <div class="col-auto text-right ml-auto lf-actions">
                     <div class="widgetbar">
                         <a data-module="item" data-access="write" href="#/items" class="btn btn-primary-rgba"
-                            onclick="PosnicPro.importTableFile('items'); return false;"
+                            onclick="LakenodePro.importTableFile('items'); return false;"
                             data-toggle="tooltip" title="Import from CSV/Excel" data-t-title="lang_import_from_csv_excel" aria-label="Import items" data-t-aria-label="lang_import_items">
                             <i class="feather icon-download mr-1"></i><span class="list-file-action-label" data-t="lang_import"><lang class="lang_import">Import</lang></span>
                         </a>
@@ -20,8 +20,8 @@
                             <i class="feather icon-share mr-1"></i><span class="list-file-action-label" data-t="lang_export"><lang class="lang_export">Export</lang></span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.items.exportCsv(); return false;"><lang class="lang_this_page_what_is_shown">This page (what is shown)</lang></a>
-                            <a class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.items.exportAllCsv(); return false;"><lang class="lang_everything_matching_the_filter">Everything matching the filter</lang></a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.items.exportCsv(); return false;"><lang class="lang_this_page_what_is_shown">This page (what is shown)</lang></a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.items.exportAllCsv(); return false;"><lang class="lang_everything_matching_the_filter">Everything matching the filter</lang></a>
                         </div>
                         </div>
                         <!-- The catalogue levers that used to hide across
@@ -33,32 +33,32 @@
                                 <i class="feather icon-tool mr-2"></i><lang class="lang_tools">Tools</lang>
                             </button>
                             <div class="dropdown-menu dropdown-menu-right">
-                                <button type="button" class="dropdown-item" data-module="item" data-access="read" onclick="PosnicPro.items.availability();"><i class="feather icon-eye mr-2"></i><lang class="lang_product_availability">Product availability</lang></button>
-                                <button type="button" class="dropdown-item" onclick="PosnicShelfLabels.open();"><i class="feather icon-printer mr-2"></i><lang class="lang_print_shelf_labels">Print shelf / product labels</lang></button>
+                                <button type="button" class="dropdown-item" data-module="item" data-access="read" onclick="LakenodePro.items.availability();"><i class="feather icon-eye mr-2"></i><lang class="lang_product_availability">Product availability</lang></button>
+                                <button type="button" class="dropdown-item" onclick="LakenodeShelfLabels.open();"><i class="feather icon-printer mr-2"></i><lang class="lang_print_shelf_labels">Print shelf / product labels</lang></button>
                                 <a class="dropdown-item" href="#/itemsettings"><i class="feather icon-settings mr-2"></i><lang class="lang_item_settings">Item settings</lang></a>
-                                <a id="items_share_catalogue" class="dropdown-item" hidden href="javascript:void(0)" data-module="item" data-access="write" onclick="PosnicPro.items.shareCatalogue(); return false;"><i class="feather icon-share-2 mr-2" aria-hidden="true"></i><lang class="lang_copy_catalogue_to_other_branches">Copy catalogue to other branches</lang></a>
-                                <a data-module="item" data-access="write" class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.items.openBulkPrice(); return false;"><i class="feather icon-trending-up mr-2"></i><lang class="lang_bulk_price_update">Bulk price update</lang></a>
-                                <a data-module="item" data-access="write" class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.items.openStockAdjustment(); return false;"><i class="feather icon-sliders mr-2"></i><lang class="lang_stock_adjust_title">Stock adjustment</lang></a>
-                                <a data-module="item" data-access="write" class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.items.openBulkStock(); return false;"><i class="feather icon-layers mr-2"></i><lang class="lang_bulk_stock_update">Bulk stock update</lang></a>
+                                <a id="items_share_catalogue" class="dropdown-item" hidden href="javascript:void(0)" data-module="item" data-access="write" onclick="LakenodePro.items.shareCatalogue(); return false;"><i class="feather icon-share-2 mr-2" aria-hidden="true"></i><lang class="lang_copy_catalogue_to_other_branches">Copy catalogue to other branches</lang></a>
+                                <a data-module="item" data-access="write" class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.items.openBulkPrice(); return false;"><i class="feather icon-trending-up mr-2"></i><lang class="lang_bulk_price_update">Bulk price update</lang></a>
+                                <a data-module="item" data-access="write" class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.items.openStockAdjustment(); return false;"><i class="feather icon-sliders mr-2"></i><lang class="lang_stock_adjust_title">Stock adjustment</lang></a>
+                                <a data-module="item" data-access="write" class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.items.openBulkStock(); return false;"><i class="feather icon-layers mr-2"></i><lang class="lang_bulk_stock_update">Bulk stock update</lang></a>
                                 <!-- Restaurant only. The tick is per dish
                                      because only the kitchen knows which ones
                                      it can cook to order, but "per dish" is
                                      not "one dish at a time": a menu of 272
                                      is a wall nobody climbs. -->
                                 <a data-module="item" data-access="write" class="dropdown-item restaurant-only" href="javascript:void(0)"
-                                   onclick="PosnicPro.items.openPrepMinutes(); return false;"><i class="feather icon-clock mr-2"></i><lang class="lang_prep_tool">How long a section takes</lang></a>
+                                   onclick="LakenodePro.items.openPrepMinutes(); return false;"><i class="feather icon-clock mr-2"></i><lang class="lang_prep_tool">How long a section takes</lang></a>
                                 <a data-module="item" data-access="write" class="dropdown-item restaurant-only" href="javascript:void(0)"
-                                   onclick="PosnicPro.items.openSpiceChoice(); return false;"><i class="feather icon-thermometer mr-2"></i><lang class="lang_spice_choice_tool">Who may choose how hot</lang></a>
+                                   onclick="LakenodePro.items.openSpiceChoice(); return false;"><i class="feather icon-thermometer mr-2"></i><lang class="lang_spice_choice_tool">Who may choose how hot</lang></a>
                                 <!-- Restaurant only, and hidden again unless
                                      the shop has an AI key: it spends their
                                      own balance, one call per dish. -->
                                 <a data-module="item" data-access="write" class="dropdown-item restaurant-only" id="item_nutrition_pass_open" href="javascript:void(0)"
-                                   onclick="PosnicPro.nutritionPass.open(); return false;"><i class="feather icon-zap mr-2"></i><lang class="lang_fill_in_nutrition">Fill in nutrition</lang></a>
+                                   onclick="LakenodePro.nutritionPass.open(); return false;"><i class="feather icon-zap mr-2"></i><lang class="lang_fill_in_nutrition">Fill in nutrition</lang></a>
                                 <!-- The other half. Estimating a menu is now
                                      cheap; publishing it still needed a
                                      person, one dish at a time. -->
                                 <a data-module="item" data-access="write" class="dropdown-item restaurant-only" id="item_nutrition_review_open" href="javascript:void(0)"
-                                   onclick="PosnicPro.nutritionPass.review(); return false;"><i class="feather icon-check-square mr-2"></i><lang class="lang_check_the_estimates">Check the estimates</lang></a>
+                                   onclick="LakenodePro.nutritionPass.review(); return false;"><i class="feather icon-check-square mr-2"></i><lang class="lang_check_the_estimates">Check the estimates</lang></a>
                             </div>
                         </div>
                         <span id="items_sort_host"></span>
@@ -76,7 +76,7 @@
                                 <i class="feather icon-plus mr-2"></i><lang class="lang_addvariant_title">New</lang>
                             </button>
                             <div class="dropdown-menu dropdown-menu-right">
-                                <a class="dropdown-item" href="#/items/new" onclick="PosnicPro.items.addItemButton();"><i class="feather icon-box mr-2"></i><lang class="lang_standard_item">Standard item</lang></a>
+                                <a class="dropdown-item" href="#/items/new" onclick="LakenodePro.items.addItemButton();"><i class="feather icon-box mr-2"></i><lang class="lang_standard_item">Standard item</lang></a>
                                 <a class="dropdown-item" href="#/quickitems"><i class="feather icon-zap mr-2"></i><lang class="lang_quick_add">Quick add</lang></a>
                                 <a class="dropdown-item" href="#/bulkitems"><i class="feather icon-layers mr-2"></i><lang class="lang_bulk_add">Bulk add</lang></a>
                             </div>
@@ -91,7 +91,7 @@
             </div>
             <!--
                 The "you are filtering by X" badges are gone with the controls
-                that fed them. PosnicPro.search was the only thing that ever
+                that fed them. LakenodePro.search was the only thing that ever
                 wrote them, and the bar states the same fact better: the count
                 on the Filter button is visible whether or not the panel is
                 open, which is exactly when it matters.
@@ -238,7 +238,7 @@
                     <span aria-hidden="true"><lang class="lang_text">&times;</lang></span>
                 </button>
             </div>
-            <form onsubmit="return PosnicPro.items.submitBulkPrice();">
+            <form onsubmit="return LakenodePro.items.submitBulkPrice();">
                 <div class="modal-body">
                     <p class="text-muted" style="font-size:13px; margin-bottom:14px;">
                         <lang class="lang_raise_or_lower_prices_for_many_items_at_on">Raise or lower prices for many items at once. Every change is kept in each item's price history.</lang>
@@ -248,10 +248,10 @@
                         <label class="f-w-6"><lang class="lang_which_items">Which items</lang></label>
                         <div>
                             <label class="mr-4" style="font-weight:normal;">
-                                <input type="radio" name="bulk_price_scope" value="all" checked onclick="PosnicPro.items.toggleBulkCategory();"> <lang class="lang_all_items">All items</lang>
+                                <input type="radio" name="bulk_price_scope" value="all" checked onclick="LakenodePro.items.toggleBulkCategory();"> <lang class="lang_all_items">All items</lang>
                             </label>
                             <label style="font-weight:normal;">
-                                <input type="radio" name="bulk_price_scope" value="category" onclick="PosnicPro.items.toggleBulkCategory();"> <lang class="lang_one_category">One category</lang>
+                                <input type="radio" name="bulk_price_scope" value="category" onclick="LakenodePro.items.toggleBulkCategory();"> <lang class="lang_one_category">One category</lang>
                             </label>
                         </div>
                     </div>
@@ -280,7 +280,7 @@
                                 </select>
                             </div>
                             <div class="col-4">
-                                <select class="form-control" id="bulk_price_op" onchange="PosnicPro.items.bulkPriceOpChanged();" aria-label="Bulk price op" data-t-aria-label="lang_bulk_price_op">
+                                <select class="form-control" id="bulk_price_op" onchange="LakenodePro.items.bulkPriceOpChanged();" aria-label="Bulk price op" data-t-aria-label="lang_bulk_price_op">
                                     <option value="percent" selected><lang class="lang_by_2">by %</lang></option>
                                     <option value="amount"><lang class="lang_by_amount">by amount</lang></option>
                                 </select>
@@ -314,7 +314,7 @@
                     <button type="button" class="btn btn-outline-danger" data-dismiss="modal">
                         <i class="feather icon-x-circle mr-2"></i><lang class="lang_cancel_title">Cancel</lang>
                     </button>
-                    <button type="button" id="bulk_price_check" class="btn btn-outline-secondary" onclick="PosnicPro.items.checkBulkPrice();">
+                    <button type="button" id="bulk_price_check" class="btn btn-outline-secondary" onclick="LakenodePro.items.checkBulkPrice();">
                         <i class="feather icon-search mr-2"></i><lang class="lang_check_feasibility">Check feasibility</lang>
                     </button>
                     <button type="submit" id="bulk_price_submit" class="btn btn-outline-primary">
@@ -448,7 +448,7 @@
                     <span aria-hidden="true"><lang class="lang_text">&times;</lang></span>
                 </button>
             </div>
-            <form onsubmit="return PosnicPro.items.submitPrepMinutes();">
+            <form onsubmit="return LakenodePro.items.submitPrepMinutes();">
                 <div class="modal-body">
                     <p class="text-muted" style="font-size:13px; margin-bottom:14px;">
                         <lang class="lang_prep_tool_help">A customer ordering online sees this on the dish, and it is what tells them the kitchen is running twenty minutes behind rather than just 'busy'. Breads come off the tawa in minutes and a biryani does not, so set it a section at a time.</lang>
@@ -458,10 +458,10 @@
                         <label class="f-w-6"><lang class="lang_which_items">Which items</lang></label>
                         <div>
                             <label class="mr-4" style="font-weight:normal;">
-                                <input type="radio" name="prep_minutes_scope" value="all" checked onclick="PosnicPro.items.togglePrepMinutesCategory();"> <lang class="lang_all_items">All items</lang>
+                                <input type="radio" name="prep_minutes_scope" value="all" checked onclick="LakenodePro.items.togglePrepMinutesCategory();"> <lang class="lang_all_items">All items</lang>
                             </label>
                             <label style="font-weight:normal;">
-                                <input type="radio" name="prep_minutes_scope" value="category" onclick="PosnicPro.items.togglePrepMinutesCategory();"> <lang class="lang_one_category">One category</lang>
+                                <input type="radio" name="prep_minutes_scope" value="category" onclick="LakenodePro.items.togglePrepMinutesCategory();"> <lang class="lang_one_category">One category</lang>
                             </label>
                         </div>
                     </div>
@@ -493,7 +493,7 @@
                     <button type="button" class="btn btn-outline-danger" data-dismiss="modal">
                         <i class="feather icon-x-circle mr-2"></i><lang class="lang_cancel_title">Cancel</lang>
                     </button>
-                    <button type="button" id="prep_minutes_check" class="btn btn-outline-secondary" onclick="PosnicPro.items.checkPrepMinutes();">
+                    <button type="button" id="prep_minutes_check" class="btn btn-outline-secondary" onclick="LakenodePro.items.checkPrepMinutes();">
                         <i class="feather icon-search mr-2"></i><lang class="lang_check">Check</lang>
                     </button>
                     <button type="submit" id="prep_minutes_submit" class="btn btn-outline-primary">
@@ -516,7 +516,7 @@
                     <span aria-hidden="true"><lang class="lang_text">&times;</lang></span>
                 </button>
             </div>
-            <form onsubmit="return PosnicPro.items.submitSpiceChoice();">
+            <form onsubmit="return LakenodePro.items.submitSpiceChoice();">
                 <div class="modal-body">
                     <p class="text-muted" style="font-size:13px; margin-bottom:14px;">
                         <lang class="lang_spice_choice_tool_help">A customer ordering online can tap mild, medium or spicy on the dishes you allow it for, and the level prints on the kitchen ticket. Turn it on for the sections your kitchen cooks to order, then correct the exceptions on the dish itself.</lang>
@@ -526,10 +526,10 @@
                         <label class="f-w-6"><lang class="lang_which_items">Which items</lang></label>
                         <div>
                             <label class="mr-4" style="font-weight:normal;">
-                                <input type="radio" name="spice_choice_scope" value="all" checked onclick="PosnicPro.items.toggleSpiceChoiceCategory();"> <lang class="lang_all_items">All items</lang>
+                                <input type="radio" name="spice_choice_scope" value="all" checked onclick="LakenodePro.items.toggleSpiceChoiceCategory();"> <lang class="lang_all_items">All items</lang>
                             </label>
                             <label style="font-weight:normal;">
-                                <input type="radio" name="spice_choice_scope" value="category" onclick="PosnicPro.items.toggleSpiceChoiceCategory();"> <lang class="lang_one_category">One category</lang>
+                                <input type="radio" name="spice_choice_scope" value="category" onclick="LakenodePro.items.toggleSpiceChoiceCategory();"> <lang class="lang_one_category">One category</lang>
                             </label>
                         </div>
                     </div>
@@ -558,7 +558,7 @@
                     <button type="button" class="btn btn-outline-danger" data-dismiss="modal">
                         <i class="feather icon-x-circle mr-2"></i><lang class="lang_cancel_title">Cancel</lang>
                     </button>
-                    <button type="button" id="spice_choice_check" class="btn btn-outline-secondary" onclick="PosnicPro.items.checkSpiceChoice();">
+                    <button type="button" id="spice_choice_check" class="btn btn-outline-secondary" onclick="LakenodePro.items.checkSpiceChoice();">
                         <i class="feather icon-search mr-2"></i><lang class="lang_check">Check</lang>
                     </button>
                     <button type="submit" id="spice_choice_submit" class="btn btn-outline-primary">
@@ -580,7 +580,7 @@
                     <span aria-hidden="true"><lang class="lang_text">&times;</lang></span>
                 </button>
             </div>
-            <form onsubmit="return PosnicPro.items.submitBulkStock();">
+            <form onsubmit="return LakenodePro.items.submitBulkStock();">
                 <div class="modal-body">
                     <p class="text-muted" style="font-size:13px; margin-bottom:14px;">
                         <lang class="lang_add_to_or_remove_from_stock_for_many_items">Add to or remove from stock for many items at once. Every change to a stock-tracked item is kept in its stock log, along with your note.</lang>
@@ -590,10 +590,10 @@
                         <label class="f-w-6"><lang class="lang_which_items">Which items</lang></label>
                         <div>
                             <label class="mr-4" style="font-weight:normal;">
-                                <input type="radio" name="bulk_stock_scope" value="all" checked onclick="PosnicPro.items.toggleBulkStockCategory();"> <lang class="lang_all_items">All items</lang>
+                                <input type="radio" name="bulk_stock_scope" value="all" checked onclick="LakenodePro.items.toggleBulkStockCategory();"> <lang class="lang_all_items">All items</lang>
                             </label>
                             <label style="font-weight:normal;">
-                                <input type="radio" name="bulk_stock_scope" value="category" onclick="PosnicPro.items.toggleBulkStockCategory();"> <lang class="lang_one_category">One category</lang>
+                                <input type="radio" name="bulk_stock_scope" value="category" onclick="LakenodePro.items.toggleBulkStockCategory();"> <lang class="lang_one_category">One category</lang>
                             </label>
                         </div>
                     </div>
@@ -613,7 +613,7 @@
                                 </select>
                             </div>
                             <div class="col-4">
-                                <select class="form-control" id="bulk_stock_op" onchange="PosnicPro.items.bulkStockOpChanged();" aria-label="Bulk stock op" data-t-aria-label="lang_bulk_stock_op">
+                                <select class="form-control" id="bulk_stock_op" onchange="LakenodePro.items.bulkStockOpChanged();" aria-label="Bulk stock op" data-t-aria-label="lang_bulk_stock_op">
                                     <option value="amount" selected><lang class="lang_by_quantity">by quantity</lang></option>
                                     <option value="percent"><lang class="lang_by_2">by %</lang></option>
                                 </select>
@@ -645,7 +645,7 @@
                     <button type="button" class="btn btn-outline-danger" data-dismiss="modal">
                         <i class="feather icon-x-circle mr-2"></i><lang class="lang_cancel_title">Cancel</lang>
                     </button>
-                    <button type="button" id="bulk_stock_check" class="btn btn-outline-secondary" onclick="PosnicPro.items.checkBulkStock();">
+                    <button type="button" id="bulk_stock_check" class="btn btn-outline-secondary" onclick="LakenodePro.items.checkBulkStock();">
                         <i class="feather icon-search mr-2"></i><lang class="lang_check">Check</lang>
                     </button>
                     <button type="submit" id="bulk_stock_submit" class="btn btn-outline-primary">
@@ -671,7 +671,7 @@
                 <div class="form-row">
                     <div class="form-group col-md-4">
                         <label for="stock_adjust_reason"><lang class="lang_stock_adjust_reason">Reason</lang></label>
-                        <select class="form-control" id="stock_adjust_reason" onchange="PosnicPro.items.adjReasonChanged();">
+                        <select class="form-control" id="stock_adjust_reason" onchange="LakenodePro.items.adjReasonChanged();">
                             <option value="Inventory count"><lang class="lang_inventory_count">Inventory count</lang></option>
                             <option value="Loss"><lang class="lang_loss">Loss</lang></option>
                             <option value="Damage"><lang class="lang_damage">Damage</lang></option>
@@ -681,7 +681,7 @@
                         <div id="stock_adjust_custom_wrap" style="display:none;" class="mt-1">
                             <input type="text" class="form-control form-control-sm mb-1" id="stock_adjust_custom"
                                 maxlength="60" placeholder="Reason (e.g. Theft, Expiry)" data-t-placeholder="lang_reason_e_g_theft_expiry" autocomplete="off">
-                            <select class="form-control form-control-sm" id="stock_adjust_mode" onchange="PosnicPro.items.renderAdjRows();" aria-label="Stock adjust mode" data-t-aria-label="lang_stock_adjust_mode">
+                            <select class="form-control form-control-sm" id="stock_adjust_mode" onchange="LakenodePro.items.renderAdjRows();" aria-label="Stock adjust mode" data-t-aria-label="lang_stock_adjust_mode">
                                 <option value="subtract"><lang class="lang_removes_stock">Removes stock</lang></option>
                                 <option value="add"><lang class="lang_adds_stock">Adds stock</lang></option>
                                 <option value="set"><lang class="lang_sets_stock_to_the_count">Sets stock to the count</lang></option>
@@ -718,7 +718,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-dismiss="modal"><lang class="lang_cancel_title">Cancel</lang></button>
                 <button type="button" class="btn btn-outline-primary" id="stock_adjust_submit"
-                    onclick="PosnicPro.items.submitStockAdjustment();">
+                    onclick="LakenodePro.items.submitStockAdjustment();">
                     <i class="feather icon-check-circle mr-2"></i><lang class="lang_stock_adjust_do">Adjust</lang>
                 </button>
             </div>

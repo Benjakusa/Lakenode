@@ -13,7 +13,7 @@ $(document).ready(function () {
     // green and a check + short preview appears next to it (full text on hover);
     // empty resets to the plain blue pencil. The old behaviour only tinted the
     // tiny pencil, which was too subtle to notice that a note had been saved.
-    window.PosnicPro = window.PosnicPro || {};
+    window.LakenodePro = window.LakenodePro || {};
     /*
      * A note chip in the sale action bar. Empty it reads as an invitation
      * ("Payment note"); filled it turns green with a tick and a preview, and
@@ -21,7 +21,7 @@ $(document).ready(function () {
      * three chips are told apart at a glance - they used to be three pencils
      * on three separate rows, each with its own heading taking a whole cell.
      */
-    PosnicPro.updateSaleNoteFlag = function (clickId, iconClass, text) {
+    LakenodePro.updateSaleNoteFlag = function (clickId, iconClass, text) {
         var $a = $('#' + clickId);
         if (!$a.length) { return; }
         var label = $a.data('label') || '';
@@ -69,7 +69,7 @@ $(document).ready(function () {
         },
         success: function (response, newValue) {
             $('#extraDisc').text(newValue);
-            PosnicPro.sales.calculation.extraDiscoundCalculation();
+            LakenodePro.sales.calculation.extraDiscoundCalculation();
         },
         error: function (response) {
             // Error callback in case of failure
@@ -81,7 +81,7 @@ $(document).ready(function () {
     //    $(document).on('input', '#extraDisc', function () {
     //        let currentValue = $(this).val();
     //        $('#extraDisc').text(currentValue);
-    //        PosnicPro.sales.calculation.extraDiscoundCalculation();
+    //        LakenodePro.sales.calculation.extraDiscoundCalculation();
     //    });
 
 
@@ -102,7 +102,7 @@ $(document).ready(function () {
             $('#payment_description').val(val);
             $('#payment_description').text('');
             $('#payment_description').hide();
-            PosnicPro.updateSaleNoteFlag('click_payment_description', 'feather icon-edit-1', val);
+            LakenodePro.updateSaleNoteFlag('click_payment_description', 'feather icon-edit-1', val);
         }
     });
 
@@ -123,7 +123,7 @@ $(document).ready(function () {
             $('#sales_description').val(val);
             $('#sales_description').text('');
             $('#sales_description').hide();
-            PosnicPro.updateSaleNoteFlag('click_sales_description', 'feather icon-edit-1', val);
+            LakenodePro.updateSaleNoteFlag('click_sales_description', 'feather icon-edit-1', val);
         }
     });
 
@@ -157,7 +157,7 @@ $(document).ready(function () {
 
     /*
      * The three sale-page notes (payment, sale, discount) open an inline
-     * editor now - PosnicPro.sales.noteEdit, bound in sales.js. Their
+     * editor now - LakenodePro.sales.noteEdit, bound in sales.js. Their
      * popup openers are gone from here; the .editable() setup above stays
      * because setDefaults still calls editable('setValue', null) on these
      * elements to clear them between sales.
@@ -187,13 +187,13 @@ $(document).ready(function () {
                 url: 'registers/registerPaymentNote',
                 data: JSON.stringify(Object.assign(countedCashData))
             };
-            PosnicPro.request(params, function (response) {
+            LakenodePro.request(params, function (response) {
                 if (response.type === 'success') {
                     $('#register_add_payment_description').val(val);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         }
     });
@@ -250,7 +250,7 @@ $(document).ready(function () {
             }
         },
         success: function (k, val) {
-            PosnicPro.registers.cashOnRegisterValueCheck(val)
+            LakenodePro.registers.cashOnRegisterValueCheck(val)
             var countedCashData = {
                 register_row_Id: $('#reg_upd_id').val(),
                 countedAmount: parseFloat(val),
@@ -263,13 +263,13 @@ $(document).ready(function () {
                 url: url,
                 data: JSON.stringify(Object.assign(countedCashData))
             };
-            PosnicPro.request(params, function (response) {
+            LakenodePro.request(params, function (response) {
                 if (response.type === 'success') {
 
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         }
     });
@@ -291,7 +291,7 @@ $(document).ready(function () {
             }
         },
         success: function (k, val) {
-            PosnicPro.registers.creditOnRegisterValueCheck(val)
+            LakenodePro.registers.creditOnRegisterValueCheck(val)
             var countedCardData = {
                 register_row_Id: $('#reg_upd_id').val(),
                 countedAmount: parseFloat(val),
@@ -304,13 +304,13 @@ $(document).ready(function () {
                 url: url,
                 data: JSON.stringify(Object.assign(countedCardData))
             };
-            PosnicPro.request(params, function (response) {
+            LakenodePro.request(params, function (response) {
                 if (response.type === 'success') {
 
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
 
         }
@@ -333,7 +333,7 @@ $(document).ready(function () {
             }
         },
         success: function (k, val) {
-            PosnicPro.registers.chequeOnRegisterValueCheck(val)
+            LakenodePro.registers.chequeOnRegisterValueCheck(val)
             var countedChequeData = {
                 register_row_Id: $('#reg_upd_id').val(),
                 countedAmount: val,
@@ -346,13 +346,13 @@ $(document).ready(function () {
                 url: url,
                 data: JSON.stringify(Object.assign(countedChequeData))
             };
-            PosnicPro.request(params, function (response) {
+            LakenodePro.request(params, function (response) {
                 if (response.type === 'success') {
 
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         }
     });

@@ -1,6 +1,6 @@
 # Extension host implementation checkpoint
 
-This branch adds generic extension infrastructure on Posnic 1.9.0 develop, updated baseline `773200b2c6084199186014bbc55ae04bd57ab0e9`. It is not a released extension API. The verified capabilities are advertised; remaining release checks below still apply.
+This branch adds generic extension infrastructure on Lakenode 1.9.0 develop, updated baseline `773200b2c6084199186014bbc55ae04bd57ab0e9`. It is not a released extension API. The verified capabilities are advertised; remaining release checks below still apply.
 
 ## Durable execution
 
@@ -101,7 +101,7 @@ The real Electron 43.2.0 Windows package now passes fresh Community setup, passw
 
 The build manifest now includes the extension page markup as well as its JavaScript. Roles expose separate read, write and manage controls. Existing owner/manager navigation derives extension permissions using the same rule as the routes, instead of requiring an ACL migration just to reveal the menu. New ordinary users default to no extension permission. Saving a cashier role preserves read/write without granting management.
 
-Desktop startup now honors the existing `POSNIC_USER_DATA` maintenance setting before taking its single-instance lock. It requires an absolute path, isolates Chromium session data, and avoids replacing the normal installation's OS protocol/task links. Port selection probes both wildcard and IPv4 loopback bindings because Windows can permit one while the other is occupied. An explicit data profile refuses the legacy fallback to an unowned running database. Normal default-path behavior remains unchanged. During investigation, the old fallback reached another local database; no test product or sale commands were sent there. Subsequent setup/installation tests used their own newly created database processes and profiles.
+Desktop startup now honors the existing `LAKENODE_USER_DATA` maintenance setting before taking its single-instance lock. It requires an absolute path, isolates Chromium session data, and avoids replacing the normal installation's OS protocol/task links. Port selection probes both wildcard and IPv4 loopback bindings because Windows can permit one while the other is occupied. An explicit data profile refuses the legacy fallback to an unowned running database. Normal default-path behavior remains unchanged. During investigation, the old fallback reached another local database; no test product or sale commands were sent there. Subsequent setup/installation tests used their own newly created database processes and profiles.
 
 Local verification: 17 startup/port tests, 155 user-controller tests, 18 role/access tests, 79-module packaging scan, runtime dependency check and native runtime scan pass. The native scan found the required VC runtime beside every relevant bundled binary; this is not certification of a customer's Windows hardware. Windows Authenticode signing is not configured on this machine: the desktop build is unsigned. The runtime extension ZIP uses the separate Ed25519 publisher signature. NSIS installation, final distribution and customer hardware acceptance remain separate checks.
 

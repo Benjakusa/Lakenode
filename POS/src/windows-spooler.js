@@ -122,4 +122,4 @@ function createSpooler({ inspect = inspectWindows, platform = process.platform,
 
 const service = createSpooler();
 module.exports = { ...service, createSpooler, result, defaultPrinterName,
-  documentName: (key, index) => 'Posnic-KOT-' + crypto.createHash('sha256').update(`${key}:${index}`).digest('hex').slice(0, 32) };
+  documentName: (key, index) => 'Lakenode-KOT-' + crypto.createHash('sha256').update(`${key}:${index}`).digest('hex').slice(0, 32) };

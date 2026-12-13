@@ -503,7 +503,7 @@ class CategoriesController extends BaseController {
     // disagree (PHP: branch_name => self::$currentBranchName, always the current
     // branch). The candidate-based branch_name from resolveBranchContext can belong
     // to a DIFFERENT branch (e.g. branch_access[0]) - that bug stamped every
-    // category with the first branch's name ("posnic") regardless of the actual
+    // category with the first branch's name ("lakenode") regardless of the actual
     // branch_id. The branches collection's only name field is `branch_name`.
     let finalBranchName = '';
     if (branch_id) {
@@ -1175,7 +1175,7 @@ class CategoriesController extends BaseController {
 
     const timestamp = new Date().toISOString().replace(/:/g, '-').split('.')[0];
     const uniqueId = Math.random().toString(36).substring(2, 15);
-    const filename = `${timestamp}-posnic_category-${uniqueId}.${fileExtension}`;
+    const filename = `${timestamp}-lakenode_category-${uniqueId}.${fileExtension}`;
 
     const storageType = process.env.STORAGE_TYPE || 'local';
 

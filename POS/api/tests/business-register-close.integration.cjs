@@ -145,14 +145,14 @@ test('source rechecks reject lost access and withdraw a reopened or removed clos
 
 test('desktop preparation observes grace, includes older-invoice refunds and rejects ambiguous return sessions', async () => {
   const f = await fixture(),
-    priorDesktop = process.env.POSNIC_DESKTOP;
+    priorDesktop = process.env.LAKENODE_DESKTOP;
   const branch = { ...f.context.branches[0], license: f.context.businessId };
   try {
-    delete process.env.POSNIC_DESKTOP;
+    delete process.env.LAKENODE_DESKTOP;
     await assert.rejects(prepareDesktopRegisterSummary(db, branch, f.sessionId), {
       code: 'desktop_required',
     });
-    process.env.POSNIC_DESKTOP = '1';
+    process.env.LAKENODE_DESKTOP = '1';
     const source = await db.collection('cashregister').findOne({ _id: new ObjectId(f.sessionId) });
     await db.collection('sales').insertOne({
       _id: new ObjectId(),
@@ -224,7 +224,7 @@ test('desktop preparation observes grace, includes older-invoice refunds and rej
       { code: 'cancelled' }
     );
   } finally {
-    if (priorDesktop === undefined) delete process.env.POSNIC_DESKTOP;
-    else process.env.POSNIC_DESKTOP = priorDesktop;
+    if (priorDesktop === undefined) delete process.env.LAKENODE_DESKTOP;
+    else process.env.LAKENODE_DESKTOP = priorDesktop;
   }
 });

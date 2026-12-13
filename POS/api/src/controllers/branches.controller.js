@@ -316,7 +316,7 @@ class BranchesController extends BaseController {
         return this.error(res, 'UID is missing', 400);
       }
 
-      // PHP line 280: $user_access = $_SESSION['PosnicPro']['user']['access']['branch']['delete'];
+      // PHP line 280: $user_access = $_SESSION['LakenodePro']['user']['access']['branch']['delete'];
       // PHP line 281: if ($user_access === true)
       if (!this.checkPermission('branch', 'delete', req.user)) {
         return this.error(res, 'Unauthorized', 403);

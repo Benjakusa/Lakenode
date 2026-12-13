@@ -17,16 +17,16 @@
  * because a double-tap on a slow screen is the ordinary way two tickets get
  * printed for one order, and two tickets is two lots of food.
  */
-PosnicPro.onlineorders = {
+LakenodePro.onlineorders = {
     showDataTablePage: function () {
-        PosnicPro.HideSideBarModal();
+        LakenodePro.HideSideBarModal();
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
         $('.dropdown-item').removeClass('active');
         $('.page_loader,#osk-container').hide();
         $('.page-title-box,#onlineorders_new').show();
         $('#view_onlineorders_page').addClass('active');
-        PosnicPro.onlineorders.load();
+        LakenodePro.onlineorders.load();
     },
 
     /**
@@ -38,11 +38,11 @@ PosnicPro.onlineorders = {
      */
     card: function (order) {
         var safe = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
-        var t = function (key, fallback) { return PosnicPro.i18n.t(key, fallback); };
+        var t = function (key, fallback) { return LakenodePro.i18n.t(key, fallback); };
         /* The shop's own sign, not a hardcoded rupee: this product sells in
            Nairobi too. */
         var money = function (amount) {
-            return (PosnicPro.local.get('currencySign') || '') + (Number(amount) || 0).toFixed(2);
+            return (LakenodePro.local.get('currencySign') || '') + (Number(amount) || 0).toFixed(2);
         };
 
         /*
@@ -54,15 +54,15 @@ PosnicPro.onlineorders = {
          * who has to cook it and not the person who has to agree to it.
          *
          * Spelled out rather than looked up in a table, because the coverage
-         * scanner reads the two-argument form of PosnicPro.i18n.t out of the
+         * scanner reads the two-argument form of LakenodePro.i18n.t out of the
          * source and cannot see through the local `t` above - a lesson this
          * codebase has already learned twice, most recently on the requests
          * dock, where eleven words were in no language pack at all.
          */
         var spiceWord = function (level) {
-            if (Number(level) === 1) return PosnicPro.i18n.t('lang_spice_mild', 'Mild');
-            if (Number(level) === 2) return PosnicPro.i18n.t('lang_spice_medium', 'Medium');
-            if (Number(level) === 3) return PosnicPro.i18n.t('lang_spice_spicy', 'Spicy');
+            if (Number(level) === 1) return LakenodePro.i18n.t('lang_spice_mild', 'Mild');
+            if (Number(level) === 2) return LakenodePro.i18n.t('lang_spice_medium', 'Medium');
+            if (Number(level) === 3) return LakenodePro.i18n.t('lang_spice_spicy', 'Spicy');
             return '';
         };
         var spiceLine = function (level) {
@@ -219,7 +219,7 @@ PosnicPro.onlineorders = {
      * screen where the rows themselves matter.
      */
     watch: function () {
-        var self = PosnicPro.onlineorders;
+        var self = LakenodePro.onlineorders;
         if (self._watching) return;
         self._watching = setInterval(function () {
             if (document.hidden) return;
@@ -246,14 +246,14 @@ PosnicPro.onlineorders = {
         $('#online-order-no-match').toggle(!!this.queue?.length && !visible.length);
     },
     load: function () {
-        var self = PosnicPro.onlineorders;
+        var self = LakenodePro.onlineorders;
         self.watch();
         $('#online-order-query,#online-order-fulfilment').off('.queueFilter').on('input.queueFilter change.queueFilter', function () { self.paintQueue(); });
         var loader = $('.loader-view-onlineorders');
         loader.find('.loadingSpinner:first').remove();
         $("<div class='loadingSpinner'></div>").appendTo(loader);
 
-        PosnicPro.get({ url: 'sales/pendingOnlineOrders', data: {} }, function (response) {
+        LakenodePro.get({ url: 'sales/pendingOnlineOrders', data: {} }, function (response) {
             loader.find('.loadingSpinner:first').remove();
             var list = (response && response.data) || [];
             self.queue = list;
@@ -297,30 +297,30 @@ PosnicPro.onlineorders = {
     },
 
     decide: function (saleId, decision, reason) {
-        var self = PosnicPro.onlineorders;
+        var self = LakenodePro.onlineorders;
         var $card = $('.online-order-card[data-id="' + saleId + '"]');
 
         /* Both buttons off the moment one is pressed. The whole failure this
            guards against is a second tap on a screen that has not caught up. */
         $card.find('button').prop('disabled', true);
 
-        PosnicPro.post({
+        LakenodePro.post({
             url: 'sales/' + encodeURIComponent(saleId) + '/approval',
             data: JSON.stringify({ decision: decision, reason: reason || '' })
         }, function (response) {
             if (response && response.type === 'success') {
                 self.silence(saleId);
-                PosnicPro.alert('success', response.message);
+                LakenodePro.alert('success', response.message);
             } else {
-                PosnicPro.alert('error', (response && response.message) || '');
+                LakenodePro.alert('error', (response && response.message) || '');
             }
             /* Reloaded either way. If somebody on another till got there
                first, the honest thing is to show the queue as it now is. */
             self.load();
         }, function (xhr) {
             var body = xhr && xhr.responseJSON;
-            PosnicPro.alert('error', (body && body.message) ||
-                PosnicPro.i18n.t('lang_could_not_update_the_order', 'Could not update the order'));
+            LakenodePro.alert('error', (body && body.message) ||
+                LakenodePro.i18n.t('lang_could_not_update_the_order', 'Could not update the order'));
             self.load();
         });
     }
@@ -331,17 +331,17 @@ $(document).on('click', '.online-order-accept', function () {
     /* On a cancellation request the primary button means the customer's
        wish, which is the order off. */
     if (String(card.data('asked')) === '1') {
-        PosnicPro.onlineorders.decide(card.data('id'), 'cancel');
+        LakenodePro.onlineorders.decide(card.data('id'), 'cancel');
         return;
     }
     /* On a change request the primary button means "make it so". The server
        runs it through the same door the customer's own plus and minus use, so
        a dish that has gone off the menu meanwhile is still refused. */
     if (String(card.data('wants')) === '1') {
-        PosnicPro.onlineorders.decide(card.data('id'), 'accept');
+        LakenodePro.onlineorders.decide(card.data('id'), 'accept');
         return;
     }
-    PosnicPro.onlineorders.decide(card.data('id'), 'accepted');
+    LakenodePro.onlineorders.decide(card.data('id'), 'accepted');
 });
 
 $(document).on('click', '.online-order-reject', function () {
@@ -349,8 +349,8 @@ $(document).on('click', '.online-order-reject', function () {
     /* Refusing a cancellation, or a change, leaves the order exactly as it
        was - which is what "keep" means to the server for both. */
     if (String(card.data('asked')) === '1' || String(card.data('wants')) === '1') {
-        PosnicPro.onlineorders.decide(card.data('id'), 'keep');
+        LakenodePro.onlineorders.decide(card.data('id'), 'keep');
         return;
     }
-    PosnicPro.onlineorders.decide(card.data('id'), 'rejected');
+    LakenodePro.onlineorders.decide(card.data('id'), 'rejected');
 });

@@ -9,7 +9,7 @@
  *   - the kitchen announcement had two real switches and no UI, so the only
  *     way to turn it on was typing into a developer console. Nobody did, and a
  *     complete feature sat switched off for its whole life.
- *   - the handset's sold-out long press called POSNIC.askRunOut(), which did
+ *   - the handset's sold-out long press called LAKENODE.askRunOut(), which did
  *     not exist, while the till endpoint it would have reached sat live and
  *     uncalled.
  *   - main.js handled 'open-hardware-manager' with a comment saying it was for

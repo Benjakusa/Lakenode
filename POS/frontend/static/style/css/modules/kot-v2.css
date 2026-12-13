@@ -216,10 +216,10 @@
 #kot_v2 .kv2-product-text>small:empty{display:none}
 #kot_v2 .kv2-product-text strong{min-height:34px}
 #kot_v2 .kv2-product-art,#kot_v2 .kv2-product-art img{height:68px;min-height:68px}
-#kot_v2 .kv2-heading #posnic-desktop-fab{position:relative;inset:auto;z-index:30;margin-left:0;flex:none}
-#kot_v2 #posnic-desktop-fab .fab-btn{height:38px;min-width:38px;padding:0 10px;box-shadow:none}
-#kot_v2 #posnic-desktop-fab .fab-label{display:none}
-#kot_v2 #posnic-desktop-fab .fab-menu{top:44px;bottom:auto}
+#kot_v2 .kv2-heading #lakenode-desktop-fab{position:relative;inset:auto;z-index:30;margin-left:0;flex:none}
+#kot_v2 #lakenode-desktop-fab .fab-btn{height:38px;min-width:38px;padding:0 10px;box-shadow:none}
+#kot_v2 #lakenode-desktop-fab .fab-label{display:none}
+#kot_v2 #lakenode-desktop-fab .fab-menu{top:44px;bottom:auto}
 @media(max-height:720px){
  #kot_v2 .kv2-catalogue,#kot_v2 .kv2-review{padding:12px}
  #kot_v2 .kv2-editor>header{padding:8px 12px}
@@ -246,7 +246,7 @@
 #kot_v2 .kv2-order>header,#kot_v2 .kv2-order>.kv2-customer,#kot_v2 .kv2-order>nav,#kot_v2 .kv2-order>footer{flex-shrink:0}
 #kot_v2 .kv2-order>.kv2-breakdown{flex-shrink:0;max-height:28%;overflow:auto}
 #kot_v2 .kv2-expanded>.kv2-order:not(.kv2-editor){display:none}
-#kot_v2 #posnic-desktop-fab{display:none}
+#kot_v2 #lakenode-desktop-fab{display:none}
 #kot_v2 .kv2-table-conflict{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:color-mix(in srgb, var(--theme-warning-color, #78501d) 12%, var(--theme-card-bg, white));color:var(--theme-warning-color, #78501d);flex-shrink:0;font-size:13px}
 #kot_v2 .kv2-table-conflict button{flex-shrink:0;white-space:nowrap}
 .kv2-customer-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}

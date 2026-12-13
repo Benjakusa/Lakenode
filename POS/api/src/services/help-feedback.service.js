@@ -43,7 +43,7 @@ function payload(req) {
     name: clean(body.name, 120),
     email,
     kind: body.category,
-    subject: `Posnic ${body.category}: ${comment.replace(/[\r\n]+/g, ' ').slice(0, 100)}`,
+    subject: `Lakenode ${body.category}: ${comment.replace(/[\r\n]+/g, ' ').slice(0, 100)}`,
     // The existing central mailer prints detail and app version. Include the
     // shop context here as well so it reaches the inbox, not only storage.
     detail: [

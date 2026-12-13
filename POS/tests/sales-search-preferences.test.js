@@ -23,9 +23,9 @@ test('settings reject empty typed fields, invalid fields and wrong payloads',()=
 const source=fs.readFileSync('frontend/static/script/js/modules/js/sales.js','utf8');
 function render(fields,sales=true,locations=['Rack 5 / Shelf 2','Box B']){
  const dom=new JSDOM('');const $=require('jquery')(dom.window);
- const PosnicPro={local:{get:()=>5},resolveTile:()=>({}),tileShapeCss:()=>''};
- vm.runInNewContext(source.slice(source.indexOf('PosnicPro.sugRow ='),source.indexOf('PosnicPro.sugActionRow =')),{PosnicPro,$});
- return PosnicPro.sugRow({item_name:'Name',itemid:'SKU-1',barcode_id:'123456',supplier_name:'Vendor',category_name:'Category',available_quantity:8,stock_locations:locations,sales_search_display_fields:fields},'Name',{sales,price:1.75,currency:'GBP'});
+ const LakenodePro={local:{get:()=>5},resolveTile:()=>({}),tileShapeCss:()=>''};
+ vm.runInNewContext(source.slice(source.indexOf('LakenodePro.sugRow ='),source.indexOf('LakenodePro.sugActionRow =')),{LakenodePro,$});
+ return LakenodePro.sugRow({item_name:'Name',itemid:'SKU-1',barcode_id:'123456',supplier_name:'Vendor',category_name:'Category',available_quantity:8,stock_locations:locations,sales_search_display_fields:fields},'Name',{sales,price:1.75,currency:'GBP'});
 }
 test('sales display can show barcode and supplier without SKU, price, stock or image',()=>{
  const html=render(['barcode','supplier']);assert.match(html,/Barcode: 123456/);assert.match(html,/Supplier: Vendor/);

@@ -16,7 +16,7 @@ test('desktop availability previews exact changes and retries the same identity 
   const pos = { i18n: { t: (key, fallback) => fallback }, items: {}, get: (url, cb) => cb({ rows, permissions: { write: true } }),
     post: (request, ok, fail) => { writes.push(JSON.parse(request.data)); if (writes.length === 1) fail(); else ok({ results: [{ state: 'confirmed' }] }); } };
   const source = fs.readFileSync('frontend/static/script/js/modules/js/items.js', 'utf8');
-  vm.runInNewContext(source.slice(source.indexOf('PosnicPro.items.availability = function')), { PosnicPro: pos, $, document: dom.window.document, crypto: webcrypto, Uint8Array });
+  vm.runInNewContext(source.slice(source.indexOf('LakenodePro.items.availability = function')), { LakenodePro: pos, $, document: dom.window.document, crypto: webcrypto, Uint8Array });
   pos.items.availability();
   $('form').trigger('submit');
   assert.match($('.availability-rows').text(), /Different selling prices/);

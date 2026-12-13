@@ -51,7 +51,7 @@ function pricing() {
     assert.ok(end > at, name + ' has no visible end');
     return SRC.slice(at, end + NL.length + 6);
   });
-  const src = 'var PosnicPro = { kot: {' + NL + bodies.join(NL) + NL + '} };' + NL + 'return PosnicPro.kot;';
+  const src = 'var LakenodePro = { kot: {' + NL + bodies.join(NL) + NL + '} };' + NL + 'return LakenodePro.kot;';
   /* eslint-disable-next-line no-new-func -- running the real arithmetic is the point */
   return new Function(src)();
 }

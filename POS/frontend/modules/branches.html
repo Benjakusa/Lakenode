@@ -29,7 +29,7 @@
                     <a href="javascript:void(0)" id="edit_current_branch_btn"
                         data-module="branch" data-access="write"
                         class="btn btn-primary-rgba ml-1 align-middle" data-toggle="tooltip" title="Edit current branch" data-t-title="lang_edit_current_branch"
-                        onclick="hasher.setHash('branches/' + PosnicPro.local.get('branch_id_set') + '/edit');">
+                        onclick="hasher.setHash('branches/' + LakenodePro.local.get('branch_id_set') + '/edit');">
                         <i class="feather icon-edit"></i>
                     </a>
                 </div>
@@ -42,8 +42,8 @@
                             <i class="feather icon-share mr-1"></i><span class="list-file-action-label" data-t="lang_export"><lang class="lang_export">Export</lang></span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.branches.exportCsv(); return false;"><lang class="lang_this_page_what_is_shown">This page (what is shown)</lang></a>
-                            <a class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.branches.exportAllCsv(); return false;"><lang class="lang_everything_matching_the_filter">Everything matching the filter</lang></a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.branches.exportCsv(); return false;"><lang class="lang_this_page_what_is_shown">This page (what is shown)</lang></a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.branches.exportAllCsv(); return false;"><lang class="lang_everything_matching_the_filter">Everything matching the filter</lang></a>
                         </div>
                         </div>
                         <button type="button" class="btn btn-primary-rgba lf-btn" id="branches_filter_btn"
@@ -51,7 +51,7 @@
                             <i class="feather icon-filter mr-2"></i><lang class="lang_filter">Filter</lang>
                         </button>
                         <a data-module="branch" data-access="write" href="#/branches/new"
-                            onclick="return PosnicPro.branches.addbranchButton();"
+                            onclick="return LakenodePro.branches.addbranchButton();"
                             class="btn btn-primary-rgba branch_new_shortcut" data-toggle="tooltip" title="New branch" data-t-title="lang_new_branch">
                             <i class="feather icon-plus mr-2"></i><lang class="lang_addvariant_title">New</lang>
                         </a>

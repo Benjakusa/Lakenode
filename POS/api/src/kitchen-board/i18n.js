@@ -99,7 +99,7 @@
   let stored = '';
   try {
     stored =
-      localStorage.getItem('posnic.display.language') ||
+      localStorage.getItem('lakenode.display.language') ||
       localStorage.getItem('language_code') ||
       (localStorage.getItem('language_herf') || '').split('_')[0];
   } catch (_) {}
@@ -157,13 +157,13 @@
       .catch(() => {});
     picker.onchange = () => {
       try {
-        localStorage.setItem('posnic.display.language', picker.value);
+        localStorage.setItem('lakenode.display.language', picker.value);
       } catch (_) {}
       void setLanguage(picker.value);
     };
   }
   window.addEventListener('storage', (event) => {
-    if (event.key === 'posnic.display.language' || event.key === 'language_code')
+    if (event.key === 'lakenode.display.language' || event.key === 'language_code')
       void setLanguage(event.newValue || 'en');
   });
   void setLanguage(code);

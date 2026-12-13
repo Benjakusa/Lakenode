@@ -48,7 +48,7 @@ const bytes = Buffer.from('test image bytes');
 const previousBucket = process.env.AWS_S3_BUCKET;
 
 beforeEach(() => {
-  mockDir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-image-recovery-'));
+  mockDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-image-recovery-'));
   process.env.AWS_S3_BUCKET = 'test-images';
   mockSend.mockReset().mockImplementation(async () => ({ Body: Readable.from([bytes]) }));
 });
@@ -60,7 +60,7 @@ afterEach(() => {
 });
 
 test('legacy product images recover from their flat S3 key and are cached at the requested path', async () => {
-  const url = '/uploads/item_images/2026-09-19-posnic_item_image-example.jpg';
+  const url = '/uploads/item_images/2026-09-19-lakenode_item_image-example.jpg';
   const first = await get(url);
   expect(first.body).toEqual(bytes);
   expect(mockSend.mock.calls[0][0].input).toEqual({

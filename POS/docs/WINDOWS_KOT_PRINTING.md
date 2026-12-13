@@ -45,9 +45,9 @@ Legacy already-completed ledger entries are preserved and may have no job ID.
 
 ## Temporary PDFs
 
-Generated Posnic PDFs are retained for at least five minutes after submission
+Generated Lakenode PDFs are retained for at least five minutes after submission
 returns, including error cases. Cleanup runs on startup and retention timers.
-It removes only aged regular files matching the Posnic print PDF prefixes in
+It removes only aged regular files matching the Lakenode print PDF prefixes in
 the selected temporary directory. It does not recurse or follow symlinks.
 Files Windows still holds are left for a later cleanup. This avoids deleting
 the PDF immediately while the print service may still need to open it.

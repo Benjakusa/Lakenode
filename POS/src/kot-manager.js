@@ -119,7 +119,7 @@ class KOTManager {
     this._passRunning = false;
     this._pollAgain = false;
     this._onKotCreated = (payload) => this._onKotEvent(payload);
-    try { process.on('posnic:kot-created', this._onKotCreated); } catch (e) { /* never fatal */ }
+    try { process.on('lakenode:kot-created', this._onKotCreated); } catch (e) { /* never fatal */ }
 
     const base = this._getWritablePath();
     this.configPath = path.join(base, 'kot-config.json');
@@ -254,7 +254,7 @@ class KOTManager {
   async _printViaPdfFallback(printWindow, deviceName) {
     const tmpPdf = path.join(
       app.getPath('temp'),
-      `posnic-kot-${Date.now()}-${Math.random().toString(16).slice(2)}.pdf`
+      `lakenode-kot-${Date.now()}-${Math.random().toString(16).slice(2)}.pdf`
     );
 
     try {
@@ -984,7 +984,7 @@ class KOTManager {
     for (let index = 0; index < jobs.length; index += 1) {
       const job = jobs[index];
       results.push(await this._deliverCopy(sale, jobs, index, 'bytes', () =>
-        this.hardware.sendRawToPrinter(job.name, layouts[index], `Posnic KOT #${kotNumber}` +
+        this.hardware.sendRawToPrinter(job.name, layouts[index], `Lakenode KOT #${kotNumber}` +
           (job.of > 1 ? ` (${job.copy}/${job.of})` : ''),
           { jobId: `kot:${requestId}:${index}` })));
     }

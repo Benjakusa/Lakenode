@@ -6,11 +6,11 @@ const { readExtensionFile } = require('../../../src/extension-file');
 const { loadVerifiedDirectory } = require('./extension-package-loader');
 const { activateStagedVersion } = require('./extension-activation');
 function configuration() {
-  const root = process.env.POSNIC_EXTENSIONS_ROOT;
+  const root = process.env.LAKENODE_EXTENSIONS_ROOT;
   const publicKey =
-    process.env.POSNIC_EXTENSIONS_PUBLIC_KEY ||
-    (process.env.POSNIC_EXTENSIONS_PUBLIC_KEY_FILE &&
-      fs.readFileSync(process.env.POSNIC_EXTENSIONS_PUBLIC_KEY_FILE, 'utf8'));
+    process.env.LAKENODE_EXTENSIONS_PUBLIC_KEY ||
+    (process.env.LAKENODE_EXTENSIONS_PUBLIC_KEY_FILE &&
+      fs.readFileSync(process.env.LAKENODE_EXTENSIONS_PUBLIC_KEY_FILE, 'utf8'));
   if (!path.isAbsolute(root || '') || !publicKey)
     throw Object.assign(new Error('extension_install_not_configured'), { status: 409 });
   return { root, publicKey };

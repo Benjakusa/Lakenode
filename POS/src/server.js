@@ -3,10 +3,10 @@ const { app: electronApp } = require('electron');
 const fs = require('fs');
 const Module = require('module');
 
-process.env.POSNIC_UPLOADS_DIR = path.join(electronApp.getPath('userData'), 'uploads');
+process.env.LAKENODE_UPLOADS_DIR = path.join(electronApp.getPath('userData'), 'uploads');
 require('./uploads-migration').migrateUploads(
   path.join(electronApp.isPackaged ? process.resourcesPath : path.join(__dirname, '..'), 'api', 'uploads'),
-  process.env.POSNIC_UPLOADS_DIR
+  process.env.LAKENODE_UPLOADS_DIR
 );
 
 // Add api node_modules to module paths BEFORE requiring setup-mongodb
@@ -280,7 +280,7 @@ module.exports = async function startServer(options = {}) {
     
     // Override environment variables
     if (!process.env.MONGODB_URI) {
-        process.env.MONGODB_URI = `mongodb://localhost:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro`;
+        process.env.MONGODB_URI = `mongodb://localhost:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro`;
     }
     process.env.PORT = process.env.PORT || '5555';
     process.env.NODE_ENV = 'development';
@@ -354,8 +354,8 @@ module.exports = async function startServer(options = {}) {
     // The desktop loads app.js directly; api/server.js is not executed here.
     // Keep installed extensions under user data so replacing the app preserves
     // their packages and offline rollback pointers.
-    process.env.POSNIC_EXTENSIONS_ROOT ||= path.join(electronApp.getPath('userData'), 'extensions');
-    process.env.POSNIC_EXTENSIONS_PUBLIC_KEY_FILE ||= electronApp.isPackaged
+    process.env.LAKENODE_EXTENSIONS_ROOT ||= path.join(electronApp.getPath('userData'), 'extensions');
+    process.env.LAKENODE_EXTENSIONS_PUBLIC_KEY_FILE ||= electronApp.isPackaged
       ? path.join(process.resourcesPath, 'extension-signing-key.pub')
       : path.join(__dirname, 'extension-signing-key.pub');
     try {
@@ -550,7 +550,7 @@ module.exports = async function startServer(options = {}) {
 
     // Do not redirect the Electron window until Express accepts requests.
     await serverReady;
-    if (process.env.POSNIC_BUSINESS_LOCAL_REPORTING === '1') {
+    if (process.env.LAKENODE_BUSINESS_LOCAL_REPORTING === '1') {
       try {
         const stopNotifications = require(path.join(apiPath, 'src/services/business-notification-worker')).startNotifications({
           tenants: () => [{ db: mongoose.connection.db }],

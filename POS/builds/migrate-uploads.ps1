@@ -1,7 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$Source, [Parameter(Mandatory=$true)][string]$Destination)
 $ErrorActionPreference = 'Stop'
 try {
-  if ($env:POSNIC_USER_DATA) { $Destination = Join-Path $env:POSNIC_USER_DATA 'uploads' }
+  if ($env:LAKENODE_USER_DATA) { $Destination = Join-Path $env:LAKENODE_USER_DATA 'uploads' }
   function Copy-Images([string]$From, [string]$To) {
     if (!(Test-Path -LiteralPath $From)) { return }
     if ((Get-Item -LiteralPath $From).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked upload directories cannot be migrated.' }

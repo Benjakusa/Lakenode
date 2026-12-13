@@ -1,6 +1,6 @@
 (function () {
     'use strict';
-    var contract = window.PosnicPrintableMenuDesign;
+    var contract = window.LakenodePrintableMenuDesign;
     function node(tag, className, text) {
         var n = document.createElement(tag);
         n.className = className || '';
@@ -123,5 +123,5 @@
         pages.forEach(function (p, i) { p.querySelector('.pm-page-number').textContent = (i + 1) + ' / ' + pages.length; });
         return { pages: pages, count: total, design: d };
     }
-    window.PosnicPrintableMenuRenderer = { render: render, pattern: pattern };
+    window.LakenodePrintableMenuRenderer = { render: render, pattern: pattern };
 })();

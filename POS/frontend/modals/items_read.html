@@ -14,10 +14,10 @@
             <li class="nav-item">
                 <a class="nav-link" id="item-description-tab" data-toggle="tab" href="#description_detail" role="tab" aria-controls="description_detail" aria-selected="true"><lang class="lang_description"> Description</lang></a>
             </li>
-            <li class="nav-item" onclick="return PosnicPro.itemdetails.itemdetailsTable();">
+            <li class="nav-item" onclick="return LakenodePro.itemdetails.itemdetailsTable();">
                 <a class="nav-link" id="item-sale-tab" data-toggle="tab" href="#item_sale" role="tab" aria-controls="item_sale" aria-selected="false"><lang class="lang_activity"> Activities</lang></a>
             </li>
-            <li class="nav-item" onclick="return PosnicPro.itemdetails.priceHistory();">
+            <li class="nav-item" onclick="return LakenodePro.itemdetails.priceHistory();">
                 <a class="nav-link" id="item-pricehistory-tab" data-toggle="tab" href="#item_price_history" role="tab" aria-controls="item_price_history" aria-selected="false"><lang class="lang_history">History</lang></a>
             </li>
             <li class="nav-item">
@@ -247,7 +247,7 @@
                                     <div class="portlet-body padding-top-0 loader-itemactivity">
                                         <div class="row itemactivity_content">
                                             <div class="col-lg-2 col-md-2 form-group mb-0 amount-spent-select selecct-align">
-                                                <select class="form-control select_page" id="view_itemdetails_per_page" data-id="itemdetails" onChange="PosnicPro.setPerPage(this, 'Table');">
+                                                <select class="form-control select_page" id="view_itemdetails_per_page" data-id="itemdetails" onChange="LakenodePro.setPerPage(this, 'Table');">
                                                     <option value="5" selected>5</option>
                                                     <option value="10">10</option>
                                                     <option value="25">25</option>
@@ -257,7 +257,7 @@
                                             </div>
                                             <div class="col-lg-10 col-md-10">                                                                                       
                                                 <button data-module="item" data-access="write" data-id="itemreportexport" 
-                                                        onclick="PosnicPro.itemdetails.itemdetailsreportexport(this);"
+                                                        onclick="LakenodePro.itemdetails.itemdetailsreportexport(this);"
                                                         class="btn btn-primary-rgba pull-right"><lang class="lang_exportcsv_title">Export All To CSV</lang>
                                                 </button>
                                             </div>
@@ -298,8 +298,8 @@
                                                     <div class="col-4">
                                                         <nav aria-label="Page navigation example" data-t-aria-label="lang_page_navigation_example">
                                                             <ul class="pagination mb-0">
-                                                                <button class="btn previous page-item text-dark-gradient f-w-7" data-id="itemdetails" onclick="PosnicPro.previousPage(this, 'Table')"> <i class="fa fa-step-backward fa fa-angle-left font-20"></i> </button>
-                                                                <button class="btn next page-item text-dark-gradient f-w-7" data-id="itemdetails" onclick="PosnicPro.nextPage(this, 'Table')"> <i class="fa fa-step-forward fa fa-angle-right font-20"></i> </button>
+                                                                <button class="btn previous page-item text-dark-gradient f-w-7" data-id="itemdetails" onclick="LakenodePro.previousPage(this, 'Table')"> <i class="fa fa-step-backward fa fa-angle-left font-20"></i> </button>
+                                                                <button class="btn next page-item text-dark-gradient f-w-7" data-id="itemdetails" onclick="LakenodePro.nextPage(this, 'Table')"> <i class="fa fa-step-forward fa fa-angle-right font-20"></i> </button>
                                                             </ul>
                                                         </nav>
                                                     </div>
@@ -326,7 +326,7 @@
                                     </p>
                                     <div id="item_history_filter_row" style="display:none; margin-bottom:10px;">
                                         <label style="font-size:12px; margin-right:6px;"><lang class="lang_show">Show</lang></label>
-                                        <select id="item_history_filter" class="form-control" style="display:inline-block; width:auto; font-size:13px; padding:2px 8px;" onchange="PosnicPro.itemdetails.renderHistory();">
+                                        <select id="item_history_filter" class="form-control" style="display:inline-block; width:auto; font-size:13px; padding:2px 8px;" onchange="LakenodePro.itemdetails.renderHistory();">
                                             <option value="all"><lang class="lang_all_changes">All changes</lang></option>
                                             <option value="price"><lang class="lang_price_changes">Price changes</lang></option>
                                             <option value="name"><lang class="lang_name_title">Name</lang></option>

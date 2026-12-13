@@ -63,14 +63,14 @@ function fixture(t, options = {}) {
 test('browser approval returns through a random loopback port and exchanges PKCE in the main process', async (t) => {
   const f = fixture(t), done = f.client.authorize(details);
   await f.opening;
-  assert.match(f.initial.redirectUri, /^http:\/\/127\.0\.0\.1:\d+\/posnic-authorized$/);
+  assert.match(f.initial.redirectUri, /^http:\/\/127\.0\.0\.1:\d+\/lakenode-authorized$/);
   assert.equal(f.initial.codeVerifier, undefined); assert.equal(f.initial.password, undefined);
-  assert.match(f.opened, /^https:\/\/www\.posnic\.com\/api\/desktop\/authorize\?request=/);
+  assert.match(f.opened, /^https:\/\/www\.lakenode\.com\/api\/desktop\/authorize\?request=/);
   const callback = await f.callback();
   assert.equal(callback.status, 200);
   assert.match(callback.headers.get('content-type'), /text\/html/);
   const html = await callback.text();
-  assert.match(html, /href="posnic:\/\/open"/);
+  assert.match(html, /href="lakenode:\/\/open"/);
   assert.match(html, /Computer authorized/);
   assert.match(callback.headers.get('content-security-policy'), /default-src 'none'/);
   const nonce = html.match(/<style nonce="([^"]+)"/)[1];

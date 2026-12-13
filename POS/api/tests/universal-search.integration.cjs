@@ -53,7 +53,7 @@ test('search respects the selected shop, branch, feature and staff permissions',
   );
   const runtime = require('../src/services/extension-runtime');
   const { contribution } = require('../src/services/extension-search');
-  const id = 'posnic.service',
+  const id = 'lakenode.service',
     digest = 'a'.repeat(64);
   runtime.registerVerified(
     {
@@ -87,7 +87,7 @@ test('search respects the selected shop, branch, feature and staff permissions',
   }
   assert.equal(
     (await call('', 'POST', { q: 'SR-12', group: 'Extensions' })).results[0].hash,
-    'extensions/posnic.service/find/ticket/SR-12',
+    'extensions/lakenode.service/find/ticket/SR-12',
   );
   await shop
     .collection('extension_namespaces')

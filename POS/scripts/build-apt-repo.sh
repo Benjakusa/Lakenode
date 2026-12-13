@@ -19,12 +19,12 @@ command -v reprepro >/dev/null || { echo "reprepro is not installed"; exit 1; }
 
 mkdir -p "$OUT/conf"
 cat > "$OUT/conf/distributions" <<CONF
-Origin: Posnic
-Label: Posnic
+Origin: Lakenode
+Label: Lakenode
 Codename: stable
 Architectures: amd64
 Components: main
-Description: Posnic point of sale - official package repository
+Description: Lakenode point of sale - official package repository
 SignWith: ${APT_GPG_KEY_ID}
 CONF
 

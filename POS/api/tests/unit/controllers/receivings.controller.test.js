@@ -1750,7 +1750,7 @@ describe('uploadReceivingImage', () => {
     const payload = res.json.mock.calls[0][0];
     expect(payload.message).toBe('Image uploaded successfully');
     expect(Array.isArray(payload.data)).toBe(true);
-    expect(payload.data[0].name).toContain('posnic_receiving_image');
+    expect(payload.data[0].name).toContain('lakenode_receiving_image');
   });
 
   test('returns 400 when receiving_image is missing', async () => {

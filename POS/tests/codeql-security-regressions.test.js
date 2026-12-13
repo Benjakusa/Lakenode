@@ -28,7 +28,7 @@ test('user API keys come from browser cryptographic randomness', () => {
 });
 
 test('URL parameters are accumulated without dynamic object writes', () => {
-  const core = source('frontend/static/script/js/core/PosnicPro.js');
+  const core = source('frontend/static/script/js/core/LakenodePro.js');
   const parser = core.slice(
     core.indexOf('getAllUrlParams: function'),
     core.indexOf('removeDuplicates: function')
@@ -41,10 +41,10 @@ test('URL parameters are accumulated without dynamic object writes', () => {
 });
 
 test('dynamic empty-state messages are inserted as text', () => {
-  const core = source('frontend/static/script/js/core/PosnicPro.js');
+  const core = source('frontend/static/script/js/core/LakenodePro.js');
   const renderer = core.slice(
-    core.indexOf('PosnicPro.renderNoRecords ='),
-    core.indexOf('PosnicPro.lazyPhoneInput =')
+    core.indexOf('LakenodePro.renderNoRecords ='),
+    core.indexOf('LakenodePro.lazyPhoneInput =')
   );
 
   assert.match(renderer, /\.text\(message\)/);
@@ -71,7 +71,7 @@ test('plain report and settings values do not pass through html sinks', () => {
 });
 
 test('collections and media previews do not reinterpret strings as markup', () => {
-  const core = source('frontend/static/script/js/core/PosnicPro.js');
+  const core = source('frontend/static/script/js/core/LakenodePro.js');
   const items = source('frontend/static/script/js/modules/js/items.js');
   const receiving = source('frontend/static/script/js/modules/js/receiving_add.js');
   const deleteSelection = core.slice(
@@ -81,7 +81,7 @@ test('collections and media previews do not reinterpret strings as markup', () =
   assert.doesNotMatch(deleteSelection, /\$\(e\)\.each/);
   assert.ok((items.match(/Array\.from\(variant_value \|\| \[\]\)\.forEach/g) || []).length >= 2);
   assert.match(items, /\.modal-title'\)\.text\('Add ' \+ fam\.axis\)/);
-  assert.doesNotMatch(receiving, /onclick="PosnicPro\.receivings\.image_edit_remove_selected/);
+  assert.doesNotMatch(receiving, /onclick="LakenodePro\.receivings\.image_edit_remove_selected/);
   assert.match(receiving, /new URL\(image_path, window\.location\.href\)/);
   assert.match(receiving, /\$wrapper\.append\(/);
 });

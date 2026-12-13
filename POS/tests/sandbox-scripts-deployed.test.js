@@ -3,7 +3,7 @@
 /*
  * The sandbox's own scripts, and whether the box ever sees them.
  *
- * reset.sh decides what develop.posnic.io looks like every morning, and for
+ * reset.sh decides what develop.lakenode.io looks like every morning, and for
  * most of its life it was copied to the box by hand. A copy nobody can diff
  * against the repository drifts until the two are different programs, and a
  * fix committed here sits in git doing nothing until somebody remembers to

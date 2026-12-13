@@ -1,9 +1,9 @@
 /**
  * Modified by Lakenode — 2026-12-12.
- * PosnicPro Theme Manager
+ * LakenodePro Theme Manager
  * Handles theme customization with local storage and API sync
  */
-PosnicPro.themeManager = {
+LakenodePro.themeManager = {
     tokenMap: {
         primaryColor: { cssVar: '--theme-primary-color' },
         bodyBg: { cssVar: '--theme-body-bg' },
@@ -350,7 +350,7 @@ PosnicPro.themeManager = {
         this._storageSyncInitialized = true;
 
         window.addEventListener('storage', function(e) {
-            if (!e || e.key !== 'posnic_theme_settings') return;
+            if (!e || e.key !== 'lakenode_theme_settings') return;
 
             var newSettings = null;
             try {
@@ -372,7 +372,7 @@ PosnicPro.themeManager = {
         var params = {
             url: 'setting/getThemeSettings'
         };
-        PosnicPro.get(params, function(response) {
+        LakenodePro.get(params, function(response) {
             if (response.type === 'success' && response.data && response.data.theme_settings) {
                 var settings = response.data.theme_settings;
                 var state = self.toThemeState(settings);
@@ -421,7 +421,7 @@ PosnicPro.themeManager = {
 
     getFromLocal: function() {
         try {
-            var theme = localStorage.getItem('posnic_theme_settings');
+            var theme = localStorage.getItem('lakenode_theme_settings');
             return theme ? JSON.parse(theme) : null;
         } catch (e) {
             console.error('Error reading theme from localStorage:', e);
@@ -431,7 +431,7 @@ PosnicPro.themeManager = {
 
     saveToLocal: function(settings) {
         try {
-            localStorage.setItem('posnic_theme_settings', JSON.stringify(settings));
+            localStorage.setItem('lakenode_theme_settings', JSON.stringify(settings));
             return true;
         } catch (e) {
             console.error('Error saving theme to localStorage:', e);
@@ -808,17 +808,17 @@ PosnicPro.themeManager = {
             data: JSON.stringify({ theme_settings: serverSettings })
         };
 
-        PosnicPro.put(params, function(response) {
+        LakenodePro.put(params, function(response) {
             if (response.type === 'success') {
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_theme_settings_saved_successfully', 'Theme settings saved successfully'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_theme_settings_saved_successfully', 'Theme settings saved successfully'));
                 if (callback) callback(true, response);
             } else {
-                PosnicPro.alert('error', response.message || 'Failed to save theme settings');
+                LakenodePro.alert('error', response.message || 'Failed to save theme settings');
                 if (callback) callback(false, response);
             }
         }, function(xhr) {
-            var response = xhr.responseText ? JSON.parse(xhr.responseText) : { message: PosnicPro.i18n.t('lang_network_error', 'Network error') };
-            PosnicPro.alert('error', response.message || 'Failed to save theme settings');
+            var response = xhr.responseText ? JSON.parse(xhr.responseText) : { message: LakenodePro.i18n.t('lang_network_error', 'Network error') };
+            LakenodePro.alert('error', response.message || 'Failed to save theme settings');
             if (callback) callback(false, response);
         });
     },
@@ -838,7 +838,7 @@ PosnicPro.themeManager = {
             self.initColorPickers();
         }, 100);
 
-        PosnicPro.alert('success', PosnicPro.i18n.t('lang_theme_reset_to_default', 'Theme reset to default'));
+        LakenodePro.alert('success', LakenodePro.i18n.t('lang_theme_reset_to_default', 'Theme reset to default'));
     },
 
     initColorPickers: function() {
@@ -846,7 +846,7 @@ PosnicPro.themeManager = {
            (bundle-split slice 1). */
         var self = this;
         if (!$.fn.colorpicker) {
-            PosnicPro.lazy.load('colorpicker').then(function () { self.initColorPickers(); });
+            LakenodePro.lazy.load('colorpicker').then(function () { self.initColorPickers(); });
             return;
         }
 
@@ -956,5 +956,5 @@ PosnicPro.themeManager = {
 };
 
 $(document).ready(function() {
-    PosnicPro.themeManager.init();
+    LakenodePro.themeManager.init();
 });

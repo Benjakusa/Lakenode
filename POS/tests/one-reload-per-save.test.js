@@ -24,24 +24,24 @@ test('users: edit reloads through route OR direct call, never both', () => {
   const src = js('users.js');
   const at = src.indexOf("window.location.hash === '#/users'");
   assert.ok(at > -1, 'the either/or guard is gone');
-  assert.ok(!/usersTable\('users'\);\s*if \(PosnicPro\.action === 'edit'\)/.test(src),
+  assert.ok(!/usersTable\('users'\);\s*if \(LakenodePro\.action === 'edit'\)/.test(src),
     'the unconditional pre-branch reload is back');
 });
 
 test('expenses: same rule', () => {
   const src = js('expenses.js');
   assert.ok(src.includes("window.location.hash !== '#/expenses'"), 'the guard is gone');
-  assert.ok(!/hasher\.setHash\('expenses'\);\s*\}\s*PosnicPro\.expenses\.expensesTable/.test(src),
+  assert.ok(!/hasher\.setHash\('expenses'\);\s*\}\s*LakenodePro\.expenses\.expensesTable/.test(src),
     'the unconditional post-navigation reload is back');
 });
 
 test('categories: the direct load only fires for saves made on the list', () => {
   const src = js('categories.js');
   assert.match(src, /wasOnCategoryList = \(hash === '\/categories'\)/);
-  assert.match(src, /if \(wasOnCategoryList\) \{\s*PosnicPro\.categories\.categoriesTable/);
+  assert.match(src, /if \(wasOnCategoryList\) \{\s*LakenodePro\.categories\.categoriesTable/);
   /* and the edit branch's duplicate navigation is gone - the shared
      setHash above it already navigates */
-  const editBranch = src.slice(src.indexOf("if (PosnicPro.action === 'edit') {", src.indexOf('wasOnCategoryList')));
+  const editBranch = src.slice(src.indexOf("if (LakenodePro.action === 'edit') {", src.indexOf('wasOnCategoryList')));
   assert.ok(!editBranch.slice(0, 400).includes("hasher.setHash('categories')"),
     'the edit branch re-navigates - that is the double load again');
 });
@@ -54,8 +54,8 @@ test('a cancelled add panel closes silently - the list it floats over is not re-
      receivings, sales) must never be listed - its route dispatch is the
      only way back to the list. */
   const core = fs.readFileSync(
-    path.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
-  const at = core.indexOf('PosnicPro.INFOBAR_LIST_ADDS = {');
+    path.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
+  const at = core.indexOf('LakenodePro.INFOBAR_LIST_ADDS = {');
   assert.ok(at > -1, 'the allow-list is gone');
   const list = core.slice(at, core.indexOf('};', at));
   for (const m of ['customers', 'suppliers', 'users', 'expenses', 'categories', 'customercategory', 'variants']) {
@@ -65,7 +65,7 @@ test('a cancelled add panel closes silently - the list it floats over is not re-
     assert.ok(!list.includes(never), never.slice(0, -1) + ' is a FULL-PAGE form - silencing strands the user');
   }
   /* the silent branch really is silent, and keeps currentHash honest */
-  const branch = core.slice(core.indexOf("PosnicPro.INFOBAR_LIST_ADDS[parts[0]]"), core.indexOf("PosnicPro.INFOBAR_LIST_ADDS[parts[0]]") + 1400);
+  const branch = core.slice(core.indexOf("LakenodePro.INFOBAR_LIST_ADDS[parts[0]]"), core.indexOf("LakenodePro.INFOBAR_LIST_ADDS[parts[0]]") + 1400);
   assert.match(branch, /hasher\.changed\.active = false;\s*hasher\.setHash\(parts\[0\]\);\s*hasher\.changed\.active = true;\s*currentHash = parts\[0\];/);
   /* deep-link escape: a panel opened over a list that never loaded must
      still dispatch, or cancel strands the user on an empty page */
@@ -74,7 +74,7 @@ test('a cancelled add panel closes silently - the list it floats over is not re-
 
 test('closing a details panel is silent too - reading a record re-fetches nothing', () => {
   const core = fs.readFileSync(
-    path.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
+    path.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
   const at = core.indexOf("typeof parts[2] === 'undefined'");
   assert.ok(at > -1, 'the details-silence branch is gone');
   const branch = core.slice(at, at + 900);

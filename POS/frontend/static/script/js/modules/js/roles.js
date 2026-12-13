@@ -5,7 +5,7 @@
  * form. Editing a role recomputes every assigned user's access server-side.
  * Gated by the `user` permission, same as the rest of staff management.
  */
-PosnicPro.roles = {
+LakenodePro.roles = {
   // Module keys mirror the access matrix in api/src/models/user.model.js.
   MODULES: [
     "dashboard",
@@ -55,12 +55,12 @@ PosnicPro.roles = {
   listCache: [],
   _posLabel: function (key) {
     if (key === "discount_approve_remote") {
-      return PosnicPro.i18n.t(
+      return LakenodePro.i18n.t(
         "lang_approve_remote_discounts",
         "Approve remote discounts in Business (discount limit applies)",
       );
     }
-    return PosnicPro.roles.POS_LABELS[key] || key;
+    return LakenodePro.roles.POS_LABELS[key] || key;
   },
   _esc: function (s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
@@ -68,20 +68,20 @@ PosnicPro.roles = {
     });
   },
   showDataTablePage: function () {
-    PosnicPro.HideSideBarModal();
+    LakenodePro.HideSideBarModal();
     $(".vertical-layout").removeClass("toggle-menu");
     $(".dropdown-item").removeClass("active");
     $(".page_loader,#osk-container").hide();
     $("#roles_admin_detail").show();
     $(".dashboard_img_menu").hide();
-    PosnicPro.roles.load();
+    LakenodePro.roles.load();
   },
   load: function () {
-    PosnicPro.get(
+    LakenodePro.get(
       "roles",
       function (res) {
-        PosnicPro.roles.listCache = (res && res.data) || [];
-        PosnicPro.roles.renderList();
+        LakenodePro.roles.listCache = (res && res.data) || [];
+        LakenodePro.roles.renderList();
       },
       function () {
         $("#roles_admin_body").html(
@@ -91,17 +91,17 @@ PosnicPro.roles = {
     );
   },
   renderList: function () {
-    var esc = PosnicPro.roles._esc;
+    var esc = LakenodePro.roles._esc;
     var canWrite =
-      PosnicPro.checkAccess("user", "write") ||
+      LakenodePro.checkAccess("user", "write") ||
       ["super_admin", "admin", "manager"].indexOf(
-        PosnicPro.local.get("usertype"),
+        LakenodePro.local.get("usertype"),
       ) !== -1;
     var html = "";
-    (PosnicPro.roles.listCache || []).forEach(function (r) {
+    (LakenodePro.roles.listCache || []).forEach(function (r) {
       var id = r._id && r._id.$oid ? r._id.$oid : r._id;
       var pos = r.pos || {};
-      var allowed = PosnicPro.roles.POS_KEYS.filter(function (k) {
+      var allowed = LakenodePro.roles.POS_KEYS.filter(function (k) {
         return pos[k] === true;
       });
       var mgrCount = (r.requires_manager_approval || []).length;
@@ -116,7 +116,7 @@ PosnicPro.roles = {
         : "Everything needs a manager";
       html +=
         '<tr class="md-row roles-row highlight-select' +
-        (PosnicPro.listDoc.activeId("roles") === String(id)
+        (LakenodePro.listDoc.activeId("roles") === String(id)
           ? " is-active"
           : "") +
         '" data-id="' +
@@ -142,10 +142,10 @@ PosnicPro.roles = {
       html ||
         '<tr><td colspan="5" class="text-center text-muted"><lang class="lang_no_roles_yet">No roles yet.</lang></td></tr>',
     );
-    if (PosnicPro.roles._pendingDoc) {
-      var pending = PosnicPro.roles._pendingDoc;
-      PosnicPro.roles._pendingDoc = null;
-      PosnicPro.roles.openDoc(pending);
+    if (LakenodePro.roles._pendingDoc) {
+      var pending = LakenodePro.roles._pendingDoc;
+      LakenodePro.roles._pendingDoc = null;
+      LakenodePro.roles.openDoc(pending);
     }
   },
   /* Deep link #/roles/<id>: the list with that role open in the right
@@ -153,17 +153,17 @@ PosnicPro.roles = {
        Recognises its own setHash echo. */
   showDetails: function (roleId) {
     if (
-      PosnicPro.listDoc.activeId("roles") === String(roleId) &&
+      LakenodePro.listDoc.activeId("roles") === String(roleId) &&
       $("#roles_detail_card").is(":visible")
     ) {
       return;
     }
-    PosnicPro.roles.showDataTablePage();
-    PosnicPro.roles._pendingDoc = String(roleId);
+    LakenodePro.roles.showDataTablePage();
+    LakenodePro.roles._pendingDoc = String(roleId);
   },
   openDoc: function (roleId) {
-    var esc = PosnicPro.roles._esc;
-    var r = (PosnicPro.roles.listCache || []).filter(function (x) {
+    var esc = LakenodePro.roles._esc;
+    var r = (LakenodePro.roles.listCache || []).filter(function (x) {
       var id = x._id && x._id.$oid ? x._id.$oid : x._id;
       return String(id) === String(roleId);
     })[0];
@@ -171,19 +171,19 @@ PosnicPro.roles = {
       return;
     }
     var pos = r.pos || {};
-    var allowed = PosnicPro.roles.POS_KEYS.filter(function (k) {
+    var allowed = LakenodePro.roles.POS_KEYS.filter(function (k) {
       return pos[k] === true;
     }).map(function (k) {
       return (
         '<span class="badge badge-secondary-inverse mr-1">' +
-        esc(PosnicPro.roles._posLabel(k)) +
+        esc(LakenodePro.roles._posLabel(k)) +
         "</span>"
       );
     });
     var mgr = (r.requires_manager_approval || []).map(function (k) {
       return (
         '<span class="badge badge-warning-inverse mr-1">' +
-        esc(PosnicPro.roles._posLabel(k)) +
+        esc(LakenodePro.roles._posLabel(k)) +
         "</span>"
       );
     });
@@ -194,46 +194,46 @@ PosnicPro.roles = {
     if (pos.refund_max_amount > 0) {
       caps.push("Refund up to " + pos.refund_max_amount);
     }
-    var body = PosnicPro.listDoc.table(
-      PosnicPro.listDoc.row(
+    var body = LakenodePro.listDoc.table(
+      LakenodePro.listDoc.row(
         "Type",
         r.is_system
           ? '<span class="badge badge-primary-inverse"><lang class="lang_system">System</lang></span>'
           : '<span class="badge badge-success-inverse"><lang class="lang_custom_2">Custom</lang></span>',
       ) +
-        PosnicPro.listDoc.row("Description", esc(r.description || "-")) +
-        PosnicPro.listDoc.row(
+        LakenodePro.listDoc.row("Description", esc(r.description || "-")) +
+        LakenodePro.listDoc.row(
           "Till authority",
           allowed.length ? allowed.join(" ") : "Everything needs a manager",
         ) +
-        PosnicPro.listDoc.row(
+        LakenodePro.listDoc.row(
           "Needs a manager",
           mgr.length ? mgr.join(" ") : "",
         ) +
-        PosnicPro.listDoc.row("Caps", caps.length ? esc(caps.join(" · ")) : ""),
+        LakenodePro.listDoc.row("Caps", caps.length ? esc(caps.join(" · ")) : ""),
     );
     var canWrite =
-      PosnicPro.checkAccess("user", "write") ||
+      LakenodePro.checkAccess("user", "write") ||
       ["super_admin", "admin", "manager"].indexOf(
-        PosnicPro.local.get("usertype"),
+        LakenodePro.local.get("usertype"),
       ) !== -1;
     var actions = canWrite
       ? '<button type="button" class="btn btn-sm btn-light" data-toggle="tooltip" title="Clone as custom role" data-t-title="lang_clone_as_custom_role" aria-label="Clone" data-t-aria-label="lang_clone"' +
-        " onclick=\"PosnicPro.roles.openEditor('" +
+        " onclick=\"LakenodePro.roles.openEditor('" +
         esc(roleId) +
         '\', true);"><i class="feather icon-copy"></i></button>' +
         '<button type="button" class="btn btn-sm btn-light" data-toggle="tooltip" title="Edit this role" data-t-title="lang_edit_this_role" aria-label="Edit" data-t-aria-label="lang_edit_title"' +
-        " onclick=\"PosnicPro.roles.openEditor('" +
+        " onclick=\"LakenodePro.roles.openEditor('" +
         esc(roleId) +
         '\');"><i class="feather icon-edit-2"></i></button>' +
         (r.is_system
           ? ""
           : '<button type="button" class="btn btn-sm btn-light" data-toggle="tooltip" title="Delete this role" data-t-title="lang_delete_this_role_2" aria-label="Delete" data-t-aria-label="lang_delete"' +
-            " onclick=\"PosnicPro.listDoc.close('roles'); PosnicPro.roles.remove('" +
+            " onclick=\"LakenodePro.listDoc.close('roles'); LakenodePro.roles.remove('" +
             esc(roleId) +
             '\');"><i class="feather icon-trash-2"></i></button>')
       : "";
-    PosnicPro.listDoc.open({
+    LakenodePro.listDoc.open({
       key: "roles",
       id: roleId,
       title: r.name,
@@ -246,7 +246,7 @@ PosnicPro.roles = {
       return;
     }
     var acl = "";
-    PosnicPro.roles.MODULES.forEach(function (m) {
+    LakenodePro.roles.MODULES.forEach(function (m) {
       acl +=
         '<tr><td style="text-transform:capitalize;">' +
         m +
@@ -264,10 +264,10 @@ PosnicPro.roles = {
     });
     $("#role_editor_acl_body").html(acl);
     var pos = "";
-    PosnicPro.roles.POS_KEYS.forEach(function (k) {
+    LakenodePro.roles.POS_KEYS.forEach(function (k) {
       pos +=
         "<tr><td>" +
-        PosnicPro.roles._esc(PosnicPro.roles._posLabel(k)) +
+        LakenodePro.roles._esc(LakenodePro.roles._posLabel(k)) +
         "</td>" +
         '<td class="text-center"><input type="checkbox" id="role_pos_' +
         k +
@@ -280,10 +280,10 @@ PosnicPro.roles = {
     $("#role_editor_pos_body").html(pos);
   },
   openEditor: function (roleId, asClone) {
-    PosnicPro.roles._renderEditorGrids();
+    LakenodePro.roles._renderEditorGrids();
     var role = null;
     if (roleId) {
-      role = (PosnicPro.roles.listCache || []).filter(function (r) {
+      role = (LakenodePro.roles.listCache || []).filter(function (r) {
         var id = r._id && r._id.$oid ? r._id.$oid : r._id;
         return String(id) === String(roleId);
       })[0];
@@ -305,7 +305,7 @@ PosnicPro.roles = {
     $("#role_editor_system_note").toggle(isSystem);
 
     var access = (role && role.access) || {};
-    PosnicPro.roles.MODULES.forEach(function (m) {
+    LakenodePro.roles.MODULES.forEach(function (m) {
       var mod = access[m] || {};
       $("#role_acl_" + m + "_read").prop("checked", mod.read === true);
       $("#role_acl_" + m + "_write").prop("checked", mod.write === true);
@@ -339,7 +339,7 @@ PosnicPro.roles = {
     });
     var pos = (role && role.pos) || {};
     var mgr = (role && role.requires_manager_approval) || [];
-    PosnicPro.roles.POS_KEYS.forEach(function (k) {
+    LakenodePro.roles.POS_KEYS.forEach(function (k) {
       $("#role_pos_" + k).prop("checked", pos[k] === true);
       $("#role_mgr_" + k).prop("checked", mgr.indexOf(k) !== -1);
     });
@@ -354,14 +354,14 @@ PosnicPro.roles = {
   save: function () {
     var name = ($("#role_editor_name").val() || "").trim();
     if (!name) {
-      PosnicPro.alert(
+      LakenodePro.alert(
         "warning",
-        PosnicPro.i18n.t("lang_give_the_role_a_name", "Give the role a name."),
+        LakenodePro.i18n.t("lang_give_the_role_a_name", "Give the role a name."),
       );
       return;
     }
     var access = {};
-    PosnicPro.roles.MODULES.forEach(function (m) {
+    LakenodePro.roles.MODULES.forEach(function (m) {
       access[m] = {
         read: $("#role_acl_" + m + "_read").is(":checked"),
         write: $("#role_acl_" + m + "_write").is(":checked"),
@@ -394,7 +394,7 @@ PosnicPro.roles = {
     });
     var pos = {};
     var mgr = [];
-    PosnicPro.roles.POS_KEYS.forEach(function (k) {
+    LakenodePro.roles.POS_KEYS.forEach(function (k) {
       pos[k] = $("#role_pos_" + k).is(":checked");
       if ($("#role_mgr_" + k).is(":checked")) {
         mgr.push(k);
@@ -416,7 +416,7 @@ PosnicPro.roles = {
     var done = function () {
       $("#role_editor_save").prop("disabled", false);
     };
-    PosnicPro.request(
+    LakenodePro.request(
       {
         method: id ? "PUT" : "POST",
         url: id ? "roles/" + id : "roles",
@@ -424,10 +424,10 @@ PosnicPro.roles = {
       },
       function (response) {
         done();
-        PosnicPro.alert(response.type, response.message);
+        LakenodePro.alert(response.type, response.message);
         if (response.type === "success") {
           $("#role_editor_modal").modal("hide");
-          PosnicPro.roles.load();
+          LakenodePro.roles.load();
         }
       },
       function () {
@@ -437,7 +437,7 @@ PosnicPro.roles = {
   },
   remove: function (roleId) {
     swal({
-      title: PosnicPro.i18n.t("lang_delete_this_role", "Delete this role?"),
+      title: LakenodePro.i18n.t("lang_delete_this_role", "Delete this role?"),
       text: "A role still assigned to users cannot be deleted.",
       showCancelButton: true,
       confirmButtonClass: "btn btn-danger",
@@ -446,22 +446,22 @@ PosnicPro.roles = {
       cancelButtonText: "Cancel",
     }).then(
       function () {
-        PosnicPro.delete(
+        LakenodePro.delete(
           "roles/" + roleId,
           function (response) {
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
             if (response.type === "success") {
-              PosnicPro.roles.load();
+              LakenodePro.roles.load();
             }
           },
           function (xhr) {
             try {
               var response = jQuery.parseJSON(xhr.responseText);
-              PosnicPro.alert(response.type || "error", response.message);
+              LakenodePro.alert(response.type || "error", response.message);
             } catch (e) {
-              PosnicPro.alert(
+              LakenodePro.alert(
                 "error",
-                PosnicPro.i18n.t(
+                LakenodePro.i18n.t(
                   "lang_could_not_delete_the_role",
                   "Could not delete the role.",
                 ),
@@ -477,5 +477,5 @@ PosnicPro.roles = {
 
 /* Row click peeks the role in place; the action buttons never also open it. */
 $(document).on("click", "#roles_admin_body tr.roles-row", function () {
-  PosnicPro.roles.openDoc($(this).data("id"));
+  LakenodePro.roles.openDoc($(this).data("id"));
 });

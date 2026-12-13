@@ -33,7 +33,7 @@
  * must never fail an order a customer has already placed.
  */
 
-const ATTENTION_EVENT = 'posnic:order-attention';
+const ATTENTION_EVENT = 'lakenode:order-attention';
 
 /**
  * Announce that an order wants somebody's attention.
@@ -85,7 +85,7 @@ function notifyOrderAttention(details = {}) {
  * there. A stopped alarm is a promise that something happened, so it is only
  * ever sent AFTER the order has actually moved.
  */
-const RESOLVED_EVENT = 'posnic:order-resolved';
+const RESOLVED_EVENT = 'lakenode:order-resolved';
 
 /**
  * Announce that an order no longer needs anybody.

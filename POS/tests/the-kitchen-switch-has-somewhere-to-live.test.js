@@ -7,7 +7,7 @@
  * real and the IPC was real, and the only route to either was opening a
  * developer console on the machine at the pass and typing:
  *
- *     posnic.kitchenCall.set({ ting: true, speak: true })
+ *     lakenode.kitchenCall.set({ ting: true, speak: true })
  *
  * Nobody was going to do that, so nobody did, and a finished feature sat
  * switched off for its whole life. A setting nobody can find is not a setting.
@@ -93,7 +93,7 @@ test('THE SWITCHES SHOW WHAT THE MACHINE IS ACTUALLY SET TO', () => {
 test('NO FAILURE CAN HIDE THE SWITCHES', () => {
   /*
    * This happened in a shop. On the page this replaces, filling the voice
-   * picker threw - PosnicPro.i18n is not always ready at DOM ready - and the
+   * picker threw - LakenodePro.i18n is not always ready at DOM ready - and the
    * failure path hid the row holding the switches AND the Test button, leaving
    * three empty pickers on screen.
    *
@@ -114,7 +114,7 @@ test('NO FAILURE CAN HIDE THE SWITCHES', () => {
 
 test('NO DEAD CONTROL WHERE THERE IS NO BRIDGE', () => {
   /*
-   * Outside the desktop app there is no posnic.kitchenCall, and a control that
+   * Outside the desktop app there is no lakenode.kitchenCall, and a control that
    * cannot do anything is worse than an absent one: somebody turns it on,
    * hears nothing, and stops trusting the rest of the window.
    */

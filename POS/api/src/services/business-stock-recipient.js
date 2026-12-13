@@ -14,7 +14,7 @@ const invalid = () => {
   });
 };
 async function recipientState(db, target, now, { observeOnly = false } = {}) {
-  if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') return { status: 'disabled' };
+  if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') return { status: 'disabled' };
   if (![target?.accountId, target?.businessId, target?.branchId].every(validId))
     return { status: 'denied' };
   const user = await db

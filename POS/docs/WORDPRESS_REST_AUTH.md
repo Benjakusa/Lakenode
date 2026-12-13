@@ -3,7 +3,7 @@
 This is an offline, synthetic contract fixture for reviewing a possible
 WordPress REST and WooCommerce data boundary. It is not a WordPress plugin,
 connector, or live API client. The test makes no network requests and does not
-claim that Posnic supports WordPress or WooCommerce.
+claim that Lakenode supports WordPress or WooCommerce.
 
 ## Contract
 
@@ -21,7 +21,7 @@ cannot silently turn a rejected request into a data access.
 The cases cover valid authentication, invalid authentication, invalid and
 missing nonce, and missing or insufficient capability. Status codes in the
 fixture are synthetic contract expectations, not a claim about a particular
-Posnic endpoint.
+Lakenode endpoint.
 
 ## Synthetic data boundary
 
@@ -39,7 +39,7 @@ documentation, commits, or requests from this test:
   and real nonces.
 - Customer names, contact details, addresses, payment data, order exports,
   production logs, and database dumps.
-- Any real WordPress, WooCommerce, Posnic, or shop credentials.
+- Any real WordPress, WooCommerce, Lakenode, or shop credentials.
 
 The values in `tests/fixtures/wordpress-rest-auth.json` are deliberately
 symbolic strings such as `synthetic-valid-nonce`; they are not credentials.

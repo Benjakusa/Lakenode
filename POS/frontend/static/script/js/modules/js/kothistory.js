@@ -1,11 +1,11 @@
-PosnicPro.kothistory = {
+LakenodePro.kothistory = {
     selectedTableFilter: localStorage.getItem('kothistory_table_filter') || 'all', // Track currently selected table filter
     tableFiltersExpanded: localStorage.getItem('kothistory_filters_expanded') === null ? true : localStorage.getItem('kothistory_filters_expanded') !== 'false',
     
     kothistoryTable: function () {
         var loader = $(".loader-table-kothistory");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.appendViewDataTableBody('kothistory');
+        LakenodePro.appendViewDataTableBody('kothistory');
         var table = $('#view_kothistory');
         var existingFilters = table.data('filters');
         var filterObj = {};
@@ -33,7 +33,7 @@ PosnicPro.kothistory = {
                 filters: kotFilters
             }
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 // No pagination for KOT History; just show all rows.
                 table.data('total', response.data.total);
@@ -42,7 +42,7 @@ PosnicPro.kothistory = {
                 var rowTotal = response.data.total;
                 if (rowTotal === 0) {
                     let dateRange = $('#view_kothistory_daterange span span[data-toggle="tooltip"]').attr('data-original-title');
-                PosnicPro.renderNoRecords('.kothistory_norecord', 'No Records on ' + dateRange);
+                LakenodePro.renderNoRecords('.kothistory_norecord', 'No Records on ' + dateRange);
                     $('#kothistory_img_hide,.kothistory_norecord').show();
                     $('.kothistory_header').hide();
                 } else {
@@ -62,11 +62,11 @@ PosnicPro.kothistory = {
                 }
                 
                 // Generate dynamic table filter buttons
-                PosnicPro.kothistory.generateTableButtons(uniqueTables);
+                LakenodePro.kothistory.generateTableButtons(uniqueTables);
                 
                 // Restore previously selected filter state
                 var savedFilter = localStorage.getItem('kothistory_table_filter') || 'all';
-                PosnicPro.kothistory.selectedTableFilter = savedFilter;
+                LakenodePro.kothistory.selectedTableFilter = savedFilter;
                 
                 for (var i = 0; i < response.data.list.length; i++) {
                     var row = response.data.list[i];
@@ -80,15 +80,15 @@ PosnicPro.kothistory = {
 
                     var action =
                         '<div id="' + toolbarOptionsId + '" class="hidden">' +
-                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip" data-toggle="tooltip" title="View" data-t-title="lang_view" onclick="PosnicPro.kothistory.view(\'' + row._id + '\')"><i class="feather icon-eye"></i></a>' +
-                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip" data-toggle="tooltip" title="Edit KOT" data-t-title="lang_edit_kot" onclick="PosnicPro.kothistory.edit(\'' + row._id + '\')"><i class="feather icon-edit-1"></i></a>' +
-                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip" data-toggle="tooltip" title="Take Payment" data-t-title="lang_settlement" onclick="PosnicPro.kothistory.proceed(\'' + row._id + '\')"><i class="feather icon-arrow-right-circle"></i></a>' +
-                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip" data-toggle="tooltip" title="Print Bill" data-t-title="lang_print_bill" onclick="PosnicPro.kothistory.print(\'' + row._id + '\')"><i class="feather icon-printer"></i></a>' +
-                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip text-danger" data-toggle="tooltip" title="Cancel" data-t-title="lang_cancel_title" onclick="PosnicPro.kothistory.cancel(\'' + row._id + '\')"><i class="feather icon-x-circle"></i></a>' +
+                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip" data-toggle="tooltip" title="View" data-t-title="lang_view" onclick="LakenodePro.kothistory.view(\'' + row._id + '\')"><i class="feather icon-eye"></i></a>' +
+                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip" data-toggle="tooltip" title="Edit KOT" data-t-title="lang_edit_kot" onclick="LakenodePro.kothistory.edit(\'' + row._id + '\')"><i class="feather icon-edit-1"></i></a>' +
+                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip" data-toggle="tooltip" title="Take Payment" data-t-title="lang_settlement" onclick="LakenodePro.kothistory.proceed(\'' + row._id + '\')"><i class="feather icon-arrow-right-circle"></i></a>' +
+                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip" data-toggle="tooltip" title="Print Bill" data-t-title="lang_print_bill" onclick="LakenodePro.kothistory.print(\'' + row._id + '\')"><i class="feather icon-printer"></i></a>' +
+                        '  <a href="javascript:void(0);" class="point-cursor mobile_tooltip text-danger" data-toggle="tooltip" title="Cancel" data-t-title="lang_cancel_title" onclick="LakenodePro.kothistory.cancel(\'' + row._id + '\')"><i class="feather icon-x-circle"></i></a>' +
                         '</div>' +
                         '<div data-toolbar="user-options" class="btn btn-round btn-primary-rgba round-pad" id="' + toolbarButtonId + '"><i class="feather icon-more-vertical-"></i></div>';
 
-                    var updateDate = PosnicPro.convertDate(row.string_date);
+                    var updateDate = LakenodePro.convertDate(row.string_date);
 
                     $('#date_view').html(updateDate);
                     var trow = '<tr data-table-number="' + table_number + '">' +
@@ -102,7 +102,7 @@ PosnicPro.kothistory = {
                         '</tr>';
                     $('#view_kothistory').children('tbody').append(trow);
                 }
-                if (PosnicPro.local.get('table_options') === 'enable') {
+                if (LakenodePro.local.get('table_options') === 'enable') {
                     $('.table-number-hide').show();
                     $('.table-phone-hide').hide();
                     $('.order-type-column').show();
@@ -111,8 +111,8 @@ PosnicPro.kothistory = {
                     $('.table-phone-hide').show();
                     $('.order-type-column').hide();
                 }
-                PosnicPro.setSelectedCheckbox(PosnicPro["kothistory_checkbox"], 'kothistory');
-                PosnicPro.ACLForModule('kothistory');
+                LakenodePro.setSelectedCheckbox(LakenodePro["kothistory_checkbox"], 'kothistory');
+                LakenodePro.ACLForModule('kothistory');
                 
                 // Restore button active state based on saved filter
                 $('#kothistory_table_filter_buttons button').removeClass('active btn-primary').addClass('btn-outline-primary');
@@ -120,7 +120,7 @@ PosnicPro.kothistory = {
                 $('#kothistory_table_filter_buttons button[data-table="' + savedFilter + '"]').removeClass('btn-outline-primary').addClass('active btn-primary');
                 
                 // Apply current table filter
-                PosnicPro.kothistory.applyTableFilter();
+                LakenodePro.kothistory.applyTableFilter();
 
                 // Initialize onclick toolbar for KOT History actions similar to Sales History
                 $(document).ready(function () {
@@ -142,22 +142,22 @@ PosnicPro.kothistory = {
                 loader.find(".loadingSpinner:first").remove();
             } else {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             loader.find(".loadingSpinner:first").remove();
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     showDataTablePage: function () {
-        PosnicPro.sales.recentSaleAction = false;
+        LakenodePro.sales.recentSaleAction = false;
         var loader = $(".loader-table-kothistory");
         loader.find(".loadingSpinner:first").remove();
-        if (PosnicPro.dashboard && typeof PosnicPro.dashboard.datePicker === 'function') {
-            PosnicPro.dashboard.datePicker();
+        if (LakenodePro.dashboard && typeof LakenodePro.dashboard.datePicker === 'function') {
+            LakenodePro.dashboard.datePicker();
         }
-        PosnicPro.HideSideBarModal();
+        LakenodePro.HideSideBarModal();
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
@@ -165,7 +165,7 @@ PosnicPro.kothistory = {
         $('#v-pills-dashboard').addClass('show active');
         $('.page_loader,#osk-container,#closeSaleButton,#closeEditButton').hide();
         $('.page-title-box,#kothistory').show();
-        PosnicPro.kothistory.kothistoryTable('kothistory');
+        LakenodePro.kothistory.kothistoryTable('kothistory');
         $('#image_sidebar_dashboard,#image_sidebar_newsale').hide();
         $('.dashboard_img_menu').hide();
         $('#image_sidebar_salehistry').show();
@@ -174,8 +174,8 @@ PosnicPro.kothistory = {
     },
 
     edit: function (id) {
-        PosnicPro.kotorder = PosnicPro.kotorder || {};
-        PosnicPro.kotorder.editSaleId = id;
+        LakenodePro.kotorder = LakenodePro.kotorder || {};
+        LakenodePro.kotorder.editSaleId = id;
 
         if (typeof hasher !== 'undefined') {
             hasher.setHash('kotorder/' + id + '/edit');
@@ -186,27 +186,27 @@ PosnicPro.kothistory = {
 
     proceed: function (id) {
         // From KOT History, open payment (tender) directly in payment-only mode
-        if (PosnicPro && PosnicPro.sales && typeof PosnicPro.sales.showPayment === 'function') {
-            PosnicPro.sales.saleProcess = 'edit';
-            PosnicPro.kotorder = PosnicPro.kotorder || {};
-            PosnicPro.kotorder.editSaleId = null;
-            PosnicPro.kotorder.Settlement = true;
-            PosnicPro.sales.kotPaymentMode = true;
+        if (LakenodePro && LakenodePro.sales && typeof LakenodePro.sales.showPayment === 'function') {
+            LakenodePro.sales.saleProcess = 'edit';
+            LakenodePro.kotorder = LakenodePro.kotorder || {};
+            LakenodePro.kotorder.editSaleId = null;
+            LakenodePro.kotorder.Settlement = true;
+            LakenodePro.sales.kotPaymentMode = true;
             
             // Check if we're on KOT page (not KOT history page)
             var currentHash = window.location.hash;
             if (currentHash === '#/kot' || currentHash === '#kot') {
-                PosnicPro.kotorder.returnToKOT = true;
+                LakenodePro.kotorder.returnToKOT = true;
             }
             
-            PosnicPro.sales.showPayment(id);
+            LakenodePro.sales.showPayment(id);
         }
     },
 
     print: function (id) {
-        if (PosnicPro && PosnicPro.sales && PosnicPro.sales.view && typeof PosnicPro.sales.view.printSale === 'function') {
+        if (LakenodePro && LakenodePro.sales && LakenodePro.sales.view && typeof LakenodePro.sales.view.printSale === 'function') {
             // KOT History specific print: hide payment/payment status on the receipt
-            PosnicPro.sales.view.printSale(id, 'sale', true);
+            LakenodePro.sales.view.printSale(id, 'sale', true);
         }
     },
 
@@ -216,13 +216,13 @@ PosnicPro.kothistory = {
     printCurrent: function () {
         var currentId = $('#kot_view_modal').data('sale-id');
         if (currentId) {
-            PosnicPro.kothistory.print(currentId);
+            LakenodePro.kothistory.print(currentId);
         }
     },
 
     cancel: function (id) {
-        PosnicPro.deleteConfirmation = false;
-        PosnicPro.record_url = 'sales';
+        LakenodePro.deleteConfirmation = false;
+        LakenodePro.record_url = 'sales';
         $('.deleteCountValue').html('1');
 
         // When the delete modal is shown from KOT History, override its
@@ -253,12 +253,12 @@ PosnicPro.kothistory = {
             // use .html() so the inner <lang> tags are replaced, preventing
             // the language layer from resetting the text back to "Delete".
             setTimeout(function () {
-                $title.html(PosnicPro.i18n.t('lang_cancel_record', 'Cancel Record '));
+                $title.html(LakenodePro.i18n.t('lang_cancel_record', 'Cancel Record '));
                 if ($removeText.length) {
-                    $removeText.text(PosnicPro.i18n.t('lang_selected_details_will_be_canceled', 'Selected details will be canceled'));
+                    $removeText.text(LakenodePro.i18n.t('lang_selected_details_will_be_canceled', 'Selected details will be canceled'));
                 }
                 if ($questionLine.length) {
-                    $questionLine.html(PosnicPro.i18n.t('lang_are_you_sure_want_to_cancel_this_record', 'Are you sure want to cancel this record ?'));
+                    $questionLine.html(LakenodePro.i18n.t('lang_are_you_sure_want_to_cancel_this_record', 'Are you sure want to cancel this record ?'));
                 }
                 $modal.find('.removetransactiontext').hide();
             }, 0);
@@ -291,7 +291,7 @@ PosnicPro.kothistory = {
             $modal.find('.removetransactiontext').show();
         });
 
-        PosnicPro.callbackRegistry = {
+        LakenodePro.callbackRegistry = {
             name: 'kothistoryCancelConfirmed',
             arguments: id
         };
@@ -302,7 +302,7 @@ PosnicPro.kothistory = {
         var loader = $(".loader-view-kot");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
 
-        PosnicPro.get('sales/' + id, function (response) {
+        LakenodePro.get('sales/' + id, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
 
@@ -314,7 +314,7 @@ PosnicPro.kothistory = {
                 // Populate the modal fields
                 $('#kot_view_sales_id').text(data.sales_id || '');
 
-                var updateDate = PosnicPro.convertDate(data.date);
+                var updateDate = LakenodePro.convertDate(data.date);
                 $('#kot_view_date').text(updateDate || '');
 
                 var dineType = data.dine_type || '';
@@ -349,12 +349,12 @@ PosnicPro.kothistory = {
                 $('#kot_view_modal').modal('show');
             } else {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             loader.find(".loadingSpinner:first").remove();
             var err = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(err.type, err.message);
+            LakenodePro.alert(err.type, err.message);
         });
     },
     
@@ -374,14 +374,14 @@ PosnicPro.kothistory = {
         // Add button for each table
         for (var i = 0; i < tableNumbers.length; i++) {
             var tableNum = tableNumbers[i];
-            var btnHtml = '<button type="button" class="btn btn-outline-primary" data-table="' + tableNum + '" onclick="PosnicPro.kothistory.filterByTable(\'' + tableNum + '\')" style="min-width: 60px; font-weight: 500;">Table ' + tableNum + '</button>';
+            var btnHtml = '<button type="button" class="btn btn-outline-primary" data-table="' + tableNum + '" onclick="LakenodePro.kothistory.filterByTable(\'' + tableNum + '\')" style="min-width: 60px; font-weight: 500;">Table ' + tableNum + '</button>';
             $buttonContainer.append(btnHtml);
         }
     },
     
     filterByTable: function(tableNumber) {
         // Update selected filter
-        PosnicPro.kothistory.selectedTableFilter = tableNumber;
+        LakenodePro.kothistory.selectedTableFilter = tableNumber;
         
         // Save filter state to localStorage
         localStorage.setItem('kothistory_table_filter', tableNumber);
@@ -391,11 +391,11 @@ PosnicPro.kothistory = {
         $('#kothistory_table_filter_buttons button[data-table="' + tableNumber + '"]').removeClass('btn-outline-primary').addClass('active btn-primary');
         
         // Apply filter
-        PosnicPro.kothistory.applyTableFilter();
+        LakenodePro.kothistory.applyTableFilter();
     },
     
     applyTableFilter: function() {
-        var selectedTable = PosnicPro.kothistory.selectedTableFilter;
+        var selectedTable = LakenodePro.kothistory.selectedTableFilter;
         
         if (selectedTable === 'all') {
             // Show all rows
@@ -409,13 +409,13 @@ PosnicPro.kothistory = {
     }
 };
 
-PosnicPro.kothistoryCancelConfirmed = function (id) {
+LakenodePro.kothistoryCancelConfirmed = function (id) {
     var loader = $(".loader-table-kothistory");
     $("<div class='loadingSpinner'></div>").appendTo(loader);
 
-    PosnicPro.deleteConfirmation = false;
+    LakenodePro.deleteConfirmation = false;
 
-    PosnicPro.get('sales/' + id, function (response) {
+    LakenodePro.get('sales/' + id, function (response) {
         if (response.type === 'success') {
             var data = response.data || {};
             var items = [];
@@ -448,35 +448,35 @@ PosnicPro.kothistoryCancelConfirmed = function (id) {
                 })
             };
 
-            PosnicPro.put(params, function (res) {
+            LakenodePro.put(params, function (res) {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert(res.type, res.message);
+                LakenodePro.alert(res.type, res.message);
                 if (res.type === 'success') {
                     // Check if we're on KOT page (not KOT history page)
-                    if (PosnicPro.kotPrint) PosnicPro.kotPrint.afterSave(id);
+                    if (LakenodePro.kotPrint) LakenodePro.kotPrint.afterSave(id);
                     var currentHash = window.location.hash;
                     if (currentHash.indexOf('#/kot') === 0 || currentHash.indexOf('#kot') === 0) {
                         // On KOT page, refresh data
-                        if (PosnicPro.kot && typeof PosnicPro.kot.refreshKOTData === 'function') {
-                            PosnicPro.kot.refreshKOTData();
+                        if (LakenodePro.kot && typeof LakenodePro.kot.refreshKOTData === 'function') {
+                            LakenodePro.kot.refreshKOTData();
                         }
                     } else {
                         // On KOT history page, reload table
-                        PosnicPro.kothistory.kothistoryTable('kothistory');
+                        LakenodePro.kothistory.kothistoryTable('kothistory');
                     }
                 }
             }, function (xhr) {
                 loader.find(".loadingSpinner:first").remove();
                 var err = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(err.type, err.message);
+                LakenodePro.alert(err.type, err.message);
             });
         } else {
             loader.find(".loadingSpinner:first").remove();
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         }
     }, function (xhr) {
         loader.find(".loadingSpinner:first").remove();
         var err = jQuery.parseJSON(xhr.responseText);
-        PosnicPro.alert(err.type, err.message);
+        LakenodePro.alert(err.type, err.message);
     });
 };

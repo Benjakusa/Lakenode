@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
-const core = read('frontend/static/script/js/core/PosnicPro.js');
+const core = read('frontend/static/script/js/core/LakenodePro.js');
 const thermal = read('api/src/json/print_standard_html.txt');
 const a4 = read('api/src/json/print_a4html.txt');
 const logo = 'data:image/png;base64,logo';
@@ -23,7 +23,7 @@ function till() {
     win.eval(read('frontend/static/script/js/jquery.number.min.js'));
     const settings = { currencySign: 'Rs.', printing_size: 'receipt_medium', printing_max_char: '40',
         gst_action: 'disable', print_width: '80', print_type: 'standard' };
-    win.PosnicPro = {
+    win.LakenodePro = {
         sales: { SaleAction: 'add', charges: [] }, measuredUnits: ['kg', 'g'], baseUrl: 'http://localhost/',
         BRAND_URL: 'https://www.posnic.com',
         local: { get: (key) => settings[key] || '' }, i18n: { t: (_key, fallback) => fallback },
@@ -34,7 +34,7 @@ function till() {
     for (const key of ['isMeasuredUnit', 'formatQuantity', 'removeDuplicates', 'textOverflowPrintEllipsis', 'nestedTaxCalculation', 'toggleVisibility']) {
         const start = core.indexOf('    ' + key + ': function');
         const end = core.indexOf('\n    },', start);
-        win.eval('PosnicPro.' + key + ' = ' + core.slice(core.indexOf('function', start), end + 6) + ';');
+        win.eval('LakenodePro.' + key + ' = ' + core.slice(core.indexOf('function', start), end + 6) + ';');
     }
     const view = read('frontend/static/script/js/modules/js/sales_view.js');
     win.eval(view.slice(0, view.indexOf('\n};') + 3));
@@ -61,14 +61,14 @@ function till() {
         tax: 30, sale_extra_discount: 20, round_off: 0,
         charges: [{ name: 'Delivery', amount: 10, tax_amount: 0 }]
     };
-    return { dom, win, $, branch, data, preview: win.PosnicPro.tenderReceipt, settings };
+    return { dom, win, $, branch, data, preview: win.LakenodePro.tenderReceipt, settings };
 }
 
 for (const layout of ['80', '58', 'a4']) {
     test(layout + ': legacy receipt retains every recorded tender', () => {
         const { dom, win, $, data } = till();
         const root = $('<div>').html('<div class="print-modal-body print-modal-a4-body">' + (layout === 'a4' ? a4 : thermal) + '</div>');
-        win.PosnicPro.sales.view.renderSaleDocument({ ...data, sales_id: 'S-1', payment_status: 'Paid', multi_payment: '[{"method":"Upi","amount":300},{"method":"Cash","amount":1220}]' }, 'sale', false, root, layout);
+        win.LakenodePro.sales.view.renderSaleDocument({ ...data, sales_id: 'S-1', payment_status: 'Paid', multi_payment: '[{"method":"Upi","amount":300},{"method":"Cash","amount":1220}]' }, 'sale', false, root, layout);
         const payment = root.find('.print-invoice-payment-mode').text();
         assert.match(payment, /UPI.*300\.00/);
         assert.match(payment, /Cash.*1,?220\.00/);
@@ -117,8 +117,8 @@ test('custom template order and styles survive; disabled logo and customer stay 
 
 test('a saved QR removal wins over the image still held in the browser cache', () => {
     const { dom, win, $, branch, data, preview } = till();
-    const get = win.PosnicPro.local.get;
-    win.PosnicPro.local.get = (key) => key === 'footer_image' ? qr : get(key);
+    const get = win.LakenodePro.local.get;
+    win.LakenodePro.local.get = (key) => key === 'footer_image' ? qr : get(key);
     data.footer_image = '';
     const result = $('<div>').html(preview.documentFor(branch, data, '80'));
     assert.equal(result.find('.receipt-footer-image').length, 0);
@@ -149,7 +149,7 @@ for (const layout of ['80', 'a4']) {
 
 test('cart reads numeric amounts, fractional quantities and product names without edit controls', () => {
     const { dom, win, $, branch, preview } = till();
-    win.PosnicPro.sales.SaleTableLineItems = { A: { tax: 2, tax_name: '4811', hsn_code: '1234' } };
+    win.LakenodePro.sales.SaleTableLineItems = { A: { tax: 2, tax_name: '4811', hsn_code: '1234' } };
     $('body').append('<input id="sales_new_customer_name" value="Sam"><input id="sales_new_customer_gst_number" value="GST123"><input id="grand_total" value="1500">' +
         '<span id="sales_new_subtotal">1,500.00</span><span id="extraDisc">10</span><span id="percentIcon"></span>' +
         '<span id="RoundOff">-0.45</span><span id="discount_sale_amount">20.00</span>' +
@@ -177,14 +177,14 @@ test('cart reads numeric amounts, fractional quantities and product names withou
 test('late loads cannot replace a return summary and a failed load keeps totals available', () => {
     const { dom, win, $, preview } = till();
     let success;
-    win.PosnicPro.get = (_request, done) => { success = done; };
+    win.LakenodePro.get = (_request, done) => { success = done; };
     preview.show();
-    win.PosnicPro.sales.SaleAction = 'return';
+    win.LakenodePro.sales.SaleAction = 'return';
     preview.show();
     success({ type: 'error' });
     assert.equal($('#tender_receipt_preview').text(), '');
     assert.notEqual($('#tender_amount_list')[0].style.display, 'none');
-    win.PosnicPro.sales.SaleAction = 'add';
+    win.LakenodePro.sales.SaleAction = 'add';
     preview.show();
     success({ type: 'error' });
     assert.match($('#tender_receipt_preview').text(), /Retry/);
@@ -194,10 +194,10 @@ test('late loads cannot replace a return summary and a failed load keeps totals 
 
 test('browser preview loads its stylesheet and relative logo without a configured baseUrl', async () => {
     const { dom, win, $, branch, preview } = till();
-    delete win.PosnicPro.baseUrl;
+    delete win.LakenodePro.baseUrl;
     branch.logo = '/uploads/shop.png';
-    win.PosnicPro.paperCss = () => '';
-    win.PosnicPro.get = (_request, done) => done({ type: 'success', data: branch });
+    win.LakenodePro.paperCss = () => '';
+    win.LakenodePro.get = (_request, done) => done({ type: 'success', data: branch });
     let cssUrl;
     $.ajax = (request) => {
         cssUrl = request.url;
@@ -246,9 +246,9 @@ test('desktop preview decodes actual receipt bytes, including logo, QR and euro 
 
 test('print names keep short names once and truncate long names at the configured limit', () => {
     const { dom, win } = till();
-    assert.equal(win.PosnicPro.textOverflowPrintEllipsis('Gift Wrap', 40, true), 'Gift Wrap');
-    assert.equal(win.PosnicPro.textOverflowPrintEllipsis('Gift Wrap', 4, true), 'Gift...');
-    assert.equal(win.PosnicPro.textOverflowPrintEllipsis('Gift Wrap', 0, true), 'Gift Wrap');
+    assert.equal(win.LakenodePro.textOverflowPrintEllipsis('Gift Wrap', 40, true), 'Gift Wrap');
+    assert.equal(win.LakenodePro.textOverflowPrintEllipsis('Gift Wrap', 4, true), 'Gift...');
+    assert.equal(win.LakenodePro.textOverflowPrintEllipsis('Gift Wrap', 0, true), 'Gift Wrap');
     dom.window.close();
 });
 
@@ -301,7 +301,7 @@ for (const layout of ['80', '58', 'a4']) {
             assert.ok(result.find('.print-subtotal').text().includes(base.toFixed(digits)));
             if (layout !== 'a4') {
                 assert.ok(result.find('.item-total').text().includes(base.toFixed(digits)));
-                const raw = win.PosnicPro.receiptData(result.html());
+                const raw = win.LakenodePro.receiptData(result.html());
                 assert.equal(raw.currencyDigits, digits);
                 assert.equal(raw.taxes.reduce((sum, row) => sum + row.amount, 0), tax);
                 assert.equal(raw.total, Number((base + tax + round).toFixed(digits)));
@@ -333,7 +333,7 @@ for (const layout of ['80', '58', 'a4']) {
             assert.ok(result.find('#tax_print_hide').text().includes('1.67'));
             assert.ok(result.find('#tax_print_hide').text().includes('1.66'));
         } else {
-            const raw = win.PosnicPro.receiptData(result.html());
+            const raw = win.LakenodePro.receiptData(result.html());
             assert.deepEqual(Array.from(raw.items, item => item.amount), [33.34, 33.33]);
             assert.deepEqual(Array.from(raw.taxes, row => row.amount), [1.67, 1.66]);
             assert.equal(raw.total, 70);
@@ -351,15 +351,15 @@ test('custom transferred receipt without a tax-detail block retains tax summary'
     data.transferred_bill = { currencyDigits: 2, subTotal: 100, total: 105, discount: 0,
         roundOff: 0, taxes: [{ name: 'Tax', amount: 5 }], items: [{ name: 'Corn', qty: '1', amount: 100 }] };
     const html = preview.documentFor(branch, data, '80');
-    const raw = win.PosnicPro.receiptData(html);
+    const raw = win.LakenodePro.receiptData(html);
     assert.deepEqual(Array.from(raw.taxes, row => row.amount), [5]);
     dom.window.close();
 });
 
 test('amount in words carries rounded paise into the next rupee', () => {
     const { dom, win } = till();
-    assert.equal(win.PosnicPro.sales.view._amountInWords(1.999), 'Two Rupees Only');
-    assert.equal(win.PosnicPro.sales.view._amountInWords(1.01), 'One Rupee and One Paisa Only');
+    assert.equal(win.LakenodePro.sales.view._amountInWords(1.999), 'Two Rupees Only');
+    assert.equal(win.LakenodePro.sales.view._amountInWords(1.01), 'One Rupee and One Paisa Only');
     dom.window.close();
 });
 
@@ -396,8 +396,8 @@ test('visible preview refreshes current customer and totals, rejecting an older 
     $('body').append('<input id="sales_new_customer_name" value="Old customer"><input id="sales_new_customer_phone" value="111">');
     branch.receipt_designs = { defaultFormat: '112' };
     const requests = [], rendered = [];
-    win.PosnicPro.get = (_request, done) => requests.push(done);
-    win.PosnicPro.receiptDesigner = { render(data) { rendered.push(data); return '<section data-receipt-design="112">Updated</section>'; } };
+    win.LakenodePro.get = (_request, done) => requests.push(done);
+    win.LakenodePro.receiptDesigner = { render(data) { rendered.push(data); return '<section data-receipt-design="112">Updated</section>'; } };
     preview.show();
     $('#sales_new_customer_name').val('Latest customer').trigger('change');
     $('#sales_new_customer_phone').val('222').trigger('input');
@@ -420,9 +420,9 @@ test('visible preview refreshes current customer and totals, rejecting an older 
 test('final printing retrieves the saved sale before rendering the receipt', () => {
     const { dom, win } = till();
     let done, request, printed;
-    win.PosnicPro.get = (url, callback) => { request = url; done = callback; };
-    win.PosnicPro.receiptDesigner = { printSale(data) { printed = data; } };
-    win.PosnicPro.sales.view.printSale('saved-id', 'sale');
+    win.LakenodePro.get = (url, callback) => { request = url; done = callback; };
+    win.LakenodePro.receiptDesigner = { printSale(data) { printed = data; } };
+    win.LakenodePro.sales.view.printSale('saved-id', 'sale');
     assert.equal(request, 'sales/saved-id'); assert.equal(printed, undefined);
     const saved = { sales_id: 'INV-123', customer_name: 'Saved customer', items_total: 99, payment_mode: 'Cash' };
     done({ type: 'success', data: saved });

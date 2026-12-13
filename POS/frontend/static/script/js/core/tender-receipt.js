@@ -10,7 +10,7 @@
         if (!$('#tender_receipt_preview').is(':visible')) return;
         ++revision; // Invalidate an older response as soon as the cart changes.
         clearTimeout(refreshTimer);
-        refreshTimer = setTimeout(function () { PosnicPro.tenderReceipt.show(); }, 120);
+        refreshTimer = setTimeout(function () { LakenodePro.tenderReceipt.show(); }, 120);
     }
     function watchCart() {
         $(document).off('.tenderReceiptFresh').on('input.tenderReceiptFresh change.tenderReceiptFresh',
@@ -23,7 +23,7 @@
     }
 
     function assetBase() {
-        return new URL(PosnicPro.baseUrl || '.', document.baseURI).href;
+        return new URL(LakenodePro.baseUrl || '.', document.baseURI).href;
     }
 
     function number(value) {
@@ -31,14 +31,14 @@
     }
 
     function cartData(branch) {
-        var sale = PosnicPro.sales;
+        var sale = LakenodePro.sales;
         var saved = sale.paymentOnlyMode && sale.EditRecentSaleParams;
         if (saved) {
             return $.extend({}, branch, saved, { items_return: saved.items_return || [] });
         }
         var items = [];
         var interstate = $('#sales_new_customer_state').val() &&
-            $('#sales_new_customer_state').val() !== PosnicPro.local.get('state_setting');
+            $('#sales_new_customer_state').val() !== LakenodePro.local.get('state_setting');
         $('#sales_new_items_table tbody tr').each(function () {
             var id = $(this).find(':nth-child(9)').text();
             if (!id) { return; }
@@ -71,8 +71,8 @@
         if (!$('#percentIcon').hasClass('d-none')) { extra = number($('#grand_total').val()) * extra / 100; }
         return $.extend({}, branch, {
             items: items, items_return: [], sales_id: '',
-            receipt_date_order: PosnicPro.local.get('client_dateformat') === 'mm/dd/yyyy' ? 'mdy' : 'dmy',
-            created_date: moment().format((PosnicPro.local.get('client_dateformat') === 'mm/dd/yyyy'
+            receipt_date_order: LakenodePro.local.get('client_dateformat') === 'mm/dd/yyyy' ? 'mdy' : 'dmy',
+            created_date: moment().format((LakenodePro.local.get('client_dateformat') === 'mm/dd/yyyy'
                 ? 'MM/DD/YYYY' : 'DD/MM/YYYY') + ' h:mm A'),
             customer_name: $('#sales_new_customer_name').val() || '',
             customer_phone: $('#sales_new_customer_phone').val() || '',
@@ -87,10 +87,10 @@
             tax: number($('#tax').text()),
             sale_extra_discount: extra,
             round_off: number($('#RoundOff').text()),
-            gst: PosnicPro.local.get('gst_action'),
+            gst: LakenodePro.local.get('gst_action'),
             sales_description: $('#sales_description').val() || '',
-            table_number: sale.saleProcess === 'KOT' && PosnicPro.kotorder ? PosnicPro.kotorder.kotTableNumber || '' : '',
-            dine_type: sale.saleProcess === 'KOT' && PosnicPro.kotorder ? PosnicPro.kotorder.kotOrderType || '' : sale.dineType || '',
+            table_number: sale.saleProcess === 'KOT' && LakenodePro.kotorder ? LakenodePro.kotorder.kotTableNumber || '' : '',
+            dine_type: sale.saleProcess === 'KOT' && LakenodePro.kotorder ? LakenodePro.kotorder.kotOrderType || '' : sale.dineType || '',
             charges: (sale.charges || []).map(function (charge) {
                 return $.extend({}, charge, {
                     tax_amount: sale.chargeTax ? sale.chargeTax.amountFor(charge) : 0,
@@ -101,8 +101,8 @@
     }
 
     function documentFor(branch, data, layout) {
-        if (branch.receipt_designs && PosnicPro.receiptDesigner) {
-            return PosnicPro.receiptDesigner.render($.extend({}, branch, data), layout, true);
+        if (branch.receipt_designs && LakenodePro.receiptDesigner) {
+            return LakenodePro.receiptDesigner.render($.extend({}, branch, data), layout, true);
         }
         var a4 = layout === 'a4';
         var template = a4 ? (branch.regular_body_print || branch.print_a4html)
@@ -123,7 +123,7 @@
         // as Settings does, preserving the shop's line breaks.
         root.find('.header-content').text($('<div>').html(branch.header_print || '').text());
         root.find('.footer-content').text($('<div>').html(branch.footer_print || 'Thank you for shopping...!').text());
-        PosnicPro.sales.view.renderSaleDocument(data, 'sale', true, root, layout);
+        LakenodePro.sales.view.renderSaleDocument(data, 'sale', true, root, layout);
         if (!data.sales_id) { root.find('.print_view_id, .invoice-policy, .barcodeValue').hide(); }
         // Payment is still being collected. Do not invent a paid status or a
         // receipt number, and do not leave empty payment rows in the template.
@@ -139,7 +139,7 @@
         root.find('script, iframe, object, embed').remove();
         root.find('img').removeAttr('loading').removeAttr('decoding');
         if (String(branch.print_url) === 'true') {
-            $('<div class="receipt-brand-url">').css({ textAlign: 'center', marginTop: '4px' }).text(PosnicPro.BRAND_URL).appendTo(body);
+            $('<div class="receipt-brand-url">').css({ textAlign: 'center', marginTop: '4px' }).text(LakenodePro.BRAND_URL).appendTo(body);
         }
         return body.html();
     }
@@ -177,8 +177,8 @@
             }
             $(frame[0].contentDocument).find('img').on('load error', fit);
         });
-        var esc = PosnicPro.escapeHtml;
-        var paperCss = sheet || designed ? '' : PosnicPro.paperCss(layout);
+        var esc = LakenodePro.escapeHtml;
+        var paperCss = sheet || designed ? '' : LakenodePro.paperCss(layout);
         frame.attr('srcdoc', '<!doctype html><html><head><meta charset="utf-8"><base href="' + esc(assetBase()) + '">' +
             '<style>' + css + '\n' + paperCss + '\nhtml,body{background:#fff;color:#000;overflow:hidden!important;}' +
             'body{margin:0!important;display:flow-root;}a{pointer-events:none;}' +
@@ -188,10 +188,10 @@
     }
 
     function rawData(html) {
-        var sale = PosnicPro.receiptData(html);
+        var sale = LakenodePro.receiptData(html);
         var root = $('<div>').html(html);
-        var footerLines = String(sale.footer || '').split('\n').filter(function (line) { return line !== PosnicPro.BRAND_URL; });
-        if (root.find('.receipt-brand-url').length) { footerLines.push(PosnicPro.BRAND_URL); }
+        var footerLines = String(sale.footer || '').split('\n').filter(function (line) { return line !== LakenodePro.BRAND_URL; });
+        if (root.find('.receipt-brand-url').length) { footerLines.push(LakenodePro.BRAND_URL); }
         sale.footer = footerLines.join('\n');
         var logo = root.find('.branch_image').filter(function () { return this.style.display !== 'none'; }).find('img').first();
         var footer = root.find('.footer-image img').first();
@@ -249,7 +249,7 @@
             .attr('src', canvas.toDataURL('image/png')).css('width', layout === '58' ? '48mm' : '72mm'));
     }
 
-    PosnicPro.tenderReceipt = {
+    LakenodePro.tenderReceipt = {
         cartData: cartData,
         documentFor: documentFor,
         mount: mount,
@@ -262,32 +262,32 @@
             var box = $('#tender_receipt_preview');
             if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
             if (!box.length) { return; }
-            if (PosnicPro.sales.SaleAction === 'return') {
+            if (LakenodePro.sales.SaleAction === 'return') {
                 box.empty().hide(); $('#tender_amount_list').show(); return;
             }
             var message = $('<div class="text-muted text-center" role="status">')
-                .text(PosnicPro.i18n.t('lang_loading_print_preview', 'Loading print preview…'));
+                .text(LakenodePro.i18n.t('lang_loading_print_preview', 'Loading print preview…'));
             box.empty().append(message).show();
             $('#tender_amount_list').hide();
             function failed() {
                 if (current !== revision) { return; }
                 box.empty().append($('<button type="button" class="btn btn-link">')
-                    .text(PosnicPro.i18n.t('lang_preview_unavailable_retry', 'Preview unavailable. Retry')).on('click', PosnicPro.tenderReceipt.show));
+                    .text(LakenodePro.i18n.t('lang_preview_unavailable_retry', 'Preview unavailable. Retry')).on('click', LakenodePro.tenderReceipt.show));
                 $('#tender_amount_list').show();
             }
-            PosnicPro.get({ url: 'branches/getOneStore', data: 'id=' + encodeURIComponent(PosnicPro.local.get('branch_id_set')) }, function (response) {
+            LakenodePro.get({ url: 'branches/getOneStore', data: 'id=' + encodeURIComponent(LakenodePro.local.get('branch_id_set')) }, function (response) {
                 if (current !== revision) { return; }
                 if (!response || response.type !== 'success' || !response.data) { failed(); return; }
                 var branch = response.data;
                 var layout = branch.print_type === 'a4' ? 'a4' : (['58', '80', '112'].indexOf(branch.print_width) !== -1 ? branch.print_width : '80');
                 if (branch.receipt_designs) layout = branch.receipt_designs.defaultFormat;
                 var printer = window.electronAPI && window.electronAPI.printer;
-                if (!branch.receipt_designs && layout !== 'a4' && printer && printer.previewReceipt && PosnicPro.receiptData) {
+                if (!branch.receipt_designs && layout !== 'a4' && printer && printer.previewReceipt && LakenodePro.receiptData) {
                     try {
                         var html = documentFor(branch, cartData(branch), layout);
                         printer.previewReceipt(rawData(html), {
                             paperWidth: layout,
-                            symbolGlyphs: PosnicPro.local.get('receipt_symbol_glyphs') !== 'false'
+                            symbolGlyphs: LakenodePro.local.get('receipt_symbol_glyphs') !== 'false'
                         }).then(function (doc) {
                             if (current === revision) { mountRaw(box, doc, layout); }
                         }).catch(failed);

@@ -113,13 +113,13 @@ const validateCleanup = [
  */
 const verifyInstallationCredentials = (req, res, next) => {
   const config = require('../config/config');
-  const key = req.body.key || req.headers['x-posnic-key'];
-  const secret = req.body.secret || req.headers['x-posnic-secret'];
+  const key = req.body.key || req.headers['x-lakenode-key'];
+  const secret = req.body.secret || req.headers['x-lakenode-secret'];
 
   // Unconfigured means closed. Without this an empty env would compare
   // undefined against undefined and let anyone through.
-  if (!config.posnic_key || !config.posnic_secret) {
-    console.warn('[install] refused: POSNIC_KEY/POSNIC_SECRET are not configured');
+  if (!config.lakenode_key || !config.lakenode_secret) {
+    console.warn('[install] refused: LAKENODE_KEY/LAKENODE_SECRET are not configured');
     return res.status(503).json({
       type: 'error',
       message: 'Installation is not configured on this server',
@@ -127,7 +127,7 @@ const verifyInstallationCredentials = (req, res, next) => {
     });
   }
 
-  if (key !== config.posnic_key || secret !== config.posnic_secret) {
+  if (key !== config.lakenode_key || secret !== config.lakenode_secret) {
     return res.status(401).json({
       type: 'error',
       message: ERROR_MESSAGES.UNAUTHORIZED,

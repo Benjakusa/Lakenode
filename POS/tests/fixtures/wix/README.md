@@ -37,7 +37,7 @@ The fixture contains one synthetic product:
 
 The four option combinations are represented as separate synthetic variants.
 
-## Expected Posnic mapping
+## Expected Lakenode mapping
 
 The repository already uses the following item fields in its import fixtures:
 
@@ -53,7 +53,7 @@ The existing variant-linking script also uses:
 
 For this fixture, the expected future mapping is:
 
-| Wix data | Expected Posnic mapping |
+| Wix data | Expected Lakenode mapping |
 |---|---|
 | Product name | `variant_parent_name` |
 | Option combination | `variant_value` |
@@ -89,7 +89,7 @@ This fixture does not establish or implement:
 - automatic product synchronization;
 - SKU generation;
 - barcode generation;
-- Posnic Cloud-only functionality;
+- Lakenode Cloud-only functionality;
 - platform certification.
 
 All identifiers in this fixture are synthetic and intended only for local

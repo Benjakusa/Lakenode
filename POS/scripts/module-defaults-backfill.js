@@ -9,7 +9,7 @@
  * "why these many activated already. this is not i wanted."
  *
  * A module is read as ON unless a branch document explicitly says false
- * (PosnicPro.js: `s[k] !== false`). A shop that has never touched Settings has
+ * (LakenodePro.js: `s[k] !== false`). A shop that has never touched Settings has
  * no module_* keys at all, so every feature reads as enabled. Nobody chose
  * that; it is what "absent" happens to mean. A new shop is now created with
  * four features on and the rest off, but defaults only apply at creation, so
@@ -44,8 +44,8 @@
  * something off has decided, and a migration that "corrects" a deliberate
  * setting is worse than the gap it closes.
  *
- *   node scripts/module-defaults-backfill.js --db PosnicPro --uri-file .uri
- *   node scripts/module-defaults-backfill.js --db PosnicPro --uri-file .uri --apply
+ *   node scripts/module-defaults-backfill.js --db LakenodePro --uri-file .uri
+ *   node scripts/module-defaults-backfill.js --db LakenodePro --uri-file .uri --apply
  */
 
 const fs = require('fs');

@@ -112,14 +112,14 @@
      */
     var text = waiting
       ? payload.pending > 1
-        ? payload.pending + ' ' + PosnicPro.i18n.t('lang_online_orders_awaiting_approval', 'online orders are waiting to be accepted')
-        : PosnicPro.i18n.t('lang_online_order_awaiting_approval', 'An online order is waiting to be accepted')
-      : PosnicPro.i18n.t('lang_online_order_received', 'A new online order came in, and the kitchen ticket is printing');
+        ? payload.pending + ' ' + LakenodePro.i18n.t('lang_online_orders_awaiting_approval', 'online orders are waiting to be accepted')
+        : LakenodePro.i18n.t('lang_online_order_awaiting_approval', 'An online order is waiting to be accepted')
+      : LakenodePro.i18n.t('lang_online_order_received', 'A new online order came in, and the kitchen ticket is printing');
 
     try {
       if ($.toast) {
         $.toast({
-          heading: waiting ? PosnicPro.i18n.t('lang_order_waiting', 'Order waiting') : PosnicPro.i18n.t('lang_new_online_order', 'New online order'),
+          heading: waiting ? LakenodePro.i18n.t('lang_order_waiting', 'Order waiting') : LakenodePro.i18n.t('lang_new_online_order', 'New online order'),
           text: text,
           icon: waiting ? 'warning' : 'info',
           position: 'bottom-right',
@@ -142,7 +142,7 @@
 
   api.on(function (payload) {
     payload = payload || {};
-    window.dispatchEvent(new CustomEvent('posnic:orders-changed', { detail: payload }));
+    window.dispatchEvent(new CustomEvent('lakenode:orders-changed', { detail: payload }));
     play(payload.sound);
     announce(payload);
   });

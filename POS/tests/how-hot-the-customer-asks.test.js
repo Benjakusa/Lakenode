@@ -44,7 +44,7 @@ function picker(level) {
   const { window } = dom;
   window.eval(SPICE);
   const picked = [];
-  const control = window.PosnicSpice.mount(window.document.getElementById('box'), (n) =>
+  const control = window.LakenodeSpice.mount(window.document.getElementById('box'), (n) =>
     picked.push(n)
   );
   if (level !== undefined) control.set(level);
@@ -149,7 +149,7 @@ test('a level nobody recognises is no level at all', () => {
    * become a promise about somebody's food - and must never stop the order.
    */
   const page = picker();
-  const { levelOf } = page.window.PosnicSpice;
+  const { levelOf } = page.window.LakenodeSpice;
   assert.strictEqual(levelOf(2), 2);
   assert.strictEqual(levelOf('2'), 2);
   [0, 4, -1, '', null, undefined, NaN, true, 'medium', {}, []].forEach((bad) => {
@@ -161,7 +161,7 @@ test('a level nobody recognises is no level at all', () => {
 
 test('the basket says what was asked for, and says nothing when nothing was', () => {
   const page = picker();
-  const { chip } = page.window.PosnicSpice;
+  const { chip } = page.window.LakenodeSpice;
   assert.strictEqual(chip(0), '', 'a line nobody chose for carries a badge');
   assert.strictEqual(chip(undefined), '');
   assert.match(chip(2), /Medium/);

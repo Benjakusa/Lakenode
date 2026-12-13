@@ -22,7 +22,7 @@ function createStockRecipientWorker(
       controller?.abort();
     },
     async tick({ maxPages = 10 } = {}) {
-      if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1' || stopped || running) return;
+      if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1' || stopped || running) return;
       if (!Number.isInteger(maxPages) || maxPages < 1 || maxPages > 10)
         fail('invalid_stock_scan_limit');
       running = true;

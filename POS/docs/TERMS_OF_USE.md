@@ -1,4 +1,4 @@
-# Terms of Use — Posnic Cloud
+# Terms of Use — Lakenode Cloud
 
 **Last updated:** 5 August 2026
 **Effective:** on the date you first subscribe
@@ -7,18 +7,18 @@
 
 ## 1. Who this is between
 
-**Us:** Posnic Innovations, Tamil Nadu, India ("Posnic", "we", "us").
+**Us:** Lakenode Innovations, Tamil Nadu, India ("Lakenode", "we", "us").
 
-**You:** the business that subscribes to Posnic Cloud ("you", "the customer").
+**You:** the business that subscribes to Lakenode Cloud ("you", "the customer").
 If you accept these terms on behalf of a company, you confirm you are allowed
 to bind it.
 
 ## 2. What these terms cover — and what they do not
 
-These terms cover **Posnic Cloud**: the paid service that syncs your tills,
+These terms cover **Lakenode Cloud**: the paid service that syncs your tills,
 stores off-site backups, and provides the web dashboard.
 
-They do **not** cover the Posnic desktop application. That is free software
+They do **not** cover the Lakenode desktop application. That is free software
 under the GNU Affero General Public License v3.0, and your rights to it come
 from that licence alone — not from this document, and not from any subscription.
 Nothing here restricts what the AGPL grants you.
@@ -68,7 +68,7 @@ it here so it is also a contractual one.
 
 ## 5. What we provide, and what we promise
 
-We will provide Posnic Cloud with reasonable skill and care, and we will keep
+We will provide Lakenode Cloud with reasonable skill and care, and we will keep
 this document and [SUPPORT_LIFECYCLE.md](SUPPORT_LIFECYCLE.md) accurate
 about what that means.
 
@@ -83,7 +83,7 @@ small team and we would rather say so than publish a number we cannot stand
 behind. What we do commit to is in
 [SUPPORT_LIFECYCLE.md](SUPPORT_LIFECYCLE.md).
 
-We may modify or discontinue features. If we discontinue Posnic Cloud entirely,
+We may modify or discontinue features. If we discontinue Lakenode Cloud entirely,
 we will give at least **90 days' notice** and provide a full export of your data
 in a documented format before it stops.
 
@@ -111,7 +111,7 @@ our recovery, not a guarantee of yours. Keep your own local backups — see
 
 ## 7. Acceptable use
 
-Do not use Posnic Cloud to break the law; store data you have no right to
+Do not use Lakenode Cloud to break the law; store data you have no right to
 store; attempt to gain unauthorised access to our systems or another customer's
 data; interfere with the service or place a deliberately unreasonable load on
 it; or resell it as your own service without a written agreement with us.
@@ -126,11 +126,11 @@ you a chance to put it right.
 
 ## 8. Warranties
 
-Posnic Cloud is provided **"as is"**. Beyond what Indian law requires and
+Lakenode Cloud is provided **"as is"**. Beyond what Indian law requires and
 Clause 5 states, we make no warranties — express or implied — including that
 the service will be uninterrupted, error-free, or fit for a particular purpose.
 
-**You remain responsible for your own tax and regulatory compliance.** Posnic
+**You remain responsible for your own tax and regulatory compliance.** Lakenode
 produces GST invoices and reports, and we work to make them correct, but we are
 not your accountant and the filings are yours.
 
@@ -144,7 +144,7 @@ Subject to that:
 - Neither party is liable for **indirect or consequential loss**, loss of
   profit, loss of business, or loss of goodwill.
 - **Our total liability**, for all claims in any twelve-month period, is limited
-  to **the fees you paid us for Posnic Cloud in the twelve months before the
+  to **the fees you paid us for Lakenode Cloud in the twelve months before the
   claim arose**.
 
 This limit reflects the price of the service. It does not limit your rights in
@@ -181,7 +181,7 @@ relief anywhere.
 
 **If you are a consumer rather than a business**, nothing in this clause takes
 away rights you have under Indian consumer law, including the right to bring a
-complaint where you live. Posnic Cloud is sold to businesses, so this will
+complaint where you live. Lakenode Cloud is sold to businesses, so this will
 rarely apply — but a clause that tried to remove those rights would not be
 enforceable anyway, and it is better to say so than to let a customer believe
 otherwise.
@@ -191,7 +191,7 @@ attempt to resolve it before anyone involves a court.
 
 ## 13. Intellectual property
 
-We own Posnic Cloud, the Posnic name and the logo. Subscribing gives you the
+We own Lakenode Cloud, the Lakenode name and the logo. Subscribing gives you the
 right to use the service, not ownership of it.
 
 **The desktop application is different.** It is licensed to everyone under the
@@ -209,7 +209,7 @@ deleted.
 
 - **To you:** by email to your account address, or in the dashboard. Treated as
   received the next working day.
-- **To us:** info@posnic.com, or by post to Posnic Innovations, Tamil Nadu,
+- **To us:** info@posnic.com, or by post to Lakenode Innovations, Tamil Nadu,
   India. Urgent support is the phone number in
   [SUPPORT_LIFECYCLE.md](SUPPORT_LIFECYCLE.md), not a notice address.
 
@@ -219,7 +219,7 @@ still counts as given.
 ## 15. General
 
 - **Entire agreement.** These terms, with the documents they reference, are the
-  whole agreement about Posnic Cloud, and replace any earlier discussion.
+  whole agreement about Lakenode Cloud, and replace any earlier discussion.
 - **Severability.** If a clause is unenforceable, the rest stands.
 - **No waiver.** Not enforcing something once does not waive it.
 - **Assignment.** You may not assign without our written consent. We may assign
@@ -232,4 +232,4 @@ still counts as given.
 
 **Questions:** info@posnic.com
 **Security:** [SECURITY.md](../.github/SECURITY.md)
-**Posnic Innovations**, Tamil Nadu, India
+**Lakenode Innovations**, Tamil Nadu, India

@@ -48,8 +48,8 @@ async function checkBranchFromURL() {
        the products page, because the redirect below drops the query. */
     const aiFirst = String(urlParams.get("ai") || "").toLowerCase();
     try {
-        if (aiFirst === "talk" || aiFirst === "ask" || aiFirst === "1") sessionStorage.setItem("posnic_ai_first", aiFirst === "1" ? "ask" : aiFirst);
-        else sessionStorage.removeItem("posnic_ai_first");
+        if (aiFirst === "talk" || aiFirst === "ask" || aiFirst === "1") sessionStorage.setItem("lakenode_ai_first", aiFirst === "1" ? "ask" : aiFirst);
+        else sessionStorage.removeItem("lakenode_ai_first");
     } catch (e) {
         /* a browser that keeps nothing lands on the menu, which still works */
     }
@@ -67,8 +67,8 @@ async function checkBranchFromURL() {
      */
     try {
         const wanted = String(urlParams.get("transcript") || "");
-        if (wanted === "1") sessionStorage.setItem("posnic_show_transcript", "1");
-        else if (wanted === "0") sessionStorage.removeItem("posnic_show_transcript");
+        if (wanted === "1") sessionStorage.setItem("lakenode_show_transcript", "1");
+        else if (wanted === "0") sessionStorage.removeItem("lakenode_show_transcript");
     } catch (e) {
         /* nothing kept; the words simply are not shown */
     }

@@ -97,7 +97,7 @@ const offered = async () => {
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   db = mongoose.connection.db;
   await db.collection('branches').insertOne({ _id: BRANCH, branch_name: 'Azure Coastal Kitchen' });
 }, 180000);

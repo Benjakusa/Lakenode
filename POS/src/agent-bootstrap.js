@@ -42,7 +42,7 @@ async function readVerifiedContents(bytes, manifest, open = unzipper.Open.buffer
 
 async function installAgent({ config, engine, fetch: request = globalThis.fetch,
   open = unzipper.Open.buffer }) {
-  if (!engine || !engine.publicKey) throw new Error('Cloud setup verification is unavailable. Reinstall the latest Posnic app.');
+  if (!engine || !engine.publicKey) throw new Error('Cloud setup verification is unavailable. Reinstall the latest Lakenode app.');
   const url = cloudServerUrl(config.gatewayUrl);
   const headers = { authorization: `Bearer ${config.deviceToken}` };
   const options = (timeout) => ({ headers, redirect: 'error', signal: AbortSignal.timeout(timeout) });

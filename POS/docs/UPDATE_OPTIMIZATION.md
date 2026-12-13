@@ -21,8 +21,8 @@
 
 ### **Installation Directory:**
 ```
-C:\Users\[User]\AppData\Local\Programs\Posnic\
-├── Posnic.exe (50MB)
+C:\Users\[User]\AppData\Local\Programs\Lakenode\
+├── Lakenode.exe (50MB)
 │
 └── resources\
     ├── app.asar (40-50MB) ← Code only, changes often
@@ -150,10 +150,10 @@ Download:
 
 ### **First Install:**
 ```
-User runs: Posnic-Setup-1.1.9.exe
+User runs: Lakenode-Setup-1.1.9.exe
 
 NSIS extracts:
-1. Posnic.exe → 5 seconds
+1. Lakenode.exe → 5 seconds
 2. app.asar (single file) → 2 seconds ✅
 3. api/ (many files) → 10 seconds
 4. web/ (many files) → 5 seconds

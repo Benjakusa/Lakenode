@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const provider = require('../src/services/bedrock-provider');
-const store = require('../src/services/ask-posnic-vector-store');
+const store = require('../src/services/ask-lakenode-vector-store');
 
 async function main() {
   const scope = crypto.createHash('sha256').update(crypto.randomUUID()).digest('hex');
@@ -22,7 +22,7 @@ async function main() {
     assert.equal(rows[0]?.key, key);
     assert.ok(rows[0].distance < 0.6, 'Paraphrase exceeded the initial retrieval threshold');
     const unrelatedDistances = [];
-    for (const text of ['Does Posnic control satellite weather radar automatically?', 'How can I make kitchen orders print automatically?', 'Does Posnic perform cryptocurrency staking using register float?']) {
+    for (const text of ['Does Lakenode control satellite weather radar automatically?', 'How can I make kitchen orders print automatically?', 'Does Lakenode perform cryptocurrency staking using register float?']) {
       const unrelated = await provider.embed(text);
       const matches = await store.query(unrelated.vector, scope);
       unrelatedDistances.push(matches[0]?.distance);

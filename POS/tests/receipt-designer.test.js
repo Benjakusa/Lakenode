@@ -11,14 +11,14 @@ const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAw
 function setup() {
     const dom = new JSDOM('<div id="receipt-designer"></div><div class="form-group"><input id="printall" type="checkbox"></div><div class="form-group"><select id="bill_print_copies"><option>1</option></select></div><div class="form-group"><input id="branch_fssai_number"></div>', { url: 'http://localhost/', runScripts: 'outside-only' });
     const w = dom.window; w.$ = w.jQuery = require('jquery')(w);
-    w.PosnicPro = { escapeHtml: v => w.$('<i>').text(v).html(), local: { get: key => key === 'currencySign' ? '$' : '', set: () => {} }, i18n: { t: (_key, text) => text }, BRAND_URL: 'https://www.posnic.com' };
+    w.LakenodePro = { escapeHtml: v => w.$('<i>').text(v).html(), local: { get: key => key === 'currencySign' ? '$' : '', set: () => {} }, i18n: { t: (_key, text) => text }, BRAND_URL: 'https://www.posnic.com' };
     w.eval(read('api/src/helpers/sale-payment-summary.js'));
     w.eval(read('api/src/helpers/receipt-design.js'));
     w.eval(read('src/receipt-page-layout.js'));
     w.eval(read('frontend/static/script/js/core/receipt-designer.js'));
     w.eval(read('frontend/static/script/js/modules/js/receipt-designer-editor.js'));
     const branch = { customer_print: false, branch_name: 'My Shop', logo: pixel, print_logoimg: true, footer_print: 'Thanks <b>again</b>', footer_qr_url: 'https://example.com/shop', footer_image: pixel, table_options: false };
-    const design = w.PosnicPro.receiptDesigner.defaults(branch);
+    const design = w.LakenodePro.receiptDesigner.defaults(branch);
     // Existing saved designs keep their legacy layout; default templates are tested separately.
     for (const l of Object.values(design.layouts)) for (const b of l.blocks) {
         if (b.type === 'items') { b.itemLayout = 'detailed'; delete b.fontSize; }
@@ -27,14 +27,14 @@ function setup() {
     }
     const sale = { ...branch, receipt_designs: design, sales_id: 'S128', created_date: '19/09/2026', customer_name: '<script>bad()</script>', customer_gst_number: 'GST123',
         items: [{ item_name: 'Cup <em>large</em>', item_price: 12, item_quantity: 2, item_unit: 'ea', total_amount: 24 }], items_subtotal: 24, items_total: 26, tax: 2 };
-    return { dom, w, $: w.$, branch, design, sale, engine: w.PosnicPro.receiptDesigner };
+    return { dom, w, $: w.$, branch, design, sale, engine: w.LakenodePro.receiptDesigner };
 }
 
 test('template defaults inherit wording but explicit custom headings remain literal', () => {
     const { dom, w, engine, sale, $ } = setup();
     w.eval(read('frontend/static/script/js/core/receipt-design-labels.js'));
     const words = { lang_item: 'Articles', lang_item_name: 'Article name', lang_qty_title: 'Count' };
-    w.PosnicPro.i18n.t = (key, fallback) => words[key] || fallback;
+    w.LakenodePro.i18n.t = (key, fallback) => words[key] || fallback;
     for (const format of Object.keys(contract.formats)) {
         const items = sale.receipt_designs.layouts[format].blocks.find(b => b.type === 'items');
         delete items.heading;
@@ -60,7 +60,7 @@ test('template defaults inherit wording but explicit custom headings remain lite
 test('reprints use frozen wording while design previews use current wording', () => {
     const { dom, w, engine, sale, $ } = setup();
     w.eval(read('frontend/static/script/js/core/receipt-design-labels.js'));
-    w.PosnicPro.i18n.t = (key, fallback) => key === 'lang_item' ? 'Current article' : fallback;
+    w.LakenodePro.i18n.t = (key, fallback) => key === 'lang_item' ? 'Current article' : fallback;
     sale.wording_snapshot = { schemaVersion: 1, locales: { en: { values: {
         lang_item: 'Original article', lang_item_name: 'Original article name'
     } } } };
@@ -124,9 +124,9 @@ test('Thirukkural QR sits beside its saved verse and stacks on narrow paper', ()
 test('receipt editor explicitly opts into the Thirukkural QR and saves the option', () => {
     const { dom, w, $, branch } = setup();
     let sent, target;
-    w.PosnicPro.post = (request, done) => { target = JSON.parse(request.data).text; done({ type: 'success', data: { src: require('../api/src/data/thirukkural/qr.json')[0] } }); };
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: sent }); };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.post = (request, done) => { target = JSON.parse(request.data).text; done({ type: 'success', data: { src: require('../api/src/data/thirukkural/qr.json')[0] } }); };
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: sent }); };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('#rd-quote-qr').prop('checked'), false);
     $('#rd-quote-source').val('thirukkural').trigger('change');
     assert.equal(target, undefined);
@@ -136,7 +136,7 @@ test('receipt editor explicitly opts into the Thirukkural QR and saves the optio
     $('[data-action="save"]').trigger('click');
     assert.equal(sent.receipt_designs.quoteFooter.qrSizeMm, 18);
     assert.equal(sent.receipt_designs.quoteFooter.showQr, true);
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, receipt_designs: sent.receipt_designs });
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, receipt_designs: sent.receipt_designs });
     assert.equal($('#rd-quote-qr').prop('checked'), true);
     dom.window.close();
 });
@@ -203,8 +203,8 @@ test('pending goods use the normal layout with a truthful status even without to
 test('extension print uses configured receipt rendering without clearing the sales workspace and propagates failure', async () => {
     const { dom, w, engine, sale } = setup();
     let afterPrint = 0, document;
-    w.PosnicPro.afterPrint = () => { afterPrint++; };
-    w.PosnicPro.resolveReceiptPrinter = () => 'Counter';
+    w.LakenodePro.afterPrint = () => { afterPrint++; };
+    w.LakenodePro.resolveReceiptPrinter = () => 'Counter';
     w.electronAPI = { printer: { print: async html => { document = html; return { success: true }; } } };
     const options = { preserveWorkspace: true, propagateFailure: true };
     assert.equal((await engine.printSale({ ...sale, pending_goods_receipt: true, sales_id: '' }, '80', false, options)).success, true);
@@ -267,8 +267,8 @@ test('saving generates every QR from its content and rejects invalid designs bef
 test('editor adds and reorders blocks, keeps formats independent, and sends a partial save', () => {
     const { dom, w, $, branch } = setup();
     let sent;
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('[data-field="steward"]').length, 0);
     $('[data-add="text"]').trigger('click');
     $('#rd-block-text').val('Scan below for our website').trigger('input');
@@ -280,7 +280,7 @@ test('editor adds and reorders blocks, keeps formats independent, and sends a pa
     assert.equal(sent.receipt_designs.layouts['80'].blocks.filter(b => b.text === 'Scan below for our website').length, 1);
     assert.equal(sent.receipt_designs.layouts.a4.blocks.filter(b => b.text === 'Scan below for our website').length, 0);
     assert.equal(sent.store_name, undefined);
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, receipt_designs: sent.receipt_designs });
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, receipt_designs: sent.receipt_designs });
     assert.equal($('#printall').length, 1, 'Reloading settings keeps the moved controls');
     dom.window.close();
 });
@@ -290,12 +290,12 @@ test('saving printing behaviour does not submit or discard unsaved receipt desig
     $('body').append('<div id="receipt-print-behaviour"></div><button id="save-print-behaviour"></button><span id="print-behaviour-status"></span>');
     const sent = [];
     let printerSaves = 0;
-    w.PosnicPro.printSettings = { save: async () => { printerSaves++; return true; } };
-    w.PosnicPro.put = (request, done) => {
+    w.LakenodePro.printSettings = { save: async () => { printerSaves++; return true; } };
+    w.LakenodePro.put = (request, done) => {
         const data = JSON.parse(request.data); sent.push(data);
         done({ type: 'success', data: data });
     };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     $('[data-add="text"]').trigger('click');
     $('#rd-block-text').val('New layout text').trigger('input');
     $('#printall').prop('checked', true).trigger('change');
@@ -315,9 +315,9 @@ test('a failed device printer save prevents a misleading printing-options succes
     const { dom, w, $, branch } = setup();
     $('body').append('<button id="save-print-behaviour"></button><span id="print-behaviour-status"></span>');
     let writes = 0;
-    w.PosnicPro.printSettings = { save: async () => false };
-    w.PosnicPro.put = () => { writes++; };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.printSettings = { save: async () => false };
+    w.LakenodePro.put = () => { writes++; };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     $('#save-print-behaviour').trigger('click');
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(writes, 0);
@@ -371,10 +371,10 @@ test('country changes hide FSSAI controls and blocks without deleting saved lice
     design.layouts['80'].blocks.push(engine.block('field', { field: 'fssai' }));
     branch.receipt_designs = design;
     let sent;
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
     for (const country of ['India', 'United States', '', 'India']) {
         branch.country = country;
-        w.PosnicPro.receiptDesignerEditor.load(branch);
+        w.LakenodePro.receiptDesignerEditor.load(branch);
         const allowed = country === 'India';
         assert.equal($('[data-field="fssai"]').length, allowed ? 1 : 0);
         assert.equal($('.rd-block-list').text().includes('FSSAI'), allowed);
@@ -385,10 +385,10 @@ test('country changes hide FSSAI controls and blocks without deleting saved lice
         assert.equal(sent.receipt_designs.layouts['80'].blocks.filter(b => b.field === 'fssai').length, 1);
     }
     branch.table_options = false;
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('[data-field="fssai"]').length, 1, 'Configured Indian food licence remains available');
     branch.branch_fssai_number = '';
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('[data-field="fssai"]').length, 0);
     assert.equal($('#branch_fssai_number').closest('.form-group').css('display'), 'none');
     dom.window.close();
@@ -521,8 +521,8 @@ test('editor saves half-width fields and compact items independently by format a
     const { dom, w, $, branch, design } = setup();
     branch.table_options = true; branch.receipt_designs = contract.normalize(JSON.parse(JSON.stringify(design)));
     let sent;
-    w.PosnicPro.put = (req, done) => { sent = JSON.parse(req.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.put = (req, done) => { sent = JSON.parse(req.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     const original = JSON.stringify(branch.receipt_designs.layouts.a4);
     $('[data-add="field"][data-field="session"]').trigger('click');
     $('#rd-field-width').val('50').trigger('change');
@@ -568,17 +568,17 @@ test('FSSAI edits reach live preview and sample immediately, persist, and edits 
     branch.table_options = true; branch.country = 'India'; branch.branch_fssai_number = '11111111111111';
     branch.receipt_designs = contract.normalize(JSON.parse(JSON.stringify(design)));
     let request, finish, sample;
-    w.PosnicPro.put = (req, done) => { request = JSON.parse(req.data); finish = done; };
-    w.PosnicPro.post = (req, done) => done({ type: 'success', data: { src: pixel } });
-    w.PosnicPro.resolveReceiptPrinter = () => 'Counter';
+    w.LakenodePro.put = (req, done) => { request = JSON.parse(req.data); finish = done; };
+    w.LakenodePro.post = (req, done) => done({ type: 'success', data: { src: pixel } });
+    w.LakenodePro.resolveReceiptPrinter = () => 'Counter';
     w.electronAPI = { printer: { print: async (html) => { sample = html; return { success: true }; } } };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('#branch_fssai_number').val(), '11111111111111');
     $('#branch_fssai_number').val('22222222222222').trigger('input');
     assert.equal($('.rd-status').text(), 'Unsaved changes');
     await new Promise(resolve => setTimeout(resolve, 210));
     assert.match($('iframe[title="Receipt design preview"]').attr('srcdoc'), /22222222222222/);
-    await w.PosnicPro.receiptDesignerEditor.printSample();
+    await w.LakenodePro.receiptDesignerEditor.printSample();
     assert.match(sample, /22222222222222/);
     $('[data-action="save"]').trigger('click');
     assert.equal(request.branch_fssai_number, '22222222222222');
@@ -591,7 +591,7 @@ test('FSSAI edits reach live preview and sample immediately, persist, and edits 
     finish({ type: 'success', data: { receipt_designs: request.receipt_designs } });
     assert.equal(branch.branch_fssai_number, '33333333333333');
     assert.equal($('.rd-status').text(), 'All designs saved');
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('#branch_fssai_number').val(), '33333333333333');
     $('#printall').prop('checked', true).trigger('change');
     assert.equal($('.rd-status').text(), 'Unsaved changes');
@@ -601,10 +601,10 @@ test('FSSAI edits reach live preview and sample immediately, persist, and edits 
 test('desktop printing refreshes the selected printer and never guesses the kitchen printer', async () => {
     const { dom, w, engine } = setup();
     let name = 'Old printer', sent, error;
-    w.PosnicPro.syncPrinterPreferences = async () => { name = 'Counter'; };
-    w.PosnicPro.resolveReceiptPrinter = () => name;
-    w.PosnicPro.afterPrint = () => {};
-    w.PosnicPro.alert = (_type, message) => { error = message; };
+    w.LakenodePro.syncPrinterPreferences = async () => { name = 'Counter'; };
+    w.LakenodePro.resolveReceiptPrinter = () => name;
+    w.LakenodePro.afterPrint = () => {};
+    w.LakenodePro.alert = (_type, message) => { error = message; };
     w.electronAPI = { printer: { print: async (_doc, options) => { sent = options; return { success: true }; }, getDefault: async () => ({ name: 'Kitchen' }) } };
     await engine.print('<article>Receipt</article>', '58');
     assert.equal(sent.printerName, 'Counter');
@@ -614,8 +614,8 @@ test('desktop printing refreshes the selected printer and never guesses the kitc
     assert.equal(sent.pageSize, 'a5');
     assert.equal(sent.fitReceipt, false, 'A5 keeps its sheet height');
     sent = null;
-    w.PosnicPro.syncPrinterPreferences = async () => { name = null; };
-    w.PosnicPro._kitchenPrinters = ['kitchen'];
+    w.LakenodePro.syncPrinterPreferences = async () => { name = null; };
+    w.LakenodePro._kitchenPrinters = ['kitchen'];
     await engine.print('<article>Receipt</article>', '80');
     assert.equal(sent, null);
     assert.match(error, /Choose a receipt printer/);
@@ -634,8 +634,8 @@ test('four-format saved designs gain an independent A5 layout without losing the
     assert.equal(expanded.layouts.a5.blocks.at(-1).text, 'Existing invoice terms');
     assert.notEqual(expanded.layouts.a5.blocks, expanded.layouts.a4.blocks);
     let saved;
-    w.PosnicPro.put = (req, done) => { saved = JSON.parse(req.data).receipt_designs; done({ type: 'success', data: { receipt_designs: saved } }); };
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, receipt_designs: JSON.parse(original) });
+    w.LakenodePro.put = (req, done) => { saved = JSON.parse(req.data).receipt_designs; done({ type: 'success', data: { receipt_designs: saved } }); };
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, receipt_designs: JSON.parse(original) });
     $('[data-format="a5"]').trigger('click');
     $('[data-add="text"]').trigger('click');
     $('#rd-block-text').val('A5 only').trigger('input');
@@ -653,7 +653,7 @@ test('four-format saved designs gain an independent A5 layout without losing the
 test('A5 tender and print dispatch use sheet geometry and the chosen A5 design', () => {
     const { dom, w, $, engine, sale } = setup();
     w.eval(read('frontend/static/script/js/core/tender-receipt.js'));
-    const preview = w.PosnicPro.tenderReceipt;
+    const preview = w.LakenodePro.tenderReceipt;
     const html = preview.documentFor(sale, sale, 'a5');
     assert.match(html, /size:148mm 210mm/);
     assert.match(html, /width:124mm/);
@@ -663,13 +663,13 @@ test('A5 tender and print dispatch use sheet geometry and the chosen A5 design',
     assert.match(srcdoc, /width:559px;padding:12mm/);
     assert.match(srcdoc, /data-receipt-design="a5"/);
     assert.equal($('<div>').html(html).find('th').length, 4);
-    const core = read('frontend/static/script/js/core/PosnicPro.js').replace(/\r\n/g, '\n');
+    const core = read('frontend/static/script/js/core/LakenodePro.js').replace(/\r\n/g, '\n');
     const start = core.indexOf('    printView: function');
     const end = core.indexOf('\n    },', start);
-    w.eval('PosnicPro.printView = ' + core.slice(core.indexOf('function', start), end + 6) + ';');
+    w.eval('LakenodePro.printView = ' + core.slice(core.indexOf('function', start), end + 6) + ';');
     let sent;
     engine.print = (document, format) => { sent = { document, format }; };
-    w.PosnicPro.printView(html, '');
+    w.LakenodePro.printView(html, '');
     assert.equal(sent.format, 'a5');
     assert.equal(sent.document, html);
     dom.window.close();
@@ -678,9 +678,9 @@ test('A5 tender and print dispatch use sheet geometry and the chosen A5 design',
 test('a QR preview completing during save does not report an unsaved edit', async () => {
     const { dom, w, $, branch } = setup();
     let previewDone, saveDone, payload;
-    w.PosnicPro.post = (_req, done) => { previewDone = done; };
-    w.PosnicPro.put = (req, done) => { payload = JSON.parse(req.data); saveDone = done; };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.post = (_req, done) => { previewDone = done; };
+    w.LakenodePro.put = (req, done) => { payload = JSON.parse(req.data); saveDone = done; };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     $('.rd-block-card').last().find('[data-action="select"]').trigger('click');
     $('#rd-block-text').val('Updated QR').trigger('input');
     $('[data-action="save"]').trigger('click');
@@ -706,7 +706,7 @@ test('block typography and divider settings survive save and render on every pap
     sale.receipt_designs = await resolveReceiptDesign(JSON.parse(JSON.stringify(design)));
     assert.deepEqual(await resolveReceiptDesign(sale.receipt_designs), sale.receipt_designs);
     for (const format of Object.keys(contract.formats)) {
-        for (const html of [engine.render(sale, format, false), w.PosnicPro.tenderReceipt.documentFor(sale, sale, format)]) {
+        for (const html of [engine.render(sale, format, false), w.LakenodePro.tenderReceipt.documentFor(sale, sale, format)]) {
             const output = $('<div>').html(html);
             assert.equal(output.find('.rd-block-text').last()[0].style.fontSize, '20px');
             assert.equal(output.find('.rd-block-text').last()[0].style.fontWeight, 'bold');
@@ -732,11 +732,11 @@ test('block typography and divider settings survive save and render on every pap
 test('editor scopes text styling to a block and format, and can return to the default size', () => {
     const { dom, w, $, branch } = setup();
     let saved;
-    w.PosnicPro.put = (request, done) => {
+    w.LakenodePro.put = (request, done) => {
         saved = JSON.parse(request.data).receipt_designs;
         done({ type: 'success', data: { receipt_designs: saved } });
     };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     $('[data-add="text"]').trigger('click');
     $('#rd-block-text').val('Scan below').trigger('input');
     $('#rd-block-size').val('20').trigger('change');
@@ -754,7 +754,7 @@ test('editor scopes text styling to a block and format, and can return to the de
     assert.equal(saved.layouts['80'].blocks.at(-1).width, 50);
     assert.equal(saved.layouts.a4.fontSize, 12);
     assert.equal(saved.layouts.a4.blocks.some(b => b.type === 'divider'), false);
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, receipt_designs: saved });
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, receipt_designs: saved });
     $('.rd-block-card').last().find('[data-action="select"]').trigger('click');
     assert.equal($('#rd-line-style').val(), 'dotted');
     assert.equal($('#rd-line-thickness').val(), '2');
@@ -848,8 +848,8 @@ test('sheet grouping preserves custom boundaries, wide artwork and long item lis
 test('format cards separate editing from default selection and preserve the choice after save', () => {
     const { dom, w, $, branch } = setup();
     let sent;
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('#rd-default-format').length, 0, 'There is no separate default dropdown');
     assert.equal($('.rd-format-card').length, Object.keys(contract.formats).length);
     assert.equal($('button button').length, 0, 'Each card has two independent native buttons');
@@ -872,7 +872,7 @@ test('format cards separate editing from default selection and preserve the choi
     assert.equal(sent.receipt_designs.defaultFormat, 'a4');
     assert.equal($('[data-format="a5"]').attr('aria-pressed'), 'true');
     assert.equal($('.rd-status').text(), 'All designs saved');
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, receipt_designs: sent.receipt_designs });
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, receipt_designs: sent.receipt_designs });
     assert.equal($('.rd-format-card.is-default [data-default-format]').attr('data-default-format'), 'a4');
     assert.equal($('.rd-format-card.is-active [data-format]').attr('data-format'), 'a4');
     $('[data-format="58"]').trigger('click');
@@ -882,8 +882,8 @@ test('format cards separate editing from default selection and preserve the choi
 
 test('a failed save leaves the chosen default editable and undo restores the saved choice', () => {
     const { dom, w, $, branch } = setup();
-    w.PosnicPro.put = (_request, _done, fail) => fail({ responseJSON: { message: 'Connection lost' } });
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.put = (_request, _done, fail) => fail({ responseJSON: { message: 'Connection lost' } });
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     $('[data-default-format="letter"]').trigger('click');
     $('[data-action="save"]').trigger('click');
     assert.equal($('.rd-status').text(), 'Connection lost');
@@ -898,7 +898,7 @@ test('expanded workspace preserves draft, form controls and focus, and cleans up
     const { dom, w, $, branch } = setup();
     w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
     w.HTMLDialogElement.prototype.close = function () { this.open = false; };
-    const editor = w.PosnicPro.receiptDesignerEditor;
+    const editor = w.LakenodePro.receiptDesignerEditor;
     editor.load(branch);
     $('[data-format="a5"]').trigger('click');
     $('[data-add="text"]').trigger('click');
@@ -931,10 +931,10 @@ test('expanded workspace preserves draft, form controls and focus, and cleans up
 test('sample prints a snapshot of the selected unsaved format, resolves QR and never saves or changes defaults', async () => {
     const { dom, w, $, branch, engine } = setup();
     let sent, qrDone, qrText, saves = 0, calls = 0;
-    w.PosnicPro.put = () => { saves++; };
-    w.PosnicPro.post = (req, done) => { qrText = JSON.parse(req.data).text; qrDone = done; };
+    w.LakenodePro.put = () => { saves++; };
+    w.LakenodePro.post = (req, done) => { qrText = JSON.parse(req.data).text; qrDone = done; };
     engine.print = async (html, format, options) => { calls++; sent = { html, format, options }; return { success: true }; };
-    const editor = w.PosnicPro.receiptDesignerEditor;
+    const editor = w.LakenodePro.receiptDesignerEditor;
     editor.load(branch);
     $('[data-add="image"]').trigger('click'); // Unfinished 80 mm block must not block A5.
     $('[data-format="a5"]').trigger('click');
@@ -967,18 +967,18 @@ test('sample prints a snapshot of the selected unsaved format, resolves QR and n
 
 test('sample QR and printer failures keep the draft editable and allow retry', async () => {
     const { dom, w, $, branch, engine } = setup();
-    const editor = w.PosnicPro.receiptDesignerEditor;
+    const editor = w.LakenodePro.receiptDesignerEditor;
     editor.load(branch);
     $('[data-add="qr"]').trigger('click');
     $('#rd-block-text').val('https://example.com/new').trigger('input');
     let printed = false;
     engine.print = async () => { printed = true; throw new Error('Printer is offline'); };
-    w.PosnicPro.post = (_req, _done, fail) => fail();
+    w.LakenodePro.post = (_req, _done, fail) => fail();
     await editor.printSample();
     assert.equal(printed, false);
     assert.match($('.rd-print-status').text(), /Could not generate QR/);
     assert.equal($('[data-action="print-sample"]').prop('disabled'), false);
-    w.PosnicPro.post = (_req, done) => done({ type: 'success', data: { src: pixel } });
+    w.LakenodePro.post = (_req, done) => done({ type: 'success', data: { src: pixel } });
     await editor.printSample();
     assert.equal(printed, true);
     assert.equal($('.rd-print-status').text(), 'Printer is offline');
@@ -990,8 +990,8 @@ test('sample QR and printer failures keep the draft editable and allow retry', a
 test('Electron samples use the normal print route without completing or leaving a sale', async () => {
     const { dom, w, engine } = setup();
     let after = 0, options;
-    w.PosnicPro.resolveReceiptPrinter = () => 'Counter';
-    w.PosnicPro.afterPrint = () => { after++; };
+    w.LakenodePro.resolveReceiptPrinter = () => 'Counter';
+    w.LakenodePro.afterPrint = () => { after++; };
     w.electronAPI = { printer: { print: async (_html, opts) => { options = opts; return { success: true }; } } };
     assert.equal((await engine.print('<article>Sample</article>', '80', { sample: true })).success, true);
     assert.equal(options.forceHtml, true);
@@ -1007,13 +1007,13 @@ test('Electron samples use the normal print route without completing or leaving 
 test('browser sample waits for assets, uses printer paper, and restores the editor after the print dialog', async () => {
     const { dom, w, $, engine } = setup();
     let ready, fitted = 0, printed = 0, after = 0;
-    w.PosnicPro.waitForPrintAssets = () => new Promise(resolve => { ready = resolve; });
-    w.PosnicReceiptPage.fitDocument = (doc, options) => {
+    w.LakenodePro.waitForPrintAssets = () => new Promise(resolve => { ready = resolve; });
+    w.LakenodeReceiptPage.fitDocument = (doc, options) => {
         assert.equal(doc, $('iframe[title="Receipt print"]')[0].contentDocument);
         assert.equal(options.usePrinterPaper, true);
         fitted++;
     };
-    w.PosnicPro.afterPrint = () => { after++; };
+    w.LakenodePro.afterPrint = () => { after++; };
     const job = engine.print('<article>Sample</article>', '80', { sample: true });
     const frame = $('iframe[title="Receipt print"]');
     frame[0].contentWindow.focus = () => {};
@@ -1059,8 +1059,8 @@ test('signature is opt-in per format and reads the shared branch image on every 
 test('signature editor saves only the optional block and keeps each format independent', () => {
     const { dom, w, $, branch } = setup();
     let sent;
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, quote_default_signature: pixel });
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, quote_default_signature: pixel });
     $('[data-format="a4"]').trigger('click');
     $('[data-add="signature"]').trigger('click');
     assert.equal($('#rd-align').val(), 'right');
@@ -1083,7 +1083,7 @@ test('signature editor saves only the optional block and keeps each format indep
         options = value;
         return value && value.minute && !value.second ? '09/30/2026, 07:34 PM' : '09/30/2026, 07:34:47 PM';
     };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     const preview = $('.rd-preview-page iframe').attr('srcdoc');
     assert.match(preview, /07:34 PM/);
     assert.doesNotMatch(preview, /07:34:47/);
@@ -1191,11 +1191,11 @@ test('thermal receipt custom label and date/time choices survive normalization',
 test('receipt detail controls update the preview and save only the selected paper format', () => {
     const { dom, w, $, branch } = setup();
     let saved;
-    w.PosnicPro.put = (request, done) => {
+    w.LakenodePro.put = (request, done) => {
         saved = JSON.parse(request.data).receipt_designs;
         done({ type: 'success', data: { receipt_designs: saved } });
     };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     $('[data-format="80"]').trigger('click');
     $('.rd-select').filter((_, e) => $(e).text().includes('Receipt details')).trigger('click');
     assert.equal($('[data-prop="labelText"]').length, 1);
@@ -1229,7 +1229,7 @@ test('custom receipt date respects month-first tender data and noon/midnight', (
 test('printing progress stays visible until submission resolves and clears on failure', async () => {
     const { dom, w, $, engine } = setup();
     let submit;
-    w.PosnicPro.resolveReceiptPrinter = () => 'Counter';
+    w.LakenodePro.resolveReceiptPrinter = () => 'Counter';
     w.electronAPI = { printer: { print: () => new Promise(resolve => { submit = resolve; }) } };
     const job = engine.print('<article>Total 840.00</article>', '80', { sample: true });
     await new Promise(resolve => setImmediate(resolve));
@@ -1244,8 +1244,8 @@ test('printing progress stays visible until submission resolves and clears on fa
 test('repeated sale print clicks share one in-flight submission and allow a later reprint', async () => {
     const { dom, w, $, engine, sale } = setup();
     let release, sends = 0, after = 0;
-    w.PosnicPro.resolveReceiptPrinter = () => 'Counter';
-    w.PosnicPro.afterPrint = () => { after++; };
+    w.LakenodePro.resolveReceiptPrinter = () => 'Counter';
+    w.LakenodePro.afterPrint = () => { after++; };
     w.electronAPI = { printer: { print: () => { sends++; return new Promise(resolve => { release = resolve; }); } } };
     const first = engine.printSale(sale, '80');
     await new Promise(resolve => setImmediate(resolve));
@@ -1378,8 +1378,8 @@ test('four-inch fixed columns give HSN its own column and keep quantity totals a
 test('sale printing sends receipt identity to desktop logging while sample printing does not', async () => {
     const { dom, w, engine, sale } = setup();
     const sent = [];
-    w.PosnicPro.resolveReceiptPrinter = () => 'Counter';
-    w.PosnicPro.afterPrint = () => {};
+    w.LakenodePro.resolveReceiptPrinter = () => 'Counter';
+    w.LakenodePro.afterPrint = () => {};
     w.electronAPI = { printer: { print: async (_html, options) => { sent.push(options); return { success: true }; } } };
     await engine.printSale(sale, '80');
     assert.equal(sent[0].receiptLog.saleId, sale.sales_id);
@@ -1392,14 +1392,14 @@ test('sale printing sends receipt identity to desktop logging while sample print
 test('custom footer text saves, reloads and renders safely on every paper size', () => {
     const { dom, w, $, branch, sale, engine } = setup();
     let sent;
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     const custom = 'Printed by <Shop> · example.com';
     $('#rd-branding-text').val(custom).trigger('input');
     $('[data-action="save"]').trigger('click');
     const saved = contract.normalize(sent.receipt_designs);
     assert.equal(saved.brandingText, custom);
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, receipt_designs: saved });
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, receipt_designs: saved });
     assert.equal($('#rd-branding-text').val(), custom);
     sale.receipt_designs = saved;
     for (const format of Object.keys(contract.formats)) {
@@ -1411,7 +1411,7 @@ test('custom footer text saves, reloads and renders safely on every paper size',
     assert.equal($('<div>').html(engine.render(sale, '80', false)).find('.rd-branding').length, 0);
     saved.showBranding = true;
     saved.brandingText = '   ';
-    assert.equal($('<div>').html(engine.render(sale, '80', false)).find('.rd-branding').text(), 'Made with Posnic · posnic.com');
+    assert.equal($('<div>').html(engine.render(sale, '80', false)).find('.rd-branding').text(), 'Made with Lakenode · posnic.com');
     assert.throws(() => contract.normalize({ ...saved, brandingText: 'x'.repeat(201) }), /200 characters/);
     assert.throws(() => contract.normalize({ ...saved, brandingText: {} }), /200 characters/);
     dom.window.close();
@@ -1421,8 +1421,8 @@ test('store print overrides persist per format without changing branch contact d
     const { dom, w, $, branch, sale, engine } = setup();
     branch.store_telephone = '+919876543210';
     let sent;
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     $('.rd-block-card').filter((i, e) => $(e).find('.rd-select').text().startsWith('Store details')).find('.rd-select').trigger('click');
     $('[data-prop="phoneText"]').val('98765 43210').trigger('input');
     $('[data-prop="nameText"]').val('Receipt shop').trigger('input');
@@ -1436,7 +1436,7 @@ test('store print overrides persist per format without changing branch contact d
     Object.assign(sale, { receipt_designs: saved, store_telephone: branch.store_telephone });
     assert.match($('<div>').html(engine.render(sale, '80', false)).find('.rd-store').text(), /98765 43210/);
     assert.doesNotMatch($('<div>').html(engine.render(sale, '80', false)).find('.rd-store').text(), /\+91/);
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, receipt_designs: saved });
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, receipt_designs: saved });
     $('.rd-block-card').filter((i, e) => $(e).find('.rd-select').text().startsWith('Store details')).find('.rd-select').trigger('click');
     assert.equal($('[data-prop="phoneText"]').val(), '98765 43210');
     dom.window.close();
@@ -1487,7 +1487,7 @@ test('designer samples include GST, switch to IGST, and respect tax disabled', a
     Object.assign(branch, { indian_gst: 'gst_on', country: 'India', module_tax_enable: true });
     let document;
     engine.print = async html => { document = html; return { success: true }; };
-    const editor = w.PosnicPro.receiptDesignerEditor;
+    const editor = w.LakenodePro.receiptDesignerEditor;
     editor.load(branch);
     await editor.printSample();
     assert.match(document, /CGST 2.5%/); assert.match(document, /SGST 2.5%/);
@@ -1523,12 +1523,12 @@ test('sample tax follows country even without the old India GST flag and hides w
     engine.print = async html => { document = html; return { success: true }; };
     for (const [country, label] of [['India', 'CGST 2.5%'], ['South Africa', 'VAT 5%'], ['United Kingdom', 'VAT 5%'], ['Australia', 'GST 5%']]) {
         Object.assign(branch, { country, indian_gst: 'gst_off', module_tax_enable: true });
-        w.PosnicPro.receiptDesignerEditor.load(branch);
-        await w.PosnicPro.receiptDesignerEditor.printSample();
+        w.LakenodePro.receiptDesignerEditor.load(branch);
+        await w.LakenodePro.receiptDesignerEditor.printSample();
         assert.ok(document.includes(label), country);
         branch.module_tax_enable = false;
-        w.PosnicPro.receiptDesignerEditor.load(branch);
-        await w.PosnicPro.receiptDesignerEditor.printSample();
+        w.LakenodePro.receiptDesignerEditor.load(branch);
+        await w.LakenodePro.receiptDesignerEditor.printSample();
         assert.ok(!document.includes(label), country);
     }
     dom.window.close();
@@ -1564,7 +1564,7 @@ test('store FSSAI control is limited to Indian restaurants and configured food b
         ['', true, '12345678901234', false], ['United States', false, '', false]
     ]) {
         Object.assign(branch, { country, table_options: restaurant, branch_fssai_number: licence });
-        w.PosnicPro.receiptDesignerEditor.load(branch);
+        w.LakenodePro.receiptDesignerEditor.load(branch);
         $('.rd-block-card').filter((i, e) => $(e).find('.rd-select').text().startsWith('Store details')).find('.rd-select').trigger('click');
         assert.equal($('[data-prop="fssaiInHeader"]').length, allowed ? 1 : 0, country + '/' + restaurant + '/' + licence);
         assert.equal($('[data-field="fssai"]').length, allowed ? 1 : 0);
@@ -1593,8 +1593,8 @@ test('serial numbers occupy a separate optional column on every format and layou
 test('payment method preference survives save and reload independently per format', () => {
     const { dom, w, $, branch } = setup();
     let sent;
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     const selectTotals = () => $('.rd-block-card').filter((i, e) => $(e).find('.rd-select').text().startsWith('Totals')).find('.rd-select').trigger('click');
     selectTotals();
     assert.equal($('[data-prop="showPaymentMethod"]').prop('checked'), true);
@@ -1603,7 +1603,7 @@ test('payment method preference survives save and reload independently per forma
     const saved = contract.normalize(sent.receipt_designs);
     assert.equal(saved.layouts['80'].blocks.find(b => b.type === 'totals').showPaymentMethod, false);
     assert.equal(saved.layouts['112'].blocks.find(b => b.type === 'totals').showPaymentMethod, true);
-    w.PosnicPro.receiptDesignerEditor.load({ ...branch, receipt_designs: saved });
+    w.LakenodePro.receiptDesignerEditor.load({ ...branch, receipt_designs: saved });
     selectTotals();
     assert.equal($('[data-prop="showPaymentMethod"]').prop('checked'), false);
     dom.window.close();
@@ -1613,8 +1613,8 @@ test('tax line display is a per-format print choice and never changes the payabl
     const { dom, w, $, branch, sale, engine } = setup();
     sale.receipt_tax_rows = [{ label: 'CGST 2.5%', amount: 1 }, { label: 'SGST 2.5%', amount: 1 }];
     let sent;
-    w.PosnicPro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.put = (request, done) => { sent = JSON.parse(request.data); done({ type: 'success', data: { receipt_designs: sent.receipt_designs } }); };
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('#rd-tax-display').val(), 'breakdown');
     $('.rd-block-card').filter((i, e) => $(e).find('.rd-select').text().startsWith('Totals')).find('.rd-select').trigger('click');
     $('#rd-tax-display').val('hidden').trigger('change');
@@ -1669,7 +1669,7 @@ test('GBP and EUR receipts stay on Fast receipt without raster fallback', () => 
 
 test('quote settings hide irrelevant controls and preserve explicit QR dimensions', () => {
     const { dom, w, $, branch, sale, engine } = setup();
-    w.PosnicPro.receiptDesignerEditor.load(branch);
+    w.LakenodePro.receiptDesignerEditor.load(branch);
     assert.equal($('.rd-quote-qr-options').prop('hidden'), true);
     assert.equal($('#rd-quote-list').prop('hidden'), true);
     $('#rd-quote-source').val('custom').trigger('change');
@@ -1720,7 +1720,7 @@ test('foreign saved receipt layouts suppress HSN while retaining normal country 
       assert.doesNotMatch(output.text(),/HSN|CGST|SGST/);
       assert.match(output.text(),new RegExp(label));
     }
-    w.PosnicPro.receiptDesignerEditor.load({...branch,country,receipt_designs:design});
+    w.LakenodePro.receiptDesignerEditor.load({...branch,country,receipt_designs:design});
     $('[data-action="select"]').first().trigger('click');
     const items=$('.rd-block-card').filter((_i,node)=>$(node).text().includes('Items')).first();
     assert.equal(items.length,1,country);
@@ -1728,7 +1728,7 @@ test('foreign saved receipt layouts suppress HSN while retaining normal country 
     assert.match($('.rd-block-card.is-selected .rd-select').text(),/^Items/);
     assert.equal($('[data-prop="hsn"]').length,0,country);
   }
-  w.PosnicPro.receiptDesignerEditor.load({...branch,country:'India',receipt_designs:design});
+  w.LakenodePro.receiptDesignerEditor.load({...branch,country:'India',receipt_designs:design});
   $('.rd-block-card').filter((_i,node)=>$(node).find('.rd-select').text().startsWith('Items')).find('.rd-select').trigger('click');
   assert.equal($('[data-prop="hsn"]').length,1);
   dom.window.close();

@@ -7,7 +7,7 @@ async function start() {
   button.disabled = true;
   button.textContent = 'Finish';
   status.textContent = 'Waiting for microphone…';
-  capture = window.PosnicAssistCapture(() => {
+  capture = window.LakenodeAssistCapture(() => {
     button.disabled = false;
     status.textContent = 'Listening… Pause to finish.';
   });

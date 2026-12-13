@@ -154,7 +154,7 @@ const openTicket = (table = 'T4') =>
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   BaseModel.mongoClient = mongoose.connection.getClient();
   BaseModel.database = mongoose.connection.db;
   salesController = require('../../../src/controllers/sales.controller');

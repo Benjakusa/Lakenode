@@ -1,6 +1,6 @@
 'use strict';
 
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const employees = require('../controllers/users.controller');
 
 function matches(question) {

@@ -1,11 +1,11 @@
-# Sync the POS frontend's static assets to the posnic-frontend S3 bucket
+# Sync the POS frontend's static assets to the lakenode-frontend S3 bucket
 # whenever frontend/ changes on main. Pages and /public/* stay with the
 # tenant app origin; only pure assets (/static, /fonts, /images, /style,
 # /script) are CDN-served. See scripts/build-cdn-frontend.js.
 # Needs (repo Settings > Secrets and variables > Actions):
 #   variable CDN_DEPLOY_ENABLED = true
 #   secrets  CDN_AWS_ACCESS_KEY_ID / CDN_AWS_SECRET_ACCESS_KEY
-#            (IAM user with s3 sync rights on posnic-frontend
+#            (IAM user with s3 sync rights on lakenode-frontend
 #             + cloudfront:CreateInvalidation; dedicated to this
 #             workflow so it can never be confused with the
 #             pos-media-app image-upload key)
@@ -71,11 +71,11 @@ jobs:
       # immediately changes NAME.
       - name: Sync to S3
         run: |
-          aws s3 sync builds/cdn-frontend/ s3://posnic-frontend \
+          aws s3 sync builds/cdn-frontend/ s3://lakenode-frontend \
             --delete \
             --exclude 'style/*' --exclude 'script/*' \
             --cache-control 'public, max-age=604800'
-          aws s3 sync builds/cdn-frontend/ s3://posnic-frontend \
+          aws s3 sync builds/cdn-frontend/ s3://lakenode-frontend \
             --exclude '*' --include 'style/*' --include 'script/*' \
             --cache-control 'public, max-age=31536000, immutable'
 

@@ -83,7 +83,7 @@ test('the API base is the page origin, with no hardcoded host anywhere', () => {
   assert.match(config, /window\.location/, 'config.js no longer reads the page location');
   assert.match(config, /\.origin\b/, 'config.js no longer derives the API base from the origin');
 
-  for (const host of ['api.posnic.io', 'qr.posnic.io']) {
+  for (const host of ['api.lakenode.io', 'qr.lakenode.io']) {
     assert.ok(!config.includes(host), `${host} is back in config.js as a hardcoded fallback`);
   }
 });
@@ -95,7 +95,7 @@ test('no script in the bundle calls a host of its own', () => {
    * to another shop's server, which is the failure this estate has already had
    * once and must not repeat.
    *
-   * Scripts only. The printed receipt carries "Powered by Posnic" with the
+   * Scripts only. The printed receipt carries "Powered by Lakenode" with the
    * company address on it, which is text on a page, not a place anything is
    * fetched from - a sweep that cannot tell those apart teaches people to
    * ignore it.
@@ -103,14 +103,14 @@ test('no script in the bundle calls a host of its own', () => {
   const offenders = [];
   for (const file of ['indexedDB.js', 'config.js']) {
     const src = readBundle(file);
-    for (const m of src.matchAll(/https?:\/\/[a-z0-9.-]*posnic\.[a-z]+/gi)) {
+    for (const m of src.matchAll(/https?:\/\/[a-z0-9.-]*lakenode\.[a-z]+/gi)) {
       offenders.push(`${file}: ${m[0]}`);
     }
   }
   /* And no page may point a script, stylesheet or image at one either. */
   for (const page of htmlPages()) {
     const src = readBundle(page);
-    for (const m of src.matchAll(/(?:src|href)\s*=\s*"(https?:\/\/[^"]*posnic\.[^"]*)"/gi)) {
+    for (const m of src.matchAll(/(?:src|href)\s*=\s*"(https?:\/\/[^"]*lakenode\.[^"]*)"/gi)) {
       offenders.push(`${page}: ${m[1]}`);
     }
   }
@@ -172,7 +172,7 @@ test('every control the browse-only rules hide actually exists', () => {
     fs.readFileSync(path.join(BUNDLE, 'assets', 'products', 'script.js'), 'utf8'),
   ].join('\n');
 
-  const selectors = [...css.matchAll(/html\.posnic-browse-only\s+([.#][A-Za-z0-9_-]+)/g)].map(
+  const selectors = [...css.matchAll(/html\.lakenode-browse-only\s+([.#][A-Za-z0-9_-]+)/g)].map(
     (m) => m[1]
   );
 
@@ -687,7 +687,7 @@ test('every local script and stylesheet carries the version tag, on both bundles
 });
 
 test('every page a customer walks through puts the shop back into the address bar', () => {
-  /* Owner: "i see develop.posnic.io/order/products.html ... its missing ABC
+  /* Owner: "i see develop.lakenode.io/order/products.html ... its missing ABC
      as branch. its better to keep user might refresh page or copy page." */
   for (const page of ['products.html', 'cart.html', 'payment.html', 'thankyou.html', 'history.html', 'home.html', 'phonepe_status.html']) {
     assert.match(readBundle(page), /assets\/shop-address\.js/, 'order/' + page + ' does not keep the shop in its address');
@@ -843,7 +843,7 @@ test('the pairing a shop chose reaches the page that offers it', () => {
   assert.match(form, /id="item_goes_with"/, 'there is no way for a shop to say it');
   const js = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'modules', 'js', 'items.js'), 'utf8');
   assert.match(js, /goes_with: \$\('#item_goes_with'\)\.val\(\)/, 'the form never sends it');
-  assert.match(js, /PosnicPro\.itemGoesWith\.set\(data\.goes_with/, 'the form never reads it back');
+  assert.match(js, /LakenodePro\.itemGoesWith\.set\(data\.goes_with/, 'the form never reads it back');
 });
 
 /*

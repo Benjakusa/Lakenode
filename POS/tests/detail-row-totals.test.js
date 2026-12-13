@@ -75,7 +75,7 @@ test('the welcome saves BOOLEANS - the string "false" reads as enabled everywher
   assert.ok(!saveIntro.includes("? 'true' : 'false'"), 'the string form is back');
   assert.match(saveIntro, /payload\.first_run_decided = true;/);
   /* the "Use defaults" write uses the same boolean save path too */
-  assert.match(src, /'#feature_intro_skip'[\s\S]{0,160}PosnicPro\.features\.saveIntro\(\)/);
+  assert.match(src, /'#feature_intro_skip'[\s\S]{0,160}LakenodePro\.features\.saveIntro\(\)/);
 });
 
 test('the money-path lists are card-ready on phones (Mobile P2)', () => {
@@ -174,8 +174,8 @@ test('phone inputs build on demand, never at boot (DOM diet)', () => {
      is built. */
   const fsx = require('fs');
   const px = require('path');
-  const core = fsx.readFileSync(px.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
-  assert.match(core, /PosnicPro\.lazyPhoneInput = function/);
+  const core = fsx.readFileSync(px.join(__dirname, '..', 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
+  assert.match(core, /LakenodePro\.lazyPhoneInput = function/);
   assert.match(core, /Object\.defineProperty\(target, prop, \{ configurable: true, get: build \}\)/);
   assert.match(core, /\$\(document\)\.on\('focusin', selector, build\)/);
   assert.match(core, /if \(!window\.__mobileSafeMode\) \{/);
@@ -183,7 +183,7 @@ test('phone inputs build on demand, never at boot (DOM diet)', () => {
   for (const f of ['branches.js', 'customers.js', 'suppliers.js', 'settings.js', 'sales.js']) {
     assert.ok(!js(f).includes('= window.intlTelInput(document.querySelector'),
       f + ' builds a phone widget at boot again');
-    assert.match(js(f), /PosnicPro\.lazyPhoneInput\('#/, f);
+    assert.match(js(f), /LakenodePro\.lazyPhoneInput\('#/, f);
   }
 });
 

@@ -14,7 +14,7 @@
  *   - `setPolicy()` on the desktop OrderAlert was called from nowhere, so the
  *     policy was always `{ onSilence: 'nothing', decideAfterMinutes: 0 }` and
  *     `decide` could only ever answer "nothing";
- *   - and when it did answer, the till emitted `posnic:order-decided` on the
+ *   - and when it did answer, the till emitted `lakenode:order-decided` on the
  *     process bus, WHICH NOTHING LISTENED TO - and then deleted the order from
  *     its pending map, so the alarm went quiet with the order still sitting
  *     there unanswered.

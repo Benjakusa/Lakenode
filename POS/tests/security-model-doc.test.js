@@ -1,7 +1,7 @@
 /*
  * The security model is a promise, so it has to stay true.
  *
- * SECURITY.md now states plainly what Posnic protects and what it cannot: the
+ * SECURITY.md now states plainly what Lakenode protects and what it cannot: the
  * database is bound to loopback, credentials are per install, and anyone with
  * administrator rights or code running as the till's own user can reach the
  * data regardless. That last part is uncomfortable to write down and worth

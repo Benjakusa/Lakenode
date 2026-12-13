@@ -14,7 +14,7 @@
  * act on. The model, who last used it and when it was last seen are what let
  * somebody point at the row that is the phone left in a taxi last night.
  */
-PosnicPro.handsets = {
+LakenodePro.handsets = {
     rows: [],
     filter: "",
     appType: function (row) { return /mobile.?pos/i.test([row.app, row.platform, row.model].join(" ")) ? "mobile-pos" : /captain/i.test([row.app, row.model].join(" ")) ? "captain" : "other"; },
@@ -32,7 +32,7 @@ PosnicPro.handsets = {
          * the argument, so it is always available.
          */
         try {
-            return PosnicPro.i18n.t(key, english);
+            return LakenodePro.i18n.t(key, english);
         } catch (e) {
             return english;
         }
@@ -49,29 +49,29 @@ PosnicPro.handsets = {
         if (isNaN(then.getTime())) return '';
 
         var seconds = Math.floor((Date.now() - then.getTime()) / 1000);
-        if (seconds < 90) return PosnicPro.i18n.t('lang_just_now', 'just now');
+        if (seconds < 90) return LakenodePro.i18n.t('lang_just_now', 'just now');
         var minutes = Math.floor(seconds / 60);
-        if (minutes < 60) return minutes + ' ' + PosnicPro.i18n.t('lang_minutes_ago', 'minutes ago');
+        if (minutes < 60) return minutes + ' ' + LakenodePro.i18n.t('lang_minutes_ago', 'minutes ago');
         var hours = Math.floor(minutes / 60);
-        if (hours < 24) return hours + ' ' + PosnicPro.i18n.t('lang_hours_ago', 'hours ago');
+        if (hours < 24) return hours + ' ' + LakenodePro.i18n.t('lang_hours_ago', 'hours ago');
         var days = Math.floor(hours / 24);
-        if (days < 30) return days + ' ' + PosnicPro.i18n.t('lang_days_ago', 'days ago');
+        if (days < 30) return days + ' ' + LakenodePro.i18n.t('lang_days_ago', 'days ago');
         return then.toLocaleDateString();
     },
 
     load: function () {
         var body = $('#handsets_body');
         if (!body.length) return;
-        $('#devices_app_filter').val(PosnicPro.handsets.filter);
+        $('#devices_app_filter').val(LakenodePro.handsets.filter);
 
         body.html(
             '<tr><td colspan="6" class="text-center text-muted">' +
             '<lang class="lang_loading_handsets">Loading the handsets.</lang></td></tr>'
         );
 
-        PosnicPro.get('handsets', function (res) {
-            PosnicPro.handsets.rows = (res && res.data) || [];
-            PosnicPro.handsets.render();
+        LakenodePro.get('handsets', function (res) {
+            LakenodePro.handsets.rows = (res && res.data) || [];
+            LakenodePro.handsets.render();
         }, function () {
             body.html(
                 '<tr><td colspan="6" class="text-center text-danger">' +
@@ -82,15 +82,15 @@ PosnicPro.handsets = {
     },
 
     render: function () {
-        var esc = PosnicPro.handsets._esc;
-        var t = PosnicPro.handsets._t;
+        var esc = LakenodePro.handsets._esc;
+        var t = LakenodePro.handsets._t;
         var body = $('#handsets_body');
         if (!body.length) return;
 
         var html = '';
-        (PosnicPro.handsets.rows || []).forEach(function (row) {
-            var app = PosnicPro.handsets.appType(row);
-            if (PosnicPro.handsets.filter && PosnicPro.handsets.filter !== app) return;
+        (LakenodePro.handsets.rows || []).forEach(function (row) {
+            var app = LakenodePro.handsets.appType(row);
+            if (LakenodePro.handsets.filter && LakenodePro.handsets.filter !== app) return;
             var id = String(row.device_id || '');
             var stopped = row.revoked === true;
 
@@ -110,7 +110,7 @@ PosnicPro.handsets = {
                 + '<td>' + esc(app === 'mobile-pos' ? 'Mobile POS' : app === 'captain' ? 'Captain App' : (row.app || 'Unclassified')) + '<div class="q-muted">' + esc(row.branch_name || 'Branch not recorded') + '</div></td>'
                 + '<td style="white-space:nowrap;">' + esc(row.user_name || '') + '</td>'
                 + '<td style="white-space:nowrap;" title="' + esc(row.last_seen || '') + '">'
-                + esc(PosnicPro.handsets._when(row.last_seen)) + '</td>'
+                + esc(LakenodePro.handsets._when(row.last_seen)) + '</td>'
                 + '<td style="white-space:nowrap;">' + (stopped
                     ? '<span class="badge badge-danger-inverse"><lang class="lang_stopped">Stopped</lang></span>'
                     : '<span class="badge badge-success-inverse"><lang class="lang_authorized">Authorized</lang></span>')
@@ -134,33 +134,33 @@ PosnicPro.handsets = {
      * happens next rather than "are you sure", which answers nothing.
      */
     stop: function (id) {
-        var t = PosnicPro.handsets._t;
+        var t = LakenodePro.handsets._t;
         /* The house dialog, the same one a role is deleted with. */
         swal({
-            title: PosnicPro.i18n.t('lang_stop_this_phone', 'Stop this phone'),
-            text: PosnicPro.i18n.t('lang_stop_device_access_help', 'Access stops when the phone reconnects. Offline authorization remains valid until it expires. Recorded sales stay on the phone. Signing in again with authorized credentials restores access.'),
+            title: LakenodePro.i18n.t('lang_stop_this_phone', 'Stop this phone'),
+            text: LakenodePro.i18n.t('lang_stop_device_access_help', 'Access stops when the phone reconnects. Offline authorization remains valid until it expires. Recorded sales stay on the phone. Signing in again with authorized credentials restores access.'),
             showCancelButton: true,
             confirmButtonClass: 'btn btn-danger',
             cancelButtonClass: 'btn btn-secondary m-l-10',
             confirmButtonText: 'Stop it',
             cancelButtonText: 'Cancel'
         }).then(function () {
-            PosnicPro.post('handsets/' + encodeURIComponent(id) + '/revoke', function (res) {
-                PosnicPro.alert((res && res.type) || 'success', (res && res.message) || 'Done');
-                PosnicPro.handsets.load();
+            LakenodePro.post('handsets/' + encodeURIComponent(id) + '/revoke', function (res) {
+                LakenodePro.alert((res && res.type) || 'success', (res && res.message) || 'Done');
+                LakenodePro.handsets.load();
             }, function () {
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_stop_that_phone', 'Could not stop that phone.'));
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_stop_that_phone', 'Could not stop that phone.'));
             });
         }, function () {});
     },
 
     allow: function (id) {
-        var t = PosnicPro.handsets._t;
-        PosnicPro.post('handsets/' + encodeURIComponent(id) + '/allow', function (res) {
-            PosnicPro.alert('success', (res && res.message) || PosnicPro.i18n.t('lang_done', 'Done'));
-            PosnicPro.handsets.load();
+        var t = LakenodePro.handsets._t;
+        LakenodePro.post('handsets/' + encodeURIComponent(id) + '/allow', function (res) {
+            LakenodePro.alert('success', (res && res.message) || LakenodePro.i18n.t('lang_done', 'Done'));
+            LakenodePro.handsets.load();
         }, function () {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_change_that_phone', 'Could not change that phone.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_change_that_phone', 'Could not change that phone.'));
         });
     },
 };
@@ -168,11 +168,11 @@ PosnicPro.handsets = {
 /* Delegated: the rows are drawn and redrawn, and the pane outlives all of
    them. */
 $(document).on('click', '.handset-stop', function () {
-    PosnicPro.handsets.stop($(this).data('id'));
+    LakenodePro.handsets.stop($(this).data('id'));
 });
 
 $(document).on('click', '.handset-allow', function () {
-    PosnicPro.handsets.allow($(this).data('id'));
+    LakenodePro.handsets.allow($(this).data('id'));
 });
 
-$(document).on("change", "#devices_app_filter", function () { PosnicPro.handsets.filter = $(this).val(); PosnicPro.handsets.render(); });
+$(document).on("change", "#devices_app_filter", function () { LakenodePro.handsets.filter = $(this).val(); LakenodePro.handsets.render(); });

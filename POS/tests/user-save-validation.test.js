@@ -22,15 +22,15 @@ function fixture() {
     return action === 'data' ? Array.from(this[0].selectedOptions).map(element => ({ element, id: element.value, text: element.textContent })) : this;
   };
   const requests = [];
-  w.PosnicPro = { i18n: { t: (key, text) => text }, users: {},
+  w.LakenodePro = { i18n: { t: (key, text) => text }, users: {},
     getFormData: form => Object.fromEntries(form.serializeArray().map(x => [x.name, x.value])),
     request: params => requests.push(params)
   };
-  const u = w.PosnicPro.users;
+  const u = w.LakenodePro.users;
   for (const [name,next] of [['setPasswordEditing','roleLabel'],['showPermissionError','clickNormalForm'],['clickNormalForm','clickApiForm'],['userForm','insertLocalStorage'],['user','viewUser'],['fillPosForm','collectPosForm'],['collectPosForm','updatePinRowVisibility'],['applyRoleToForm','setManagerPin']]) u[name] = method(w,name,next);
   u.POS_ACTION_KEYS = ['discount_apply', 'refund', 'register_open']; u.updatePinRowVisibility = () => {};
   w.eval(read('frontend/static/script/js/core/record-workspace.js')); u.rolesCache = [];
-  w.PosnicPro.recordWorkspace.init();
+  w.LakenodePro.recordWorkspace.init();
   w.eval(source.slice(source.indexOf('$("#clicksubmit").click('), source.indexOf("$('#click_collapse').click(")));
   $('#user_form_upload input[type=checkbox]').prop('checked',false);
   for (const [id,value] of Object.entries({users_firstname:'Test',users_lastname:'Person',users_name:'test22',users_email:'test22@gmail.com',users_password:'Test@12345',users_retype_password:'Test@12345',logo_user:'user.svg'})) $('#' + id).val(value);

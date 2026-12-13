@@ -5,7 +5,7 @@ test('own-key local search and atomic embedding budget', () => {
   try {
     execFileSync(
       process.execPath,
-      ['--test', path.join(__dirname, '../../fixtures/ask-posnic-own-key.cjs')],
+      ['--test', path.join(__dirname, '../../fixtures/ask-lakenode-own-key.cjs')],
       { timeout: 60000, encoding: 'utf8', stdio: 'pipe' }
     );
   } catch (error) {

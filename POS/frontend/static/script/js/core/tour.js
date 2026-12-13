@@ -26,13 +26,13 @@
  *  - Escape leaves at any point, and leaving is remembered per shop the same
  *    way the welcome is - a tour that returns uninvited is nagging.
  */
-PosnicPro.tour = {
+LakenodePro.tour = {
     _steps: [],
     _at: -1,
     _reposition: null,
 
     seenKey: function () {
-        var branch = PosnicPro.local.get('branch_id_set');
+        var branch = LakenodePro.local.get('branch_id_set');
         branch = (branch == null || branch === 'null' || branch === 'undefined') ? '' : String(branch);
         return 'feature_tour_done:' + branch;
     },
@@ -43,39 +43,39 @@ PosnicPro.tour = {
      * about the pad.
      */
     firstRun: function () {
-        PosnicPro.tour.start([
+        LakenodePro.tour.start([
             {
                 hash: 'dashboard',
                 target: '.vertical-menu',
-                title: PosnicPro.i18n.t('lang_everything_lives_here', 'Everything lives here'),
+                title: LakenodePro.i18n.t('lang_everything_lives_here', 'Everything lives here'),
                 text: 'Sales, items, customers, reports. When you switch a feature on, its menu appears here; switch it off and the menu goes - nothing is deleted.',
                 side: 'right'
             },
             {
                 hash: 'sales/new',
                 target: '#sales_new_item_name',
-                title: PosnicPro.i18n.t('lang_sell_by_typing_or_scanning', 'Sell by typing or scanning'),
+                title: LakenodePro.i18n.t('lang_sell_by_typing_or_scanning', 'Sell by typing or scanning'),
                 text: 'Type a name, SKU or barcode - or just scan. A connected barcode scanner works with no set-up.',
                 side: 'bottom'
             },
             {
                 hash: 'sales/new',
                 target: '#sales_new_productList',
-                title: PosnicPro.i18n.t('lang_or_tap_the_shelf', 'Or tap the shelf'),
+                title: LakenodePro.i18n.t('lang_or_tap_the_shelf', 'Or tap the shelf'),
                 text: 'Tap a product to add it to the sale. A tile with a number badge holds sizes or colours - point at it and the list opens beside it.',
                 side: 'top'
             },
             {
                 hash: 'sales/new',
                 target: '#quick_sale_btn',
-                title: PosnicPro.i18n.t('lang_quick_sale', 'Quick sale'),
+                title: LakenodePro.i18n.t('lang_quick_sale', 'Quick sale'),
                 text: 'For the busy counter: type an amount and take payment, no product needed.',
                 side: 'bottom'
             },
             {
                 hash: 'settings/modules',
                 target: '#v-pills-modules',
-                title: PosnicPro.i18n.t('lang_shape_the_till_any_time', 'Shape the till any time'),
+                title: LakenodePro.i18n.t('lang_shape_the_till_any_time', 'Shape the till any time'),
                 text: 'Every feature is a switch here. Off keeps the menus short; on brings it back exactly as it was. Each card opens its own page with its settings.',
                 side: 'top'
             }
@@ -83,7 +83,7 @@ PosnicPro.tour = {
     },
 
     start: function (steps) {
-        var self = PosnicPro.tour;
+        var self = LakenodePro.tour;
         self.close(true);
         self._steps = steps || [];
         self._at = -1;
@@ -93,10 +93,10 @@ PosnicPro.tour = {
     },
 
     build: function () {
-        var self = PosnicPro.tour;
-        if (document.getElementById('posnic_tour')) { return; }
+        var self = LakenodePro.tour;
+        if (document.getElementById('lakenode_tour')) { return; }
         var el = document.createElement('div');
-        el.id = 'posnic_tour';
+        el.id = 'lakenode_tour';
         el.innerHTML =
             '<div class="tour-backdrop"></div>' +
             '<div class="tour-spot" id="tour_spot"></div>' +
@@ -114,27 +114,27 @@ PosnicPro.tour = {
             '</div>';
         document.body.appendChild(el);
 
-        $(document).on('click.posnictour', '#tour_next', function () { PosnicPro.tour.next(); });
-        $(document).on('click.posnictour', '#tour_back', function () { PosnicPro.tour.back(); });
-        $(document).on('click.posnictour', '#tour_skip', function () { PosnicPro.tour.close(); });
-        $(document).on('keydown.posnictour', function (e) {
-            if (!document.getElementById('posnic_tour')) { return; }
-            if (e.key === 'Escape') { PosnicPro.tour.close(); }
-            if (e.key === 'ArrowRight' || e.key === 'Enter') { PosnicPro.tour.next(); }
-            if (e.key === 'ArrowLeft') { PosnicPro.tour.back(); }
+        $(document).on('click.lakenodetour', '#tour_next', function () { LakenodePro.tour.next(); });
+        $(document).on('click.lakenodetour', '#tour_back', function () { LakenodePro.tour.back(); });
+        $(document).on('click.lakenodetour', '#tour_skip', function () { LakenodePro.tour.close(); });
+        $(document).on('keydown.lakenodetour', function (e) {
+            if (!document.getElementById('lakenode_tour')) { return; }
+            if (e.key === 'Escape') { LakenodePro.tour.close(); }
+            if (e.key === 'ArrowRight' || e.key === 'Enter') { LakenodePro.tour.next(); }
+            if (e.key === 'ArrowLeft') { LakenodePro.tour.back(); }
         });
-        self._reposition = function () { PosnicPro.tour.place(); };
+        self._reposition = function () { LakenodePro.tour.place(); };
         window.addEventListener('resize', self._reposition);
         /* Capture: scroll does not bubble, and the grid scrolls inside its
            own container. */
         document.addEventListener('scroll', self._reposition, true);
     },
 
-    next: function () { PosnicPro.tour._move(1); },
-    back: function () { PosnicPro.tour._move(-1); },
+    next: function () { LakenodePro.tour._move(1); },
+    back: function () { LakenodePro.tour._move(-1); },
 
     _move: function (dir) {
-        var self = PosnicPro.tour;
+        var self = LakenodePro.tour;
         var at = self._at + dir;
         if (at < 0) { return; }
         if (at >= self._steps.length) { self.close(); return; }
@@ -165,13 +165,13 @@ PosnicPro.tour = {
     },
 
     show: function (step, el) {
-        var self = PosnicPro.tour;
+        var self = LakenodePro.tour;
         self._target = el;
         self._side = step.side || 'bottom';
         $('#tour_title').text(step.title);
         $('#tour_text').text(step.text);
         $('#tour_back').toggle(self._at > 0);
-        $('#tour_next').text(self._at === self._steps.length - 1 ? PosnicPro.i18n.t('lang_done', 'Done') : PosnicPro.i18n.t('lang_next', 'Next'));
+        $('#tour_next').text(self._at === self._steps.length - 1 ? LakenodePro.i18n.t('lang_done', 'Done') : LakenodePro.i18n.t('lang_next', 'Next'));
         $('#tour_dots').html(self._steps.map(function (s, i) {
             return '<span class="tour-dot' + (i === self._at ? ' is-here' : '') + '"></span>';
         }).join(''));
@@ -183,7 +183,7 @@ PosnicPro.tour = {
     },
 
     place: function () {
-        var self = PosnicPro.tour;
+        var self = LakenodePro.tour;
         var el = self._target;
         var spot = document.getElementById('tour_spot');
         var card = document.getElementById('tour_card');
@@ -223,10 +223,10 @@ PosnicPro.tour = {
      * the tour seen - only a person closing or finishing does.
      */
     close: function (silent) {
-        var self = PosnicPro.tour;
-        var el = document.getElementById('posnic_tour');
+        var self = LakenodePro.tour;
+        var el = document.getElementById('lakenode_tour');
         if (el && el.parentNode) { el.parentNode.removeChild(el); }
-        $(document).off('.posnictour');
+        $(document).off('.lakenodetour');
         if (self._reposition) {
             window.removeEventListener('resize', self._reposition);
             document.removeEventListener('scroll', self._reposition, true);
@@ -234,7 +234,7 @@ PosnicPro.tour = {
         }
         self._target = null;
         if (!silent && self._steps.length) {
-            PosnicPro.local.set(PosnicPro.tour.seenKey(), 'true');
+            LakenodePro.local.set(LakenodePro.tour.seenKey(), 'true');
         }
         self._steps = [];
     }

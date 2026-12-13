@@ -11,7 +11,7 @@
  *
  * Every other way back in goes through us. The console needs our staff, the
  * reset email needs our mail account, and support needs to be awake. A shop
- * running Posnic on its own server, or a till on a network with no way out,
+ * running Lakenode on its own server, or a till on a network with no way out,
  * has none of those - and when its owner is locked out, the shop stops selling.
  *
  * Until now the only remedy was a database edit performed by somebody who knew
@@ -53,8 +53,8 @@ function die(what, fix) {
 function readEnv() {
   const file = path.join(ROOT, 'api', '.env');
   if (!fs.existsSync(file)) {
-    die('There is no api/.env here, so this is not a Posnic installation.',
-      'Run this from the directory Posnic is installed in.');
+    die('There is no api/.env here, so this is not a Lakenode installation.',
+      'Run this from the directory Lakenode is installed in.');
   }
   const env = {};
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
@@ -93,7 +93,7 @@ function loadDriver(name) {
     client = await MongoClient.connect(uri, { serverSelectionTimeoutMS: 10000 });
   } catch (e) {
     die(`Could not open the database: ${e.message}`,
-      'Is Posnic running? The database starts with the application.');
+      'Is Lakenode running? The database starts with the application.');
   }
 
   const db = client.db();
@@ -103,7 +103,7 @@ function loadDriver(name) {
   }).limit(200).toArray();
 
   if (!list.length) {
-    console.log('\n  This shop has no users yet. Open Posnic and complete the setup wizard.\n');
+    console.log('\n  This shop has no users yet. Open Lakenode and complete the setup wizard.\n');
     await client.close();
     return;
   }

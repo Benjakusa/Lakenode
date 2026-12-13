@@ -6,7 +6,7 @@ const { MongoClient, ObjectId } = require('mongodb');
 const { prepareDesktopSummary } = require('../src/services/business-summary-preparer');
 const { createDesktopReportingWorker } = require('../src/services/business-reporting-worker');
 let mongo, client, db;
-const priorDesktop = process.env.POSNIC_DESKTOP;
+const priorDesktop = process.env.LAKENODE_DESKTOP;
 before(async () => {
   mongo = await MongoMemoryServer.create({
     binary: process.env.MONGOMS_SYSTEM_BINARY
@@ -16,13 +16,13 @@ before(async () => {
   client = await MongoClient.connect(mongo.getUri());
   db = client.db('business_summary');
   await db.collection('sales').createIndex({ license: 1, branch_id: 1, _id: 1 });
-  process.env.POSNIC_DESKTOP = '1';
+  process.env.LAKENODE_DESKTOP = '1';
 });
 after(async () => {
   await client?.close();
   await mongo?.stop();
-  if (priorDesktop === undefined) delete process.env.POSNIC_DESKTOP;
-  else process.env.POSNIC_DESKTOP = priorDesktop;
+  if (priorDesktop === undefined) delete process.env.LAKENODE_DESKTOP;
+  else process.env.LAKENODE_DESKTOP = priorDesktop;
 });
 function branch() {
   return {
@@ -118,9 +118,9 @@ test('opt-in item preparation ranks scoped sales and suppresses an incomplete ra
 test('Cloud runtime, cancellation and elapsed budgets stop preparation', async () => {
   const b = branch();
   await db.collection('sales').insertOne(sale(b));
-  process.env.POSNIC_DESKTOP = '0';
+  process.env.LAKENODE_DESKTOP = '0';
   await assert.rejects(prepareDesktopSummary(db, b, '2026-09-28'), { code: 'desktop_required' });
-  process.env.POSNIC_DESKTOP = '1';
+  process.env.LAKENODE_DESKTOP = '1';
   const controller = new AbortController();
   controller.abort();
   await assert.rejects(prepareDesktopSummary(db, b, '2026-09-28', { signal: controller.signal }), {
@@ -252,8 +252,8 @@ test('opt-in Community desktop prepares and serves the same summary without Clou
   await assert.rejects(readBusinessOverview(f.localDb, context, query, { now: () => at }), {
     code: 'summary_unavailable',
   });
-  const previous = process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
-  process.env.POSNIC_BUSINESS_LOCAL_REPORTING = '1';
+  const previous = process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
+  process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = '1';
   let failWrite = true;
   const failingDb = {
     collection(name) {
@@ -299,7 +299,7 @@ test('opt-in Community desktop prepares and serves the same summary without Clou
     assert.equal(owner.pending, undefined);
   } finally {
     worker.stop();
-    if (previous === undefined) delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
-    else process.env.POSNIC_BUSINESS_LOCAL_REPORTING = previous;
+    if (previous === undefined) delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
+    else process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = previous;
   }
 });

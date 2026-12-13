@@ -6,14 +6,14 @@ test('searchable editor saves a draft then publishes selected branches without a
   const dom = new JSDOM('<div id="wording-editor"></div>', { runScripts: 'outside-only' });
   const calls = [];
   const state = { revision: 0, profiles: [], assignments: {} };
-  const data = { state, writable: true, locales: ['en'], branches: [{ id: 'b', name: 'Shop' }], labels: [{ id: 'posnic.lang_takeaway', english: 'Takeaway', module: 'Posnic' }, { id: 'posnic.lang_product', english: 'Product', module: 'Posnic' }] };
-  dom.window.PosnicPro = { local: { get: () => 'super_admin' }, i18n: { t: (_, v) => v },
+  const data = { state, writable: true, locales: ['en'], branches: [{ id: 'b', name: 'Shop' }], labels: [{ id: 'lakenode.lang_takeaway', english: 'Takeaway', module: 'Lakenode' }, { id: 'lakenode.lang_product', english: 'Product', module: 'Lakenode' }] };
+  dom.window.LakenodePro = { local: { get: () => 'super_admin' }, i18n: { t: (_, v) => v },
     get: (_, cb) => cb({ type: 'success', data }),
     put: (req, cb) => { calls.push(req); const draft = JSON.parse(req.data); state.revision++; state.profiles = [{ id: 'p', draft }]; cb({ type: 'success', data: state }); },
     post: (req, cb) => { calls.push(req); state.revision++; cb({ type: 'success', data: state }); }
   };
   dom.window.eval(fs.readFileSync('frontend/static/script/js/modules/js/wording-editor.js', 'utf8'));
-  dom.window.PosnicPro.wordingEditor.open();
+  dom.window.LakenodePro.wordingEditor.open();
   const doc = dom.window.document;
   function input(el, value) { el.value = value; el.dispatchEvent(new dom.window.Event('input', { bubbles: true })); }
   assert.equal(doc.getElementById('wording-tab-words'), null);
@@ -28,7 +28,7 @@ test('searchable editor saves a draft then publishes selected branches without a
   input(doc.querySelector('[data-word]'), 'Parcel');
   doc.querySelector('[data-branch]').checked = true;
   doc.getElementById('wording-publish').click();
-  assert.equal(JSON.parse(calls[0].data).overrides['posnic.lang_takeaway'], 'Parcel');
+  assert.equal(JSON.parse(calls[0].data).overrides['lakenode.lang_takeaway'], 'Parcel');
   assert.deepEqual(JSON.parse(calls[1].data).branches, ['b']);
   assert.equal(JSON.parse(calls[1].data).expectedRevision, 2);
   assert.match(doc.getElementById('wording-notice').textContent, /Published/);
@@ -37,10 +37,10 @@ test('searchable editor saves a draft then publishes selected branches without a
 test('pagination reaches every label and preserves draft edits across search, sizing and filters', () => {
   const dom = new JSDOM('<div id="wording-editor"></div>', { runScripts: 'outside-only' });
   const data = { state: { revision: 0, profiles: [{ id: 'p', draft: { name: 'Shop', locale: 'en', rules: [], overrides: {} } }], assignments: {} }, writable: true, locales: ['en'], branches: [],
-    labels: Array.from({ length: 131 }, (_, i) => ({ id: 'posnic.label' + i, english: 'Label ' + i, module: 'Core' })) };
-  dom.window.PosnicPro = { local: { get: () => 'super_admin' }, i18n: { t: (_, v) => v }, get: (_, cb) => cb({ type: 'success', data }) };
+    labels: Array.from({ length: 131 }, (_, i) => ({ id: 'lakenode.label' + i, english: 'Label ' + i, module: 'Core' })) };
+  dom.window.LakenodePro = { local: { get: () => 'super_admin' }, i18n: { t: (_, v) => v }, get: (_, cb) => cb({ type: 'success', data }) };
   dom.window.eval(fs.readFileSync('frontend/static/script/js/modules/js/wording-editor.js', 'utf8'));
-  dom.window.PosnicPro.wordingEditor.open();
+  dom.window.LakenodePro.wordingEditor.open();
   const q = s => dom.window.document.querySelector(s);
   const event = (el, type) => el.dispatchEvent(new dom.window.Event(type, { bubbles: true }));
   q('#wording-tab-advanced').click();

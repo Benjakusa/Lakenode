@@ -1,5 +1,5 @@
 /*
- * Posnic's bundled mongod binds to 127.0.0.1. On Linux, `localhost` can
+ * Lakenode's bundled mongod binds to 127.0.0.1. On Linux, `localhost` can
  * resolve to ::1 first; the database then starts successfully while the API
  * reports ECONNREFUSED. These checks keep every desktop-owned connection on
  * the same loopback interface and migrate credentials created by older builds.
@@ -38,30 +38,30 @@ test('desktop-owned MongoDB URIs use the interface mongod binds to', () => {
 test('credentials from older builds migrate from localhost to IPv4 loopback', () => {
   const uri = credentialsStore.buildUri(
     { username: 'shop', password: 'p@ss' },
-    'mongodb://localhost:47590/PosnicPro?authSource=admin',
+    'mongodb://localhost:47590/LakenodePro?authSource=admin',
   );
 
   assert.strictEqual(
     uri,
-    'mongodb://shop:p%40ss@127.0.0.1:47590/PosnicPro?authSource=admin',
+    'mongodb://shop:p%40ss@127.0.0.1:47590/LakenodePro?authSource=admin',
   );
 });
 
 test('credential migration preserves explicitly configured remote hosts', () => {
   const uri = credentialsStore.buildUri(
     { username: 'shop', password: 'secret' },
-    'mongodb://db.example.com:27017/PosnicPro?tls=true',
+    'mongodb://db.example.com:27017/LakenodePro?tls=true',
   );
 
   assert.strictEqual(
     uri,
-    'mongodb://shop:secret@db.example.com:27017/PosnicPro?tls=true',
+    'mongodb://shop:secret@db.example.com:27017/LakenodePro?tls=true',
   );
 });
 
 test('database failure help does not give Windows-only or false install advice', () => {
   const source = fs.readFileSync(path.join(ROOT, 'src', 'main.js'), 'utf8');
-  const message = source.match(/startupError: 'Posnic could not start its local database', details: '([^']+)'/);
+  const message = source.match(/startupError: 'Lakenode could not start its local database', details: '([^']+)'/);
   assert.ok(message, 'database failure help was not found');
   const help = message[1];
   const loading = fs.readFileSync(path.join(ROOT, 'src', 'loading.html'), 'utf8');

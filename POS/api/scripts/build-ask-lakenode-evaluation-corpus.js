@@ -5,8 +5,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const source = path.resolve(__dirname, '../../../web-frontend/tools/generate-posnic-manual.js');
-const destination = path.resolve(__dirname, '../tests/fixtures/ask-posnic-knowledge-sources.json');
+const source = path.resolve(__dirname, '../../../web-frontend/tools/generate-lakenode-manual.js');
+const destination = path.resolve(__dirname, '../tests/fixtures/ask-lakenode-knowledge-sources.json');
 const { chapters } = require(source);
 const lines = (value) => !value ? [] : (Array.isArray(value) ? value : [value]).map((row) => typeof row === 'string' ? row : [row.title, row.copy].filter(Boolean).join(': '));
 const documents = chapters.map((chapter) => {
@@ -20,5 +20,5 @@ const documents = chapters.map((chapter) => {
   return { _id: chapter.slug, title: chapter.title, kind: 'markdown', revision: hash.slice(0, 16), content, source_url: `https://www.posnic.com/guides/posnic-pos-complete-user-guide/${chapter.slug}/`, sha256: hash };
 });
 if (!documents.length || new Set(documents.map((doc) => doc._id)).size !== documents.length) throw new Error('The manual contains missing or duplicate chapter IDs.');
-fs.writeFileSync(destination, JSON.stringify({ purpose: 'Evaluation snapshot; not published knowledge', source: 'web-frontend/tools/generate-posnic-manual.js', documents }, null, 2) + '\n');
+fs.writeFileSync(destination, JSON.stringify({ purpose: 'Evaluation snapshot; not published knowledge', source: 'web-frontend/tools/generate-lakenode-manual.js', documents }, null, 2) + '\n');
 console.log(`Saved ${documents.length} manual chapters to ${destination}`);

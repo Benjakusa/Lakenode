@@ -39,7 +39,7 @@ Add-Type -TypeDefinition @"
 using System;
 using System.IO;
 using System.Diagnostics;
-public static class PosnicRemoval {
+public static class LakenodeRemoval {
   private static readonly Stopwatch progress = Stopwatch.StartNew();
   private static void Report(string action, string path) {
     if (progress.ElapsedMilliseconds < 100) return;
@@ -73,10 +73,10 @@ public static class PosnicRemoval {
 }
 "@
 function Assert-UnlinkedTree([IO.FileSystemInfo]$Entry) {
-  [PosnicRemoval]::Validate($Entry)
+  [LakenodeRemoval]::Validate($Entry)
 }
 function Remove-UnlinkedTree([IO.DirectoryInfo]$Directory) {
-  [PosnicRemoval]::Remove($Directory)
+  [LakenodeRemoval]::Remove($Directory)
 }
 function Remove-CheckedTree([string]$Root, [switch]$AlreadyChecked) {
   # Windows PowerShell's provider cannot reliably remove paths over MAX_PATH.

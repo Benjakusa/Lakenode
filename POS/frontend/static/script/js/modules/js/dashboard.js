@@ -1,6 +1,6 @@
-PosnicPro.dashboard = {
+LakenodePro.dashboard = {
     showDataTablePage: function () {
-        PosnicPro.HideSideBarModal();
+        LakenodePro.HideSideBarModal();
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
@@ -14,10 +14,10 @@ PosnicPro.dashboard = {
         $('#v-pills-dashboard').addClass('show active');
         $('.dashboard_img_menu').hide();
         $('#image_sidebar_dashboard').show();
-        if (PosnicPro.local.get('hourAlertregister') === 'false' && PosnicPro.local.get('RegisterId') !== '') {
-            PosnicPro.registers.registerCheckTime();
+        if (LakenodePro.local.get('hourAlertregister') === 'false' && LakenodePro.local.get('RegisterId') !== '') {
+            LakenodePro.registers.registerCheckTime();
         }
-        PosnicPro.local.set('hourAlertregister', 'true');
+        LakenodePro.local.set('hourAlertregister', 'true');
 
     },
     toggleFullScreen: function () {
@@ -229,7 +229,7 @@ PosnicPro.dashboard = {
             },
         };
 
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
                 $('#top_performer_name,#top_performer_email,#top_performer_designation').html('');
@@ -240,11 +240,11 @@ PosnicPro.dashboard = {
                 $('#top_performer_sales_count').html(data.sales_count);
                 $('#top_performer_sales_amount').number(data.sales_amount, 2);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
 
@@ -256,13 +256,13 @@ PosnicPro.dashboard = {
             },
         };
 
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 var data = response.data.best_selling_products;
                 $("#tblBestSellingProducts").children('tbody').text('');
                 if (Array.isArray(data) && data.length) {
                     var html = "";
-                    var currency = PosnicPro.local.get('currencySign');
+                    var currency = LakenodePro.local.get('currencySign');
                     for (var b = 0; b < data.length; b++)
                     {
                         html = html + "<tr>";
@@ -281,17 +281,17 @@ PosnicPro.dashboard = {
                        now a key - and in a column-span that does nothing to a
                        tbody, so keeping it for both changes neither. */
                     $("#tblBestSellingProducts tbody")
-                        .text(PosnicPro.i18n.t('lang_empty_product_details', 'Your product details are empty'))
+                        .text(LakenodePro.i18n.t('lang_empty_product_details', 'Your product details are empty'))
                         .css({"color": "#2554C7", "column-span": "4"});
                     $('.BestSellingitem').css('display', 'none');
                 }
                 $('span.number').number(true, 2);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
 
@@ -303,7 +303,7 @@ PosnicPro.dashboard = {
             },
         };
 
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 var data = response.data.expired_stock_items;
                 $("#expired_stock_table").children('tbody').text('');
@@ -326,17 +326,17 @@ PosnicPro.dashboard = {
                     /* Same collapse as Best Selling above, for the same
                        reason: only the words differed. */
                     $("#expired_stock_table tbody")
-                        .text(PosnicPro.i18n.t('lang_empty_product_details', 'Your product details are empty'))
+                        .text(LakenodePro.i18n.t('lang_empty_product_details', 'Your product details are empty'))
                         .css({"color": "#2554C7", "column-span": "4"});
                     $('.Expireditem').css('display', 'none');
                 }
                 $('span.number').number(true, 2);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
 
@@ -348,7 +348,7 @@ PosnicPro.dashboard = {
             }
         };
 
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
                 $("#lstRecentActivities").text('');
@@ -357,7 +357,7 @@ PosnicPro.dashboard = {
                     var html = "";
                     var OutstandingCustomersView = "";
                     let outstandingCustomersModal = "";
-                    var currency = PosnicPro.local.get('currencySign');
+                    var currency = LakenodePro.local.get('currencySign');
                     for (var r = 0; r < data.length; r++)
                     {
                         html = html + "<li class='media'>";
@@ -384,28 +384,28 @@ PosnicPro.dashboard = {
                     $("#lstRecentActivities").append(html);
                     $("#OutstandingCustomersView").append(OutstandingCustomersView);
                     // Check if outstanding customer modal was already shown in this session
-                    let outstandingModalShown = PosnicPro.local.get('outstandingModalShown');
+                    let outstandingModalShown = LakenodePro.local.get('outstandingModalShown');
                     if (outstandingCustomersModal === false && !outstandingModalShown) {
                         $('#outstandingCustomersModal').modal('show');
                         // Mark that modal was shown in this session
-                        PosnicPro.local.set('outstandingModalShown', 'true');
+                        LakenodePro.local.set('outstandingModalShown', 'true');
                     } else {
                         $("#outstandingCustomersModal").modal('hide');
                     }
                 } else {
-                    $("#lstRecentActivities").text(PosnicPro.i18n.t('lang_outstanding_customer_details_are_empty', 'Outstanding customer details are empty'));
+                    $("#lstRecentActivities").text(LakenodePro.i18n.t('lang_outstanding_customer_details_are_empty', 'Outstanding customer details are empty'));
                     $("#lstRecentActivities").css({"color": "#2554C7"});
                 }
                 $('span.number').number(true, 2);
 
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
             $(".loader-login").find(".loadingSpinner:first").remove();
             return false;
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
 
@@ -420,7 +420,7 @@ PosnicPro.dashboard = {
      * discarded: one round trip per page load for nothing.
      *
      * And its failure path was worse than its success path. A non-success
-     * response called PosnicPro.alert, so an endpoint having a bad day put an
+     * response called LakenodePro.alert, so an endpoint having a bad day put an
      * error toast on screen about a feature the user cannot see.
      *
      * The server endpoint is left in place, as with getDashboardTotalAmounts.
@@ -440,10 +440,10 @@ PosnicPro.dashboard = {
         // server for figures they are not allowed to see.
         if (!$('#profit_net').length) { return; }
         var params = { url: 'dashboard/getProfitSummary', data: { filter: filter } };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type !== 'success') { return; }
             var d = response.data || {};
-            var cur = PosnicPro.local.get('currencySign') || '';
+            var cur = LakenodePro.local.get('currencySign') || '';
             var money = function (v) {
                 return cur + ' ' + (Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             };
@@ -471,7 +471,7 @@ PosnicPro.dashboard = {
     // Currency comes from the shop's own setting, never a hard-coded symbol -
     // an INR shop must never see a dollar sign, least of all if the API fails.
     money: function (v) {
-        var cur = PosnicPro.local.get('currencySign') || '';
+        var cur = LakenodePro.local.get('currencySign') || '';
         return cur + ' ' + (Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     },
 
@@ -485,15 +485,15 @@ PosnicPro.dashboard = {
      * amount in the wrong currency.
      */
     periodLabel: function (filter) {
-        return { day: PosnicPro.i18n.t('lang_this_day', 'Today'), week: PosnicPro.i18n.t('lang_this_week', 'This Week'), month: PosnicPro.i18n.t('lang_this_month', 'This Month'), year: PosnicPro.i18n.t('lang_year', 'This Year') }[filter] || PosnicPro.i18n.t('lang_this_day', 'Today');
+        return { day: LakenodePro.i18n.t('lang_this_day', 'Today'), week: LakenodePro.i18n.t('lang_this_week', 'This Week'), month: LakenodePro.i18n.t('lang_this_month', 'This Month'), year: LakenodePro.i18n.t('lang_year', 'This Year') }[filter] || LakenodePro.i18n.t('lang_this_day', 'Today');
     },
 
     // Time-of-day greeting, worked out on the client so it costs no request.
     greeting: function () {
         var h = new Date().getHours();
-        var wish = h < 12 ? PosnicPro.i18n.t('lang_good_morning', 'Good Morning') : h < 17 ? PosnicPro.i18n.t('lang_good_afternoon', 'Good Afternoon') : h < 21 ? PosnicPro.i18n.t('lang_good_evening', 'Good Evening') : PosnicPro.i18n.t('lang_good_night', 'Good Night');
+        var wish = h < 12 ? LakenodePro.i18n.t('lang_good_morning', 'Good Morning') : h < 17 ? LakenodePro.i18n.t('lang_good_afternoon', 'Good Afternoon') : h < 21 ? LakenodePro.i18n.t('lang_good_evening', 'Good Evening') : LakenodePro.i18n.t('lang_good_night', 'Good Night');
         // Greet the logged-in USER by first name, not the shop/branch name.
-        var name = (PosnicPro.local.get('userfirstname') || PosnicPro.local.get('username') || '').trim();
+        var name = (LakenodePro.local.get('userfirstname') || LakenodePro.local.get('username') || '').trim();
         $('#dashboard_greeting').text(wish + (name ? ', ' + name : ''));
     },
 
@@ -511,45 +511,45 @@ PosnicPro.dashboard = {
     KPI_IDS: '#kpi_sales,#kpi_purchase,#kpi_expenses,#kpi_tax,#kpi_upi,#kpi_cash',
 
     refreshOverview: function () {
-        if (PosnicPro.dashboard._overviewLoading) return;
-        PosnicPro.dashboard.loadOverview(PosnicPro.dashboard._overviewFilter || 'day');
+        if (LakenodePro.dashboard._overviewLoading) return;
+        LakenodePro.dashboard.loadOverview(LakenodePro.dashboard._overviewFilter || 'day');
     },
 
     loadOverview: function (filter) {
-        var dashboard = PosnicPro.dashboard;
+        var dashboard = LakenodePro.dashboard;
         filter = filter || 'day';
         dashboard._overviewFilter = filter;
         var request = dashboard._overviewRequest = (dashboard._overviewRequest || 0) + 1;
-        var branch = PosnicPro.local.get('branch_id_set');
+        var branch = LakenodePro.local.get('branch_id_set');
         dashboard._overviewLoading = true;
         $('#dashboard_refresh').prop('disabled', true).attr('aria-busy', 'true');
-        $('#dashboard_refresh_status').text(PosnicPro.i18n.t('lang_refreshing', 'Refreshing…'));
+        $('#dashboard_refresh_status').text(LakenodePro.i18n.t('lang_refreshing', 'Refreshing…'));
         function current() {
-            return request === dashboard._overviewRequest && branch === PosnicPro.local.get('branch_id_set');
+            return request === dashboard._overviewRequest && branch === LakenodePro.local.get('branch_id_set');
         }
         function finish(ok) {
             if (request !== dashboard._overviewRequest) return;
             dashboard._overviewLoading = false;
             $('#dashboard_refresh').prop('disabled', false).attr('aria-busy', 'false');
             $('#dashboard_refresh_status').text(ok
-                ? PosnicPro.i18n.t('lang_refreshed', 'Refreshed') + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-                : PosnicPro.i18n.t('lang_refresh_failed', 'Refresh failed'));
+                ? LakenodePro.i18n.t('lang_refreshed', 'Refreshed') + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                : LakenodePro.i18n.t('lang_refresh_failed', 'Refresh failed'));
         }
-        PosnicPro.dashboard.greeting();
-        $(PosnicPro.dashboard.KPI_IDS).text('…');
-        $('#kpi_period_label').text('(' + PosnicPro.dashboard.periodLabel(filter) + ')');
+        LakenodePro.dashboard.greeting();
+        $(LakenodePro.dashboard.KPI_IDS).text('…');
+        $('#kpi_period_label').text('(' + LakenodePro.dashboard.periodLabel(filter) + ')');
 
-        PosnicPro.get({ url: 'dashboard/getOverview', data: { filter: filter } }, function (response) {
+        LakenodePro.get({ url: 'dashboard/getOverview', data: { filter: filter } }, function (response) {
             if (!current()) { finish(false); return; }
             /* crash-hunt probe gate: skippable render */
-            if (window.__posnicSkip === 'overview' || window.__posnicSkip === 'all') { finish(false); return; }
+            if (window.__lakenodeSkip === 'overview' || window.__lakenodeSkip === 'all') { finish(false); return; }
             if (response.type !== 'success' || !response.data) {
-                $(PosnicPro.dashboard.KPI_IDS).html('&mdash;');
+                $(LakenodePro.dashboard.KPI_IDS).html('&mdash;');
                 finish(false);
                 return;
             }
             var d = response.data;
-            var m = PosnicPro.dashboard.money;
+            var m = LakenodePro.dashboard.money;
             var k = d.kpis;
             if (k) {
                 $('#kpi_sales').html(m(k.total_sales));
@@ -562,17 +562,17 @@ PosnicPro.dashboard = {
             } else {
                 // No financial layer for this user - the tiles are ACL-removed
                 // anyway; leave nothing behind if the block is somehow present.
-                $(PosnicPro.dashboard.KPI_IDS).html('&mdash;');
+                $(LakenodePro.dashboard.KPI_IDS).html('&mdash;');
             }
 
-            PosnicPro.dashboard.renderBestSellers(d.topItems || []);
-            PosnicPro.dashboard.renderProfit(d.profit, filter);
+            LakenodePro.dashboard.renderBestSellers(d.topItems || []);
+            LakenodePro.dashboard.renderProfit(d.profit, filter);
             finish(true);
             // Let the layout settle, then match the empty dues card to Best Sellers.
-            setTimeout(function () { PosnicPro.dashboard.syncDuesHeight(); }, 60);
+            setTimeout(function () { LakenodePro.dashboard.syncDuesHeight(); }, 60);
         }, function () {
             if (!current()) { finish(false); return; }
-            $(PosnicPro.dashboard.KPI_IDS).html('&mdash;');
+            $(LakenodePro.dashboard.KPI_IDS).html('&mdash;');
             finish(false);
         });
     },
@@ -588,7 +588,7 @@ PosnicPro.dashboard = {
         var html = '';
         for (var i = 0; i < items.length; i++) {
             var it = items[i];
-            html += '<tr><td>' + (i + 1) + '</td><td>' + esc(it.item_name) + '</td><td>' + (it.total_qty || 0) + '</td><td>' + PosnicPro.dashboard.money(it.total_amount) + '</td></tr>';
+            html += '<tr><td>' + (i + 1) + '</td><td>' + esc(it.item_name) + '</td><td>' + (it.total_qty || 0) + '</td><td>' + LakenodePro.dashboard.money(it.total_amount) + '</td></tr>';
         }
         tbody.html(html);
     },
@@ -599,13 +599,13 @@ PosnicPro.dashboard = {
     renderProfit: function (profit, filter) {
         if (!$('#profit_net').length) { return; } // hidden for non-financial users
         if (!profit) { return; }
-        var money = PosnicPro.dashboard.money;
+        var money = LakenodePro.dashboard.money;
         $('#profit_revenue').html(money(profit.revenue));
         $('#profit_cogs').html(money(profit.cogs));
         $('#profit_gross').html(money(profit.gross_profit));
         $('#profit_expenses').html(money(profit.expenses));
         $('#profit_margin').text((Number(profit.margin_percent) || 0) + '% margin');
-        $('#profit_period_label').text('(' + PosnicPro.dashboard.periodLabel(filter) + ')');
+        $('#profit_period_label').text('(' + LakenodePro.dashboard.periodLabel(filter) + ')');
         $('#profit_sales_count').text((profit.sales_count || 0) + ' sale' + (profit.sales_count === 1 ? '' : 's'));
 
         // Profit is only as honest as the cost data behind it. When cost prices
@@ -649,10 +649,10 @@ PosnicPro.dashboard = {
          * for a shop with credit switched off until something else happened to
          * re-apply the gates.
          */
-        if (PosnicPro.applyModuleSidebar) { PosnicPro.applyModuleSidebar(); }
+        if (LakenodePro.applyModuleSidebar) { LakenodePro.applyModuleSidebar(); }
 
         // One request for the whole dashboard - see loadOverview.
-        PosnicPro.dashboard.loadOverview(filter);
+        LakenodePro.dashboard.loadOverview(filter);
     },
     outstandingCustomerViewAllClick: function () {
         $("#outstandingCustomersModal").modal('hide');
@@ -669,12 +669,12 @@ $(document).ready(function () {
        chosen yet; buildLanguageMenu settles it once the shipped list is in.
        It is NOT written back here: a stored value looks exactly like a
        choice, and would stop the first-run detection from ever running. */
-    $('.select_language').html(PosnicPro.local.get('language') || 'English');
+    $('.select_language').html(LakenodePro.local.get('language') || 'English');
 });
 
 /* Type sizes and spacing a language needs, settled here rather than by
    loading a different page. Tamil runs long in the sidebar and report tabs. */
-function posnicLanguageStyling(code) {
+function lakenodeLanguageStyling(code) {
     $('.report_tab_font').toggleClass('tamil_font14', code === 'ta');
     $('.vertical-menu').toggleClass('tamil_verticalmenu', code === 'ta');
     $('.top_sales_tamil').toggleClass('card_tamil_padding', code === 'ta');
@@ -693,7 +693,7 @@ function posnicLanguageStyling(code) {
  * cost the OTHER languages, never leave a shop with no way to choose at all.
  */
 /*
- * Offer the shop's Posnic account, to the person who owns it.
+ * Offer the shop's Lakenode account, to the person who owns it.
  *
  * Two conditions, and both matter.
  *
@@ -702,7 +702,7 @@ function posnicLanguageStyling(code) {
  * as 'desktop', not 'cloud' - so a frontend test on edition would hide the link
  * from exactly the paying customers it is for. features.account carries the
  * answer, and a white-labelled build always answers false, since that shop was
- * not sold anything called Posnic.
+ * not sold anything called Lakenode.
  *
  * The BROWSER decides whether this person should see it. A cashier has no
  * business being shown the subscription and the bill.
@@ -711,9 +711,9 @@ function posnicLanguageStyling(code) {
  * which is the same outcome as a community install and costs nobody anything.
  */
 (function showAccountLink() {
-    var item = document.getElementById('posnic_account_item');
+    var item = document.getElementById('lakenode_account_item');
     if (!item || typeof fetch !== 'function') return;
-    if (PosnicPro.local.get('usertype') !== 'super_admin') return;
+    if (LakenodePro.local.get('usertype') !== 'super_admin') return;
 
     /*
      * API_URL, not a relative path. This page is served from /public, so
@@ -724,7 +724,7 @@ function posnicLanguageStyling(code) {
     var base = (typeof API_URL === 'string' && API_URL) || '/';
     // Cloud and paired tills can receive their brand from brand.json rather
     // than WHITE_LABEL_NAME. Require an explicitly unbranded installation
-    // before offering a Posnic account; unknown branding stays hidden.
+    // before offering a Lakenode account; unknown branding stays hidden.
     fetch('brand.json', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (brand) {
@@ -774,12 +774,12 @@ function posnicLanguageStyling(code) {
                     + (typeof l.coverage === 'number' ? ' <small class="text-muted">' + l.coverage + '%</small>' : '') + '</a>';
             }).join('') + '</div><p class="px-3 py-2 mb-0" data-language-empty hidden></p>';
             var search = menu.querySelector('[data-language-search]');
-            search.placeholder = PosnicPro.i18n.t('lang_search_languages', 'Search languages');
+            search.placeholder = LakenodePro.i18n.t('lang_search_languages', 'Search languages');
             search.setAttribute('aria-label', search.placeholder);
             search.setAttribute('data-t-placeholder', 'lang_search_languages');
             search.setAttribute('data-t-aria-label', 'lang_search_languages');
             var empty = menu.querySelector('[data-language-empty]');
-            empty.textContent = PosnicPro.i18n.t('lang_no_languages_found', 'No languages found');
+            empty.textContent = LakenodePro.i18n.t('lang_no_languages_found', 'No languages found');
             empty.setAttribute('data-t', 'lang_no_languages_found');
             function foldLanguage(text) {
                 return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -801,18 +801,18 @@ function posnicLanguageStyling(code) {
             });
 
             /* The label and the type sizes follow the SETTLED language - after
-               the first-run detection in PosnicPro.i18n has had its say. */
-            PosnicPro.i18n.ready.then(function () {
-                var current = PosnicPro.i18n.code();
+               the first-run detection in LakenodePro.i18n has had its say. */
+            LakenodePro.i18n.ready.then(function () {
+                var current = LakenodePro.i18n.code();
                 var entry = null;
                 for (var i = 0; i < list.length; i++) {
                     if (list[i].code === current) entry = list[i];
                 }
                 if (entry) {
                     $('.select_language').html(entry.name);
-                    PosnicPro.local.set('language', entry.name);
+                    LakenodePro.local.set('language', entry.name);
                 }
-                posnicLanguageStyling(current);
+                lakenodeLanguageStyling(current);
             });
         })
         .catch(function () { /* the English entry in the markup stands */ });
@@ -824,7 +824,7 @@ $('#change_language').on('click', 'a', function () {
 
     // Persist selected language for subsequent loads, and say so in the
     // header now: there is no navigation any more to redraw the label.
-    PosnicPro.local.set('language', nav_language);
+    LakenodePro.local.set('language', nav_language);
     $('.select_language').html(nav_language);
 
     /*
@@ -839,14 +839,14 @@ $('#change_language').on('click', 'a', function () {
      */
     var code = /^[a-z]{2}(?:-[A-Za-z]{2,4})?$/.test(nav_id) ? nav_id
         : (/^([a-z]{2})_/.test(nav_id) ? nav_id.slice(0, 2) : 'en');
-    PosnicPro.i18n.change(code).then(function () { posnicLanguageStyling(code); });
+    LakenodePro.i18n.change(code).then(function () { lakenodeLanguageStyling(code); });
 });
 jQuery(document).ready(function () {
     console.log('WORKING');
     /* Tamil needs its own type sizes and menu spacing. Asked of the language,
        not of the URL - the filename stops being the language as soon as the
        HTML is no longer built per language. */
-    if (PosnicPro.i18n.is('ta')) {
+    if (LakenodePro.i18n.is('ta')) {
         $('.report_tab_font').addClass('tamil_font14');
         $('.vertical-menu').addClass('tamil_verticalmenu');
         $('.top_sales_tamil').addClass('card_tamil_padding');
@@ -862,18 +862,18 @@ jQuery(document).ready(function () {
 //   customer tab
 
 $('#customerdisplay').click(function () {
-    PosnicPro.HideSideBarModal();
+    LakenodePro.HideSideBarModal();
     $('#image_sidebar_customsdetails,#image_sidebar_customsearch').hide();
     $('#image_sidebar_customview').show();
 });
 $('#view_customersearch').click(function () {
-    PosnicPro.HideSideBarModal();
+    LakenodePro.HideSideBarModal();
     $('#image_sidebar_customview,#image_sidebar_customsdetails').hide();
     $('#image_sidebar_customsearch').show();
 });
 $('#dashboard_page').click(function () {
     let objDay = document.getElementById('btnDashboardCountDay');
-    PosnicPro.dashboard.activeInActiveFilterButtons('day', objDay);
+    LakenodePro.dashboard.activeInActiveFilterButtons('day', objDay);
 });
 var _duesResizeTimer;
 $(window).on('resize', function () {
@@ -881,14 +881,14 @@ $(window).on('resize', function () {
     // outerHeight() mid-drag forced a full reflow and made resizing janky.
     clearTimeout(_duesResizeTimer);
     _duesResizeTimer = setTimeout(function () {
-        if (PosnicPro.dashboard && PosnicPro.dashboard.syncDuesHeight) PosnicPro.dashboard.syncDuesHeight();
+        if (LakenodePro.dashboard && LakenodePro.dashboard.syncDuesHeight) LakenodePro.dashboard.syncDuesHeight();
     }, 150);
 });
 /* -- Sweet Alert - Warning -- */
 $("#logout").on("click", function () {
     // Check if user has session filter permission
     var isSessionFilterUser = false;
-    if (typeof PosnicPro !== 'undefined' && PosnicPro.userACL && PosnicPro.userACL.sales && PosnicPro.userACL.sales.session_filter === true) {
+    if (typeof LakenodePro !== 'undefined' && LakenodePro.userACL && LakenodePro.userACL.sales && LakenodePro.userACL.sales.session_filter === true) {
         isSessionFilterUser = true;
     }
     
@@ -911,7 +911,7 @@ $("#logout").on("click", function () {
         confirmButtonText: 'Yes',
         cancelButtonText: 'No'
     }).then(function () {
-        PosnicPro.users.logoutCheck();
+        LakenodePro.users.logoutCheck();
     }, function () {});
 });
 
@@ -920,7 +920,7 @@ $("#logout").on("click", function () {
  * checks - the strip disappears the moment reality changes, and Dismiss is
  * a per-browser choice, never a stored "done" that can lie.
  */
-PosnicPro.dashboard.SETUP_CARDS = {
+LakenodePro.dashboard.SETUP_CARDS = {
     /* Labels as <lang> markup, not t(): this object is built when the module
        loads, before any language pack has arrived, and the cards are drawn
        as HTML - so the observer translates them on the screen instead. */
@@ -934,15 +934,15 @@ PosnicPro.dashboard.SETUP_CARDS = {
     employees: { label: '<lang class="lang_add_your_employees">Add your employees</lang>', hint: '<lang class="lang_each_gets_their_own_login_and_role">Each gets their own login and role</lang>', hash: '#/users' },
     taxes: { label: '<lang class="lang_set_up_taxes">Set up taxes</lang>', hint: '<lang class="lang_rates_apply_to_every_sale_automatically">Rates apply to every sale automatically</lang>', hash: '#/settings/taxmodule' }
 };
-PosnicPro.dashboard.loadSetupChecklist = function () {
-    if (PosnicPro.local.get('setup_checklist_dismissed') === 'true') { return; }
-    PosnicPro.get({ url: 'dashboard/setupChecklist', data: '' }, function (response) {
+LakenodePro.dashboard.loadSetupChecklist = function () {
+    if (LakenodePro.local.get('setup_checklist_dismissed') === 'true') { return; }
+    LakenodePro.get({ url: 'dashboard/setupChecklist', data: '' }, function (response) {
         var checks = (response && response.data && response.data.checks) || [];
         var undone = checks.filter(function (c) { return !c.done; });
         if (!undone.length) { $('#setup_checklist_strip').hide(); return; }
-        var branchId = PosnicPro.local.get('branch_id_set') || '';
+        var branchId = LakenodePro.local.get('branch_id_set') || '';
         var html = undone.map(function (c) {
-            var card = PosnicPro.dashboard.SETUP_CARDS[c.key];
+            var card = LakenodePro.dashboard.SETUP_CARDS[c.key];
             if (!card) { return ''; }
             var hash = branchId
                 ? card.hash.replace('{branch}', branchId)
@@ -956,8 +956,8 @@ PosnicPro.dashboard.loadSetupChecklist = function () {
         $('#setup_checklist_strip').show();
     }, function () { /* the dashboard must never break over a nicety */ });
 };
-PosnicPro.dashboard.dismissSetupChecklist = function () {
-    PosnicPro.local.set('setup_checklist_dismissed', 'true');
+LakenodePro.dashboard.dismissSetupChecklist = function () {
+    LakenodePro.local.set('setup_checklist_dismissed', 'true');
     $('#setup_checklist_strip').hide();
 };
 
@@ -968,53 +968,53 @@ PosnicPro.dashboard.dismissSetupChecklist = function () {
  * the line on every other page is drawn from too - so the two can never
  * disagree, and both go quiet together the moment the samples are gone.
  */
-PosnicPro.dashboard.DEMO_KINDS = ['items', 'sales', 'receivings', 'quotes', 'customers', 'suppliers'];
+LakenodePro.dashboard.DEMO_KINDS = ['items', 'sales', 'receivings', 'quotes', 'customers', 'suppliers'];
 /* Written out rather than looked up from a table: the translation scanner
    reads literal t('lang_...') calls, and a key held in a variable is a key no
    translator is ever offered. */
-PosnicPro.dashboard.demoKindLabel = function (kind) {
-    if (kind === 'items') { return PosnicPro.i18n.t('lang_demo_kind_items', 'products'); }
-    if (kind === 'sales') { return PosnicPro.i18n.t('lang_demo_kind_sales', 'sales'); }
-    if (kind === 'receivings') { return PosnicPro.i18n.t('lang_demo_kind_purchases', 'purchases'); }
-    if (kind === 'quotes') { return PosnicPro.i18n.t('lang_demo_kind_quotes', 'quotes'); }
-    if (kind === 'customers') { return PosnicPro.i18n.t('lang_demo_kind_customers', 'customers'); }
-    if (kind === 'suppliers') { return PosnicPro.i18n.t('lang_demo_kind_suppliers', 'suppliers'); }
+LakenodePro.dashboard.demoKindLabel = function (kind) {
+    if (kind === 'items') { return LakenodePro.i18n.t('lang_demo_kind_items', 'products'); }
+    if (kind === 'sales') { return LakenodePro.i18n.t('lang_demo_kind_sales', 'sales'); }
+    if (kind === 'receivings') { return LakenodePro.i18n.t('lang_demo_kind_purchases', 'purchases'); }
+    if (kind === 'quotes') { return LakenodePro.i18n.t('lang_demo_kind_quotes', 'quotes'); }
+    if (kind === 'customers') { return LakenodePro.i18n.t('lang_demo_kind_customers', 'customers'); }
+    if (kind === 'suppliers') { return LakenodePro.i18n.t('lang_demo_kind_suppliers', 'suppliers'); }
     return kind;
 };
-PosnicPro.dashboard.loadDemoCard = function () {
+LakenodePro.dashboard.loadDemoCard = function () {
     /* Kept for a month, not for ever: somebody who meant to clear them and
        was interrupted by a customer at the counter should be asked again. */
-    var quiet = PosnicPro.local.get('demo_card_kept');
+    var quiet = LakenodePro.local.get('demo_card_kept');
     if (quiet && (Date.now() - Number(quiet)) < 30 * 24 * 60 * 60 * 1000) { return; }
-    PosnicPro.demoSamples.load(function (status) {
+    LakenodePro.demoSamples.load(function (status) {
         if (!status || !status.on || !(Number(status.total) > 0)) {
             $('#demo_data_card').hide();
-            PosnicPro.demoSamples.paint();
+            LakenodePro.demoSamples.paint();
             return;
         }
         var counts = status.counts || {};
-        var html = PosnicPro.dashboard.DEMO_KINDS.map(function (kind) {
+        var html = LakenodePro.dashboard.DEMO_KINDS.map(function (kind) {
             var n = Number(counts[kind]) || 0;
             if (!n) { return ''; }
             return '<span class="demo-count"><strong>' + n + '</strong> '
-                + PosnicPro.escapeHtml(PosnicPro.dashboard.demoKindLabel(kind)) + '</span>';
+                + LakenodePro.escapeHtml(LakenodePro.dashboard.demoKindLabel(kind)) + '</span>';
         }).join('');
         $('#demo_data_card_counts').html(html);
         $('#demo_data_card').show();
         /* The card and the line say the same thing; only one of them at a time. */
-        PosnicPro.demoSamples.paint();
+        LakenodePro.demoSamples.paint();
     });
 };
 $(document).on('click', '#demo_card_remove', function () {
-    PosnicPro.demoSamples.remove();
+    LakenodePro.demoSamples.remove();
 });
 $(document).on('click', '#demo_card_keep', function () {
-    PosnicPro.local.set('demo_card_kept', String(Date.now()));
+    LakenodePro.local.set('demo_card_kept', String(Date.now()));
     $('#demo_data_card').hide();
-    PosnicPro.demoSamples.paint();
+    LakenodePro.demoSamples.paint();
 });
 
 $(document).ready(function () {
-    setTimeout(function () { PosnicPro.dashboard.loadSetupChecklist(); }, 1800);
-    setTimeout(function () { PosnicPro.dashboard.loadDemoCard(); }, 2000);
+    setTimeout(function () { LakenodePro.dashboard.loadSetupChecklist(); }, 1800);
+    setTimeout(function () { LakenodePro.dashboard.loadDemoCard(); }, 2000);
 });

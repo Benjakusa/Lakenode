@@ -3,13 +3,13 @@
  * Handles WhatsApp Web integration with QR code authentication
  */
 
-if (typeof PosnicPro === 'undefined') {
-    var PosnicPro = {};
+if (typeof LakenodePro === 'undefined') {
+    var LakenodePro = {};
 }
 
 console.log('WhatsApp module loading...');
 
-PosnicPro.whatsapp = {
+LakenodePro.whatsapp = {
     deviceId: null,
     statusCheckInterval: null,
     qrCheckInterval: null,
@@ -19,7 +19,7 @@ PosnicPro.whatsapp = {
 
     // The connection name is internal; first-time shops have no saved value.
     setDeviceId: function(value) {
-        this.deviceId = String(value || '').trim() || 'posnic';
+        this.deviceId = String(value || '').trim() || 'lakenode';
         $('#whatsapp_device_id, #messaging_wa_device').val(this.deviceId);
         return this.deviceId;
     },
@@ -36,7 +36,7 @@ PosnicPro.whatsapp = {
         $('#messaging_wa_device').val(deviceId);
         
         if (!deviceId) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_please_enter_a_device_id', 'Please enter a Device ID'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_please_enter_a_device_id', 'Please enter a Device ID'));
             return;
         }
 
@@ -47,7 +47,7 @@ PosnicPro.whatsapp = {
         
         // Offline desktop sessions can have a selected server branch without a
         // browser-stored selection. The API resolves and authorizes that branch.
-        const branchId = PosnicPro.local.get('branch_id_set');
+        const branchId = LakenodePro.local.get('branch_id_set');
 
         // Poll while initialization is pending; WhatsApp may wait for phone authentication.
         this.startStatusPolling();
@@ -58,7 +58,7 @@ PosnicPro.whatsapp = {
             data: { device_id: deviceId, ...(branchId ? { branch_id: branchId } : {}) }
         };
 
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             if (response.type === 'success') {
                 // Status owns the display; initialization may finish after ready.
                 // Never restore a QR spinner over an already connected session.
@@ -66,15 +66,15 @@ PosnicPro.whatsapp = {
                 // Start polling for QR code
                 this.checkStatus(true);
                 
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_connecting_to_whatsapp', 'Connecting to WhatsApp...'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_connecting_to_whatsapp', 'Connecting to WhatsApp...'));
             } else {
                 $('#whatsapp_connect_btn').prop('disabled', false).html('<i class="feather icon-link"></i> Connect WhatsApp');
-                PosnicPro.alert('error', response.message || 'Failed to initialize connection');
+                LakenodePro.alert('error', response.message || 'Failed to initialize connection');
             }
         }, () => {
             this.showConnectButton();
             this.checkStatus(true);
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_confirm_the_connection_refresh_t', 'Could not confirm the connection. Refresh the status before trying again.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_confirm_the_connection_refresh_t', 'Could not confirm the connection. Refresh the status before trying again.'));
         });
     },
 
@@ -91,7 +91,7 @@ PosnicPro.whatsapp = {
             if (attempts > maxAttempts) {
                 clearInterval(this.qrCheckInterval);
             this.qrCheckInterval = null;
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_qr_code_generation_timeout_please_try_agai', 'QR code generation timeout. Please try again.'));
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_qr_code_generation_timeout_please_try_agai', 'QR code generation timeout. Please try again.'));
                 this.resetUI();
                 return;
             }
@@ -101,7 +101,7 @@ PosnicPro.whatsapp = {
                 data: { device_id: this.deviceId }
             };
 
-            PosnicPro.get(params, (response) => {
+            LakenodePro.get(params, (response) => {
                 if (response.type === 'success' && response.data) {
                     const { qr_code, status } = response.data;
                     
@@ -148,7 +148,7 @@ PosnicPro.whatsapp = {
         
         if (!deviceId) {
             if (!silent) {
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_please_enter_a_device_id', 'Please enter a Device ID'));
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_please_enter_a_device_id', 'Please enter a Device ID'));
             }
             return;
         }
@@ -158,7 +158,7 @@ PosnicPro.whatsapp = {
             data: { device_id: deviceId }
         };
 
-        PosnicPro.get(params, (response) => {
+        LakenodePro.get(params, (response) => {
             if (response.type === 'success' && response.data) {
                 const { status, connected } = response.data;
                 
@@ -192,7 +192,7 @@ PosnicPro.whatsapp = {
             data: { device_id: this.resolveDeviceId() }
         };
 
-        PosnicPro.get(params, (response) => {
+        LakenodePro.get(params, (response) => {
             // Ignore a QR response that arrived after authentication/ready.
             if (this.connected || this.currentStatus === 'authenticated') return;
             if (response.type === 'success' && response.data && response.data.qr_code) {
@@ -240,15 +240,15 @@ PosnicPro.whatsapp = {
     // An unreachable status endpoint does not prove that the phone was unlinked.
     showStatusUnavailable: function() {
         this.connected = false;
-        if (PosnicPro.messaging) {
-            PosnicPro.messaging.waConnected = false;
-            PosnicPro.messaging.updateReadiness();
+        if (LakenodePro.messaging) {
+            LakenodePro.messaging.waConnected = false;
+            LakenodePro.messaging.updateReadiness();
         }
         $('#whatsapp_status_badge').hide();
         if (!$('#whatsapp_status_error').length) {
             $('<p id="whatsapp_status_error" class="text-muted mt-2 mb-0" role="status"></p>').insertAfter('#whatsapp_status_badge');
         }
-        $('#whatsapp_status_error').text(PosnicPro.i18n.t('lang_could_not_confirm_the_connection_refresh_t', 'Could not confirm the connection. Refresh the status before trying again.')).show();
+        $('#whatsapp_status_error').text(LakenodePro.i18n.t('lang_could_not_confirm_the_connection_refresh_t', 'Could not confirm the connection. Refresh the status before trying again.')).show();
         $('#whatsapp_connected_info, #whatsapp_qr_container, #whatsapp_connect_btn, #whatsapp_disconnect_btn').hide();
         $('#whatsapp_refresh_status').prop('disabled', false);
     },
@@ -268,9 +268,9 @@ PosnicPro.whatsapp = {
             'auth_failed': { text: 'Could not link phone', class: 'badge-danger' }
         };
 
-        if (PosnicPro.messaging) {
-            PosnicPro.messaging.waConnected = !!connected;
-            PosnicPro.messaging.updateReadiness();
+        if (LakenodePro.messaging) {
+            LakenodePro.messaging.waConnected = !!connected;
+            LakenodePro.messaging.updateReadiness();
         }
         const statusInfo = statusMap[status] || statusMap['not_initialized'];
         
@@ -304,7 +304,7 @@ PosnicPro.whatsapp = {
         
         this.updateStatusBadge('connected', true);
         
-        if (!wasConnected) PosnicPro.alert('success', PosnicPro.i18n.t('lang_whatsapp_connected', 'WhatsApp connected'));
+        if (!wasConnected) LakenodePro.alert('success', LakenodePro.i18n.t('lang_whatsapp_connected', 'WhatsApp connected'));
     },
 
     /**
@@ -314,7 +314,7 @@ PosnicPro.whatsapp = {
         const deviceId = this.resolveDeviceId();
         
         if (!deviceId) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_device_id_not_found', 'Device ID not found'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_device_id_not_found', 'Device ID not found'));
             return;
         }
 
@@ -329,13 +329,13 @@ PosnicPro.whatsapp = {
             data: { device_id: deviceId }
         };
 
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             if (response.type === 'success') {
                 this.resetUI();
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_whatsapp_disconnected', 'WhatsApp disconnected'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_whatsapp_disconnected', 'WhatsApp disconnected'));
             } else {
                 $('#whatsapp_disconnect_btn').prop('disabled', false).html('<i class="feather icon-log-out"></i> Disconnect');
-                PosnicPro.alert('error', response.message || 'Failed to disconnect');
+                LakenodePro.alert('error', response.message || 'Failed to disconnect');
             }
         });
     },
@@ -384,18 +384,18 @@ PosnicPro.whatsapp = {
         const message = $('#whatsapp_message_text').val().trim();
         
         if (!deviceId) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_please_connect_whatsapp_first', 'Please connect WhatsApp first'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_please_connect_whatsapp_first', 'Please connect WhatsApp first'));
             return;
         }
         
         if (!phoneNumber) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_please_enter_phone_number', 'Please enter phone number'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_please_enter_phone_number', 'Please enter phone number'));
             return;
         }
         
         // Validate phone number format (digits only, min 10, max 15)
         if (!/^\d{10,15}$/.test(phoneNumber)) {
-            PosnicPro.alert('error', 'Please enter valid phone number with country code (10-15 digits, no +)');
+            LakenodePro.alert('error', 'Please enter valid phone number with country code (10-15 digits, no +)');
             return;
         }
         
@@ -409,7 +409,7 @@ PosnicPro.whatsapp = {
             // Send custom message
             this.sendCustomMessage(deviceId, phoneNumber, message);
         } else {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_please_enter_message_or_select_a_template', 'Please enter message or select a template'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_please_enter_message_or_select_a_template', 'Please enter message or select a template'));
             return;
         }
     },
@@ -427,11 +427,11 @@ PosnicPro.whatsapp = {
                 device_id: deviceId,
                 phone_number: phoneNumber,
                 message: message,
-                branch_id: PosnicPro.local.get('branch_id_set')
+                branch_id: LakenodePro.local.get('branch_id_set')
             }
         };
         
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             // Re-enable send button
             $('#whatsapp_send_btn').prop('disabled', false).html('<i class="feather icon-send mr-2"></i> Send Message');
             
@@ -457,11 +457,11 @@ PosnicPro.whatsapp = {
                 device_id: deviceId,
                 phone_number: phoneNumber,
                 template_id: templateId,
-                branch_id: PosnicPro.local.get('branch_id_set')
+                branch_id: LakenodePro.local.get('branch_id_set')
             }
         };
         
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             // Re-enable send button
             $('#whatsapp_send_btn').prop('disabled', false).html('<i class="feather icon-send mr-2"></i> Send Message');
             
@@ -555,16 +555,16 @@ PosnicPro.whatsapp = {
             }
         };
         
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             // Re-enable checkbox
             checkbox.prop('disabled', false);
             
             if (response.type === 'success') {
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_whatsapp_receipt_setting_saved', 'WhatsApp receipt setting saved'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_whatsapp_receipt_setting_saved', 'WhatsApp receipt setting saved'));
             } else {
                 // Revert checkbox state if save failed
                 checkbox.prop('checked', !isEnabled);
-                PosnicPro.alert('error', response.message || 'Failed to save WhatsApp receipt setting');
+                LakenodePro.alert('error', response.message || 'Failed to save WhatsApp receipt setting');
             }
         });
     },
@@ -577,7 +577,7 @@ PosnicPro.whatsapp = {
             url: 'settings/getWhatsAppReceipt'
         };
         
-        PosnicPro.get(params, (response) => {
+        LakenodePro.get(params, (response) => {
             if (response.type === 'success' && response.data) {
                 const isEnabled = [true, 1, '1', 'true'].includes(response.data.whatsapp_receipt);
                 $('#whatsapp_receipt').prop('checked', isEnabled).prop('disabled', false);
@@ -604,7 +604,7 @@ PosnicPro.whatsapp = {
      * Load saved device_id from backend
      */
     loadDeviceId: function() {
-        const branchId = PosnicPro.local.get('branch_id_set');
+        const branchId = LakenodePro.local.get('branch_id_set');
         if (!branchId) {
             console.log('No branch selected');
             return;
@@ -615,9 +615,9 @@ PosnicPro.whatsapp = {
             data: 'id=' + branchId
         };
 
-        PosnicPro.get(params, (response) => {
+        LakenodePro.get(params, (response) => {
             if (response.type === 'success' && response.data) {
-                if (branchId !== PosnicPro.local.get('branch_id_set')) return;
+                if (branchId !== LakenodePro.local.get('branch_id_set')) return;
                 this.setDeviceId(response.data.whatsapp_device_id);
                 this.checkStatus(true);
             }
@@ -628,13 +628,13 @@ PosnicPro.whatsapp = {
      * Load all templates
      */
     loadTemplates: function() {
-        const branchId = PosnicPro.local.get('branch_id_set');
+        const branchId = LakenodePro.local.get('branch_id_set');
         const params = {
             url: 'whatsapp/getTemplates',
             data: { branch_id: branchId }
         };
 
-        PosnicPro.get(params, (response) => {
+        LakenodePro.get(params, (response) => {
             if (response.type === 'success' && response.data) {
                 // Store templates in object for later use
                 this.templates = response.data;
@@ -687,10 +687,10 @@ PosnicPro.whatsapp = {
                     <td>${messagePreview}</td>
                     <td>${createdDate}</td>
                     <td>
-                        <button type="button" class="btn btn-sm btn-outline-primary mr-1" onclick="PosnicPro.whatsapp.editTemplate('${template._id}')" aria-label="Edit" data-t-aria-label="lang_edit_title">
+                        <button type="button" class="btn btn-sm btn-outline-primary mr-1" onclick="LakenodePro.whatsapp.editTemplate('${template._id}')" aria-label="Edit" data-t-aria-label="lang_edit_title">
                             <i class="feather icon-edit"></i>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="PosnicPro.whatsapp.deleteTemplate('${template._id}')" aria-label="Delete" data-t-aria-label="lang_delete">
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="LakenodePro.whatsapp.deleteTemplate('${template._id}')" aria-label="Delete" data-t-aria-label="lang_delete">
                             <i class="feather icon-trash"></i>
                         </button>
                     </td>
@@ -746,7 +746,7 @@ PosnicPro.whatsapp = {
                             </div>
                             <div class="form-group">
                                 <label for="template_type"><lang class="lang_template_type">Template Type</lang></label>
-                                <select class="form-control" id="template_type" onchange="PosnicPro.whatsapp.setDefaultTemplateContent()">
+                                <select class="form-control" id="template_type" onchange="LakenodePro.whatsapp.setDefaultTemplateContent()">
                                     <option value="" data-t="lang_select_template_type">Select Template Type</option>
                                     <option value="sales_receipt" data-t="lang_sales_receipt_2">Sales Receipt</option>
                                     <option value="payment_reminder" data-t="lang_payment_reminder">Payment Reminder</option>
@@ -763,7 +763,7 @@ PosnicPro.whatsapp = {
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal"><lang class="lang_cancel_title">Cancel</lang></button>
-                            <button type="button" class="btn btn-primary" onclick="PosnicPro.whatsapp.saveTemplate()"><lang class="lang_save_template">Save Template</lang></button>
+                            <button type="button" class="btn btn-primary" onclick="LakenodePro.whatsapp.saveTemplate()"><lang class="lang_save_template">Save Template</lang></button>
                         </div>
                     </div>
                 </div>
@@ -808,11 +808,11 @@ PosnicPro.whatsapp = {
         const templateType = $('#template_type').val();
 
         if (!name || !message) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_enter_a_template_name_and_message', 'Enter a template name and message.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_enter_a_template_name_and_message', 'Enter a template name and message.'));
             return;
         }
 
-        const branchId = PosnicPro.local.get('branch_id_set');
+        const branchId = LakenodePro.local.get('branch_id_set');
         const params = {
             url: 'whatsapp/saveTemplate',
             data: {
@@ -823,13 +823,13 @@ PosnicPro.whatsapp = {
             }
         };
 
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             if (response.type === 'success') {
                 $('#whatsappTemplateModal').modal('hide');
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_template_saved', 'Template saved'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_template_saved', 'Template saved'));
                 this.loadTemplates(); // Reload templates
             } else {
-                PosnicPro.alert('error', response.message);
+                LakenodePro.alert('error', response.message);
             }
         });
     },
@@ -840,7 +840,7 @@ PosnicPro.whatsapp = {
     editTemplate: function(templateId) {
         const template = this.templates.find(t => t._id === templateId);
         if (!template) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_template_not_found', 'Template not found'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_template_not_found', 'Template not found'));
             return;
         }
 
@@ -863,7 +863,7 @@ PosnicPro.whatsapp = {
                             </div>
                             <div class="form-group">
                                 <label for="template_type"><lang class="lang_template_type">Template Type</lang></label>
-                                <select class="form-control" id="template_type" onchange="PosnicPro.whatsapp.setDefaultTemplateContent()">
+                                <select class="form-control" id="template_type" onchange="LakenodePro.whatsapp.setDefaultTemplateContent()">
                                     <option value="" data-t="lang_select_template_type">Select Template Type</option>
                                     <option value="sales_receipt" ${template.template_type === 'sales_receipt' ? 'selected' : ''}>Sales Receipt</option>
                                     <option value="payment_reminder" ${template.template_type === 'payment_reminder' ? 'selected' : ''}>Payment Reminder</option>
@@ -880,7 +880,7 @@ PosnicPro.whatsapp = {
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal"><lang class="lang_cancel_title">Cancel</lang></button>
-                            <button type="button" class="btn btn-primary" onclick="PosnicPro.whatsapp.updateTemplate()"><lang class="lang_update_template">Update Template</lang></button>
+                            <button type="button" class="btn btn-primary" onclick="LakenodePro.whatsapp.updateTemplate()"><lang class="lang_update_template">Update Template</lang></button>
                         </div>
                     </div>
                 </div>
@@ -907,7 +907,7 @@ PosnicPro.whatsapp = {
         const templateType = $('#template_type').val();
 
         if (!name || !message) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_enter_a_template_name_and_message', 'Enter a template name and message.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_enter_a_template_name_and_message', 'Enter a template name and message.'));
             return;
         }
 
@@ -921,13 +921,13 @@ PosnicPro.whatsapp = {
             }
         };
 
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             if (response.type === 'success') {
                 $('#whatsappTemplateModal').modal('hide');
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_template_updated', 'Template updated'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_template_updated', 'Template updated'));
                 this.loadTemplates(); // Reload templates
             } else {
-                PosnicPro.alert('error', response.message);
+                LakenodePro.alert('error', response.message);
             }
         });
     },
@@ -936,7 +936,7 @@ PosnicPro.whatsapp = {
      * Delete template
      */
     deleteTemplate: function(templateId) {
-        PosnicPro.callbackRegistry = {
+        LakenodePro.callbackRegistry = {
             name: 'deleteTemplateData',
             arguments: templateId
         };
@@ -989,18 +989,18 @@ PosnicPro.whatsapp = {
         // Remove modal-open class from body
         $('body').removeClass('modal-open').css('padding-right', '');
         
-        PosnicPro.deleteConfirmation = true;
-        window['PosnicPro']['whatsapp']['' + PosnicPro.callbackRegistry.name](PosnicPro.callbackRegistry.arguments);
+        LakenodePro.deleteConfirmation = true;
+        window['LakenodePro']['whatsapp']['' + LakenodePro.callbackRegistry.name](LakenodePro.callbackRegistry.arguments);
     },
 
     /**
      * Delete template data
      */
     deleteTemplateData: function(templateId) {
-        if (!PosnicPro.deleteConfirmation) {
+        if (!LakenodePro.deleteConfirmation) {
             return;
         }
-        PosnicPro.deleteConfirmation = false;
+        LakenodePro.deleteConfirmation = false;
 
         const params = {
             url: 'whatsapp/deleteTemplate',
@@ -1009,12 +1009,12 @@ PosnicPro.whatsapp = {
             }
         };
 
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             if (response.type === 'success') {
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_template_deleted', 'Template deleted'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_template_deleted', 'Template deleted'));
                 this.loadTemplates(); // Reload templates
             } else {
-                PosnicPro.alert('error', response.message);
+                LakenodePro.alert('error', response.message);
             }
         });
     },
@@ -1031,11 +1031,11 @@ PosnicPro.whatsapp = {
             }
         };
 
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             if (response.type === 'success') {
                 callback(response.data);
             } else {
-                PosnicPro.alert('error', response.message);
+                LakenodePro.alert('error', response.message);
             }
         });
     },
@@ -1049,7 +1049,7 @@ PosnicPro.whatsapp = {
         const selectedTemplate = $('#whatsapp_test_template').val();
 
         if (!phoneNumber) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_please_enter_a_phone_number', 'Please enter a phone number'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_please_enter_a_phone_number', 'Please enter a phone number'));
             return;
         }
 
@@ -1061,7 +1061,7 @@ PosnicPro.whatsapp = {
             // Send custom message
             this.sendTestCustomMessage(phoneNumber, message);
         } else {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_please_enter_message_or_select_a_template', 'Please enter message or select a template'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_please_enter_message_or_select_a_template', 'Please enter message or select a template'));
             return;
         }
     },
@@ -1077,18 +1077,18 @@ PosnicPro.whatsapp = {
             data: {
                 phone_number: phoneNumber.replace(/\D/g, ''),
                 message: message,
-                branch_id: PosnicPro.local.get('branch_id_set')
+                branch_id: LakenodePro.local.get('branch_id_set')
             }
         };
 
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             $('#whatsapp_test_send_btn').prop('disabled', false).html('<i class="feather icon-send mr-2"></i> Send Test Message');
             
             if (response.type === 'success') {
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_test_message_sent', 'Test message sent'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_test_message_sent', 'Test message sent'));
                 this.clearTestForm();
             } else {
-                PosnicPro.alert('error', response.message);
+                LakenodePro.alert('error', response.message);
             }
         });
     },
@@ -1104,18 +1104,18 @@ PosnicPro.whatsapp = {
             data: {
                 phone_number: phoneNumber.replace(/\D/g, ''),
                 template_id: templateId,
-                branch_id: PosnicPro.local.get('branch_id_set')
+                branch_id: LakenodePro.local.get('branch_id_set')
             }
         };
 
-        PosnicPro.post(params, (response) => {
+        LakenodePro.post(params, (response) => {
             $('#whatsapp_test_send_btn').prop('disabled', false).html('<i class="feather icon-send mr-2"></i> Send Test Message');
             
             if (response.type === 'success') {
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_test_template_message_sent_successfully', 'Test template message sent successfully!'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_test_template_message_sent_successfully', 'Test template message sent successfully!'));
                 this.clearTestForm();
             } else {
-                PosnicPro.alert('error', response.message);
+                LakenodePro.alert('error', response.message);
             }
         });
     },
@@ -1154,14 +1154,14 @@ $(document).ready(function() {
     // Only initialize when WhatsApp tab is shown
     $('a[href="#v-pills-whatsapp"]').on('shown.bs.tab', function() {
         console.log('WhatsApp main tab shown, initializing...');
-        PosnicPro.whatsapp.init();
+        LakenodePro.whatsapp.init();
         
         // Also check status after a short delay to ensure device ID is loaded
         setTimeout(() => {
-            const deviceId = PosnicPro.whatsapp.resolveDeviceId();
+            const deviceId = LakenodePro.whatsapp.resolveDeviceId();
             console.log('Checking WhatsApp status on tab switch, device ID:', deviceId);
             if (deviceId) {
-                PosnicPro.whatsapp.checkStatus(true);
+                LakenodePro.whatsapp.checkStatus(true);
             }
         }, 1500);
     });
@@ -1174,16 +1174,16 @@ $(document).ready(function() {
         // Load templates when template tab is shown
         if (target === '#whatsapp-template') {
             console.log('Loading templates...');
-            PosnicPro.whatsapp.loadTemplates();
+            LakenodePro.whatsapp.loadTemplates();
         }
         
         // Check connection status when connection tab is shown
         if (target === '#whatsapp-connection') {
             console.log('WhatsApp connection sub-tab shown, checking status...');
-            const deviceId = PosnicPro.whatsapp.resolveDeviceId();
+            const deviceId = LakenodePro.whatsapp.resolveDeviceId();
             console.log('Device ID for status check:', deviceId);
             if (deviceId) {
-                PosnicPro.whatsapp.checkStatus(true);
+                LakenodePro.whatsapp.checkStatus(true);
             } else {
                 console.log('No device ID found, cannot check status');
             }
@@ -1192,28 +1192,28 @@ $(document).ready(function() {
     
     // Character count update on typing
     $(document).on('input', '#whatsapp_message_text', function() {
-        PosnicPro.whatsapp.updateCharCount();
+        LakenodePro.whatsapp.updateCharCount();
     });
     
     // Test message character count
     $(document).on('input', '#whatsapp_test_message', function() {
-        PosnicPro.whatsapp.updateTestCharCount();
+        LakenodePro.whatsapp.updateTestCharCount();
     });
     
     // Load templates in test message dropdown
     $(document).on('change', '#whatsapp_test_template', function() {
         const templateId = $(this).val();
-        if (templateId && PosnicPro.whatsapp.templates) {
-            const template = PosnicPro.whatsapp.templates.find(t => t._id === templateId);
+        if (templateId && LakenodePro.whatsapp.templates) {
+            const template = LakenodePro.whatsapp.templates.find(t => t._id === templateId);
             if (template) {
                 $('#whatsapp_test_message').val(template.message);
-                PosnicPro.whatsapp.updateTestCharCount();
+                LakenodePro.whatsapp.updateTestCharCount();
             }
         }
     });
     
     // WhatsApp receipt toggle
     $(document).on('change', '#whatsapp_receipt', function() {
-        PosnicPro.whatsapp.toggleWhatsAppReceipt();
+        LakenodePro.whatsapp.toggleWhatsAppReceipt();
     });
 });

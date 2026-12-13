@@ -11,7 +11,7 @@
  * Windows sleeps an idle machine, and a restaurant till is idle for long
  * stretches between services. The moment it suspends, the kitchen stops
  * receiving tickets and handsets stop reaching it - while the screen still says
- * Posnic and nothing anywhere reports a fault. The waiter presses send, the
+ * Lakenode and nothing anywhere reports a fault. The waiter presses send, the
  * phone says sent, and no paper comes out. Nobody finds out until somebody
  * walks to the printer.
  *

@@ -34,7 +34,7 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 const SETTINGS_JS = read('frontend', 'static', 'script', 'js', 'modules', 'js', 'settings.js');
 const SETTINGS_HTML = read('frontend', 'modules', 'settings_write.html');
 const SIDEBAR = read('frontend', 'layouts', 'sidebar.html');
-const CORE_JS = read('frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js');
+const CORE_JS = read('frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js');
 
 /**
  * The channels that earn their own page, and the section each one owns.
@@ -56,7 +56,7 @@ const CHANNELS = [
 
 /** [module key, route key] for every feature card that names a home. */
 function featureHomes() {
-  const block = SETTINGS_JS.match(/PosnicPro\.settings\.FEATURE_HOME = \{([\s\S]*?)\n\};/);
+  const block = SETTINGS_JS.match(/LakenodePro\.settings\.FEATURE_HOME = \{([\s\S]*?)\n\};/);
   assert.ok(block, 'FEATURE_HOME is no longer a literal this test can read');
   return [...block[1].matchAll(/(\w+):\s*\['([\w-]+)'/g)].map((m) => [m[1], m[2]]);
 }

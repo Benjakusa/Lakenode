@@ -10,7 +10,7 @@
  * with an error that says very little.
  *
  * So this answers the two questions worth answering before a release: is the
- * certificate there at all, and what do I set POSNIC_SIGN_SHA1 to.
+ * certificate there at all, and what do I set LAKENODE_SIGN_SHA1 to.
  *
  * It deliberately shows expiry. A code signing certificate that expires mid-week
  * is a release that silently starts shipping "Unknown publisher" - and because
@@ -172,15 +172,15 @@ function main() {
   console.log('To sign the next build:');
   console.log('');
   console.log('  # Git Bash / WSL');
-  console.log(`  export POSNIC_SIGN_SHA1=${usable[0].Thumbprint}`);
+  console.log(`  export LAKENODE_SIGN_SHA1=${usable[0].Thumbprint}`);
   console.log('  npm run build');
   console.log('');
   console.log('  # PowerShell');
-  console.log(`  $env:POSNIC_SIGN_SHA1 = "${usable[0].Thumbprint}"`);
+  console.log(`  $env:LAKENODE_SIGN_SHA1 = "${usable[0].Thumbprint}"`);
   console.log('  npm run build');
   console.log('');
   console.log('  # cmd.exe');
-  console.log(`  set POSNIC_SIGN_SHA1=${usable[0].Thumbprint}`);
+  console.log(`  set LAKENODE_SIGN_SHA1=${usable[0].Thumbprint}`);
   console.log('  npm run build');
   console.log('');
   console.log('Then ALWAYS: npm run sign:verify');

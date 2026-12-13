@@ -21,7 +21,7 @@
             description: f.description.trim(), unit: 'qty', ecommerce: false, open_price: false, item_weight_machine_based: false };
     }
     if (typeof module === 'object' && module.exports) { module.exports = { assess: assess, payload: payload }; return; }
-    var P = root.PosnicPro, $ = root.jQuery;
+    var P = root.LakenodePro, $ = root.jQuery;
     var businessContext = null, capabilities = {}, savedItemId = null, editing = false, savedBranch = null;
     var existingItem = null, editBaseline = null, editSequence = 0;
     function readCapabilities() {
@@ -54,7 +54,7 @@
         var kind = restaurant ? 'dish' : businessContext === 'service' ? 'service' : 'product';
         document.querySelector('#items_v2 input[name="iv2-kind"][value="' + kind + '"]').checked = true;
         document.querySelector('#items_v2 input[name="iv2-stock"][value="' + (kind === 'product' ? 'tracked' : 'untracked') + '"]').checked = true;
-        text('iv2-product-label', restaurant ? PosnicPro.i18n.t('lang_packaged_product', 'Packaged product') : PosnicPro.i18n.t('lang_retail_product', 'Retail product'));
+        text('iv2-product-label', restaurant ? LakenodePro.i18n.t('lang_packaged_product', 'Packaged product') : LakenodePro.i18n.t('lang_retail_product', 'Retail product'));
     }
     var touched = new Set();
     var bound = false, taxReady = false, taxLoading = false, busy = false, saved = false, attempted = false;
@@ -111,7 +111,7 @@
         show('iv2-copy-notice', !!copySource && !saved);
         text('iv2-copy-notice', P.i18n.t('lang_iv2_copy_notice', 'Copy of {name}. This is a new, unsaved item. The original item will not change.').replace('{name}', copySource));
         var noun = f.kind === 'dish' ? 'dish' : f.kind === 'service' ? 'service' : 'item';
-        text('iv2-title', copySource ? P.i18n.t('lang_iv2_create_copy', 'Create a copy') : (editing ? PosnicPro.i18n.t('lang_edit_title', 'Edit') : PosnicPro.i18n.t('lang_po_create', 'Create')).trim() + ' ' + noun); text('iv2-name-label', noun.charAt(0).toUpperCase() + noun.slice(1) + ' name');
+        text('iv2-title', copySource ? P.i18n.t('lang_iv2_create_copy', 'Create a copy') : (editing ? LakenodePro.i18n.t('lang_edit_title', 'Edit') : LakenodePro.i18n.t('lang_po_create', 'Create')).trim() + ' ' + noun); text('iv2-name-label', noun.charAt(0).toUpperCase() + noun.slice(1) + ' name');
         document.querySelector('#items_v2 .iv2-heading p').textContent = editing ? P.i18n.t('lang_iv2_edit_hint', 'Add details to your saved item, then save your changes.') : P.i18n.t('lang_start_with_a_name_we_ll_help_you_get_it_re', 'Start with a name. We’ll help you get it ready to sell.');
         document.getElementById('iv2-name').placeholder = f.kind === 'dish' ? 'e.g. Tea, Chicken biryani, Butter naan' : f.kind === 'service' ? 'e.g. Haircut, Delivery, Repair' : 'e.g. Mineral water, Blue shirt';
         if (!busy && !saved) text('iv2-save', copySource ? P.i18n.t('lang_iv2_save_copy', 'Save as new item') + ' →' : editing ? P.i18n.t('lang_iv2_save_changes', 'Save changes') + ' →' : 'Save ' + noun + ' →');
@@ -125,12 +125,12 @@
         if (editing) show('iv2-quantity-row', false);
         show('iv2-zero-stock', (attempted || touched.has('iv2-quantity')) && tracked && Number(f.quantity) === 0);
         document.querySelector('#items_v2 input[name="iv2-stock"][value="tracked"]').disabled = f.kind === 'service' || busy || saved;
-        text('iv2-stock-note', tracked ? (f.zeroStock === 'negative' ? PosnicPro.i18n.t('lang_for_this_item_only_sales_can_take_its_stoc', 'For this item only: sales can take its stock below zero.') : PosnicPro.i18n.t('lang_stock_tracking_applies_to_this_item_only', 'Stock tracking applies to this item only.')) : 'This item can be sold without an opening stock quantity.');
+        text('iv2-stock-note', tracked ? (f.zeroStock === 'negative' ? LakenodePro.i18n.t('lang_for_this_item_only_sales_can_take_its_stoc', 'For this item only: sales can take its stock below zero.') : LakenodePro.i18n.t('lang_stock_tracking_applies_to_this_item_only', 'Stock tracking applies to this item only.')) : 'This item can be sold without an opening stock quantity.');
         text('iv2-preview-name', f.name.trim() || 'Your next item');
         text('iv2-preview-tax', taxReady ? (Number(f.taxRate) ? 'Customer pays · including tax' : 'Customer pays · no tax selected') : 'Loading tax settings');
         pricePreview(f, details);
         P.itemsV2Workspace.update(capabilities);
-        var title = !named ? 'Let’s get started' : a.error ? 'A little more to decide' : a.later ? PosnicPro.i18n.t('lang_saved_for_later_not_ready_to_sell', 'Saved for later, not ready to sell') : PosnicPro.i18n.t('lang_ready_to_sell', 'Ready to sell');
+        var title = !named ? 'Let’s get started' : a.error ? 'A little more to decide' : a.later ? LakenodePro.i18n.t('lang_saved_for_later_not_ready_to_sell', 'Saved for later, not ready to sell') : LakenodePro.i18n.t('lang_ready_to_sell', 'Ready to sell');
         var note = !named ? 'Give your item a name to begin.' : a.error ? a.error : a.later ? 'Add stock before looking for this item in sale search.' : f.openPrice ? 'The cashier enters the price when selling.' : !price ? 'This item will sell at zero. You can edit the price later.' : tracked ? 'Opening stock: ' + a.quantity + '. Your stock choice will be saved.' : 'No stock count needed. Save it and start selling.';
         var panel = document.getElementById('iv2-readiness');
         if (a.error && !attempted) { title = P.i18n.t('lang_iv2_taking_shape', 'Your item is taking shape'); note = P.i18n.t('lang_iv2_optional_hint', 'Enter the essentials. Optional tabs can wait.'); }
@@ -335,7 +335,7 @@
         },function(){failed();});
     }
     // Settings arrive asynchronously and also change when another branch is opened.
-    $(document).on('posnic:country-changed', function () {
+    $(document).on('lakenode:country-changed', function () {
         if (!bound) return;
         capabilities = readCapabilities();
         render();

@@ -7,7 +7,7 @@ const zlib = require('node:zlib');
 const BackupManager = require('../src/backup-manager');
 
 function setup(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-backup-integrity-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-backup-integrity-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const manager = new BackupManager({ userDataPath: root, getMongoUri: () => { throw new Error('Database must not be touched'); } });
   manager.grantBackupPath(root);
@@ -24,13 +24,13 @@ test('same-timestamp dedup cannot remove the earlier successful backup', async t
   assert.equal(first.success, true);
   assert.equal(second.skipped, true);
   assert.equal(fs.existsSync(path.join(first.path, 'manifest.json')), true);
-  assert.equal(fs.readdirSync(root).filter(n => n.startsWith('posnic-backup-')).length, 1);
+  assert.equal(fs.readdirSync(root).filter(n => n.startsWith('lakenode-backup-')).length, 1);
 });
 
 for (const issue of ['missing', 'corrupt', 'checksum']) {
   test('restore preflight rejects ' + issue + ' files before connecting to database', async t => {
     const { manager, root } = setup(t);
-    const folder = path.join(root, 'posnic-backup-damaged'); fs.mkdirSync(folder);
+    const folder = path.join(root, 'lakenode-backup-damaged'); fs.mkdirSync(folder);
     fs.writeFileSync(path.join(folder, 'manifest.json'), JSON.stringify({ version: '2.0', format: 'ejson', collections: [{ name: 'items', documents: 1, hash: 'wrong' }] }));
     if (issue !== 'missing') fs.writeFileSync(path.join(folder, 'items.json.gz'), issue === 'corrupt' ? Buffer.from('broken') : zlib.gzipSync('[{"name":"changed"}]'));
     const result = await manager.restoreBackup(folder, { dropExisting: true });

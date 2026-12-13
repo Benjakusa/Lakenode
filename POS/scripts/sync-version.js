@@ -68,7 +68,7 @@ for (const file of ["package-lock.json", "api/package-lock.json"]) {
 const citation = fs.readFileSync(path.join(ROOT, "CITATION.cff"), "utf8");
 const releaseDate = /^date-released:\s*(\d{4}-\d{2}-\d{2})$/m.exec(citation)?.[1];
 if (!releaseDate) throw new Error("CITATION.cff must specify the release date");
-edit("builds/linux/com.posnic.app.metainfo.xml", [[
+edit("builds/linux/com.lakenode.app.metainfo.xml", [[
   /(<releases>\s*)(<release version="([^"]+)" date="[^"]+"\s*\/>)/,
   (_match, prefix, existing, previousVersion) => prefix + `<release version="${version}" date="${releaseDate}"/>` +
     (previousVersion === version ? "" : "\n    " + existing),

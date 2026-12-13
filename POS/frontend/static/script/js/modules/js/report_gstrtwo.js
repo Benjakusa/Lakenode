@@ -1,4 +1,4 @@
-PosnicPro.gstrTwo = {
+LakenodePro.gstrTwo = {
     gstrJson: function () {
         var tbl = $('.inward_supply_two');
         var tblhead = $(tbl).find('thead');
@@ -134,7 +134,7 @@ PosnicPro.gstrTwo = {
         $('.page-title-box,#gstr_two').show();
         $('#v-pills-report-tab,#gstrtwo_report_page').addClass('active');
         $('#v-pills-report').addClass('show active');
-        var timeZone = PosnicPro.timeZone();
+        var timeZone = LakenodePro.timeZone();
         var dateTime = new Date();
         var currentDateTimeCentralTimeZone = new Date(dateTime.toLocaleString('en-US', {timeZone: timeZone}));
 
@@ -156,7 +156,7 @@ PosnicPro.gstrTwo = {
         $("#gst_form_two_daterange_one,#gst_form_two_daterange_two").val(date_string);
 
         //call get receiving details
-        PosnicPro.gstrTwo.gsttworeportTable();
+        LakenodePro.gstrTwo.gsttworeportTable();
 
     },
     gsttworeportTable: function () {
@@ -174,7 +174,7 @@ PosnicPro.gstrTwo = {
             url: 'receivings/gstTwoReportTable',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 loader.find(".loadingSpinner:first").remove();
                 var data = response.data.data;
@@ -184,10 +184,10 @@ PosnicPro.gstrTwo = {
                 var two = dateTwo.split('-');
                 $('.to-month').text(two[0]);
                 $('.to-year').text(two[1]);
-                $(".legal-name").html(PosnicPro.local.get('branchname'));
+                $(".legal-name").html(LakenodePro.local.get('branchname'));
                 var gstn_number = $('#branch_gstin_number').val();
                 $(".company_gstin").text(gstn_number);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
 
                 //3 form table
                 var data = response.data;
@@ -336,7 +336,7 @@ PosnicPro.gstrTwo = {
 
                 $('span.number').number(true, 2);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         });
 

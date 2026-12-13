@@ -5,7 +5,7 @@
  * it. On the shop's own Wi-Fi those two talk directly and none of this exists.
  *
  * Over the internet they have to be introduced, and they cannot introduce
- * themselves: every Posnic installation makes its own printing key the first
+ * themselves: every Lakenode installation makes its own printing key the first
  * time it starts, so a till and this shop's server hold different ones and
  * always will. Before this screen the only way to allow a till was to call the
  * API by hand, which is not a thing a shopkeeper can be asked to do.
@@ -15,7 +15,7 @@
  * name, the last few characters, and whether it has ever actually asked for
  * work - and nothing that could be replayed.
  */
-PosnicPro.printTills = {
+LakenodePro.printTills = {
     /*
      * Drawn whenever the settings page opens. Silent about failure on
      * purpose: this is one card among many, and a shop with no cloud printing
@@ -25,7 +25,7 @@ PosnicPro.printTills = {
         var body = $('#print_tills_body');
         if (!body.length) return;
 
-        PosnicPro.get({ url: 'setting/printTills' }, function (response) {
+        LakenodePro.get({ url: 'setting/printTills' }, function (response) {
             var rows = (response && response.data) || [];
             var html = '';
 
@@ -34,7 +34,7 @@ PosnicPro.printTills = {
                 html += '<tr>'
                     + '<td>' + $('<span>').text(r.label || '').html() + '</td>'
                     + '<td class="text-muted">' + $('<span>').text(r.hint || '').html() + '</td>'
-                    + '<td>' + PosnicPro.printTills.seen(r.last_seen_at) + '</td>'
+                    + '<td>' + LakenodePro.printTills.seen(r.last_seen_at) + '</td>'
                     + '<td class="text-right">'
                     + '<button type="button" class="btn btn-sm btn-outline-danger print-till-forget"'
                     + ' data-id="' + $('<span>').text(r.id).html() + '">'
@@ -51,7 +51,7 @@ PosnicPro.printTills = {
                     + '</td></tr>';
             }
             body.html(html);
-            if (PosnicPro.i18n && PosnicPro.i18n.apply) PosnicPro.i18n.apply();
+            if (LakenodePro.i18n && LakenodePro.i18n.apply) LakenodePro.i18n.apply();
         }, function () {
             /* An older server has no such endpoint. The card simply stays
                empty rather than shouting about a route it does not have. */
@@ -97,13 +97,13 @@ PosnicPro.printTills = {
          * refuses it anyway - this only means the shopkeeper hears it at once.
          */
         if (key.length < 32) {
-            error.text(PosnicPro.i18n
-                ? PosnicPro.i18n.t('lang_print_till_bad_key', 'That does not look like a printing key. Press Copy in Hardware Manager and paste the whole thing.')
+            error.text(LakenodePro.i18n
+                ? LakenodePro.i18n.t('lang_print_till_bad_key', 'That does not look like a printing key. Press Copy in Hardware Manager and paste the whole thing.')
                 : 'That does not look like a printing key.').show();
             return;
         }
 
-        PosnicPro.request({
+        LakenodePro.request({
             method: 'POST',
             url: 'setting/printTills',
             data: JSON.stringify({ key: key, label: label })
@@ -112,35 +112,35 @@ PosnicPro.printTills = {
                 $('#print_till_add_modal').modal('hide');
                 $('#print_till_key').val('');
                 $('#print_till_label').val('');
-                PosnicPro.printTills.render();
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.printTills.render();
+                LakenodePro.alert(response.type, response.message);
             } else {
                 error.text(response.message || 'Could not allow that till').show();
             }
         }, function () {
-            error.text(PosnicPro.i18n.t('lang_could_not_allow_that_till', 'Could not allow that till')).show();
+            error.text(LakenodePro.i18n.t('lang_could_not_allow_that_till', 'Could not allow that till')).show();
         });
     },
 
     /** Stop a till printing. */
     forget: function (id) {
         if (!id) return;
-        PosnicPro.request({
+        LakenodePro.request({
             method: 'DELETE',
             url: 'setting/printTills/' + id
         }, function (response) {
-            PosnicPro.printTills.render();
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.printTills.render();
+            LakenodePro.alert(response.type, response.message);
         }, function () {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_remove_that_till', 'Could not remove that till'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_remove_that_till', 'Could not remove that till'));
         });
     }
 };
 
 /* Bound once, on the document, because the rows are redrawn. */
 $(document).on('click', '#print_till_save', function () {
-    PosnicPro.printTills.allow();
+    LakenodePro.printTills.allow();
 });
 $(document).on('click', '.print-till-forget', function () {
-    PosnicPro.printTills.forget($(this).data('id'));
+    LakenodePro.printTills.forget($(this).data('id'));
 });

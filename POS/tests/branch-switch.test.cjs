@@ -12,14 +12,14 @@ test('successful switching refreshes an already-open branch list or navigates to
         const noop = () => {};
         const chain = new Proxy(noop, { get: () => chain, apply: () => chain });
         const values = { branch_id_set: 'old' };
-        const PosnicPro = new Proxy({
+        const LakenodePro = new Proxy({
             post: (_params, success) => success({ type: 'success', data: { branch_name: 'New branch' } }),
             local: { get: key => values[key], set: (key, value) => { values[key] = value; }, setVolatile: noop },
             branches: { branchClearform: noop, loadList: () => calls.push(['refresh', values.branch_id_set]) },
             settings: { viewSettings: noop },
             i18n: { t: (_key, fallback) => fallback },
         }, { get: (target, key) => key in target ? target[key] : chain });
-        const context = { PosnicPro, $: chain, document: {}, db: chain, setLocalValue: noop,
+        const context = { LakenodePro, $: chain, document: {}, db: chain, setLocalValue: noop,
             hasher: { getHash: () => hash, setHash: value => calls.push(['navigate', value]) } };
         const change = vm.runInNewContext('({' + method + '}).listBranchName', context);
         change('new');
@@ -34,51 +34,51 @@ function setup(record, options = {}) {
     const values = { branch_id_set: 'a', branchname: 'First', ...options.values };
     const calls = [];
     $.fn.modal = function (action) { calls.push(['modal', action]); return this; };
-    const PosnicPro = {
+    const LakenodePro = {
         i18n: { t: (_key, fallback) => fallback },
         lazyPhoneInput() {},
         local: { get: key => values[key], set: (key, value) => { values[key] = value; } },
         settings: { listBranchName: id => calls.push(['switch', id]) },
         alert: (type, message) => calls.push(['alert', type, message])
     };
-    const context = { PosnicPro, $, document: dom.window.document, billingWindowId: options.windowId, db: { currentregister: { get: () => options.fail ? Promise.reject(Error('unavailable')) : Promise.resolve(record) } } };
+    const context = { LakenodePro, $, document: dom.window.document, billingWindowId: options.windowId, db: { currentregister: { get: () => options.fail ? Promise.reject(Error('unavailable')) : Promise.resolve(record) } } };
     vm.runInNewContext(fs.readFileSync(require.resolve('../frontend/static/script/js/modules/js/branches.js'), 'utf8'), context);
-    const core = fs.readFileSync(require.resolve('../frontend/static/script/js/core/PosnicPro.js'), 'utf8');
+    const core = fs.readFileSync(require.resolve('../frontend/static/script/js/core/LakenodePro.js'), 'utf8');
     const method = core.slice(core.indexOf('    renderBranchSwitcher: function'), core.indexOf('    getBranchTaxList: function'));
-    vm.runInNewContext('PosnicPro.renderBranchSwitcher = ({' + method + '}).renderBranchSwitcher;', context);
-    return { PosnicPro, $, values, calls, dom };
+    vm.runInNewContext('LakenodePro.renderBranchSwitcher = ({' + method + '}).renderBranchSwitcher;', context);
+    return { LakenodePro, $, values, calls, dom };
 }
 
 test('switch works on a fresh profile without a current-register row', async () => {
     const s = setup(undefined);
-    await s.PosnicPro.branches.showChange('b');
+    await s.LakenodePro.branches.showChange('b');
     assert.deepEqual(s.calls, [['switch', 'b']]);
     assert.equal(s.values.changebranchid, 'b');
 });
 test('open register requires the existing close-register flow', async () => {
     for (const [record, values] of [[{ register_status: 'open' }, {}], [undefined, { userRegisterStatus: 'Open' }]]) {
         const s = setup(record, { values });
-        await s.PosnicPro.branches.showChange('b');
+        await s.LakenodePro.branches.showChange('b');
         assert.deepEqual(s.calls, [['modal', 'show']]);
     }
 });
 test('register read failure does not silently switch', async () => {
     const s = setup(undefined, { fail: true });
-    await s.PosnicPro.branches.showChange('b');
+    await s.LakenodePro.branches.showChange('b');
     assert.equal(s.calls[0][0], 'alert');
     assert.equal(s.calls.some(c => c[0] === 'switch'), false);
 });
 test('current branch is a no-op and branch-bound windows cannot switch', async () => {
     const s = setup({ register_status: 'close' });
-    await s.PosnicPro.branches.showChange('a');
+    await s.LakenodePro.branches.showChange('a');
     assert.equal(s.calls.length, 0);
     const bound = setup(undefined, { windowId: 'window-1' });
-    await bound.PosnicPro.branches.showChange('b');
+    await bound.LakenodePro.branches.showChange('b');
     assert.equal(bound.calls[0][0], 'alert');
 });
 test('header lists assigned branches safely, marks current and switches selected branch', async () => {
     const s = setup({ register_status: 'close' });
-    s.PosnicPro.renderBranchSwitcher([{ id: 'a', branch_name: 'First' }, { id: 'b', branch_name: '<img src=x onerror=alert(1)>' }]);
+    s.LakenodePro.renderBranchSwitcher([{ id: 'a', branch_name: 'First' }, { id: 'b', branch_name: '<img src=x onerror=alert(1)>' }]);
     assert.equal(s.$('#header_branch_switcher').prop('hidden'), false);
     assert.equal(s.$('#header_branch_list button').length, 2);
     assert.equal(s.$('#header_branch_list img').length, 0);
@@ -87,14 +87,14 @@ test('header lists assigned branches safely, marks current and switches selected
     await Promise.resolve();
     assert.deepEqual(s.calls, [['switch', 'b']]);
     s.values.branch_id_set = 'b';
-    s.PosnicPro.renderBranchSwitcher([{ id: 'a', branch_name: 'First' }, { id: 'b', branch_name: 'Second' }]);
+    s.LakenodePro.renderBranchSwitcher([{ id: 'a', branch_name: 'First' }, { id: 'b', branch_name: 'Second' }]);
     assert.equal(s.$('#header_current_branch').text(), 'Second');
 });
 test('single-branch users and branch-bound windows have no switcher', () => {
     const s = setup(undefined);
-    s.PosnicPro.renderBranchSwitcher([{ id: 'a', branch_name: 'First' }, { id: 'a', branch_name: 'First' }]);
+    s.LakenodePro.renderBranchSwitcher([{ id: 'a', branch_name: 'First' }, { id: 'a', branch_name: 'First' }]);
     assert.equal(s.$('#header_branch_switcher').prop('hidden'), true);
     const bound = setup(undefined, { windowId: 'window-1' });
-    bound.PosnicPro.renderBranchSwitcher([{ id: 'a' }, { id: 'b' }]);
+    bound.LakenodePro.renderBranchSwitcher([{ id: 'a' }, { id: 'b' }]);
     assert.equal(bound.$('#header_branch_switcher').prop('hidden'), true);
 });

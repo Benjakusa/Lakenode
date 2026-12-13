@@ -1,10 +1,10 @@
-PosnicPro.userreport = {
+LakenodePro.userreport = {
     showDataTablePage: function () {
         var loader = $(".loader-user-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.dashboard.datePicker();
-        PosnicPro.listFilter.reportLookup('user', 'users', 'email');
-        PosnicPro.HideSideBarModal();
+        LakenodePro.dashboard.datePicker();
+        LakenodePro.listFilter.reportLookup('user', 'users', 'email');
+        LakenodePro.HideSideBarModal();
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
         $(".vertical-menu li a").removeClass("active");
@@ -14,12 +14,12 @@ PosnicPro.userreport = {
         $('#v-pills-report-tab,#viewuserreport_page').addClass('active');
         $('#v-pills-report').addClass('show active');
         if ($('a#user-tab-line').hasClass('active')) {
-            PosnicPro.userreport.userTableTabClick();
+            LakenodePro.userreport.userTableTabClick();
         } else if ($('a#user-status-tab-line').hasClass('active')) {
-            PosnicPro.userstatusreport.userStatusTabClick();
+            LakenodePro.userstatusreport.userStatusTabClick();
         }
         $('.hide_date_filetr,.hide_value_filetr').hide();
-        if (PosnicPro.local.get('userplan') === 'free') {
+        if (LakenodePro.local.get('userplan') === 'free') {
             $('#user-line, #user-status-line, #user-graph-line').css('filter', 'blur(2px)');
             $('#userreport_exportbtn,#userstatusreport_exportbtn').attr('disabled', true).css({
                 'pointer-events': 'none',
@@ -65,7 +65,7 @@ PosnicPro.userreport = {
                 url: 'sales/userReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#userreport_exportbtn').removeAttr('disabled') : $('#userreport_exportbtn').attr('disabled', 'disabled');
@@ -74,12 +74,12 @@ PosnicPro.userreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_userreport_total, #employee-sales-total').text(response.data.total);
                         var summary = response.data.summary;
                         $('#employee-sale-count').text(summary ? summary.sales : '—');
-                        $('#employee-sale-amount').text(summary ? PosnicPro.local.get('currencySign') + ' ' + $.number(summary.amount, 2) : '—');
+                        $('#employee-sale-amount').text(summary ? LakenodePro.local.get('currencySign') + ' ' + $.number(summary.amount, 2) : '—');
                         var rowTotal = response.data.total;
                         if (rowTotal === 0) {
                             $('.reportuser_header').hide();
@@ -106,7 +106,7 @@ PosnicPro.userreport = {
                         $('#view_userreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_userreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             var row = response.data.list[i];
                             var row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
@@ -126,16 +126,16 @@ PosnicPro.userreport = {
                             var avg = val.sales_avg;
                             userreport.push({UserName: name, NoofSale: totalsale, ReturnAmount: refund, Profit: profit, AvgSale: avg, TotalAmount: total});
                         });
-                        PosnicPro.JSONToCSVConvertor(userreport, 'user-sales-reports', true);
-                        PosnicPro.userstatusreport.userstatusreportTable();
-                        PosnicPro.userreport.userreportTable();
+                        LakenodePro.JSONToCSVConvertor(userreport, 'user-sales-reports', true);
+                        LakenodePro.userstatusreport.userstatusreportTable();
+                        LakenodePro.userreport.userreportTable();
                     }
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $(".user_branch_value").focus();
@@ -143,20 +143,20 @@ PosnicPro.userreport = {
     },
     userreportexport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.userreport.userreportTable(type);
+        LakenodePro.userreport.userreportTable(type);
     },
     userTableTabClick: function () {
         $('#change_user_view').data('id', 'tableView');
-        PosnicPro.userreport.userreportTable();
+        LakenodePro.userreport.userreportTable();
     }
 };
-PosnicPro.userstatusreport = {
+LakenodePro.userstatusreport = {
     userstatusreportTable: function (type) {
         var branchId = $(".user_branch_value").val().toString();
         if (branchId !== '') {
             var loader = $(".loader-user-report");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.appendReportTableBody('staffactivity', '#view_userstatusreport');
+            LakenodePro.appendReportTableBody('staffactivity', '#view_userstatusreport');
             var daterange = $(".view_user_report_daterange").val();
             var fields = daterange.split('-');
             var table = $('#view_userstatusreport');
@@ -179,7 +179,7 @@ PosnicPro.userstatusreport = {
                 url: 'users/userstatusReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#userstatusreport_exportbtn').removeAttr('disabled') : $('#userstatusreport_exportbtn').attr('disabled', 'disabled');
@@ -188,7 +188,7 @@ PosnicPro.userstatusreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_userstatusreport_total, #employee-activity-total').text(response.data.total);
                         var rowTotal = response.data.total;
@@ -220,7 +220,7 @@ PosnicPro.userstatusreport = {
                         for (var i = 0; i < response.data.list.length; i++) {
                             var row = response.data.list[i];
                             var row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
-                            var updateDate = PosnicPro.convertDate(row.string_date);
+                            var updateDate = LakenodePro.convertDate(row.string_date);
                             var activity = $('<tr>').appendTo(table.children('tbody'));
                             [row_no, row.user_name, updateDate, row.branch_name, row.ip, row.device, row.os, row.browser]
                                 .forEach(function (value) { $('<td>').text(value).appendTo(activity); });
@@ -237,16 +237,16 @@ PosnicPro.userstatusreport = {
                             let browser = val.browser;
                             userstatusreport.push({UserName: name, Date: date, IpAddress: ip, Device: device, Os: os, Browser: browser});
                         });
-                        PosnicPro.JSONToCSVConvertor(userstatusreport, 'user-status-reports', true);
-                        PosnicPro.userstatusreport.userstatusreportTable();
-                        PosnicPro.userreport.userreportTable();
+                        LakenodePro.JSONToCSVConvertor(userstatusreport, 'user-status-reports', true);
+                        LakenodePro.userstatusreport.userstatusreportTable();
+                        LakenodePro.userreport.userreportTable();
                     }
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $(".user_branch_value").focus();
@@ -254,22 +254,22 @@ PosnicPro.userstatusreport = {
     },
     userstatusreportexport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.userstatusreport.userstatusreportTable(type);
+        LakenodePro.userstatusreport.userstatusreportTable(type);
     },
     userStatusTabClick: function () {
         $('#change_user_view').data('id', 'statusView');
-        PosnicPro.userstatusreport.userstatusreportTable();
+        LakenodePro.userstatusreport.userstatusreportTable();
     }
 }
 
 
-PosnicPro.userroot = {
+LakenodePro.userroot = {
     viewPage: function (index) {
         var type = $(index).data('id');
         if (type === 'tableView') {
-            PosnicPro.userreport.userreportTable();
+            LakenodePro.userreport.userreportTable();
         } else {
-            PosnicPro.userstatusreport.userstatusreportTable();
+            LakenodePro.userstatusreport.userstatusreportTable();
         }
     }
 };
@@ -279,6 +279,6 @@ $(document).ready(function () {
     if (hash === '/userreport') {
         var loader = $(".loader-user-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.userreport.userreportTable();
+        LakenodePro.userreport.userreportTable();
     }
 });

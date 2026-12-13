@@ -101,7 +101,7 @@ function install({ app, BrowserWindow, ipcMain }) {
       outputIds: [id],
     }),
   );
-  process.on('posnic:kitchen-audio', async (request, done) => {
+  process.on('lakenode:kitchen-audio', async (request, done) => {
     try {
       const config = settings.settings();
       if (!config.talkEnabled) throw Error('Kitchen talk is disabled on the POS.');

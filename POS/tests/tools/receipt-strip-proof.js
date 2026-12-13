@@ -29,11 +29,11 @@ app.whenReady().then(async () => {
       });
     }
     const result = `PASS: ${checked} strips checked pixel-for-pixel across 6 cold-window receipts.\n`;
-    if (process.env.POSNIC_STRIP_PROOF_LOG) fs.writeFileSync(process.env.POSNIC_STRIP_PROOF_LOG, result);
+    if (process.env.LAKENODE_STRIP_PROOF_LOG) fs.writeFileSync(process.env.LAKENODE_STRIP_PROOF_LOG, result);
     console.log(result);
     app.exit(0);
   } catch (error) {
-    if (process.env.POSNIC_STRIP_PROOF_LOG) fs.writeFileSync(process.env.POSNIC_STRIP_PROOF_LOG, error.stack);
+    if (process.env.LAKENODE_STRIP_PROOF_LOG) fs.writeFileSync(process.env.LAKENODE_STRIP_PROOF_LOG, error.stack);
     console.error(error);
     app.exit(1);
   }

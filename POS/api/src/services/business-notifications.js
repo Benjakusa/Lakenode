@@ -162,7 +162,7 @@ async function listInbox(
       : []),
     ...(includeStock &&
     context.capabilities.includes('stock.read') &&
-    process.env.POSNIC_BUSINESS_STOCK_ALERTS === '1'
+    process.env.LAKENODE_BUSINESS_STOCK_ALERTS === '1'
       ? ['stock_low']
       : []),
   ];

@@ -14,16 +14,16 @@ test('desktop toolbar clears titlebar and recovery codes remain readable in both
   const page = await browser.newPage();
   await page.setViewport({width:1440,height:900});
   for (const theme of ['default','dark']) {
-   await page.setContent(`<html class="is-electron" data-theme="${theme}"><head><style>${css}\n${read('frontend/static/style/css/theme-variables.css')}</style></head><body><div class="posnic-titlebar">GSHCL</div><div class="rightbar"><div class="topbar">Toolbar</div><div style="height:1800px">Items</div></div><section id="offline_recovery_settings"><span id="offline_recovery_status"></span><button id="offline_recovery_manage">Recovery</button></section></body></html>`);
+   await page.setContent(`<html class="is-electron" data-theme="${theme}"><head><style>${css}\n${read('frontend/static/style/css/theme-variables.css')}</style></head><body><div class="lakenode-titlebar">GSHCL</div><div class="rightbar"><div class="topbar">Toolbar</div><div style="height:1800px">Items</div></div><section id="offline_recovery_settings"><span id="offline_recovery_status"></span><button id="offline_recovery_manage">Recovery</button></section></body></html>`);
    await page.evaluate(() => {
     window.jQuery = fn => fn();
-    window.PosnicPro = {i18n:{t:(_,text)=>text,say:x=>x},get:(url,ok)=>ok({data:url.endsWith('/options')?{offline:true}:{eligible:true,remaining:0}}),post:(_,ok)=>ok({data:{recoveryAccount:'fixture@example.test',recoveryCodes:['TEST-ONLY-NOT-A-REAL-RECOVERY-CODE']}})};
+    window.LakenodePro = {i18n:{t:(_,text)=>text,say:x=>x},get:(url,ok)=>ok({data:url.endsWith('/options')?{offline:true}:{eligible:true,remaining:0}}),post:(_,ok)=>ok({data:{recoveryAccount:'fixture@example.test',recoveryCodes:['TEST-ONLY-NOT-A-REAL-RECOVERY-CODE']}})};
    });
    await page.addScriptTag({content:read('frontend/static/script/js/core/offline-recovery.js')});
    await page.waitForSelector('#offline_recovery_notice button');
    for (const scroll of [0,400]) {
     await page.evaluate(y=>scrollTo(0,y),scroll);
-    const rect = await page.evaluate(()=>({bar:document.querySelector('.topbar').getBoundingClientRect().top,title:document.querySelector('.posnic-titlebar').getBoundingClientRect().bottom}));
+    const rect = await page.evaluate(()=>({bar:document.querySelector('.topbar').getBoundingClientRect().top,title:document.querySelector('.lakenode-titlebar').getBoundingClientRect().bottom}));
     assert.equal(rect.bar,rect.title,'toolbar must clear desktop chrome even after scrolling');
    }
    await page.evaluate(()=>{scrollTo(0,0);document.querySelector('#offline_recovery_notice button').click();document.querySelector('dialog form').dispatchEvent(new Event('submit',{cancelable:true}));});

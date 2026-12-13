@@ -12,7 +12,7 @@
  * That is not a researched finding that the country has no consumption tax. It
  * is missing data wearing the costume of an answer. A shop in Angola was
  * provisioned with a real tax record, a tax column on its receipts, and the
- * clear implication that Posnic knows the Angolan regime. It does not.
+ * clear implication that Lakenode knows the Angolan regime. It does not.
  *
  * Owner's decision: those shops get NO tax at all, and are told they can switch
  * it on in Settings. An honest gap beats a confident zero.

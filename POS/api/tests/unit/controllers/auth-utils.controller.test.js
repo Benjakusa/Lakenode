@@ -709,7 +709,7 @@ describe('createAndSendToken — session creation with req.db', () => {
     expect(mockCollection.updateOne).not.toHaveBeenCalled();
   });
 
-  test('stores new session ID in req.session.PosnicPro after insertOne', async () => {
+  test('stores new session ID in req.session.LakenodePro after insertOne', async () => {
     const user = userWithSessionPermission();
     const res = mockRes();
     const session = {};
@@ -722,8 +722,8 @@ describe('createAndSendToken — session creation with req.db', () => {
 
     await createAndSendToken(user, 200, res, req);
 
-    expect(session.PosnicPro).toBeDefined();
-    expect(session.PosnicPro.current_session_id).toBe('new_session_id');
+    expect(session.LakenodePro).toBeDefined();
+    expect(session.LakenodePro.current_session_id).toBe('new_session_id');
   });
 
   test('reactivates an existing session via updateOne instead of insertOne', async () => {
@@ -745,7 +745,7 @@ describe('createAndSendToken — session creation with req.db', () => {
     expect(mockCollection.insertOne).not.toHaveBeenCalled();
   });
 
-  test('stores reactivated session ID in req.session.PosnicPro', async () => {
+  test('stores reactivated session ID in req.session.LakenodePro', async () => {
     const existingSession = {
       _id: 'reactivated_id',
       login_time: new Date('2025-06-01'),
@@ -761,7 +761,7 @@ describe('createAndSendToken — session creation with req.db', () => {
 
     await createAndSendToken(user, 200, res, req);
 
-    expect(session.PosnicPro.current_session_id).toBe('reactivated_id');
+    expect(session.LakenodePro.current_session_id).toBe('reactivated_id');
   });
 
   test('still sends HTTP response even when session creation throws', async () => {

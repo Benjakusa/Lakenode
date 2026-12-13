@@ -160,7 +160,7 @@ test('kitchen wording uses authenticated branch scope and only published labels'
     {
       name: 'Kitchen words',
       locale: 'en',
-      overrides: { 'posnic.lang_item': 'Article' },
+      overrides: { 'lakenode.lang_item': 'Article' },
       expectedRevision: 0,
     },
     'owner'

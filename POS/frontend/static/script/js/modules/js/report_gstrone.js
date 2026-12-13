@@ -1,4 +1,4 @@
-PosnicPro.gstrOne = {
+LakenodePro.gstrOne = {
     /*
      * GSTR-1 export for the government offline tool.
      *
@@ -18,7 +18,7 @@ PosnicPro.gstrOne = {
         var gstn_number = $.trim($('#branch_gstin_number').val() || '');
         if (!gstn_number) {
             loader.find(".loadingSpinner:first").remove();
-            PosnicPro.alert('error', 'Add your shop GSTIN in Settings before exporting - the filing tool rejects a file without it.');
+            LakenodePro.alert('error', 'Add your shop GSTIN in Settings before exporting - the filing tool rejects a file without it.');
             return;
         }
         var data = {
@@ -29,15 +29,15 @@ PosnicPro.gstrOne = {
             url: 'sales/gstOneReportTableJson',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             loader.find(".loadingSpinner:first").remove();
             if (response.type !== 'success') {
-                PosnicPro.alert('error', response.message || 'Could not build the GSTR-1 file');
+                LakenodePro.alert('error', response.message || 'Could not build the GSTR-1 file');
                 return;
             }
             var rows = response.data || [];
             if (!rows.length) {
-                PosnicPro.alert('warning', PosnicPro.i18n.t('lang_no_b2b_invoices_in_this_period_nothing_to', 'No B2B invoices in this period - nothing to file.'));
+                LakenodePro.alert('warning', LakenodePro.i18n.t('lang_no_b2b_invoices_in_this_period_nothing_to', 'No B2B invoices in this period - nothing to file.'));
                 return;
             }
             var gstArray = {
@@ -58,10 +58,10 @@ PosnicPro.gstrOne = {
             setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
             var invoiceCount = 0;
             rows.forEach(function (r) { invoiceCount += (r.inv || []).length; });
-            PosnicPro.alert('success', invoiceCount + ' invoice(s) for ' + rows.length + ' GSTIN(s) exported');
+            LakenodePro.alert('success', invoiceCount + ' invoice(s) for ' + rows.length + ' GSTIN(s) exported');
         }, function () {
             loader.find(".loadingSpinner:first").remove();
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_build_the_gstr_1_file', 'Could not build the GSTR-1 file'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_build_the_gstr_1_file', 'Could not build the GSTR-1 file'));
         });
     },
 
@@ -73,7 +73,7 @@ PosnicPro.gstrOne = {
         $('.page-title-box,#gstr_one').show();
         $('#v-pills-report-tab,#gstrone_report_page').addClass('active');
         $('#v-pills-report').addClass('show active');
-        var timeZone = PosnicPro.timeZone();
+        var timeZone = LakenodePro.timeZone();
         var dateTime = new Date();
         var currentDateTimeCentralTimeZone = new Date(dateTime.toLocaleString('en-US', {timeZone: timeZone}));
 
@@ -95,7 +95,7 @@ PosnicPro.gstrOne = {
         $("#gst_form_one_daterange_one,#gst_form_one_daterange_two").val(date_string);
 
         //call get sales details
-        PosnicPro.gstrOne.gstonereportTable();
+        LakenodePro.gstrOne.gstonereportTable();
     },
     gstonereportTable: function () {
         var loader = $(".loader-gstr-one");
@@ -114,7 +114,7 @@ PosnicPro.gstrOne = {
             url: 'sales/gstOneReportTable',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 loader.find(".loadingSpinner:first").remove();
 
@@ -124,10 +124,10 @@ PosnicPro.gstrOne = {
                 var two = dateTwo.split('-');
                 $('.to-month').text(two[0]);
                 $('.to-year').text(two[1]);
-                $(".legal-name").text(PosnicPro.local.get('branchname'));
+                $(".legal-name").text(LakenodePro.local.get('branchname'));
                 var gstn_number = $('#branch_gstin_number').val();
                 $(".company_gstin").text(gstn_number);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
 
                 //4a item detail table
                 var data = response.data;
@@ -299,7 +299,7 @@ PosnicPro.gstrOne = {
                 }
                 $('span.number').number(true, 2);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         });
 

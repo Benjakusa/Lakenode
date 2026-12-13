@@ -58,7 +58,7 @@ async function held(minutesAgo, over = {}) {
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
   db = mongoose.connection.db;
 }, 120000);
 
@@ -270,11 +270,11 @@ describe('and when it has chosen, it fires on its own clock', () => {
     await held(11);
     const heard = [];
     const listener = (payload) => heard.push(payload);
-    process.on('posnic:order-resolved', listener);
+    process.on('lakenode:order-resolved', listener);
     try {
       await sweeper.sweepOnce({ Repository: fakeRepository({ status: false }) });
     } finally {
-      process.off('posnic:order-resolved', listener);
+      process.off('lakenode:order-resolved', listener);
     }
     expect(heard).toEqual([]);
   });
@@ -291,12 +291,12 @@ describe('and when it has chosen, it fires on its own clock', () => {
     const saleId = await held(11);
     const heard = [];
     const listener = (payload) => heard.push(payload);
-    process.on('posnic:order-resolved', listener);
+    process.on('lakenode:order-resolved', listener);
     let out;
     try {
       out = await sweeper.sweepOnce({ Repository: lyingRepository() });
     } finally {
-      process.off('posnic:order-resolved', listener);
+      process.off('lakenode:order-resolved', listener);
     }
     expect(heard).toEqual([]);
     expect(out.decided).toEqual([]);

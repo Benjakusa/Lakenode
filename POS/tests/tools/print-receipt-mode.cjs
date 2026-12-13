@@ -15,13 +15,13 @@ app.whenReady().then(async () => {
   const dom = new JSDOM('', {url:'http://localhost/',runScripts:'outside-only'});
   const w = dom.window;
   w.$ = w.jQuery = require('jquery')(w);
-  w.PosnicPro = {escapeHtml:v=>w.$('<i>').text(v).html(),local:{get:()=> 'GBP'},i18n:{t:(_k,f)=>f}};
+  w.LakenodePro = {escapeHtml:v=>w.$('<i>').text(v).html(),local:{get:()=> 'GBP'},i18n:{t:(_k,f)=>f}};
   w.electronAPI = {printer:{print:(html,options)=>manager.printHTML(html,options)}};
   for (const file of ['api/src/helpers/receipt-design.js','api/src/helpers/sale-payment-summary.js','frontend/static/script/js/core/receipt-designer.js']) w.eval(fs.readFileSync(path.resolve(__dirname,'../..',file),'utf8'));
   const sale = {branch_name:'LOCAL TEST - '+mode.toUpperCase(),sales_id:'PRINT-TEST',items:[{item_name:'Sample item',item_quantity:1,item_price:1.50,total_amount:1.50}],items_subtotal:1.50,items_total:1.50};
-  sale.receipt_designs = w.PosnicPro.receiptDesigner.defaults(sale);
-  const html = w.PosnicPro.receiptDesigner.render(sale,'80',false);
-  const result = await w.PosnicPro.receiptDesigner.print(html,'80',{target:{name:printer,pageSize:'80mm',copies:1,printMode:mode},sample:true});
+  sale.receipt_designs = w.LakenodePro.receiptDesigner.defaults(sale);
+  const html = w.LakenodePro.receiptDesigner.render(sale,'80',false);
+  const result = await w.LakenodePro.receiptDesigner.print(html,'80',{target:{name:printer,pageSize:'80mm',copies:1,printMode:mode},sample:true});
   console.log(JSON.stringify({mode,result}));
   app.exit(result.success ? 0 : 1);
 }).catch(error=>{console.error(error);app.exit(1);});

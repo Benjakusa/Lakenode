@@ -437,7 +437,7 @@ router.post(
         });
     } else
       payload = {
-        storeName: c.branch.branch_name || 'Posnic',
+        storeName: c.branch.branch_name || 'Lakenode',
         billNo: 'TEST (NOT A SALE)',
         items: [{ name: 'MOBILE POS TEST PRINT', qty: 1, rate: 0, amount: 0 }],
         total: 0,

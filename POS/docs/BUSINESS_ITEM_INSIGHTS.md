@@ -34,7 +34,7 @@ fixture now exercises the actual Gateway router and sync agent over HTTP,
 including incremental partial/full returns and suppression of unchanged echoes.
 Original decimal facts survive both cloud storage and another till's download.
 Run `api/tests/business-item-sync.integration.cjs` with
-`POSNIC_BUSINESS_TEST_GATEWAY_ROOT` pointing to the Gateway checkout; the fixture
+`LAKENODE_BUSINESS_TEST_GATEWAY_ROOT` pointing to the Gateway checkout; the fixture
 injects device identity and does not qualify deployed authentication or HTTPS.
 
 ## Exact allocation primitive

@@ -22,7 +22,7 @@ const path = require('path');
 const fs = require('fs');
 
 const API = process.env.SEED_API || 'http://127.0.0.1:3000';
-const APP_DIR = process.env.SEED_APP_DIR || path.join(process.env.HOME || '/home/ubuntu', 'posnic-develop');
+const APP_DIR = process.env.SEED_APP_DIR || path.join(process.env.HOME || '/home/ubuntu', 'lakenode-develop');
 const ENV_FILE = path.join(APP_DIR, 'api', '.env');
 const CREDS_FILE = path.join(APP_DIR, 'demo-users.json');
 
@@ -38,10 +38,10 @@ const CREDS_FILE = path.join(APP_DIR, 'demo-users.json');
  * them harder to use without making anything safer.
  */
 const USERS = [
-  { role: 'admin',   usertype: 'super_admin', first: 'Aarti', last: 'Owner',   email: 'admin@develop.posnic.io',   pass: 'Develop@123', note: 'everything' },
-  { role: 'manager', usertype: 'manager',     first: 'Mani',  last: 'Manager', email: 'manager@develop.posnic.io', pass: 'Develop@123', note: 'no staff or branch admin' },
-  { role: 'cashier', usertype: 'cashier',     first: 'Kavi',  last: 'Cashier', email: 'cashier@develop.posnic.io', pass: 'Develop@123', note: 'the till, and little else' },
-  { role: 'staff',   usertype: 'staff',       first: 'Sam',   last: 'Staff',   email: 'staff@develop.posnic.io',   pass: 'Develop@123', note: 'the least access there is' },
+  { role: 'admin',   usertype: 'super_admin', first: 'Aarti', last: 'Owner',   email: 'admin@develop.lakenode.io',   pass: 'Develop@123', note: 'everything' },
+  { role: 'manager', usertype: 'manager',     first: 'Mani',  last: 'Manager', email: 'manager@develop.lakenode.io', pass: 'Develop@123', note: 'no staff or branch admin' },
+  { role: 'cashier', usertype: 'cashier',     first: 'Kavi',  last: 'Cashier', email: 'cashier@develop.lakenode.io', pass: 'Develop@123', note: 'the till, and little else' },
+  { role: 'staff',   usertype: 'staff',       first: 'Sam',   last: 'Staff',   email: 'staff@develop.lakenode.io',   pass: 'Develop@123', note: 'the least access there is' },
 ];
 
 /*
@@ -93,7 +93,7 @@ async function main() {
 
   const { MongoClient } = require(path.join(APP_DIR, 'api', 'node_modules', 'mongodb'));
   const bcrypt = require(path.join(APP_DIR, 'api', 'node_modules', 'bcryptjs'));
-  const uri = envValue('MONGODB_URI') || 'mongodb://127.0.0.1:27017/PosnicDevelop';
+  const uri = envValue('MONGODB_URI') || 'mongodb://127.0.0.1:27017/LakenodeDevelop';
   const client = await MongoClient.connect(uri);
   const db = client.db();
 
@@ -122,8 +122,8 @@ async function main() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      key: envValue('POSNIC_KEY'),
-      secret: envValue('POSNIC_SECRET'),
+      key: envValue('LAKENODE_KEY'),
+      secret: envValue('LAKENODE_SECRET'),
       register_companyname: 'Develop Sandbox Store',
       register_username: owner.email,
       register_useremail: owner.email,

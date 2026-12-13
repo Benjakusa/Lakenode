@@ -42,9 +42,9 @@ test('and the pane that address opens exists', () => {
 
 test('OPENING IT FETCHES THE LIST', () => {
   /* Every time: a phone that signed in a minute ago belongs on it. */
-  assert.match(SETTINGS, /key === 'devices' && PosnicPro\.handsets/);
+  assert.match(SETTINGS, /key === 'devices' && LakenodePro\.handsets/);
   assert.match(SETTINGS, /if \(key === 'handsets'\) key = 'devices'/, 'legacy device links must still resolve');
-  assert.match(SETTINGS, /PosnicPro\.handsets\.load\(\)/);
+  assert.match(SETTINGS, /LakenodePro\.handsets\.load\(\)/);
 });
 
 test('the module is in the bundle the dashboard loads', () => {

@@ -93,13 +93,13 @@ async function main() {
 
   /* The card, before anything irreversible: a missing reader discovered after
      the tag is pushed leaves a half-release; discovered now it costs nothing. */
-  let sha1 = process.env.POSNIC_SIGN_SHA1 || '';
+  let sha1 = process.env.LAKENODE_SIGN_SHA1 || '';
   if (!sha1) {
     const cert = tryRun('node', ['scripts/find-signing-cert.js']);
     const m = cert.out.match(/Thumbprint\s+([0-9A-Fa-f]{40})/);
     if (!m) {
       fail('No signing certificate found - is the Certum card in the reader?\n'
-        + '  (or set POSNIC_SIGN_SHA1 yourself)');
+        + '  (or set LAKENODE_SIGN_SHA1 yourself)');
     }
     sha1 = m[1];
     console.log('  signing certificate found: ' + sha1);
@@ -166,7 +166,7 @@ async function main() {
      * Nothing here is interpolated, so one literal string is both correct and
      * quiet. The build must stay behind `npm run` for its prebuild hooks.
      */
-    if (!runShell('npm run build', { env: { ...process.env, POSNIC_SIGN_SHA1: sha1 } })) {
+    if (!runShell('npm run build', { env: { ...process.env, LAKENODE_SIGN_SHA1: sha1 } })) {
       fail('The Windows build failed - fix and re-run the same command to resume.');
     }
   }

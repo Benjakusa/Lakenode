@@ -4,7 +4,7 @@
 
 ## Run safely
 
-Supply `SRC_MAIN` and `DEST_URI` through the operator's protected environment. `SOURCE_DB` defaults to `PosnicPro`. The manifest is an array of `{company,license,subdomain,tenantDb}`; database names must start with `posnic_t_`. A missing destination requires `--allow-new-database`. Do not put URIs in command-line arguments or a committed manifest.
+Supply `SRC_MAIN` and `DEST_URI` through the operator's protected environment. `SOURCE_DB` defaults to `LakenodePro`. The manifest is an array of `{company,license,subdomain,tenantDb}`; database names must start with `lakenode_t_`. A missing destination requires `--allow-new-database`. Do not put URIs in command-line arguments or a committed manifest.
 
 ```sh
 node scripts/migrate-legacy-tenant.js --only=hmfuniform --manifest=/private/targets.json --report=/private/plan.json

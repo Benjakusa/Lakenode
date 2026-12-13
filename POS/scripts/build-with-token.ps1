@@ -1,4 +1,4 @@
-# Posnic Build Script with GitHub Token
+# Lakenode Build Script with GitHub Token
 # This script sets the GH_TOKEN environment variable and builds the app
 
 param(
@@ -7,7 +7,7 @@ param(
 )
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "Posnic Build with GitHub Token" -ForegroundColor Cyan
+Write-Host "Lakenode Build with GitHub Token" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -25,7 +25,7 @@ Write-Host "✓ Clean complete" -ForegroundColor Green
 Write-Host ""
 
 # Build
-Write-Host "Building Posnic..." -ForegroundColor Yellow
+Write-Host "Building Lakenode..." -ForegroundColor Yellow
 npm run build
 
 if ($LASTEXITCODE -eq 0) {

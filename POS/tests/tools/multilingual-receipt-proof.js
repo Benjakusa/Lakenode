@@ -11,7 +11,7 @@ const samples = require('../fixtures/receipt-languages.json');
 const { layout, loadDocument, renderReceipt, rasterize } = require('../../src/escpos-unicode');
 const { fontsFor, family } = require('../../src/receipt-fonts');
 const { parse } = require('../../src/escpos-preview');
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-language-proof-'));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-language-proof-'));
 app.setPath('userData', profile);
 app.on('window-all-closed', () => {});
 
@@ -38,10 +38,10 @@ function preview(bytes, file) {
 }
 
 app.whenReady().then(async () => {
-  const destination = process.env.POSNIC_PRINT_TEST_DIR;
+  const destination = process.env.LAKENODE_PRINT_TEST_DIR;
   if (destination) fs.mkdirSync(destination, { recursive: true });
   const sale = {
-    storeName: 'POSNIC LANGUAGE TEST', title: '18 languages',
+    storeName: 'LAKENODE LANGUAGE TEST', title: '18 languages',
     items: samples.map(sample => ({ name: `${sample.code}: ${sample.text}`, qty: 1, amount: 10 })),
     total: samples.length * 10, footer: 'PRINT TEST - NOT A SALE',
   };

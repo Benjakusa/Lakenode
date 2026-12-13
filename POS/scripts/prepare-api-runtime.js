@@ -67,7 +67,7 @@ const COMPRESSION = '-mx=9';
  *
  * The archive used to be the whole of api/node_modules, so eslint, prettier,
  * the docs generator and everything they drag in were downloaded by every shop
- * that installed Posnic and never once used. npm knows exactly which packages
+ * that installed Lakenode and never once used. npm knows exactly which packages
  * the application needs at runtime, so ask it rather than maintaining a list
  * by hand that would be wrong within a month.
  *
@@ -125,7 +125,7 @@ const DEV_EXCLUDE = DEV_DROP.map((name) => `-x!${name}`);
 
 function createFingerprint() {
   const hash = crypto.createHash('sha256');
-  hash.update('posnic-api-runtime-v2-validated');
+  hash.update('lakenode-api-runtime-v2-validated');
   hash.update(process.platform);
   hash.update(process.arch);
   hash.update(process.versions.modules || '');

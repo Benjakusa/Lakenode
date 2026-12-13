@@ -17,7 +17,7 @@
  *
  *   not in the desktop app     advertising the thing they are already running
  *   not on the public demo     the owner's standing no-blocking-notifications
- *                              rule for demo.posnic.io
+ *                              rule for demo.lakenode.io
  *   not on self-hosted         mode 'local' means the browser is a LAN client
  *                              of the shop's own server. The desktop app is a
  *                              separate till with its own database, so that
@@ -39,7 +39,7 @@ const SRC = fs.readFileSync(
 );
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36';
-const ELECTRON = CHROME + ' Posnic/1.4.0 Electron/43.2.0';
+const ELECTRON = CHROME + ' Lakenode/1.4.0 Electron/43.2.0';
 
 /** An empty cart draws a placeholder row, which must not read as a live sale. */
 const EMPTY_CART = '<table id="sales_new_items_table"><tbody>'
@@ -118,7 +118,7 @@ function run(opts) {
       return due.length;
     },
     get pending() { return timers.length; },
-    get veil() { return win.document.getElementById('posnic_desktop_nudge'); },
+    get veil() { return win.document.getElementById('lakenode_desktop_nudge'); },
     get text() {
       const v = this.veil;
       return v ? v.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -132,7 +132,7 @@ function run(opts) {
 
 const CLOUD = { mode: 'cloud', edition: 'cloud' };
 
-test('a shop using Posnic in a browser is offered the desktop app', () => {
+test('a shop using Lakenode in a browser is offered the desktop app', () => {
   const r = run({ runtime: CLOUD });
   assert.ok(r.veil, 'no poster was shown to a cloud shop in a browser');
   assert.match(r.text, /Download free/);
@@ -145,7 +145,7 @@ test('the desktop app never advertises itself', () => {
 });
 
 test('the public demo stays free of blocking notifications', () => {
-  /* The owner's standing rule for demo.posnic.io. A visitor evaluating the
+  /* The owner's standing rule for demo.lakenode.io. A visitor evaluating the
      product must never be stopped by a veil. */
   const r = run({ runtime: { mode: 'cloud', demo: true } });
   assert.equal(r.veil, null, 'a demo visitor met a modal');
@@ -192,12 +192,12 @@ test('navigating away mid-poster does not earn a second one', () => {
   /* Marked done at render rather than at close, so closing the tab with the
      poster open still counts as having been asked. */
   const r = run({ runtime: CLOUD });
-  assert.equal(r.store.posnic_desktop_nudge_done, '1',
+  assert.equal(r.store.lakenode_desktop_nudge_done, '1',
     'the showing is only recorded when the poster is dismissed');
 });
 
 test('somebody who dismissed the login card is not asked again in a veil', () => {
-  const r = run({ runtime: CLOUD, stored: { posnic_web_ok: '1' } });
+  const r = run({ runtime: CLOUD, stored: { lakenode_web_ok: '1' } });
   assert.equal(r.veil, null, 'the same offer was made twice to someone who already said no');
 });
 
@@ -206,7 +206,7 @@ test('all three posters are reachable and each one sells something different', (
   [0, 0.5, 0.99].forEach((random) => {
     const r = run({ runtime: CLOUD, random });
     assert.ok(r.veil, 'random=' + random + ' produced no poster');
-    seen[r.store.posnic_desktop_nudge_variant] = r.text;
+    seen[r.store.lakenode_desktop_nudge_variant] = r.text;
   });
   assert.deepEqual(Object.keys(seen).sort(), ['counter', 'offline', 'reasons'],
     'the random pick cannot reach all three designs');
@@ -218,10 +218,10 @@ test('all three posters are reachable and each one sells something different', (
 
 test('which poster somebody saw is recorded, or the experiment answers nothing', () => {
   const r = run({ runtime: CLOUD, random: 0 });
-  assert.ok(r.store.posnic_desktop_nudge_variant, 'the variant was not stored');
+  assert.ok(r.store.lakenode_desktop_nudge_variant, 'the variant was not stored');
   const shown = r.events.filter((e) => e.action === 'desktop_nudge_shown');
   assert.equal(shown.length, 1, 'the showing was not reported');
-  assert.equal(shown[0].params.variant, r.store.posnic_desktop_nudge_variant);
+  assert.equal(shown[0].params.variant, r.store.lakenode_desktop_nudge_variant);
 });
 
 test('closing works where storage throws', () => {
@@ -234,12 +234,12 @@ test('closing works where storage throws', () => {
    */
   const r = run({ runtime: CLOUD, blockStorage: true });
   assert.ok(r.veil, 'a browser blocking site data got no poster at all');
-  r.click('posnic_dn_x');
+  r.click('lakenode_dn_x');
   assert.equal(r.veil, null, 'the close button refused to close');
 });
 
 test('every way out of the poster closes it', () => {
-  ['posnic_dn_x', 'posnic_dn_later', 'posnic_dn_get'].forEach((id) => {
+  ['lakenode_dn_x', 'lakenode_dn_later', 'lakenode_dn_get'].forEach((id) => {
     const r = run({ runtime: CLOUD });
     r.click(id);
     assert.equal(r.veil, null, id + ' left the poster on screen');
@@ -248,7 +248,7 @@ test('every way out of the poster closes it', () => {
 
 test('the download opens away from the till, not over it', () => {
   const r = run({ runtime: CLOUD });
-  const link = r.win.document.getElementById('posnic_dn_get');
+  const link = r.win.document.getElementById('lakenode_dn_get');
   assert.equal(link.getAttribute('target'), '_blank',
     'the download navigates the till away from the shop');
   assert.match(link.getAttribute('rel') || '', /noopener/);

@@ -131,14 +131,14 @@ test('running the real step keeps every key it did not set', (t) => {
 
   assert.match(run, /bash -c 'set -eu/, 'the ssh invocation was not the shape this test expects');
 
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-env-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-env-'));
   const apiDir = path.join(home, 'apps', 'tenants', 'app', 'api');
   fs.mkdirSync(apiDir, { recursive: true });
 
   /* A stand-in for what a real instance carries: the keys that cannot be
      rebuilt from this repository, plus one the step is about to overwrite. */
   const existing = [
-    'MONGODB_URI=mongodb://real:secret@10.0.0.5/posnic',
+    'MONGODB_URI=mongodb://real:secret@10.0.0.5/lakenode',
     'JWT_SECRET=supersecret',
     'SESSION_SECRET=sess',
     'ENCRYPTION_KEY=abc123',
@@ -155,7 +155,7 @@ test('running the real step keeps every key it did not set', (t) => {
       ...process.env,
       HOME: home,
       STORAGE_TYPE: 's3',
-      AWS_S3_BUCKET: 'posnic-media',
+      AWS_S3_BUCKET: 'lakenode-media',
       AWS_REGION: 'ap-south-1',
       AWS_ACCESS_KEY_ID: 'AKIAFAKE',
       AWS_SECRET_ACCESS_KEY: 'secretfake',
@@ -185,7 +185,7 @@ test('running the real step keeps every key it did not set', (t) => {
   assert.deepStrictEqual(lost, [], `keys lost or duplicated by the deploy: ${lost.join(', ')}`);
 
   /* The values that had nothing to do with storage are untouched. */
-  assert.match(after, /^MONGODB_URI=mongodb:\/\/real:secret@10\.0\.0\.5\/posnic$/m);
+  assert.match(after, /^MONGODB_URI=mongodb:\/\/real:secret@10\.0\.0\.5\/lakenode$/m);
   assert.match(after, /^JWT_SECRET=supersecret$/m);
 
   /* The one key the step does own was updated, not appended beside the old. */
@@ -193,8 +193,8 @@ test('running the real step keeps every key it did not set', (t) => {
   assert.doesNotMatch(after, /^STORAGE_TYPE=local$/m);
 
   /* And the new keys arrived. */
-  assert.match(after, /^AWS_S3_BUCKET=posnic-media$/m);
-  assert.match(after, /^EMAIL_FROM=no-reply@posnic\.com$/m);
+  assert.match(after, /^AWS_S3_BUCKET=lakenode-media$/m);
+  assert.match(after, /^EMAIL_FROM=no-reply@lakenode\.com$/m);
 
   /* Nothing is left lying around next to the file it was built from. */
   const strays = fs.readdirSync(apiDir).filter((f) => f.includes('incoming') || f.includes('merged'));

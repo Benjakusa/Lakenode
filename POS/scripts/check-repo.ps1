@@ -2,7 +2,7 @@ param([string]$Token)
 $h = @{ Authorization = "token $Token"; Accept = "application/vnd.github+json" }
 
 # Try both owner paths
-foreach ($owner in @("Posnic","satheeshposnic")) {
+foreach ($owner in @("Lakenode","satheeshlakenode")) {
     Write-Host "Trying $owner/installer releases..." -ForegroundColor Cyan
     try {
         $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/installer/releases" -Headers $h -ErrorAction Stop

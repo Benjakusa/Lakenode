@@ -1,7 +1,7 @@
 $(document).ready(function () {
     /*
      * ACL, read safely. Every binding used to reach straight into
-     * PosnicPro['userACL'].module.perm - which THROWS when a shortcut is
+     * LakenodePro['userACL'].module.perm - which THROWS when a shortcut is
      * pressed in the seconds before the ACL blob loads, killing the handler
      * for the rest of the session. Absent ACL now simply means "not allowed
      * yet", the same answer the sidebar gives while it waits.
@@ -13,7 +13,7 @@ $(document).ready(function () {
         if (document.querySelector('.modal.show, .select2-container--open') ||
             (active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) &&
                 !(event && (event.ctrlKey || event.metaKey)))) return false;
-        var u = PosnicPro.userACL;
+        var u = LakenodePro.userACL;
         return !!(u && u[module] && u[module][perm] === true);
     }
 
@@ -343,9 +343,9 @@ $(document).ready(function () {
             label: 'Complete sale',
             needs: 'write',
             run: function () {
-                if (window.PosnicPro && PosnicPro.sales && PosnicPro.sales.addSale &&
-                    typeof PosnicPro.sales.addSale.cartOrderSubmit === 'function') {
-                    PosnicPro.sales.addSale.cartOrderSubmit();
+                if (window.LakenodePro && LakenodePro.sales && LakenodePro.sales.addSale &&
+                    typeof LakenodePro.sales.addSale.cartOrderSubmit === 'function') {
+                    LakenodePro.sales.addSale.cartOrderSubmit();
                 }
             }
         }
@@ -381,7 +381,7 @@ $(document).ready(function () {
         if (document.querySelector('.modal.show')) return;
 
         try {
-            var acl = PosnicPro['userACL'] && PosnicPro['userACL'].sales;
+            var acl = LakenodePro['userACL'] && LakenodePro['userACL'].sales;
             if (binding.needs && !(acl && acl[binding.needs] === true)) return;
         } catch (err) {
             return;   // no ACL loaded yet: do nothing rather than guess
@@ -399,9 +399,9 @@ $(document).ready(function () {
                 // Call the New Sale submit handler directly to avoid triggering
                 // multiple hidden/duplicate .save_return_submit buttons, which
                 // can create duplicate sales for a single key press.
-                if (window.PosnicPro && PosnicPro.sales && PosnicPro.sales.addSale &&
-                    typeof PosnicPro.sales.addSale.cartOrderSubmit === 'function') {
-                    PosnicPro.sales.addSale.cartOrderSubmit();
+                if (window.LakenodePro && LakenodePro.sales && LakenodePro.sales.addSale &&
+                    typeof LakenodePro.sales.addSale.cartOrderSubmit === 'function') {
+                    LakenodePro.sales.addSale.cartOrderSubmit();
                 }
                 return !1;
             }

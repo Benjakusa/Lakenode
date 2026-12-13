@@ -166,7 +166,7 @@ class PurchaseOrderRepository extends BaseModel {
       doc.created_by = context.userName || '';
       doc.created_by_id = context.userId || null;
       doc.received_receiving_ids = [];
-      const result = await require('../services/ask-posnic-action-identity').insertOnce(
+      const result = await require('../services/ask-lakenode-action-identity').insertOnce(
         collection,
         doc,
         context

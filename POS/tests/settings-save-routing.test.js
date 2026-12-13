@@ -16,7 +16,7 @@ function setup() {
     $.fn.valid = () => true;
     const requests = [];
     let receiptSaves = 0;
-    w.PosnicPro = {
+    w.LakenodePro = {
         local: { get: () => 'super_admin' },
         settings: { _moduleToggleIds: ['module_demo_data_enable'], _printDocs: { header: '', footer: '' }, _modulesRemoteBranch: () => null, tableOrderLimitValue: () => 1 },
         receiptDesignerEditor: { save: () => { receiptSaves++; } },
@@ -24,7 +24,7 @@ function setup() {
     };
     for (const method of ['saveModulesTab', 'updateCommonSetting']) {
         const fn = blockAt(source, '    ' + method + ': function (');
-        w.eval('PosnicPro.settings.' + method + ' = ' + fn.slice(fn.indexOf('function')));
+        w.eval('LakenodePro.settings.' + method + ' = ' + fn.slice(fn.indexOf('function')));
     }
     w.eval(blockAt(source, '$("#tax_discount_add").submit(function (event) {') + ');');
     return { dom, w, $, requests, receiptSaves: () => receiptSaves };
@@ -33,7 +33,7 @@ function setup() {
 test('Features save sends the enabled Demo Data switch after visiting Receipt Print', () => {
     const h = setup();
     try {
-        h.w.PosnicPro.settings.saveModulesTab();
+        h.w.LakenodePro.settings.saveModulesTab();
         assert.equal(h.receiptSaves(), 0);
         assert.equal(h.requests.length, 1);
         assert.equal(h.requests[0].data.module_demo_data_enable, 'true');
@@ -49,7 +49,7 @@ test('tax and payment saves are not redirected by a hidden active Receipt Print 
     const h = setup();
     try {
         for (const label of ['GST invoicing saved', 'Tax defaults saved', 'Payment settings saved']) {
-            h.w.PosnicPro.settings.updateCommonSetting(label);
+            h.w.LakenodePro.settings.updateCommonSetting(label);
         }
         assert.equal(h.receiptSaves(), 0);
         assert.equal(h.requests.length, 3);
@@ -61,7 +61,7 @@ test('feature success updates local navigation state; failure preserves unsaved 
     try {
         const cache = { general_settings: JSON.stringify({ stock_management: true, first_run_done: true }) };
         let complete, failed, refreshes = 0;
-        const p = h.w.PosnicPro;
+        const p = h.w.LakenodePro;
         p.local = { get: key => cache[key], set: (key, value) => { cache[key] = value; } };
         p.alert = () => {};
         p.features = { keepFirstRunFlag: (_data, key = 'first_run_done') => JSON.parse(cache.general_settings)[key] };
@@ -107,17 +107,17 @@ test('the single Core Save includes changed account sharing only after the branc
     const h = setup();
     h.$('#core-tab-print').removeClass('active');
     let next, sharing = 0;
-    h.w.PosnicPro.alert = () => {};
-    h.w.PosnicPro.i18n = { t: (_key, fallback) => fallback };
-    h.w.PosnicPro.settings.updateCommonSetting = (_label, done) => { next = done; };
-    h.w.PosnicPro.settings.saveSharing = () => { sharing++; };
-    h.w.PosnicPro.settings._sharingLoaded = true;
-    h.w.PosnicPro.settings._sharingDirty = true;
+    h.w.LakenodePro.alert = () => {};
+    h.w.LakenodePro.i18n = { t: (_key, fallback) => fallback };
+    h.w.LakenodePro.settings.updateCommonSetting = (_label, done) => { next = done; };
+    h.w.LakenodePro.settings.saveSharing = () => { sharing++; };
+    h.w.LakenodePro.settings._sharingLoaded = true;
+    h.w.LakenodePro.settings._sharingDirty = true;
     h.$('#tax_discount_add').triggerHandler('submit');
     assert.equal(sharing, 0);
     next();
     assert.equal(sharing, 1);
-    h.w.PosnicPro.settings._sharingDirty = false;
+    h.w.LakenodePro.settings._sharingDirty = false;
     h.$('#tax_discount_add').triggerHandler('submit');
     next();
     assert.equal(sharing, 1, 'unchanged account sharing must not be overwritten');

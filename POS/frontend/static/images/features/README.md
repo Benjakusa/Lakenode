@@ -11,7 +11,7 @@ change, no list to update.
 ```
 
 The feature key is the toggle's id — the same string used in
-`PosnicPro.settings.featureInfo`. The current ones:
+`LakenodePro.settings.featureInfo`. The current ones:
 
 | Feature | File to add |
 |---|---|

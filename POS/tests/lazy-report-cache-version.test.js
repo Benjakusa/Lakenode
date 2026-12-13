@@ -6,7 +6,7 @@ const path = require('node:path');
 const { buildServiceWorker } = require('../frontend/gulpfile.js/sw');
 const { publicDir } = require('../frontend/gulpfile.js/config');
 test('a lazy report change invalidates the service worker even when boot bundles stay the same', async () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-price-cache-'));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-price-cache-'));
   const previous = process.cwd();
   try {
     process.chdir(temp);

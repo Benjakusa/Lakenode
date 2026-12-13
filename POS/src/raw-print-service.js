@@ -88,7 +88,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
-public class PosnicRawPrint {
+public class LakenodeRawPrint {
     [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
     public struct DOCINFO {
         [MarshalAs(UnmanagedType.LPTStr)] public string pDocName;
@@ -125,15 +125,15 @@ while ($true) {
         $ptr = [System.Runtime.InteropServices.Marshal]::AllocHGlobal($bytes.Length)
         [System.Runtime.InteropServices.Marshal]::Copy($bytes, 0, $ptr, $bytes.Length)
         $hPrinter = [IntPtr]::Zero
-        $di = New-Object PosnicRawPrint+DOCINFO
+        $di = New-Object LakenodeRawPrint+DOCINFO
         $di.pDocName = $job.doc
         $di.pDataType = 'RAW'
         $diPtr = [System.Runtime.InteropServices.Marshal]::AllocHGlobal([System.Runtime.InteropServices.Marshal]::SizeOf($di))
         [System.Runtime.InteropServices.Marshal]::StructureToPtr($di, $diPtr, $false)
         try {
-            if ([PosnicRawPrint]::OpenPrinter($job.printer, [ref]$hPrinter, [IntPtr]::Zero)) {
+            if ([LakenodeRawPrint]::OpenPrinter($job.printer, [ref]$hPrinter, [IntPtr]::Zero)) {
                 $submitted = $true
-                $docId = [PosnicRawPrint]::StartDocPrinter($hPrinter, 1, $diPtr)
+                $docId = [LakenodeRawPrint]::StartDocPrinter($hPrinter, 1, $diPtr)
                 if ($docId -gt 0) {
                     # EVERY ONE OF THESE RETURN VALUES IS CHECKED, and the count
                     # of bytes written is compared against the count sent.
@@ -142,12 +142,12 @@ while ($true) {
                     # day's log as printed and no paper ever came out. That is
                     # the worst way for a printer to fail, because the one
                     # place anybody would look says it worked.
-                    $pageOk = [PosnicRawPrint]::StartPagePrinter($hPrinter)
+                    $pageOk = [LakenodeRawPrint]::StartPagePrinter($hPrinter)
                     $w = 0
-                    $wrote = [PosnicRawPrint]::WritePrinter($hPrinter, $ptr, $bytes.Length, [ref]$w)
-                    $endPageOk = [PosnicRawPrint]::EndPagePrinter($hPrinter)
-                    $endDocOk = [PosnicRawPrint]::EndDocPrinter($hPrinter)
-                    [PosnicRawPrint]::ClosePrinter($hPrinter) | Out-Null
+                    $wrote = [LakenodeRawPrint]::WritePrinter($hPrinter, $ptr, $bytes.Length, [ref]$w)
+                    $endPageOk = [LakenodeRawPrint]::EndPagePrinter($hPrinter)
+                    $endDocOk = [LakenodeRawPrint]::EndDocPrinter($hPrinter)
+                    [LakenodeRawPrint]::ClosePrinter($hPrinter) | Out-Null
                     if (-not $pageOk) {
                         [Console]::Out.WriteLine("ERR $id The printer refused the page")
                     } elseif (-not $wrote) {
@@ -161,7 +161,7 @@ while ($true) {
                         [Console]::Out.WriteLine("OK $id $docId")
                     }
                 } else {
-                    [PosnicRawPrint]::ClosePrinter($hPrinter) | Out-Null
+                    [LakenodeRawPrint]::ClosePrinter($hPrinter) | Out-Null
                     [Console]::Out.WriteLine("NOTSENT $id StartDocPrinter failed")
                 }
             } else {
@@ -358,7 +358,7 @@ class RawPrintService {
       return notSent('Print helper unavailable before submission');
     }
     const id = String(this.nextId++);
-    const payload = ping ? { id, ping: true } : { id, printer: String(printer), file: String(file), doc: String(doc || 'Posnic Receipt') };
+    const payload = ping ? { id, ping: true } : { id, printer: String(printer), file: String(file), doc: String(doc || 'Lakenode Receipt') };
     return new Promise(resolve => {
       const timer = setTimeout(() => {
         // A ping must not terminate receipts that arrived while it was waiting.

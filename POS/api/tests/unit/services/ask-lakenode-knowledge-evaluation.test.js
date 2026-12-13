@@ -1,7 +1,7 @@
 'use strict';
 
-const { evaluate } = require('../../../scripts/evaluate-ask-posnic-knowledge');
-const { retrievalCases } = require('../../../scripts/evaluate-ask-posnic-answers');
+const { evaluate } = require('../../../scripts/evaluate-ask-lakenode-knowledge');
+const { retrievalCases } = require('../../../scripts/evaluate-ask-lakenode-answers');
 
 test('manual retrieval and fallback retain reviewed evidence and reject unsupported probes', () => {
   const result = evaluate();

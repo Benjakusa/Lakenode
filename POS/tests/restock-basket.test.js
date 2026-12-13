@@ -17,11 +17,11 @@ function setup() {
   const storage = new Map();
   let branch = 'branch-a', request, route;
   const added = [];
-  const PosnicPro = { local: { get: () => branch }, i18n: { t: (key, fallback) => fallback }, ACLForModule() {}, alert() {}, receiving_lineitems: [], get(url, yes, no) { request = { url, yes, no }; }, items: { _adjRows: {}, openStockAdjustment() { this._adjRows = {}; }, adjReasonChanged() {} }, receivings: { clearReceivingForm() {}, addReceivingLineItems(r) { added.push(r); } } };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/lowstock.js'), 'utf8'), { PosnicPro, $, document: {}, setTimeout, hasher: { setHash(v) { route = v; } }, sessionStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) } });
-  const app = PosnicPro.lowstockitems;
+  const LakenodePro = { local: { get: () => branch }, i18n: { t: (key, fallback) => fallback }, ACLForModule() {}, alert() {}, receiving_lineitems: [], get(url, yes, no) { request = { url, yes, no }; }, items: { _adjRows: {}, openStockAdjustment() { this._adjRows = {}; }, adjReasonChanged() {} }, receivings: { clearReceivingForm() {}, addReceivingLineItems(r) { added.push(r); } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/lowstock.js'), 'utf8'), { LakenodePro, $, document: {}, setTimeout, hasher: { setHash(v) { route = v; } }, sessionStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) } });
+  const app = LakenodePro.lowstockitems;
   app.restockContext();
-  return { app, $, PosnicPro, added, request: () => request, route: () => route, branch(v) { branch = v; } };
+  return { app, $, LakenodePro, added, request: () => request, route: () => route, branch(v) { branch = v; } };
 }
 test('restock starts at one, does not navigate, and reopening does not duplicate', () => {
   const t = setup(); t.app.loadLowStockValue('a');
@@ -45,10 +45,10 @@ test('direct stock addition is reviewed first and only confirmed rows leave bask
   const t = setup(); t.app._restock = { a: { name: 'Cable', qty: 3, available_quantity: 4 }, b: { name: 'Brush', qty: 2, available_quantity: 0 } };
   t.app.restockDirect();
   assert.equal(t.$('#stock_adjust_mode').val(), 'add');
-  assert.equal(t.PosnicPro.items._adjRows.a.qty, 3);
+  assert.equal(t.LakenodePro.items._adjRows.a.qty, 3);
   assert.equal(Object.keys(t.app._restock).length, 2);
   t.app.loadList = () => {};
-  t.PosnicPro.items._adjustmentComplete({ updatedItemIds: ['a'] });
+  t.LakenodePro.items._adjustmentComplete({ updatedItemIds: ['a'] });
   assert.deepEqual(Object.keys(t.app._restock), ['b']);
 });
 test('purchase transfers a supplier group with selected quantities after form initialisation', () => {
@@ -86,7 +86,7 @@ test('a chosen supplier receives unassigned items without taking another supplie
   assert.deepEqual(Object.keys(t.app._restock), ['b']);
 });
 test('existing purchase is never erased by a restock handoff', () => {
-  const t = setup(); t.PosnicPro.receiving_lineitems = [{ item_id: 'existing' }];
+  const t = setup(); t.LakenodePro.receiving_lineitems = [{ item_id: 'existing' }];
   t.app._restock = { a: { name: 'Cable', qty: 1 } }; t.app.restockPurchase();
   assert.equal(t.route(), undefined); assert.equal(t.app._restock.a.qty, 1);
 });

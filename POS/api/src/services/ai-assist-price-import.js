@@ -1,7 +1,7 @@
 'use strict';
 
 const ItemRepository = require('../repositories/item.repository');
-const { activeCatalog } = require('./ask-posnic-catalog');
+const { activeCatalog } = require('./ask-lakenode-catalog');
 const { fail, outlet } = require('./ai-assist-catalog');
 
 function reportErrors(errors) {

@@ -3,9 +3,9 @@ const {JSDOM}=require('jsdom'),jquery=require('jquery');
 test('refresh is visible, idempotent and keeps current filters and page',()=>{
  const dom=new JSDOM('<button id="filters">Filter</button><div id="panel"></div>',{runScripts:'outside-only'});
  try {
- const w=dom.window;w.$=jquery(w);w.PosnicPro={i18n:{t:(k,f)=>f}};
+ const w=dom.window;w.$=jquery(w);w.LakenodePro={i18n:{t:(k,f)=>f}};
  w.eval(fs.readFileSync('frontend/static/script/js/core/list-filter.js','utf8'));
- const lf=w.PosnicPro.listFilter;let count=0,page=3;
+ const lf=w.LakenodePro.listFilter;let count=0,page=3;
  const cfg={key:'sales',button:'#filters',container:'#panel',onRefresh:()=>{count++;assert.equal(page,3);}};
  lf._mounted.sales={cfg,state:{search:'customer',extra:{status:'Paid'}}};
  lf.mountRefresh(cfg);lf.mountRefresh(cfg);
@@ -16,15 +16,15 @@ test('refresh is visible, idempotent and keeps current filters and page',()=>{
 });
 test('every shared list-filter mount has an explicit reload callback',()=>{
  const dir='frontend/static/script/js/modules/js';let count=0;
- for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){const source=fs.readFileSync(dir+'/'+f,'utf8');for(const fragment of source.split('PosnicPro.listFilter.mount({').slice(1)){assert.match(fragment.slice(0,230),/onRefresh: function/ ,f);count++;}}
+ for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){const source=fs.readFileSync(dir+'/'+f,'utf8');for(const fragment of source.split('LakenodePro.listFilter.mount({').slice(1)){assert.match(fragment.slice(0,230),/onRefresh: function/ ,f);count++;}}
  assert.equal(count,16);
 });
 const setupRefresh = () => {
  const dom=new JSDOM('<button id="filters">Filter</button><div id="rows">Existing data</div>',{runScripts:'outside-only'});
- const w=dom.window;w.$=jquery(w);w.PosnicPro={i18n:{t:(k,f)=>f}};
+ const w=dom.window;w.$=jquery(w);w.LakenodePro={i18n:{t:(k,f)=>f}};
  w.eval(fs.readFileSync('frontend/static/script/js/core/list-filter.js','utf8'));
- const lf=w.PosnicPro.listFilter;const requests=[];
- w.PosnicPro.get=(p,ok,fail)=>requests.push({ok,fail});
+ const lf=w.LakenodePro.listFilter;const requests=[];
+ w.LakenodePro.get=(p,ok,fail)=>requests.push({ok,fail});
  const cfg={key:'sales',button:'#filters',rows:'#rows',onRefresh:()=>lf.request('sales',{},()=>{w.$('#rows').text('Existing data');})};
  lf.mountRefresh(cfg);
  return {dom,w,lf,requests,button:w.document.getElementById('lf-refresh-sales')};

@@ -9,7 +9,7 @@ const { migrateUploads } = require('../src/uploads-migration');
 
 for (const kind of ['runtime', ...(process.platform === 'win32' ? ['installer'] : [])]) {
   test(`${kind} upgrade preserves nested images and newer retained versions`, () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-images-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-images-'));
     try {
       const source = path.join(root, 'legacy');
       const destination = path.join(root, 'retained');
@@ -21,7 +21,7 @@ for (const kind of ['runtime', ...(process.platform === 'win32' ? ['installer'] 
       for (let n = 0; n < 2; n++) {
         if (kind === 'runtime') migrateUploads(source, destination);
         else {
-          const result = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.resolve('builds/migrate-uploads.ps1'), '-Source', source, '-Destination', destination], { env: { ...process.env, POSNIC_USER_DATA: '' }, encoding: 'utf8' });
+          const result = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.resolve('builds/migrate-uploads.ps1'), '-Source', source, '-Destination', destination], { env: { ...process.env, LAKENODE_USER_DATA: '' }, encoding: 'utf8' });
           assert.equal(result.status, 0, result.stdout + result.stderr);
         }
       }

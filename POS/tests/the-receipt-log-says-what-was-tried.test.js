@@ -41,14 +41,14 @@ const BILL = fs.readFileSync(path.join(ROOT, 'src', 'bill-manager.js'), 'utf8');
 const PRELOAD = fs.readFileSync(path.join(ROOT, 'src', 'preload.js'), 'utf8');
 
 /* A throwaway directory per run, so a real till's logs are never touched. */
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-receipt-log-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-receipt-log-'));
 receiptLog._setDir(dir);
 const today = new Date().toISOString().slice(0, 10);
 
 test('a receipt that printed is written down', () => {
   const row = receiptLog.record({
     saleId: 'SB1D10-000034', title: 'RECEIPT', total: 420, source: 'Till', ms: 124,
-    printers: [{ name: 'Posnic Reception', status: 'success', bytes: 535 }],
+    printers: [{ name: 'Lakenode Reception', status: 'success', bytes: 535 }],
   });
   assert.strictEqual(row.status, 'printed');
   assert.strictEqual(receiptLog.forDate(today).length, 1);
@@ -59,7 +59,7 @@ test('and so is one that did NOT, with the printer\'s own words', () => {
      the wrong thing. */
   const row = receiptLog.record({
     saleId: 'SB1D10-000035', source: 'Till',
-    printers: [{ name: 'Posnic Reception', status: 'failed', reason: 'The spooler did not confirm the job' }],
+    printers: [{ name: 'Lakenode Reception', status: 'failed', reason: 'The spooler did not confirm the job' }],
   });
   assert.strictEqual(row.status, 'failed');
   assert.strictEqual(row.printers[0].reason, 'The spooler did not confirm the job');

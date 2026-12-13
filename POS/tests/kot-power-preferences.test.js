@@ -32,7 +32,7 @@ test('KOT lifecycle holds one blocker, permits display lock, and releases on pau
   power.stop(); assert.equal(active.size, 0);
 });
 test('hardware choices survive module restart and failed replacement; kitchen assignments remain readable', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-prefs-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-prefs-'));
   try {
     const electron = { app: { getPath: () => dir } };
     const prefs = load('device-preferences.js', electron);

@@ -36,7 +36,7 @@
   /*
    * NO LOCAL t() WRAPPER HERE, ON PURPOSE.
    *
-   * The i18n scanner reads literal `PosnicPro.i18n.t('lang_x', 'X')` calls
+   * The i18n scanner reads literal `LakenodePro.i18n.t('lang_x', 'X')` calls
    * out of these files. A local helper hides every one of them, which is how
    * the requests dock ended up with its whole key set in no language pack -
    * it falls back to English everywhere and nothing ever failed to say so.
@@ -104,22 +104,22 @@
     if (!go) return;
     go.disabled = running || todo.length === 0;
     if (running) {
-      go.textContent = PosnicPro.i18n.t('lang_working', 'Working...');
+      go.textContent = LakenodePro.i18n.t('lang_working', 'Working...');
       return;
     }
     go.textContent = todo.length
-      ? PosnicPro.i18n.t('lang_estimate_n_dishes', 'Estimate {n} dishes').replace('{n}', todo.length)
-      : PosnicPro.i18n.t('lang_nothing_to_do', 'Nothing to do');
+      ? LakenodePro.i18n.t('lang_estimate_n_dishes', 'Estimate {n} dishes').replace('{n}', todo.length)
+      : LakenodePro.i18n.t('lang_nothing_to_do', 'Nothing to do');
   }
 
   function look(categoryId) {
-    say('<p class="text-muted">' + esc(PosnicPro.i18n.t('lang_reading_the_menu', 'Reading the menu...')) + '</p>');
+    say('<p class="text-muted">' + esc(LakenodePro.i18n.t('lang_reading_the_menu', 'Reading the menu...')) + '</p>');
     todo = [];
     at = 0;
     paintBar();
     paintReady();
 
-    PosnicPro.get(
+    LakenodePro.get(
       'items/dishesWantingNutrition',
       categoryId ? { category_id: categoryId } : {},
       function (r) {
@@ -131,17 +131,17 @@
           '<p>' +
             esc(
               todo.length
-                ? PosnicPro.i18n.t('lang_dishes_without_nutrition', '{n} dishes have no nutrition yet.').replace(
+                ? LakenodePro.i18n.t('lang_dishes_without_nutrition', '{n} dishes have no nutrition yet.').replace(
                     '{n}',
                     todo.length
                   )
-                : PosnicPro.i18n.t('lang_every_dish_answered', 'Every dish here has been answered already.')
+                : LakenodePro.i18n.t('lang_every_dish_answered', 'Every dish here has been answered already.')
             ) +
             '</p>' +
             (already
               ? '<p class="text-muted">' +
                 esc(
-                  PosnicPro.i18n.t(
+                  LakenodePro.i18n.t(
                     'lang_of_those_estimated',
                     '{n} of those were estimated before and are still waiting for you to confirm them.'
                   ).replace('{n}', already)
@@ -154,7 +154,7 @@
       function () {
         say(
           '<p class="text-danger">' +
-            esc(PosnicPro.i18n.t('lang_could_not_read_menu', 'Could not read the menu.')) +
+            esc(LakenodePro.i18n.t('lang_could_not_read_menu', 'Could not read the menu.')) +
             '</p>'
         );
         paintReady();
@@ -176,7 +176,7 @@
     at += 1;
     paintBar();
 
-    PosnicPro.post(
+    LakenodePro.post(
       {
         url: 'items/aiDishFactsFor',
         data: JSON.stringify({
@@ -191,21 +191,21 @@
         if (response && response.type === 'success') {
           if (response.data && response.data.skipped) {
             skipped += 1;
-            note(dish.name, PosnicPro.i18n.t('lang_left_alone', 'left alone'), true);
+            note(dish.name, LakenodePro.i18n.t('lang_left_alone', 'left alone'), true);
           } else {
             done += 1;
             var kcal = response.data && response.data.nutrition && response.data.nutrition.kcal;
-            note(dish.name, kcal ? kcal + ' kcal' : PosnicPro.i18n.t('lang_stored', 'stored'), true);
+            note(dish.name, kcal ? kcal + ' kcal' : LakenodePro.i18n.t('lang_stored', 'stored'), true);
           }
         } else {
           failed += 1;
-          note(dish.name, (response && response.message) || PosnicPro.i18n.t('lang_no_answer', 'no answer'), false);
+          note(dish.name, (response && response.message) || LakenodePro.i18n.t('lang_no_answer', 'no answer'), false);
         }
         step();
       },
       function (xhr) {
         failed += 1;
-        var why = PosnicPro.i18n.t('lang_no_answer', 'no answer');
+        var why = LakenodePro.i18n.t('lang_no_answer', 'no answer');
         try {
           var body = JSON.parse((xhr && xhr.responseText) || '{}');
           if (body && body.message) why = body.message;
@@ -238,9 +238,9 @@
     paintBar();
     paintReady();
 
-    var parts = [PosnicPro.i18n.t('lang_n_dishes_estimated', '{n} estimated').replace('{n}', done)];
-    if (skipped) parts.push(PosnicPro.i18n.t('lang_n_left_alone', '{n} left alone').replace('{n}', skipped));
-    if (failed) parts.push(PosnicPro.i18n.t('lang_n_could_not', '{n} could not be done').replace('{n}', failed));
+    var parts = [LakenodePro.i18n.t('lang_n_dishes_estimated', '{n} estimated').replace('{n}', done)];
+    if (skipped) parts.push(LakenodePro.i18n.t('lang_n_left_alone', '{n} left alone').replace('{n}', skipped));
+    if (failed) parts.push(LakenodePro.i18n.t('lang_n_could_not', '{n} could not be done').replace('{n}', failed));
 
     /*
      * THE REASON COMES FIRST, WHEN THERE IS ONE.
@@ -254,13 +254,13 @@
     say(
       (halted ? '<p class="text-danger">' + esc(halted) + '</p>' : '') +
       '<p><strong>' +
-        esc(stopped ? PosnicPro.i18n.t('lang_run_stopped', 'Stopped.') : PosnicPro.i18n.t('lang_finished', 'Finished.')) +
+        esc(stopped ? LakenodePro.i18n.t('lang_run_stopped', 'Stopped.') : LakenodePro.i18n.t('lang_finished', 'Finished.')) +
         '</strong> ' +
         esc(parts.join(', ')) +
         '</p>' +
         '<p class="text-muted">' +
         esc(
-          PosnicPro.i18n.t(
+          LakenodePro.i18n.t(
             'lang_confirm_before_they_show',
             'These are estimates. Open a dish, check the numbers and save it, and its badges appear on the menu.'
           )
@@ -282,7 +282,7 @@
     if (log) log.innerHTML = '';
     var stop = el('nutrition_pass_stop');
     if (stop) stop.style.display = '';
-    say('<p>' + esc(PosnicPro.i18n.t('lang_working', 'Working...')) + '</p>');
+    say('<p>' + esc(LakenodePro.i18n.t('lang_working', 'Working...')) + '</p>');
     paintReady();
     step();
   }
@@ -300,10 +300,10 @@
   function fillCategories(intoId) {
     var sel = el(intoId || 'nutrition_pass_category');
     if (!sel) return;
-    var all = '<option value="">' + esc(PosnicPro.i18n.t('lang_the_whole_menu', 'The whole menu')) + '</option>';
+    var all = '<option value="">' + esc(LakenodePro.i18n.t('lang_the_whole_menu', 'The whole menu')) + '</option>';
     sel.innerHTML = all;
 
-    PosnicPro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (response) {
+    LakenodePro.get({ url: 'categories/getCategoryAjaxList', data: 'query=' }, function (response) {
       sel.innerHTML =
         all +
         ((response && response.suggestions) || [])
@@ -334,17 +334,17 @@
      dictionary for the same keys; this is the till's side of it. */
   function claimWord(key) {
     var words = {
-      high_protein: PosnicPro.i18n.t('lang_claim_high_protein', 'High protein'),
-      protein_source: PosnicPro.i18n.t('lang_claim_protein_source', 'Source of protein'),
-      low_fat: PosnicPro.i18n.t('lang_claim_low_fat', 'Low fat'),
-      high_fibre: PosnicPro.i18n.t('lang_claim_high_fibre', 'High fibre'),
-      keto_friendly: PosnicPro.i18n.t('lang_claim_keto_friendly', 'Keto friendly'),
-      low_carb: PosnicPro.i18n.t('lang_claim_low_carb', 'Low carb'),
-      diabetic_friendly: PosnicPro.i18n.t('lang_claim_diabetic_friendly', 'Diabetic friendly'),
-      heart_healthy: PosnicPro.i18n.t('lang_claim_heart_healthy', 'Heart healthy'),
-      under_300: PosnicPro.i18n.t('lang_claim_under_300', 'Under 300 kcal'),
-      under_500: PosnicPro.i18n.t('lang_claim_under_500', 'Under 500 kcal'),
-      no_added_sugar: PosnicPro.i18n.t('lang_claim_no_added_sugar', 'No added sugar')
+      high_protein: LakenodePro.i18n.t('lang_claim_high_protein', 'High protein'),
+      protein_source: LakenodePro.i18n.t('lang_claim_protein_source', 'Source of protein'),
+      low_fat: LakenodePro.i18n.t('lang_claim_low_fat', 'Low fat'),
+      high_fibre: LakenodePro.i18n.t('lang_claim_high_fibre', 'High fibre'),
+      keto_friendly: LakenodePro.i18n.t('lang_claim_keto_friendly', 'Keto friendly'),
+      low_carb: LakenodePro.i18n.t('lang_claim_low_carb', 'Low carb'),
+      diabetic_friendly: LakenodePro.i18n.t('lang_claim_diabetic_friendly', 'Diabetic friendly'),
+      heart_healthy: LakenodePro.i18n.t('lang_claim_heart_healthy', 'Heart healthy'),
+      under_300: LakenodePro.i18n.t('lang_claim_under_300', 'Under 300 kcal'),
+      under_500: LakenodePro.i18n.t('lang_claim_under_500', 'Under 500 kcal'),
+      no_added_sugar: LakenodePro.i18n.t('lang_claim_no_added_sugar', 'No added sugar')
     };
     return words[key] || key;
   }
@@ -378,7 +378,7 @@
         (macros ? '<small>' + esc(macros) + '</small>' : '') + '</span>' +
       '<span class="nutrition-review-claims">' +
         (badges || '<em class="nutrition-review-none">' +
-          esc(PosnicPro.i18n.t('lang_no_badges_earned', 'no badges')) + '</em>') +
+          esc(LakenodePro.i18n.t('lang_no_badges_earned', 'no badges')) + '</em>') +
       '</span>' +
     '</label>';
   }
@@ -389,30 +389,30 @@
     var ticked = document.querySelectorAll('.nutrition-review-tick:checked').length;
     button.disabled = ticked === 0;
     button.textContent = ticked
-      ? PosnicPro.i18n.t('lang_confirm_n_dishes', 'Confirm {n} dishes').replace('{n}', ticked)
-      : PosnicPro.i18n.t('lang_confirm_checked', 'Confirm the ticked dishes');
+      ? LakenodePro.i18n.t('lang_confirm_n_dishes', 'Confirm {n} dishes').replace('{n}', ticked)
+      : LakenodePro.i18n.t('lang_confirm_checked', 'Confirm the ticked dishes');
   }
 
   function loadReview(categoryId) {
     var rows = el('nutrition_review_rows');
     if (rows) rows.innerHTML = '';
     sayReview('<p class="text-muted">' +
-      esc(PosnicPro.i18n.t('lang_reading_the_menu', 'Reading the menu...')) + '</p>');
+      esc(LakenodePro.i18n.t('lang_reading_the_menu', 'Reading the menu...')) + '</p>');
 
-    PosnicPro.get(
+    LakenodePro.get(
       'items/estimatedDishes',
       categoryId ? { category_id: categoryId } : {},
       function (r) {
         estimates = (r && r.data) || [];
         if (!estimates.length) {
-          sayReview('<p>' + esc(PosnicPro.i18n.t(
+          sayReview('<p>' + esc(LakenodePro.i18n.t(
             'lang_nothing_waiting_to_check',
             'Nothing is waiting to be checked here.'
           )) + '</p>');
           paintReviewCount();
           return;
         }
-        sayReview('<p>' + esc(PosnicPro.i18n.t(
+        sayReview('<p>' + esc(LakenodePro.i18n.t(
           'lang_n_estimates_waiting',
           '{n} dishes were estimated and are on no menu yet.'
         ).replace('{n}', estimates.length)) + '</p>');
@@ -421,7 +421,7 @@
       },
       function () {
         sayReview('<p class="text-danger">' +
-          esc(PosnicPro.i18n.t('lang_could_not_read_menu', 'Could not read the menu.')) + '</p>');
+          esc(LakenodePro.i18n.t('lang_could_not_read_menu', 'Could not read the menu.')) + '</p>');
       }
     );
   }
@@ -434,11 +434,11 @@
     var button = el('nutrition_review_confirm');
     if (button) button.disabled = true;
 
-    PosnicPro.post(
+    LakenodePro.post(
       { url: 'items/confirmNutrition', data: JSON.stringify({ item_ids: ids }) },
       function (response) {
         if (response && response.type === 'success') {
-          PosnicPro.alert('success', response.message);
+          LakenodePro.alert('success', response.message);
           /* Read back rather than striking the rows out here. A dish somebody
              answered by hand in the meantime was skipped on the server, and
              the screen should show what is actually left rather than what
@@ -447,19 +447,19 @@
           return;
         }
         if (button) button.disabled = false;
-        PosnicPro.alert('warning', (response && response.message) ||
-          PosnicPro.i18n.t('lang_could_not_confirm', 'Could not confirm those dishes'));
+        LakenodePro.alert('warning', (response && response.message) ||
+          LakenodePro.i18n.t('lang_could_not_confirm', 'Could not confirm those dishes'));
       },
       function () {
         if (button) button.disabled = false;
-        PosnicPro.alert('warning',
-          PosnicPro.i18n.t('lang_could_not_confirm', 'Could not confirm those dishes'));
+        LakenodePro.alert('warning',
+          LakenodePro.i18n.t('lang_could_not_confirm', 'Could not confirm those dishes'));
       }
     );
   }
 
-  window.PosnicPro = window.PosnicPro || {};
-  PosnicPro.nutritionPass = {
+  window.LakenodePro = window.LakenodePro || {};
+  LakenodePro.nutritionPass = {
     /*
      * OPENED, THEN TOLD.
      *
@@ -480,7 +480,7 @@
       var go = el('nutrition_pass_go');
       if (go) go.disabled = true;
 
-      PosnicPro.get(
+      LakenodePro.get(
         'items/aiAvailability',
         {},
         function (r) {
@@ -488,7 +488,7 @@
             say(
               '<p class="text-danger">' +
                 esc(
-                  PosnicPro.i18n.t(
+                  LakenodePro.i18n.t(
                     'lang_no_ai_key_for_pass',
                     'This shop has no AI provider set up yet. Add a provider and key under Settings, AI, and this can fill in the whole menu.'
                   )
@@ -503,7 +503,7 @@
         function () {
           say(
             '<p class="text-danger">' +
-              esc(PosnicPro.i18n.t('lang_could_not_read_menu', 'Could not read the menu.')) +
+              esc(LakenodePro.i18n.t('lang_could_not_read_menu', 'Could not read the menu.')) +
               '</p>'
           );
         }
@@ -532,7 +532,7 @@
       if (!target) return;
       e.preventDefault();
       if (target.id === 'nutrition_pass_go') start();
-      else PosnicPro.nutritionPass.stop();
+      else LakenodePro.nutritionPass.stop();
     });
 
     document.addEventListener('change', function (e) {

@@ -302,8 +302,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   orderAlert: {
     on: (handler) => {
       const h = (_e, payload) => handler(payload);
-      ipcRenderer.on('posnic:order-alert', h);
-      return () => ipcRenderer.removeListener('posnic:order-alert', h);
+      ipcRenderer.on('lakenode:order-alert', h);
+      return () => ipcRenderer.removeListener('lakenode:order-alert', h);
     },
     /* Somebody dealt with the queue, so stop the alarm repeating. */
     resolve: (saleId) => ipcRenderer.invoke('order-alert:resolve', saleId),
@@ -321,8 +321,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   kitchenCall: {
     on: (handler) => {
       const h = (_e, payload) => handler(payload);
-      ipcRenderer.on('posnic:kitchen-call', h);
-      return () => ipcRenderer.removeListener('posnic:kitchen-call', h);
+      ipcRenderer.on('lakenode:kitchen-call', h);
+      return () => ipcRenderer.removeListener('lakenode:kitchen-call', h);
     },
     /*
      * Whether THIS machine is the one by the pass, and which half it wants.
@@ -395,7 +395,7 @@ contextBridge.exposeInMainWorld('electron', {
   deleteBackup: (folderPath) => ipcRenderer.invoke('backup:delete', folderPath),
   getBackupHistory: () => ipcRenderer.invoke('backup:get-history'),
   // The operating-system scheduler commands, with this machine's real paths in
-  // them. Backups only run while Posnic is open; this is how a shop that closes
+  // them. Backups only run while Lakenode is open; this is how a shop that closes
   // the till every evening still gets an overnight one.
   getScheduleInstructions: (options) => ipcRenderer.invoke('backup:schedule-instructions', options),
   
@@ -442,7 +442,7 @@ contextBridge.exposeInMainWorld('electron', {
  * configuration and its tickets. Neither is given anything it does not need -
  * the screen cannot write settings, and the manager cannot push tickets.
  */
-contextBridge.exposeInMainWorld('posnicKitchenScreen', {
+contextBridge.exposeInMainWorld('lakenodeKitchenScreen', {
   /* Hardware Manager: choosing and placing a screen. */
   list:      ()                 => ipcRenderer.invoke('kitchen-screen:list'),
   refresh:   ()                 => ipcRenderer.invoke('kitchen-screen:refresh'),

@@ -1,3 +1,7 @@
+Posnic POS
+Copyright (C) Posnic Innovations Private Limited and contributors
+https://github.com/Posnic/POS (AGPL-3.0-only)
+
 Lakenode modification notice
 ============================
 
@@ -9,3 +13,8 @@ available under the GNU Affero General Public License, version 3 only (AGPL-3.0-
 
 Lakenode is an independent project and is not affiliated with or endorsed by
 the original Posnic maintainers, Safaricom, or the Kenya Revenue Authority.
+
+Lakenode is a derivative work of Posnic POS (AGPL-3.0).
+Modified by Lakenode, 2026. Changes include full rebrand, M-Pesa (Daraja) and eTIMS integrations.
+Original copyright and license notices above are preserved per AGPL-3.0 section 5.
+Source: https://github.com/Benjakusa/Lakenode

@@ -23,10 +23,10 @@ let mem, server, db, owner, batch;
 const oldPassword = 'Owner-before-26';
 const newPassword = 'Owner-after-26';
 const envKeys = [
-  'POSNIC_DESKTOP',
-  'POSNIC_CLOUD',
-  'POSNIC_KEY',
-  'POSNIC_SYNC_PAIRED',
+  'LAKENODE_DESKTOP',
+  'LAKENODE_CLOUD',
+  'LAKENODE_KEY',
+  'LAKENODE_SYNC_PAIRED',
   'DEMO_MODE',
   'JWT_SECRET',
 ];
@@ -88,7 +88,7 @@ beforeAll(async () => {
 }, 60000);
 beforeEach(async () => {
   envKeys.forEach((key) => delete process.env[key]);
-  process.env.POSNIC_DESKTOP = '1';
+  process.env.LAKENODE_DESKTOP = '1';
   process.env.JWT_SECRET = 'synthetic-test-only-jwt-secret';
   enableMultiTenant(false);
   for (const name of ['users', 'rate_limits', 'audit_log', 'products'])
@@ -172,7 +172,7 @@ test('pasting multiple codes refuses without spending any; one complete code sti
   for (const recoveryCode of [
     batch.codes.slice(0, 2).join(' '),
     batch.codes.join('\n'),
-    `POSNIC - OFFLINE RECOVERY CODES\nAccount: ${owner.email}\n\n${batch.codes.join('\n')}`,
+    `LAKENODE - OFFLINE RECOVERY CODES\nAccount: ${owner.email}\n\n${batch.codes.join('\n')}`,
   ]) {
     const result = await ask('/recovery/reset', { body: input({ recoveryCode }) });
     expect(result.status).toBe(400);
@@ -306,9 +306,9 @@ test('staff, inactive owners, Cloud and paired installations cannot reset throug
     );
   expect((await ask('/recovery/codes', { token })).body.data).toEqual({ eligible: false });
   for (const mode of ['cloud', 'paired', 'multitenant']) {
-    delete process.env.POSNIC_DESKTOP;
-    process.env.POSNIC_CLOUD = mode === 'cloud' ? '1' : '0';
-    process.env.POSNIC_SYNC_PAIRED = mode === 'paired' ? '1' : '0';
+    delete process.env.LAKENODE_DESKTOP;
+    process.env.LAKENODE_CLOUD = mode === 'cloud' ? '1' : '0';
+    process.env.LAKENODE_SYNC_PAIRED = mode === 'paired' ? '1' : '0';
     enableMultiTenant(mode === 'multitenant');
     expect((await ask('/recovery/options')).body.data.offline).toBe(false);
     expect((await ask('/recovery/reset', { body: input() })).status).toBe(404);

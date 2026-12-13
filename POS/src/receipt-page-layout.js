@@ -1,6 +1,6 @@
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.PosnicReceiptPage = factory();
+  else root.LakenodeReceiptPage = factory();
 }(typeof window !== 'undefined' ? window : this, function () {
   // Self-contained: Electron executes the same function in its print window.
   // Call after fonts and images load, before opening the print dialog/spooler.

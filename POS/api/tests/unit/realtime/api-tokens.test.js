@@ -76,7 +76,7 @@ describe('createToken / listTokens', () => {
       creator: CREATOR,
     });
     expect(r.ok).toBe(true);
-    expect(r.token.startsWith('posnic_')).toBe(true);
+    expect(r.token.startsWith('lakenode_')).toBe(true);
     expect(db.rows[0].token_hash).toBe(tokens.hashToken(r.token));
     expect(db.rows[0].token).toBeUndefined();
     expect(db.rows[0].license).toBe('lic1');
@@ -120,7 +120,7 @@ describe('resolveScopedToken', () => {
       scopes: { sales: { read: true } },
       creator: CREATOR,
     });
-    expect(await tokens.resolveScopedToken(db, 'posnic_' + 'f'.repeat(48))).toBe(null);
+    expect(await tokens.resolveScopedToken(db, 'lakenode_' + 'f'.repeat(48))).toBe(null);
     expect(await tokens.resolveScopedToken(db, 'not-a-token')).toBe(null);
 
     db.rows[0].active = false;

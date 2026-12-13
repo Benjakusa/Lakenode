@@ -174,7 +174,7 @@ test('Import opens where you are, and does not navigate away', () => {
   const el = html.slice(html.lastIndexOf('<', at), html.indexOf('>', html.indexOf('onclick', at)) + 1);
   assert.ok(!/href=/.test(el), 'it still navigates - typed values are lost on the way');
   assert.ok(!/setTimeout/.test(el), 'the timer only existed to wait for a page change');
-  assert.match(el, /onclick="PosnicPro\.importTableFile\('items'\);"/, 'it must open the dialog directly');
+  assert.match(el, /onclick="LakenodePro\.importTableFile\('items'\);"/, 'it must open the dialog directly');
   assert.match(el, /^<button/, 'a link that goes nowhere should not be an anchor');
 });
 
@@ -211,7 +211,7 @@ test('every tab has a way forward', () => {
 test('a tick means the tab is FINISHED, not merely touched', () => {
   /* It used to tick after one field, which told nobody anything. Every visible
      field in the tab has to be answered (owner ask). */
-  const fn = itemsJs.slice(itemsJs.indexOf('PosnicPro.items.tabIsComplete'));
+  const fn = itemsJs.slice(itemsJs.indexOf('LakenodePro.items.tabIsComplete'));
   const body = fn.slice(0, fn.indexOf('\n};'));
   assert.match(body, /if \(\$\.trim\(\$f\.val\(\) \|\| ''\) === ''\) \{ complete = false; \}/,
     'an empty field no longer blocks the tick');
@@ -222,7 +222,7 @@ test('a tick means the tab is FINISHED, not merely touched', () => {
 test('checkboxes and radios cannot block a tick', () => {
   /* Unchecked IS an answer. Requiring them would mean ticking every toggle on
      the form to earn a tick - the opposite of what it should encourage. */
-  const fn = itemsJs.slice(itemsJs.indexOf('PosnicPro.items.tabIsComplete'));
+  const fn = itemsJs.slice(itemsJs.indexOf('LakenodePro.items.tabIsComplete'));
   const body = fn.slice(0, fn.indexOf('\n};'));
   assert.match(body, /type === 'checkbox' \|\| type === 'radio' \|\| type === 'hidden'/);
   assert.match(body, /is\(':disabled'\) \|\| \$f\.prop\('readonly'\)/, 'disabled fields would block it');
@@ -231,7 +231,7 @@ test('checkboxes and radios cannot block a tick', () => {
 test('a field the mode has hidden cannot block a tick', () => {
   /* Service mode hides stock, variant mode hides price and SKU. A tab cannot be
      incomplete because of a box nobody can reach. */
-  const fn = itemsJs.slice(itemsJs.indexOf('PosnicPro.items.tabIsComplete'));
+  const fn = itemsJs.slice(itemsJs.indexOf('LakenodePro.items.tabIsComplete'));
   const body = fn.slice(0, fn.indexOf('\n};'));
   assert.match(body, /is\(':visible'\)/, 'hidden fields are still counted');
   /* select2 hides its own <select>, so :visible on it is always false - the
@@ -242,7 +242,7 @@ test('a field the mode has hidden cannot block a tick', () => {
 
 test('an empty tab is not a complete one', () => {
   /* Otherwise a pane with nothing in it ticks for having been opened. */
-  const fn = itemsJs.slice(itemsJs.indexOf('PosnicPro.items.tabIsComplete'));
+  const fn = itemsJs.slice(itemsJs.indexOf('LakenodePro.items.tabIsComplete'));
   const body = fn.slice(0, fn.indexOf('\n};'));
   assert.match(body, /return seen > 0 && complete;/, 'a tab with no fields would tick');
 });
@@ -251,7 +251,7 @@ test('an open-price item can still complete the Item tab', () => {
   /* Its selling price is deliberately empty - the cashier types it at the till.
      Requiring one would leave that tab permanently unticked for a legitimate
      item. */
-  const fn = itemsJs.slice(itemsJs.indexOf('PosnicPro.items.tabIsComplete'));
+  const fn = itemsJs.slice(itemsJs.indexOf('LakenodePro.items.tabIsComplete'));
   const body = fn.slice(0, fn.indexOf('\n};'));
   assert.match(body, /#items_selling_price'\) && openPrice/, 'open price is not exempted');
   assert.match(body, /seen \+= 1; return;/, 'the exemption must still COUNT the field, or an all-open tab looks empty');
@@ -286,7 +286,7 @@ test('the tile controls sit beside the image', () => {
 });
 
 test('an uploaded image hides them', () => {
-  const fn = itemsJs.slice(itemsJs.indexOf('PosnicPro.items.refreshTileFallback'));
+  const fn = itemsJs.slice(itemsJs.indexOf('LakenodePro.items.refreshTileFallback'));
   const body = fn.slice(0, fn.indexOf('\n    };'));
   assert.match(body, /item-display-preview'\)\.find\('img'\)\.length/, 'the preview strip is not consulted');
   assert.match(body, /cover !== 'item\.svg'/, 'the default placeholder counts as no image');
@@ -729,14 +729,14 @@ test('a validation error opens the tab it is on', () => {
   assert.notStrictEqual(at, -1, 'nothing reacts to an invalid form');
   const body = itemsJs.slice(at, itemsJs.indexOf('\n        },', at));
   assert.match(body, /validator\.invalidElements\(\)/, 'it does not ask which fields failed');
-  assert.match(body, /PosnicPro\.items\.tabOf\(first\)/, 'it does not work out which tab to open');
+  assert.match(body, /LakenodePro\.items\.tabOf\(first\)/, 'it does not work out which tab to open');
   assert.match(body, /goToTab\(pane/, 'it never switches to that tab');
 });
 
 test('a successful save returns to the first tab, on the name', () => {
   /* Focusing the name without switching tabs put the cursor on a hidden pane
      whenever the item was saved from Details or More. */
-  const at = itemsJs.indexOf("if (PosnicPro.action === 'add') {");
+  const at = itemsJs.indexOf("if (LakenodePro.action === 'add') {");
   const body = itemsJs.slice(at, itemsJs.indexOf('\n                        }', at));
   assert.match(
     body,
@@ -773,7 +773,7 @@ test('the tile preview shows what the item will actually look like', () => {
   const at = itemsJs.indexOf('refreshTilePreview: function ()');
   assert.notStrictEqual(at, -1, 'nothing renders the preview');
   const body = itemsJs.slice(at, itemsJs.indexOf('\n    },', at));
-  assert.match(body, /PosnicPro\.autoTile\(name\)/, 'it does not use the same rule the save uses');
+  assert.match(body, /LakenodePro\.autoTile\(name\)/, 'it does not use the same rule the save uses');
   assert.match(body, /if \(!name\) \{ \$box\.hide\(\); return; \}/, 'an unnamed item previews a meaningless colour');
 });
 
@@ -786,7 +786,7 @@ test('the automatic colour is derived, never random', () => {
     path.join(ROOT, 'frontend', 'static', 'script', 'js', 'modules', 'js', 'sales.js'),
     'utf8',
   );
-  const at = salesJs.indexOf('PosnicPro.autoTile = function (name)');
+  const at = salesJs.indexOf('LakenodePro.autoTile = function (name)');
   assert.notStrictEqual(at, -1, 'autoTile is gone');
   const body = salesJs.slice(at, salesJs.indexOf('\n};', at));
   assert.ok(!/Math\.random/.test(body), 'the tile colour is random - it cannot be recognised twice');
@@ -834,17 +834,17 @@ test('the item name arriving fills headings without touching the rows', () => {
  */
 test('following "Open it" and closing goes back, not to the list', () => {
   const core = fs.readFileSync(
-    path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'),
+    path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'),
     'utf8',
   );
   assert.match(core, /on\('click', '\[id\^="last_created_"\]'/, 'nothing records where you came from');
-  assert.match(core, /PosnicPro\.returnTo = currentHash/, 'the origin is not captured');
-  const at = core.indexOf('if (PosnicPro.returnTo) {');
+  assert.match(core, /LakenodePro\.returnTo = currentHash/, 'the origin is not captured');
+  const at = core.indexOf('if (LakenodePro.returnTo) {');
   assert.notStrictEqual(at, -1, 'the close handler ignores the marker');
   const body = core.slice(at, core.indexOf('var patt =', at));
-  assert.match(body, /PosnicPro\.returnTo = '';/, 'a stale marker would hijack an unrelated Close');
+  assert.match(body, /LakenodePro\.returnTo = '';/, 'a stale marker would hijack an unrelated Close');
   assert.ok(
-    body.indexOf("PosnicPro.returnTo = '';") < body.indexOf('hasher.setHash(back)'),
+    body.indexOf("LakenodePro.returnTo = '';") < body.indexOf('hasher.setHash(back)'),
     'it must be cleared BEFORE navigating, or a failed nav leaves it armed',
   );
 });
@@ -1012,7 +1012,7 @@ test('the row list is derived in exactly one place', () => {
   assert.match(loadBody, /variantCombinations\(\)/, 'loadVariant derives the row list itself');
 
   const save = itemsJs.indexOf('saveVariantFamily: function');
-  const saveBody = itemsJs.slice(save, itemsJs.indexOf('PosnicPro.post(', save));
+  const saveBody = itemsJs.slice(save, itemsJs.indexOf('LakenodePro.post(', save));
   assert.match(saveBody, /variantCombinations\(\)/, 'saveVariantFamily derives the row list itself');
   assert.doesNotMatch(
     saveBody,
@@ -1095,11 +1095,11 @@ test('each variant gets its own tile, unless one was chosen', () => {
      "Shirt / Red" and "Shirt / Blue" indistinguishable on a grid navigated by
      recognition, which is the one job the dressing has. */
   const at = itemsJs.indexOf('saveVariantFamily: function');
-  const body = itemsJs.slice(at, itemsJs.indexOf('PosnicPro.post(', at));
+  const body = itemsJs.slice(at, itemsJs.indexOf('LakenodePro.post(', at));
   assert.match(body, /var tilePicked = /, 'nothing distinguishes a chosen tile from the automatic one');
   assert.match(
     body,
-    /PosnicPro\.autoTile\(rowName\)/,
+    /LakenodePro\.autoTile\(rowName\)/,
     'the automatic tile is not derived from the row name - the family will render identically',
   );
   assert.match(

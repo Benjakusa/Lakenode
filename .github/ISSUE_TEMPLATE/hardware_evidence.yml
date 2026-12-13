@@ -43,8 +43,8 @@ body:
   - type: input
     id: software_environment
     attributes:
-      label: Posnic version, operating system, and architecture
-      placeholder: Posnic v1.3.0, Windows 11 23H2 x64
+      label: Lakenode version, operating system, and architecture
+      placeholder: Lakenode v1.3.0, Windows 11 23H2 x64
     validations:
       required: true
 

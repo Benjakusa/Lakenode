@@ -72,7 +72,7 @@
 
   /* ------------------------------------------------ a code for the talk */
 
-  var AI_FIRST_KEY = "posnic_ai_first";
+  var AI_FIRST_KEY = "lakenode_ai_first";
 
   /* What the link asked for: "talk", "ask", or nothing. From the query on
      this page, or from what the arrival page kept across its redirect. */
@@ -129,7 +129,7 @@
 
   /* ------------------------------------------------------- the callout */
 
-  var HINT_KEY = "posnic_assistant_seen";
+  var HINT_KEY = "lakenode_assistant_seen";
   var hintTimer = 0;
 
   function hintSeen() {
@@ -1494,7 +1494,7 @@
     paintSpark();
   }
 
-  document.addEventListener("posnic:shop", paintSpark);
+  document.addEventListener("lakenode:shop", paintSpark);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
   else wire();
 

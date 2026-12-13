@@ -24,8 +24,8 @@ const fs = require('fs');
 const { app, BrowserWindow } = require('electron');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SERVER = process.env.POSNIC_DEV_URL || 'http://localhost:3000';
-const MONGO = process.env.POSNIC_MONGO_URI || 'mongodb://127.0.0.1:47017/PosnicPro';
+const SERVER = process.env.LAKENODE_DEV_URL || 'http://localhost:3000';
+const MONGO = process.env.LAKENODE_MONGO_URI || 'mongodb://127.0.0.1:47017/LakenodePro';
 
 const argv = process.argv.slice(2);
 const argOf = (name, fallback) => {
@@ -50,7 +50,7 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 function pageScript(receiptData, template, branch, logoUrl, paper) {
   return `(async () => {
     const branch = ${JSON.stringify(branch)};
-    window.PosnicPro = {
+    window.LakenodePro = {
       BRAND_URL: 'https://www.posnic.com',
       local: { get: (k) => (k === 'print_url' ? String(branch.print_url) : '') },
     };
@@ -120,10 +120,10 @@ function pageScript(receiptData, template, branch, logoUrl, paper) {
       img.onerror = ok;   /* no logo is not a reason to fail a receipt */
     });
 
-    const sale = window.PosnicPro.receiptData($('.print-modal-body').html());
+    const sale = window.LakenodePro.receiptData($('.print-modal-body').html());
     sale.total = 13;
-    sale.logo = window.PosnicPro.receiptLogo(${JSON.stringify(paper)});
-    sale.footerImage = window.PosnicPro.receiptFooterImage(${JSON.stringify(paper)});
+    sale.logo = window.LakenodePro.receiptLogo(${JSON.stringify(paper)});
+    sale.footerImage = window.LakenodePro.receiptFooterImage(${JSON.stringify(paper)});
     return sale;
   })()`;
 }
@@ -211,7 +211,7 @@ app.whenReady().then(async () => {
   const { HardwareManager } = require(path.join(ROOT, 'src', 'hardware-manager'));
   const hardware = new HardwareManager();
   console.log('\n  sending to "' + PRINTER + '" ...');
-  const said = await hardware.sendRawToPrinter(PRINTER, bytes, 'Posnic test receipt');
+  const said = await hardware.sendRawToPrinter(PRINTER, bytes, 'Lakenode test receipt');
 
   console.log('  ' + JSON.stringify(said));
   console.log(said.success ? '\n  SENT - look at the paper\n' : '\n  NOT SENT\n');

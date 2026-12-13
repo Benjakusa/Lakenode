@@ -1,4 +1,4 @@
-PosnicPro.paymentreport = {
+LakenodePro.paymentreport = {
     recordedUser: function (row) {
         return [row.user_name, row.created_by, row.origin && row.origin.actor_name].find(function (value) {
             return typeof value === 'string' && value.trim() && !/^(undefined|null|\[object Object\])$/i.test(value.trim());
@@ -7,8 +7,8 @@ PosnicPro.paymentreport = {
     showDataTablePage: function () {
         var loader = $(".loader-sales-payment-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.dashboard.datePicker();
-        PosnicPro.HideSideBarModal();
+        LakenodePro.dashboard.datePicker();
+        LakenodePro.HideSideBarModal();
         $(".vertical-layout").removeClass("toggle-menu");
         $('.page_loader,#osk-container,.report-payment,.hide-saletable-payment,.hide-sale-payment-transaction,.hide-table-payment').hide();
         $('.page-title-box,#paymentreport_new').show();
@@ -17,15 +17,15 @@ PosnicPro.paymentreport = {
         $('#v-pills-report-tab,#viewpaymentsalesreport_page').addClass('active');
         $('#v-pills-report').addClass('show active');
         if ($('a#payment-tab-line').hasClass('active')) {
-            PosnicPro.paymentreport.paymentTableTabClick();
+            LakenodePro.paymentreport.paymentTableTabClick();
         } else if ($('a#payment-status-tab-line').hasClass('active')) {
-            PosnicPro.paymentransaction.paymentStatusTabClick();
+            LakenodePro.paymentransaction.paymentStatusTabClick();
         } else if ($('a#payment-return-tab-line').hasClass('active')) {
-            PosnicPro.paymentreturntransaction.paymentReturnTabClick();
+            LakenodePro.paymentreturntransaction.paymentReturnTabClick();
         }
         $('.hide_date_filetr,.hide_value_filetr').hide();
-        PosnicPro.paymentreport.showPaymentMode();
-        if (PosnicPro.local.get('userplan') === 'free') {
+        LakenodePro.paymentreport.showPaymentMode();
+        if (LakenodePro.local.get('userplan') === 'free') {
             $('#payment-line,#payment-status-line,#payment-return-line, #payment-graph-line').css('filter', 'blur(2px)');
             $('#paymentransaction_exportbtn,#paymentreturntransaction_exportbtn').attr('disabled', true).css({
                 'pointer-events': 'none',
@@ -46,7 +46,7 @@ PosnicPro.paymentreport = {
     showPaymentMode: function () {
         $("#payment_transaction_cash_mode").empty();
         let paymentMethod = "";
-        let reportPaymentType = PosnicPro.configPaymentType || [];
+        let reportPaymentType = LakenodePro.configPaymentType || [];
         $('#payment_transaction_cash_mode').append('<option value="All" selected="selected" data-t="lang_report_all">All</option>');
         $('#payment_transaction_cash_mode').append('<option value="Cash" data-t="lang_cash_title">Cash</option>');
         if (Array.isArray(reportPaymentType) && reportPaymentType.length !== 0) {
@@ -72,7 +72,7 @@ PosnicPro.paymentreport = {
                 url: 'sales/paymentSaleTypeReport',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     $("#salePaymentType").children('tbody').text('');
@@ -81,7 +81,7 @@ PosnicPro.paymentreport = {
                     if (rowTotal === 0) {
                         $('.reportpayment_header').hide();
                         let dateRange = daterange;
-                PosnicPro.renderNoRecords('.reportpayment_norecord', 'No Records on ' + dateRange);
+                LakenodePro.renderNoRecords('.reportpayment_norecord', 'No Records on ' + dateRange);
                         $('#reportpayment_img_hide,.reportpayment_norecord').show();
 
                     } else {
@@ -90,7 +90,7 @@ PosnicPro.paymentreport = {
                         $('.reportpayment_header').show();
                     }
                     if (Array.isArray(data.payment) && data.payment.length) {
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
 
                         $(data.payment).each(function (key, val) {
                             var saleType = '<tr>' +
@@ -112,11 +112,11 @@ PosnicPro.paymentreport = {
                     }
 
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $(".payment_branch_value").focus();
@@ -125,17 +125,17 @@ PosnicPro.paymentreport = {
     paymentTableTabClick: function () {
         $('#change_payment_view').data('id', 'tableView');
         $(".hide-payment-details").prop('disabled', true);
-        PosnicPro.paymentreport.paymentSaleReportView();
+        LakenodePro.paymentreport.paymentSaleReportView();
     }
 };
 
-PosnicPro.paymentransaction = {
+LakenodePro.paymentransaction = {
     paymentransactionTable: function (type) {
         var branchId = $(".payment_branch_value").val().toString();
         if (branchId !== '') {
             var loader = $(".loader-receiving-payment-report");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.appendReportTableBody('paymenttransaction', '#view_paymentransaction');
+            LakenodePro.appendReportTableBody('paymenttransaction', '#view_paymentransaction');
             var daterange = $(".view_payment_report_daterange").val();
             var fields = daterange.split('-');
             var table = $('#view_paymentransaction');
@@ -159,7 +159,7 @@ PosnicPro.paymentransaction = {
                 url: 'sales/paymentSalesTranscationReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#paymentransaction_exportbtn').removeAttr('disabled') : $('#paymentransaction_exportbtn').attr('disabled', 'disabled');
@@ -168,14 +168,14 @@ PosnicPro.paymentransaction = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_paymentransaction_total').text(response.data.total);
                         var rowTotal = response.data.total;
                         if (rowTotal === 0) {
                             $('.reportpaymentstatus_header').hide();
                             let dateRange = daterange;
-                PosnicPro.renderNoRecords('.reportpaymenttransc_norecord', 'No Records on ' + dateRange);
+                LakenodePro.renderNoRecords('.reportpaymenttransc_norecord', 'No Records on ' + dateRange);
                             $('#reportpaymenttransc_img_hide,.reportpaymenttransc_norecord').show();
 
                         } else {
@@ -187,15 +187,15 @@ PosnicPro.paymentransaction = {
                         $('#view_paymentransaction_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_paymentransaction_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         for (var i = 0; i < response.data.list.length; i++) {
                             let row = response.data.list[i];
-                            let timeZone = PosnicPro.timeZone();
+                            let timeZone = LakenodePro.timeZone();
                             let update_timeStamp_value = parseInt(row.updated_date.$date.$numberLong);
                             let DateFormat = moment(update_timeStamp_value).tz(timeZone).format('YYYY/MM/DD LT');
-                            let updateDate = PosnicPro.convertDate(DateFormat);
+                            let updateDate = LakenodePro.convertDate(DateFormat);
                             let row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
-                            let trow = '<tr> <td scope="row">' + row_no + '</td>  <td>' + row.sales_id + '</td> <td>' + updateDate + '</td> <td>' + $('<span>').text(PosnicPro.paymentreport.recordedUser(row)).html() + '</td> <td>' + row.payment_mode + '</td> <td class="text-right">' + currency + '&nbsp;<span class="number">' + (row.report_amount ?? row.items_total) + '</span></td></tr>';
+                            let trow = '<tr> <td scope="row">' + row_no + '</td>  <td>' + row.sales_id + '</td> <td>' + updateDate + '</td> <td>' + $('<span>').text(LakenodePro.paymentreport.recordedUser(row)).html() + '</td> <td>' + row.payment_mode + '</td> <td class="text-right">' + currency + '&nbsp;<span class="number">' + (row.report_amount ?? row.items_total) + '</span></td></tr>';
                             $('#view_paymentransaction').children('tbody').append(trow);
                             var digits = Number.isInteger(row.currencyDigits) && row.currencyDigits >= 0 && row.currencyDigits <= 4 ? row.currencyDigits : 2;
                             $('#view_paymentransaction tbody tr:last span.number').number(true, digits);
@@ -204,25 +204,25 @@ PosnicPro.paymentransaction = {
                         var paymentsalereportexportdata = [];
                         data = response.data.list;
                         $(data).each(function (key, val) {
-                            let timeZone = PosnicPro.timeZone();
+                            let timeZone = LakenodePro.timeZone();
                             let update_timeStamp_value = parseInt(val.updated_date.$date.$numberLong);
                             let DateFormat = moment(update_timeStamp_value).tz(timeZone).format('YYYY/MM/DD LT');
-                            let date = PosnicPro.convertDate(DateFormat);
+                            let date = LakenodePro.convertDate(DateFormat);
                             let id = val.sales_id;
-                            let customer = PosnicPro.paymentreport.recordedUser(val);
+                            let customer = LakenodePro.paymentreport.recordedUser(val);
                             let mode = val.payment_mode;
                             let total = val.report_amount ?? val.items_total;
                             paymentsalereportexportdata.push({SaleId: id, Date: date, UserName: customer, PaymentMethod: mode, Amount: total});
                         });
-                        PosnicPro.JSONToCSVConvertor(paymentsalereportexportdata, 'payment-sales-reports', true);
-                        PosnicPro.paymentransaction.paymentransactionTable();
+                        LakenodePro.JSONToCSVConvertor(paymentsalereportexportdata, 'payment-sales-reports', true);
+                        LakenodePro.paymentransaction.paymentransactionTable();
                     }
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#payment_sale_transaction_value").focus();
@@ -230,22 +230,22 @@ PosnicPro.paymentransaction = {
     },
     paymentransactionexport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.paymentransaction.paymentransactionTable(type);
+        LakenodePro.paymentransaction.paymentransactionTable(type);
     },
     paymentStatusTabClick: function () {
         $('#change_payment_view').data('id', 'statusView');
         $(".hide-payment-details").prop('disabled', false);
-        PosnicPro.paymentransaction.paymentransactionTable();
+        LakenodePro.paymentransaction.paymentransactionTable();
     }
 };
 
-PosnicPro.paymentreturntransaction = {
+LakenodePro.paymentreturntransaction = {
     paymentreturntransactionTable: function (type) {
         let branchId = $(".payment_branch_value").val().toString();
         if (branchId !== '') {
             let loader = $(".loader-return-sales-payment-report");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.appendReportTableBody('paymenttransaction', '#view_paymentreturntransaction');
+            LakenodePro.appendReportTableBody('paymenttransaction', '#view_paymentreturntransaction');
             let daterange = $(".view_payment_report_daterange").val();
             let fields = daterange.split('-');
             let table = $('#view_paymentreturntransaction');
@@ -269,7 +269,7 @@ PosnicPro.paymentreturntransaction = {
                 url: 'sales/paymentReturnSalesTranscationReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#paymentreturntransaction_exportbtn').removeAttr('disabled') : $('#paymentreturntransaction_exportbtn').attr('disabled', 'disabled');
@@ -278,14 +278,14 @@ PosnicPro.paymentreturntransaction = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_paymentreturntransaction_total').text(response.data.total);
                         let rowTotal = response.data.total;
                         if (rowTotal === 0) {
                             $('.reportpaymentreturn_header').hide();
                             let dateRange = daterange;
-                PosnicPro.renderNoRecords('.reportpaymentreturntransction_norecord', 'No Records on ' + dateRange);
+                LakenodePro.renderNoRecords('.reportpaymentreturntransction_norecord', 'No Records on ' + dateRange);
                             $('#reportpaymentreturntransction_img_hide,.reportpaymentreturntransction_norecord').show();
 
                         } else {
@@ -297,15 +297,15 @@ PosnicPro.paymentreturntransaction = {
                         $('#view_paymentreturntransaction_page_total').text(row_total);
                         let page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_paymentreturntransaction_page_perpage_total').text(page_totals + response.data.list.length);
-                        let currency = PosnicPro.local.get('currencySign');
+                        let currency = LakenodePro.local.get('currencySign');
                         for (let i = 0; i < response.data.list.length; i++) {
                             let row = response.data.list[i];
-                            let timeZone = PosnicPro.timeZone();
+                            let timeZone = LakenodePro.timeZone();
                             let update_timeStamp_value = parseInt(row.updated_date.$date.$numberLong);
                             let DateFormat = moment(update_timeStamp_value).tz(timeZone).format('YYYY/MM/DD LT');
-                            let updateDate = PosnicPro.convertDate(DateFormat);
+                            let updateDate = LakenodePro.convertDate(DateFormat);
                             let row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
-                            let trow = '<tr> <td scope="row">' + row_no + '</td>  <td>' + row.sales_id + '</td> <td>' + updateDate + '</td> <td>' + $('<span>').text(PosnicPro.paymentreport.recordedUser(row)).html() + '</td> <td>' + row.payment_mode + '</td> <td class="text-right">' + currency + '&nbsp;<span class="number">' + row.items_return_total + '</span></td></tr>';
+                            let trow = '<tr> <td scope="row">' + row_no + '</td>  <td>' + row.sales_id + '</td> <td>' + updateDate + '</td> <td>' + $('<span>').text(LakenodePro.paymentreport.recordedUser(row)).html() + '</td> <td>' + row.payment_mode + '</td> <td class="text-right">' + currency + '&nbsp;<span class="number">' + row.items_return_total + '</span></td></tr>';
                             $('#view_paymentreturntransaction').children('tbody').append(trow);
                             $('span.number').number(true, 2);
                         }
@@ -313,25 +313,25 @@ PosnicPro.paymentreturntransaction = {
                         var paymentsalereportexportdata = [];
                         data = response.data.list;
                         $(data).each(function (key, val) {
-                            let timeZone = PosnicPro.timeZone();
+                            let timeZone = LakenodePro.timeZone();
                             let update_timeStamp_value = parseInt(val.updated_date.$date.$numberLong);
                             let DateFormat = moment(update_timeStamp_value).tz(timeZone).format('YYYY/MM/DD LT');
-                            let date = PosnicPro.convertDate(DateFormat);
+                            let date = LakenodePro.convertDate(DateFormat);
                             let id = val.sales_id;
-                            let customer = PosnicPro.paymentreport.recordedUser(val);
+                            let customer = LakenodePro.paymentreport.recordedUser(val);
                             let mode = val.payment_mode;
                             let total = val.items_return_total;
                             paymentsalereportexportdata.push({SaleId: id, Date: date, UserName: customer, PaymentMethod: mode, Amount: total});
                         });
-                        PosnicPro.JSONToCSVConvertor(paymentsalereportexportdata, 'payment-return-sale-reports', true);
-                        PosnicPro.paymentreturntransaction.paymentreturntransactionTable();
+                        LakenodePro.JSONToCSVConvertor(paymentsalereportexportdata, 'payment-return-sale-reports', true);
+                        LakenodePro.paymentreturntransaction.paymentreturntransactionTable();
                     }
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#payment_sale_transaction_value").focus();
@@ -339,25 +339,25 @@ PosnicPro.paymentreturntransaction = {
     },
     paymentreturntransactionexport: function (index) {
         let type = $(index).data('id');
-        PosnicPro.paymentreturntransaction.paymentreturntransactionTable(type);
+        LakenodePro.paymentreturntransaction.paymentreturntransactionTable(type);
     },
     paymentReturnTabClick: function () {
         $('#change_payment_view').data('id', 'statusReturnView');
         $(".hide-payment-details").prop('disabled', false);
-        PosnicPro.paymentreturntransaction.paymentreturntransactionTable();
+        LakenodePro.paymentreturntransaction.paymentreturntransactionTable();
     }
 };
 
 
-PosnicPro.paymentroot = {
+LakenodePro.paymentroot = {
     viewPage: function (index) {
         var type = $(index).data('id');
         if (type === 'tableView') {
-            PosnicPro.paymentreport.paymentSaleReportView();
+            LakenodePro.paymentreport.paymentSaleReportView();
         } else if (type === 'statusReturnView') {
-            PosnicPro.paymentreturntransaction.paymentreturntransactionTable();
+            LakenodePro.paymentreturntransaction.paymentreturntransactionTable();
         } else {
-            PosnicPro.paymentransaction.paymentransactionTable();
+            LakenodePro.paymentransaction.paymentransactionTable();
         }
 
     }
@@ -367,7 +367,7 @@ $(document).ready(function () {
     if (hash === '/paymentreport') {
         var loader = $(".loader-sales-payment-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.paymentreport.paymentSaleReportView();
+        LakenodePro.paymentreport.paymentSaleReportView();
     }
 });
 
@@ -389,9 +389,9 @@ $(document).ready(function () {
  * when it was placed. A hotel that renegotiates in March must not restate what
  * it was owed in February.
  */
-PosnicPro.commissionreport = {
+LakenodePro.commissionreport = {
     load: function () {
-        var self = PosnicPro.commissionreport;
+        var self = LakenodePro.commissionreport;
         var loader = $('.loader-commission-report');
         loader.find('.loadingSpinner:first').remove();
         $("<div class='loadingSpinner'></div>").appendTo(loader);
@@ -400,7 +400,7 @@ PosnicPro.commissionreport = {
             $('.view_payment_report_daterange span').text() || '');
         var fields = daterange.split('-');
 
-        PosnicPro.get({
+        LakenodePro.get({
             url: 'sales/commissionReport',
             data: {
                 starting_date: (fields[0] || '').trim(),
@@ -414,7 +414,7 @@ PosnicPro.commissionreport = {
             loader.find('.loadingSpinner:first').remove();
             $('#commission_report_body').html(
                 '<tr><td colspan="5" class="text-center text-danger">' +
-                PosnicPro.i18n.t('lang_could_not_load_the_report', 'Could not load the report.') +
+                LakenodePro.i18n.t('lang_could_not_load_the_report', 'Could not load the report.') +
                 '</td></tr>');
             $('#commission_report_foot').html('');
         });
@@ -423,10 +423,10 @@ PosnicPro.commissionreport = {
     render: function (data) {
         var rows = (data && data.rows) || [];
         var totals = (data && data.totals) || {};
-        var sign = PosnicPro.local.get('currencySign') || '';
+        var sign = LakenodePro.local.get('currencySign') || '';
         var money = function (amount) { return sign + (Number(amount) || 0).toFixed(2); };
         var safe = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
-        var t = function (key, fallback) { return PosnicPro.i18n.t(key, fallback); };
+        var t = function (key, fallback) { return LakenodePro.i18n.t(key, fallback); };
 
         if (!rows.length) {
             /* Not an error, and said so: most shops owe nobody anything, and a

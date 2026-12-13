@@ -79,7 +79,7 @@ function copyVendorScripts() {
 
 /*
  * Libraries that load on first use instead of riding every page bundle
- * (S1 feel-fast; PosnicPro.lazy owns the client half). Copied under STABLE
+ * (S1 feel-fast; LakenodePro.lazy owns the client half). Copied under STABLE
  * names on purpose: they are versioned by the service worker's build-hash
  * cache, not by filename, and the desktop asset channel ships them like any
  * other public file. fingerprint.js does not descend into lazy/, so these
@@ -127,7 +127,7 @@ async function buildLazyReports(cb) {
             const src = fsx.readFileSync(rel.replace(/^\//, ''), 'utf8');
             out += '\n;/* ' + pathx.basename(rel) + ' */\n' + src;
         }
-        if (process.env.POSNIC_MINIFY !== '0') {
+        if (process.env.LAKENODE_MINIFY !== '0') {
             const m = await minify(out, { compress: true, mangle: true });
             if (m && m.code) out = m.code;
         }
@@ -172,7 +172,7 @@ exports.fingerprint = fingerprintAssets;
  * The language packs the running app fetches.
  *
  * Words JavaScript writes after load cannot be translated by the HTML build,
- * so PosnicPro.i18n reads languages/<code>.json at runtime. This puts those
+ * so LakenodePro.i18n reads languages/<code>.json at runtime. This puts those
  * files where the page can ask for them.
  *
  * English is deliberately NOT emitted: it lives in the markup and in every
@@ -227,7 +227,7 @@ function buildLangPacks(cb) {
          * release behind the till, so a message this pack has never heard
          * of still has to print. A missing file, a missing entry and an
          * unknown sentence all fall through to the English the server
-         * sent - see PosnicPro.i18n.say().
+         * sent - see LakenodePro.i18n.say().
          */
         const serverDir = pathx.join(process.cwd(), '..', 'languages', 'server');
         if (fsx.existsSync(serverDir)) {

@@ -16,17 +16,17 @@
     const table=document.createElement('table'); table.setAttribute('data-export-include','');
     [['Type','Currency','Amount'],...rows].forEach((row,index)=>{const tr=document.createElement('tr');row.forEach(cell=>{const td=document.createElement(index?'td':'th');td.textContent=cell;tr.appendChild(td)});table.appendChild(tr)});
     root.appendChild(table); document.body.appendChild(root);
-    const meta={title:PosnicPro.i18n.t('lang_basket_review_report', 'Basket Review report'),range:input.range,filename:'basket-review-report'};
+    const meta={title:LakenodePro.i18n.t('lang_basket_review_report', 'Basket Review report'),range:input.range,filename:'basket-review-report'};
     try {
-      if (input.format==='csv'||input.format==='xls') PosnicPro.reportExport[input.format](root.id,meta);
+      if (input.format==='csv'||input.format==='xls') LakenodePro.reportExport[input.format](root.id,meta);
       else {
-        await PosnicPro.lazy.load('jspdf');
+        await LakenodePro.lazy.load('jspdf');
         const C=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF||window.jspdf;
         if(typeof C!=='function')throw Error('PDF tools unavailable.');
-        const doc=PosnicPro.reportExport._buildDoc(root.id,meta,C);
+        const doc=LakenodePro.reportExport._buildDoc(root.id,meta,C);
         if(!doc)throw Error('Report unavailable.');
         if(input.format==='pdf')doc.save(meta.filename+'.pdf');
-        else await PosnicPro.printPdfDocument(doc,meta.filename,'Allow pop-ups to print the report.');
+        else await LakenodePro.printPdfDocument(doc,meta.filename,'Allow pop-ups to print the report.');
       }
       return {exported:true};
     } finally {root.remove()}
@@ -38,7 +38,7 @@
   }
   function request(path, body, key) {
     return new Promise(function (resolve, reject) {
-      PosnicPro.request(
+      LakenodePro.request(
         {
           url: "extensions/v1" + path,
           method: body ? "POST" : "GET",
@@ -50,7 +50,7 @@
           var detail = xhr.responseJSON && xhr.responseJSON.error;
           var error = new Error(
             (detail && detail.message) ||
-              "Unable to reach Posnic. Check the connection and retry.",
+              "Unable to reach Lakenode. Check the connection and retry.",
           );
           error.code = (detail && detail.code) || "EXTENSION_CONNECTION_FAILED";
           reject(error);
@@ -60,7 +60,7 @@
   }
   function show(title) {
     close();
-    PosnicPro.HideSideBarModal();
+    LakenodePro.HideSideBarModal();
     $(".page_loader,#osk-container").hide();
     $("#extensions,.page-title-box").show();
     $(".dashboard_img_menu").hide();
@@ -75,10 +75,10 @@
     document.getElementById("extensions_status").textContent = value;
   }
   async function installationControls(run) {
-    var openingBranch = String(PosnicPro.local.get("branch_id_set") || "");
+    var openingBranch = String(LakenodePro.local.get("branch_id_set") || "");
     var state = await request("/installation/status");
     if (run !== generation) return;
-    if (openingBranch !== String(PosnicPro.local.get("branch_id_set") || "")) {
+    if (openingBranch !== String(LakenodePro.local.get("branch_id_set") || "")) {
       status("The shop changed. Reopen Extensions before installing.");
       return;
     }
@@ -106,21 +106,21 @@
         ? state.pending.id +
           " " +
           state.pending.version +
-          " is queued. Finish pending transactions, close Posnic and reopen it to apply the package."
+          " is queued. Finish pending transactions, close Lakenode and reopen it to apply the package."
         : "An installation is queued for another shop on this host.";
       if (state.pending) {
         var cancel = document.createElement("button");
         cancel.className = "btn btn-light";
         cancel.textContent = "Cancel queued installation";
         cancel.onclick = async function () {
-          if (run !== generation || openingBranch !== String(PosnicPro.local.get("branch_id_set") || "")) {
+          if (run !== generation || openingBranch !== String(LakenodePro.local.get("branch_id_set") || "")) {
             note.textContent = "The shop changed. Reopen Extensions before installing.";
             return;
           }
           cancel.disabled = true;
           try {
             await request("/installation/cancel", {});
-            if (run === generation) await PosnicPro.extensions.showDataTablePage("installation");
+            if (run === generation) await LakenodePro.extensions.showDataTablePage("installation");
           } catch (error) {
             note.textContent = error.message;
             cancel.disabled = false;
@@ -170,11 +170,11 @@
       review.disabled = !validSelection();
       note.textContent = !file.files.length ? "Choose a signed ZIP package to continue." : validSelection() ? "Package selected. Ready to verify." : "Choose a non-empty ZIP file no larger than 24 MB.";
     };
-    var pinnedBranch = String(PosnicPro.local.get("branch_id_set") || "");
+    var pinnedBranch = String(LakenodePro.local.get("branch_id_set") || "");
     function current() {
       if (
         run !== generation ||
-        pinnedBranch !== String(PosnicPro.local.get("branch_id_set") || "")
+        pinnedBranch !== String(LakenodePro.local.get("branch_id_set") || "")
       )
         throw new Error(
           "The shop changed. Reopen Extensions before installing.",
@@ -193,7 +193,7 @@
         file.disabled = true;
         note.textContent = "Verifying package…";
         var staged = await new Promise(function (resolve, reject) {
-          PosnicPro.request(
+          LakenodePro.request(
             {
               url: "extensions/v1/installation/stage",
               method: "POST",
@@ -229,7 +229,7 @@
               id: staged.id,
               version: staged.version,
             });
-            if (run === generation) await PosnicPro.extensions.showDataTablePage("installation");
+            if (run === generation) await LakenodePro.extensions.showDataTablePage("installation");
           } catch (error) {
             note.textContent = error.message;
             review.disabled = false;
@@ -243,18 +243,18 @@
       }
     };
   }
-  PosnicPro.extensions = {
+  LakenodePro.extensions = {
     closeEmbedded: close,
     refreshMenu: async function () {
       var menuRun = ++menuGeneration;
-      var branch = String(PosnicPro.local.get('branch_id_set') || '');
+      var branch = String(LakenodePro.local.get('branch_id_set') || '');
       document.querySelectorAll('[data-extension-menu]').forEach(function (node) { node.remove(); });
       if (!branch) return;
       try {
         var data = await request('');
-        if (menuRun !== menuGeneration || branch !== String(PosnicPro.local.get('branch_id_set') || '')) return;
+        if (menuRun !== menuGeneration || branch !== String(LakenodePro.local.get('branch_id_set') || '')) return;
         document.querySelectorAll('[data-extension-menu]').forEach(function (node) { node.remove(); });
-        if (PosnicPro.saleExtensions) PosnicPro.saleExtensions.configure(data.extensions);
+        if (LakenodePro.saleExtensions) LakenodePro.saleExtensions.configure(data.extensions);
         var anchors = {
           sales: document.getElementById('view_sales_page') || document.getElementById('view_touchsales_page'),
           inventory: document.getElementById('view_items_page'),
@@ -278,11 +278,11 @@
     },
     showDataTablePage: async function (selectedTab) {
       var run = show("Extensions");
-      var branch = String(PosnicPro.local.get("branch_id_set") || "");
+      var branch = String(LakenodePro.local.get("branch_id_set") || "");
       try {
         var data = await request("");
         if (run !== generation) return;
-        if (branch !== String(PosnicPro.local.get("branch_id_set") || "")) {
+        if (branch !== String(LakenodePro.local.get("branch_id_set") || "")) {
           status("The shop changed. Reopen Extensions to see its installed packages.");
           return;
         }
@@ -298,7 +298,7 @@
           button.textContent = label;
           button.setAttribute("aria-pressed", String(active));
           button.onclick = function () {
-            PosnicPro.extensions.showDataTablePage(name);
+            LakenodePro.extensions.showDataTablePage(name);
           };
           tabs.append(button);
         }
@@ -306,7 +306,7 @@
         if (data.canManage) tab("Install or update", "installation", installing);
         content.append(tabs);
         if (installing) {
-          status("Install a signed package supplied by Posnic.");
+          status("Install a signed package supplied by Lakenode.");
           await installationControls(run);
           return;
         }
@@ -372,15 +372,15 @@
               toggle.textContent = item.enabled === false ? "Enable" : "Disable";
               toggle.setAttribute("aria-label", toggle.textContent + " " + item.displayName);
               toggle.onclick = async function () {
-                if (run !== generation || branch !== String(PosnicPro.local.get("branch_id_set") || "")) {
+                if (run !== generation || branch !== String(LakenodePro.local.get("branch_id_set") || "")) {
                   status("The shop changed. Reopen Extensions before changing an extension.");
                   return;
                 }
                 toggle.disabled = true;
                 try {
                   await request("/" + encodeURIComponent(item.id) + "/enabled", { enabled: item.enabled === false });
-                  await PosnicPro.extensions.refreshMenu();
-                  if (run === generation) await PosnicPro.extensions.showDataTablePage();
+                  await LakenodePro.extensions.refreshMenu();
+                  if (run === generation) await LakenodePro.extensions.showDataTablePage();
                 } catch (error) {
                   if (run === generation) {
                     status(error.code === "extension_operation_in_progress"
@@ -397,15 +397,15 @@
               removal.className = "btn btn-light mt-3 ml-2";
               removal.textContent = item.installed === false ? "Restore" : "Remove from shop";
               removal.onclick = async function () {
-                function current() { return run === generation && branch === String(PosnicPro.local.get("branch_id_set") || ""); }
+                function current() { return run === generation && branch === String(LakenodePro.local.get("branch_id_set") || ""); }
                 if (!current()) return;
                 if (item.installed !== false && !window.confirm("Remove this extension from this shop? Basket data, stock, sales and payment records will be retained. Other shops are unchanged. You can restore it later.")) return;
                 removal.disabled = true;
                 try {
                   await request("/" + encodeURIComponent(item.id) + "/installed", { installed: item.installed === false, retainData: true });
                   if (!current()) return;
-                  await PosnicPro.extensions.refreshMenu();
-                  if (current()) await PosnicPro.extensions.showDataTablePage();
+                  await LakenodePro.extensions.refreshMenu();
+                  if (current()) await LakenodePro.extensions.showDataTablePage();
                 } catch (error) {
                   if (current()) {
                     status(error.code === "extension_payment_unresolved" ? "Finish or cancel pending payments before removing this extension. No data was removed." : error.message);
@@ -427,7 +427,7 @@
               async function loadActivity() {
                 function current() {
                   return run === generation && body.isConnected &&
-                    branch === String(PosnicPro.local.get("branch_id_set") || "");
+                    branch === String(LakenodePro.local.get("branch_id_set") || "");
                 }
                 if (!current()) return;
                 history.disabled = true;
@@ -477,7 +477,7 @@
       }
     },
     showDetails: async function (id, embedded, searchDestination) {
-      PosnicPro.extensions.refreshMenu();
+      LakenodePro.extensions.refreshMenu();
       var run;
       if (embedded) { close(); run = generation; } else run = show("Extension");
       if (!/^[a-z][a-z0-9.-]{2,99}$/.test(id)) {
@@ -488,11 +488,11 @@
       var base = "/" + id;
       // Pin the branch at opening. Switching branch requires reopening
       // the frame so an old basket can never be submitted in a new shop.
-      var branch = String(PosnicPro.local.get("branch_id_set") || "");
+      var branch = String(LakenodePro.local.get("branch_id_set") || "");
       async function afterCommand(result, commandType) {
         if (
           run !== generation ||
-          branch !== String(PosnicPro.local.get("branch_id_set") || "")
+          branch !== String(LakenodePro.local.get("branch_id_set") || "")
         )
           return result;
         if (embedded && embedded.onCommand) embedded.onCommand(result, commandType);
@@ -507,7 +507,7 @@
             if (action.type !== "cash-sale-completed") continue;
             if (
               run !== generation ||
-              branch !== String(PosnicPro.local.get("branch_id_set") || "")
+              branch !== String(LakenodePro.local.get("branch_id_set") || "")
             )
               return result;
             var claim = await request(base + "/cash-drawer", {
@@ -518,7 +518,7 @@
             // automatically pulse a second time. A miss needs manual opening.
             if (
               run !== generation ||
-              branch !== String(PosnicPro.local.get("branch_id_set") || "")
+              branch !== String(LakenodePro.local.get("branch_id_set") || "")
             )
               return result;
             var opened = await drawer.openViaPrinter(
@@ -548,7 +548,7 @@
           document.querySelector("#extensions .crumbbar_padding").style.display = "none";
           document.querySelector("#extensions .contentbar").style.setProperty("padding", "60px 0 0", "important");
         }
-        mounted = PosnicExtensionFrame.mount({
+        mounted = LakenodeExtensionFrame.mount({
           container: embedded ? embedded.container : document.getElementById("extensions_content"),
           extensionId: id,
           searchDestination: searchDestination,
@@ -558,7 +558,7 @@
           request: function (method, input) {
             if (
               run !== generation ||
-              branch !== String(PosnicPro.local.get("branch_id_set") || "")
+              branch !== String(LakenodePro.local.get("branch_id_set") || "")
             )
               throw new Error(
                 "The shop or page changed. Reopen the extension before continuing.",
@@ -570,24 +570,24 @@
               return {closed:true};
             }
             if (method === "openSale") {
-              if (commandBusy || !PosnicPro.saleExtensions) throw new Error('Finish the current operation first.');
-              return PosnicPro.saleExtensions.restore(id, input, branch);
+              if (commandBusy || !LakenodePro.saleExtensions) throw new Error('Finish the current operation first.');
+              return LakenodePro.saleExtensions.restore(id, input, branch);
             }
             if (method === "bootstrap")
               return Promise.all([
                 request(base + "/capabilities"),
                 request(base + "/state"),
               ]).then(function (values) {
-                return { capabilities: values[0], namespace: values[1], salesWorkspace: embedded ? embedded.workspace : null, salesWorkspaceBridge: Boolean(PosnicPro.saleExtensions) };
+                return { capabilities: values[0], namespace: values[1], salesWorkspace: embedded ? embedded.workspace : null, salesWorkspaceBridge: Boolean(LakenodePro.saleExtensions) };
               });
             if (method === "state") return request(base + "/state");
             if (method === "connector") return request(base + "/connector", input).then(function(value) {
-              if (run !== generation || branch !== String(PosnicPro.local.get("branch_id_set") || ""))
+              if (run !== generation || branch !== String(LakenodePro.local.get("branch_id_set") || ""))
                 throw Error('Workspace changed. Reopen the extension.');
               return value;
             });
-            if (method === "document") return PosnicExtensionFrame.showDocument(input);
-            if (method === "download") return PosnicExtensionFrame.downloadDocument(input);
+            if (method === "document") return LakenodeExtensionFrame.showDocument(input);
+            if (method === "download") return LakenodeExtensionFrame.downloadDocument(input);
             if (method === "sales")
               return request(
                 base + "/sales?after=" + encodeURIComponent(input.after || ""),
@@ -630,7 +630,7 @@
                   if (
                     run !== generation ||
                     branch !==
-                      String(PosnicPro.local.get("branch_id_set") || "")
+                      String(LakenodePro.local.get("branch_id_set") || "")
                   )
                     throw new Error(
                       "The shop changed. Reopen the extension before printing.",
@@ -640,7 +640,7 @@
                     if (!/^[a-f0-9]{24}$/i.test(receipt.saleId || ""))
                       throw new Error("Invalid receipt reference.");
                     document = await new Promise(function (resolve, reject) {
-                      PosnicPro.request(
+                      LakenodePro.request(
                         { url: "sales/" + receipt.saleId },
                         function (response) {
                           if (response.type !== "success")
@@ -660,14 +660,14 @@
                   if (
                     run !== generation ||
                     branch !==
-                      String(PosnicPro.local.get("branch_id_set") || "")
+                      String(LakenodePro.local.get("branch_id_set") || "")
                   )
                     throw new Error(
                       "The shop changed. Reopen the extension before printing.",
                     );
-                  if (!document || !PosnicPro.receiptDesigner)
+                  if (!document || !LakenodePro.receiptDesigner)
                     throw new Error("Receipt printing is unavailable.");
-                  return PosnicPro.receiptDesigner.printSale(
+                  return LakenodePro.receiptDesigner.printSale(
                     document,
                     undefined,
                     false,

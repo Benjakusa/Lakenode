@@ -103,5 +103,5 @@
   }
   const api = { rows: rows, receiptRows: receiptRows };
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.PosnicSalePayments = api;
+  else root.LakenodeSalePayments = api;
 })(typeof window !== 'undefined' ? window : globalThis);

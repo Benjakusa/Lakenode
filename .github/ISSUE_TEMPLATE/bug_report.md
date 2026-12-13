@@ -37,9 +37,9 @@ screenshot or log you attach.
 
 ## Your setup
 
-- **Posnic version:** <!-- Help → About -->
+- **Lakenode version:** <!-- Help → About -->
 - **Operating system:** <!-- Windows 11, macOS 14, Ubuntu 24.04 ... -->
-- **Using Posnic Cloud:** <!-- yes / no -->
+- **Using Lakenode Cloud:** <!-- yes / no -->
 - **Hardware involved:** <!-- printer / scanner / scale make and model, and how it is connected -->
 
 ## Log
@@ -47,9 +47,9 @@ screenshot or log you attach.
 <!--
 Attach the log file. It is the single most useful thing in this report.
 
-  Windows  %APPDATA%\Posnic\logs\app.log
-  macOS    ~/Library/Logs/Posnic/app.log
-  Linux    ~/.config/Posnic/logs/app.log
+  Windows  %APPDATA%\Lakenode\logs\app.log
+  macOS    ~/Library/Logs/Lakenode/app.log
+  Linux    ~/.config/Lakenode/logs/app.log
 -->
 
 ## Anything else

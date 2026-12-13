@@ -11,7 +11,7 @@ const {
 let mongo, client, db;
 const now = () => Date.parse('2026-09-29T10:00:00.000Z');
 before(async () => {
-  process.env.POSNIC_DESKTOP = '1';
+  process.env.LAKENODE_DESKTOP = '1';
   mongo = await MongoMemoryServer.create({
     binary: process.env.MONGOMS_SYSTEM_BINARY
       ? { systemBinary: process.env.MONGOMS_SYSTEM_BINARY }
@@ -199,11 +199,11 @@ test('cancellation and desktop boundary prevent state changes', async () => {
   const controller = new AbortController();
   controller.abort();
   await assert.rejects(f.journal(observation, { signal: controller.signal }), /cancelled/);
-  process.env.POSNIC_DESKTOP = '0';
+  process.env.LAKENODE_DESKTOP = '0';
   try {
     await assert.rejects(f.journal(observation), /desktop_required/);
   } finally {
-    process.env.POSNIC_DESKTOP = '1';
+    process.env.LAKENODE_DESKTOP = '1';
   }
   assert.equal((await f.states()).length, 0);
 });
@@ -389,11 +389,11 @@ test('tampered staged facts cannot be journalled and Cloud cannot stage an obser
   );
   await assert.rejects(worker.tick(), /invalid_stock_observation_state/);
   assert.equal((await f.states()).filter((state) => state.itemId).length, 0);
-  process.env.POSNIC_DESKTOP = '0';
+  process.env.LAKENODE_DESKTOP = '0';
   try {
     await assert.rejects(worker.stage(observation, f.branch), /desktop_required/);
   } finally {
-    process.env.POSNIC_DESKTOP = '1';
+    process.env.LAKENODE_DESKTOP = '1';
   }
 });
 
@@ -690,10 +690,10 @@ test('late acknowledgement from an expired handoff lease cannot erase a newer ba
 });
 
 test('actual desktop observation and acknowledged handoff traverse the Gateway contract after a lost acknowledgement', async (t) => {
-  const gatewayRoot = process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT;
+  const gatewayRoot = process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT;
   if (!gatewayRoot)
     return t.skip(
-      'Set POSNIC_BUSINESS_TEST_GATEWAY_ROOT for the cross-repository Gateway contract test'
+      'Set LAKENODE_BUSINESS_TEST_GATEWAY_ROOT for the cross-repository Gateway contract test'
     );
   const path = require('node:path');
   const { MongoClient: GatewayClient } = require(
@@ -703,7 +703,7 @@ test('actual desktop observation and acknowledged handoff traverse the Gateway c
     path.join(gatewayRoot, 'apps/sync-gateway/src/business-reporting')
   );
   const gatewayClient = await GatewayClient.connect(mongo.getUri());
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   try {
     const gatewayDb = gatewayClient.db(db.databaseName);
     const f = await fixture();
@@ -747,9 +747,9 @@ test('actual desktop observation and acknowledged handoff traverse the Gateway c
 });
 
 test('desktop mailbox and real sync-agent publisher preserve assignment and batch through a lost acknowledgement', async (t) => {
-  const gatewayRoot = process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT;
+  const gatewayRoot = process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT;
   if (!gatewayRoot)
-    return t.skip('Set POSNIC_BUSINESS_TEST_GATEWAY_ROOT for sync-agent integration');
+    return t.skip('Set LAKENODE_BUSINESS_TEST_GATEWAY_ROOT for sync-agent integration');
   const path = require('node:path');
   const { MongoClient: GatewayClient } = require(
     path.join(gatewayRoot, 'apps/sync-gateway/node_modules/mongodb')
@@ -764,7 +764,7 @@ test('desktop mailbox and real sync-agent publisher preserve assignment and batc
     createStockAlertAgentTransport,
   } = require('../src/services/business-stock-alert-agent-transport');
   const gatewayClient = await GatewayClient.connect(mongo.getUri());
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   let at = now();
   try {
     const gatewayDb = gatewayClient.db(db.databaseName),

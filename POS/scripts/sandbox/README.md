@@ -1,6 +1,6 @@
 # The develop sandbox
 
-What runs on **develop.posnic.io** — the public box that every merge to
+What runs on **develop.lakenode.io** — the public box that every merge to
 `develop` is deployed to, so anybody can try a change without checking anything
 out.
 
@@ -65,7 +65,7 @@ scp scripts/sandbox/bootstrap.sh ubuntu@<ip>:/tmp/
 ssh ubuntu@<ip> 'bash /tmp/bootstrap.sh'
 scp scripts/sandbox/nginx-develop.conf ubuntu@<ip>:/tmp/
 ssh ubuntu@<ip> 'sudo cp /tmp/nginx-develop.conf /etc/nginx/sites-available/develop && sudo nginx -t && sudo systemctl reload nginx'
-scp scripts/sandbox/reset.sh ubuntu@<ip>:~/posnic-develop/
+scp scripts/sandbox/reset.sh ubuntu@<ip>:~/lakenode-develop/
 ```
 
 Then point `DEVELOP_HOST` at the new address. The deploy workflow does the rest.
@@ -83,7 +83,7 @@ three things across itself:
 | each branch's `online_ordering` | the UPI payee and the store address |
 
 They are saved before the restore and put back after it, into
-`~/posnic-develop/keep/`, which is on the box and never in the repository
+`~/lakenode-develop/keep/`, which is on the box and never in the repository
 because it holds real keys. Everything else is wiped exactly as before.
 
 The group rows win over the older copy on the branch document, so restoring

@@ -288,7 +288,7 @@ class ItemService {
           String(now.getSeconds()).padStart(2, '0');
 
         const uniqueId = Math.random().toString(36).slice(2);
-        const filename = `${timestamp}-posnic_item_image-${uniqueId}.${ext}`;
+        const filename = `${timestamp}-lakenode_item_image-${uniqueId}.${ext}`;
 
         const buffer = Buffer.from(data, 'base64');
 

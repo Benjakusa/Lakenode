@@ -79,27 +79,27 @@ test('diagnostics do not reach for shop data', () => {
 });
 
 test('About reports the brand the build shipped with', () => {
-  // It used to say "Posnic" in every build, including white-labelled ones.
+  // It used to say "Lakenode" in every build, including white-labelled ones.
   /* The whole function, not a fixed slice of it. A 3000-character window meant
      anything added above the markup pushed the assertion off the end, and the
      test then passed by not looking. */
   const start = main.indexOf('function openAboutWindow');
   const body = main.slice(start, main.indexOf('\n}\n', start));
   assert.ok(body.includes('d.app.name'), 'About must use the shipped brand name');
-  assert.ok(!/<h1>Posnic<\/h1>/.test(body), 'About must not hardcode a brand');
+  assert.ok(!/<h1>Lakenode<\/h1>/.test(body), 'About must not hardcode a brand');
 });
 
 test("and does not put the maker's name under someone else's brand", () => {
-  /* A white-labelled build carries the reseller's name. "by Posnic Innovations"
+  /* A white-labelled build carries the reseller's name. "by Lakenode Innovations"
      printed beneath it would undo the point of white-labelling, so that line is
      conditional on the shipped brand still being ours. */
   const start = main.indexOf('function openAboutWindow');
   const body = main.slice(start, main.indexOf('\n}\n', start));
-  const maker = body.indexOf('Posnic Innovations');
+  const maker = body.indexOf('Lakenode Innovations');
   if (maker === -1) return;
   assert.match(
     body.slice(Math.max(0, maker - 140), maker),
-    /d\.app\.name === 'Posnic'/,
+    /d\.app\.name === 'Lakenode'/,
     'the maker line must be shown only when the build is unbranded',
   );
 });

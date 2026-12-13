@@ -7,7 +7,7 @@ const { ObjectId } = require('mongodb');
 const BaseModel = require('../models/base.model');
 const { currentSecret } = require('../db/tenant-context');
 
-const db = new BaseModel('ask_posnic_documents');
+const db = new BaseModel('ask_lakenode_documents');
 const now = () => new Date();
 const clean = (value, max = 20000) =>
   String(value || '')
@@ -21,11 +21,11 @@ const {
   normalizeQuestion,
   rank,
   privateCredentialQuestion,
-} = require('./ask-posnic-retrieval');
-const semantic = require('./ask-posnic-semantic.service');
-const ownSemantic = require('./ask-posnic-own-key-semantic.service');
+} = require('./ask-lakenode-retrieval');
+const semantic = require('./ask-lakenode-semantic.service');
+const ownSemantic = require('./ask-lakenode-own-key-semantic.service');
 const { includedCloudAssist } = require('./ai-assist-usage');
-const retention = require('./ask-posnic-retention.service');
+const retention = require('./ask-lakenode-retention.service');
 const pageMap = require('./knowledge-page-map');
 const ACTION_TYPES = new Set([
   'purchase_order',
@@ -74,7 +74,7 @@ async function saveDocument(req, input) {
     ? input.kind
     : 'markdown';
   if (!title || !content) throw new Error('Title and extracted document text are required.');
-  const docs = await collection('ask_posnic_documents');
+  const docs = await collection('ask_lakenode_documents');
   const doc = {
     ...s,
     title,
@@ -102,7 +102,7 @@ async function listDocuments(req, includeDrafts = false) {
     license: s.license,
     ...(includeDrafts ? {} : { status: 'published', visibility: 'customer' }),
   };
-  return (await collection('ask_posnic_documents'))
+  return (await collection('ask_lakenode_documents'))
     .find(filter, {
       projection: {
         content: 0,
@@ -128,7 +128,7 @@ async function listDocuments(req, includeDrafts = false) {
 async function getDocument(req, id, options = {}) {
   if (!ObjectId.isValid(String(id))) return null;
   const doc = await (
-    await collection('ask_posnic_documents')
+    await collection('ask_lakenode_documents')
   ).findOne(
     {
       _id: new ObjectId(String(id)),
@@ -157,7 +157,7 @@ async function setDocumentStatus(req, id, status) {
     throw new Error('Invalid document status.');
   const s = scope(req);
   const result = await (
-    await collection('ask_posnic_documents')
+    await collection('ask_lakenode_documents')
   ).findOneAndUpdate(
     { _id: new ObjectId(id), license: s.license },
     { $set: { status, updated_at: now(), published_at: status === 'published' ? now() : null } },
@@ -166,7 +166,7 @@ async function setDocumentStatus(req, id, status) {
   if (!result) throw new Error('Document not found.');
   if (status === 'published')
     await (
-      await collection('ask_posnic_documents')
+      await collection('ask_lakenode_documents')
     ).updateOne(
       {
         _id: result._id,
@@ -177,7 +177,7 @@ async function setDocumentStatus(req, id, status) {
     );
   if (status === 'published')
     await (
-      await collection('ask_posnic_documents')
+      await collection('ask_lakenode_documents')
     ).updateOne(
       {
         _id: result._id,
@@ -190,8 +190,8 @@ async function setDocumentStatus(req, id, status) {
 }
 
 async function importBundle(req, bundle) {
-  if (bundle?.schema !== 'posnic.ask-knowledge.v1' || !Array.isArray(bundle.documents))
-    throw new Error('This is not a Posnic knowledge bundle.');
+  if (bundle?.schema !== 'lakenode.ask-knowledge.v1' || !Array.isArray(bundle.documents))
+    throw new Error('This is not a Lakenode knowledge bundle.');
   if (bundle.documents.length > 500)
     throw new Error('A knowledge bundle supports up to 500 published documents.');
   // Validate the complete input before any revision is imported or retired.
@@ -205,7 +205,7 @@ async function importBundle(req, bundle) {
     if (source.page_map)
       pageMap.validate(documentText(source.content, 200000, 'Document text'), source.page_map);
   }
-  const snapshot = bundle.snapshot === true && bundle.source === 'posnic-intranet';
+  const snapshot = bundle.snapshot === true && bundle.source === 'lakenode-intranet';
   if (
     snapshot &&
     bundle.documents.some(
@@ -219,7 +219,7 @@ async function importBundle(req, bundle) {
   )
     throw new Error('The published knowledge snapshot is incomplete.');
   const s = scope(req);
-  const docs = await collection('ask_posnic_documents');
+  const docs = await collection('ask_lakenode_documents');
   await docs.createIndex(
     { license: 1, central_id: 1, revision: 1 },
     { unique: true, partialFilterExpression: { central_id: { $type: 'string' } } }
@@ -239,7 +239,7 @@ async function importBundle(req, bundle) {
       {
         $set: {
           ...s,
-          origin: 'posnic-intranet',
+          origin: 'lakenode-intranet',
           title,
           content,
           page_map: source.kind === 'pdf' ? pageMap.validate(content, source.page_map) : null,
@@ -274,7 +274,7 @@ async function importBundle(req, bundle) {
     await docs.updateMany(
       {
         license: s.license,
-        origin: 'posnic-intranet',
+        origin: 'lakenode-intranet',
         central_id: { $nin: bundle.documents.map((doc) => clean(doc.seriesId, 250)) },
         status: 'published',
       },
@@ -291,7 +291,7 @@ async function retrieve(req, question, limit = 3) {
   const s = scope(req);
   if (privateCredentialQuestion(question)) return [];
   const docs = await (
-    await collection('ask_posnic_documents')
+    await collection('ask_lakenode_documents')
   )
     .find({ license: s.license, status: 'published', visibility: 'customer' })
     .limit(500)
@@ -320,7 +320,7 @@ async function saveMessage(req, conversationId, role, payload) {
   if (preferences.store_conversations === false) return String(conversationId || '');
   if (role === 'assistant' && req.assistExchangeId)
     payload = { ...payload, exchange_id: req.assistExchangeId };
-  const conversations = await collection('ask_posnic_conversations');
+  const conversations = await collection('ask_lakenode_conversations');
   const id = /^[a-f0-9]{24}$/i.test(String(conversationId || ''))
     ? new ObjectId(conversationId)
     : new ObjectId();
@@ -338,7 +338,7 @@ async function saveMessage(req, conversationId, role, payload) {
 
 async function currentMatches(req, matches) {
   const s = scope(req),
-    documents = await collection('ask_posnic_documents'),
+    documents = await collection('ask_lakenode_documents'),
     kept = [];
   for (const match of matches) {
     if (!ObjectId.isValid(match.document_id)) continue;
@@ -371,7 +371,7 @@ async function currentMatches(req, matches) {
 
 async function getPreferences(req) {
   const s = scope(req);
-  const row = await (await collection('ask_posnic_preferences')).findOne({ license: s.license });
+  const row = await (await collection('ask_lakenode_preferences')).findOne({ license: s.license });
   return {
     help_enabled: row?.help_enabled !== false,
     insights_enabled: row?.insights_enabled !== false,
@@ -426,7 +426,7 @@ async function savePreferences(req, input) {
   const s = scope(req);
   // Older clients omit this field; saving another setting must not shorten it.
   const existing = await (
-    await collection('ask_posnic_preferences')
+    await collection('ask_lakenode_preferences')
   ).findOne({ license: s.license });
   const retentionDays =
     input.retention_days === undefined ? retention.daysFor(existing) : input.retention_days;
@@ -475,7 +475,7 @@ async function savePreferences(req, input) {
     updated_by: s.user_id,
   };
   await (
-    await collection('ask_posnic_preferences')
+    await collection('ask_lakenode_preferences')
   ).updateOne(
     { license: s.license },
     { $set: value, $setOnInsert: { created_at: now() } },
@@ -496,7 +496,7 @@ async function history(req, conversationId) {
   const s = scope(req);
   const cutoff = retention.cutoffFor(await getPreferences(req));
   const rows = await (
-    await collection('ask_posnic_conversations')
+    await collection('ask_lakenode_conversations')
   )
     .find(
       {
@@ -593,8 +593,8 @@ async function checkoutHistory(req, rows, detail) {
 
 async function deleteHistory(req) {
   const s = scope(req);
-  const conversations = await (await collection('ask_posnic_conversations')).deleteMany(s);
-  const feedback = await (await collection('ask_posnic_feedback')).deleteMany(s);
+  const conversations = await (await collection('ask_lakenode_conversations')).deleteMany(s);
+  const feedback = await (await collection('ask_lakenode_feedback')).deleteMany(s);
   return { deletedCount: conversations.deletedCount, feedbackDeletedCount: feedback.deletedCount };
 }
 
@@ -623,7 +623,7 @@ async function historyPage(req, res) {
       return res.status(400).json({ type: 'error', message: 'Invalid history cursor.' });
     filter._id = { $lt: new ObjectId(before) };
   }
-  const conversations = await collection('ask_posnic_conversations');
+  const conversations = await collection('ask_lakenode_conversations');
   await ensureIndexOnce(
     conversations,
     { license: 1, branch_id: 1, user_id: 1, _id: -1 },
@@ -654,7 +654,7 @@ async function removeChat(req, res) {
   if (!/^[a-f\d]{24}$/i.test(req.params.id))
     return res.status(400).json({ type: 'error', message: 'Invalid chat.' });
   await (
-    await collection('ask_posnic_conversations')
+    await collection('ask_lakenode_conversations')
   ).deleteOne({ ...scope(req), _id: new ObjectId(req.params.id) });
   return res.json({ type: 'success', data: null });
 }
@@ -664,7 +664,7 @@ async function previousAnswer(req, conversationId) {
   const preferences = await getPreferences(req);
   if (!preferences.store_conversations) return null;
   const row = await (
-    await collection('ask_posnic_conversations')
+    await collection('ask_lakenode_conversations')
   ).findOne(
     { _id: new ObjectId(conversationId), ...scope(req) },
     { projection: { messages: { $slice: -20 } } }
@@ -678,7 +678,7 @@ async function previousAnswer(req, conversationId) {
 }
 
 function signingKey() {
-  const key = currentSecret('SESSION_SECRET', process.env.ASK_POSNIC_ACTION_SECRET || undefined);
+  const key = currentSecret('SESSION_SECRET', process.env.ASK_LAKENODE_ACTION_SECRET || undefined);
   if (!key) throw new Error('Configure an action signing secret before using AI Assist actions.');
   return key;
 }
@@ -698,7 +698,7 @@ async function createDraft(req, type, payload) {
   const token = `${body}.${sign(body)}`;
   if (token.length > MAX_ACTION_TOKEN) throw new Error('Split this action into smaller drafts.');
   const result = await (
-    await collection('ask_posnic_action_drafts')
+    await collection('ask_lakenode_action_drafts')
   ).insertOne({
     ...s,
     type,
@@ -748,7 +748,7 @@ async function confirmDraft(req, token, execute) {
     decoded.user_id !== s.user_id
   )
     throw new Error('This action belongs to a different account or outlet.');
-  const drafts = await collection('ask_posnic_action_drafts');
+  const drafts = await collection('ask_lakenode_action_drafts');
   const result = await drafts.findOneAndUpdate(
     {
       license: s.license,
@@ -763,7 +763,7 @@ async function confirmDraft(req, token, execute) {
       $set: {
         status: 'executing',
         confirmed_at: now(),
-        execution_owner: require('./ask-posnic-execution-owner').current(),
+        execution_owner: require('./ask-lakenode-execution-owner').current(),
       },
     },
     { returnDocument: 'after' }
@@ -773,7 +773,7 @@ async function confirmDraft(req, token, execute) {
     let payload = result.payload;
     if (result.resume_steps) {
       const saved = await savedActionRecords(result, s);
-      const remaining = require('./ask-posnic-action-identity')
+      const remaining = require('./ask-lakenode-action-identity')
         .records(result)
         .filter((ref) => !saved.some((row) => row.step === ref.step))
         .map((ref) => ref.step);
@@ -810,18 +810,18 @@ async function confirmDraft(req, token, execute) {
 }
 
 async function savedActionRecords(draft, s) {
-  const refs = require('./ask-posnic-action-identity').records(draft);
+  const refs = require('./ask-lakenode-action-identity').records(draft);
   const wall = {
     license: new ObjectId(s.license),
     branch_id: new ObjectId(s.branch_id),
-    ask_posnic_action_id: String(draft._id),
+    ask_lakenode_action_id: String(draft._id),
   };
   const saved = [];
   for (const ref of refs) {
     const row = await (
       await collection(ref.collection)
     ).findOne(
-      { _id: ref.id, ...wall, ask_posnic_step: ref.step },
+      { _id: ref.id, ...wall, ask_lakenode_step: ref.step },
       { projection: { _id: 1, po_id: 1, quote_id: 1 } }
     );
     if (row)
@@ -838,7 +838,7 @@ async function savedActionRecords(draft, s) {
 async function resumeDraft(req, id, validate) {
   if (!/^[a-f0-9]{24}$/i.test(String(id || ''))) throw new Error('Action not found.');
   const s = scope(req),
-    drafts = await collection('ask_posnic_action_drafts');
+    drafts = await collection('ask_lakenode_action_drafts');
   const draft = await drafts.findOne({ _id: new ObjectId(id), ...s });
   // Executing workers may still write. Elapsed time alone cannot prove they
   // stopped, so only a recorded failure can release a batch for another review.
@@ -848,7 +848,7 @@ async function resumeDraft(req, id, validate) {
   )
     throw new Error('This action is not available for recovery review.');
   const saved = await savedActionRecords(draft, s);
-  const remaining = require('./ask-posnic-action-identity')
+  const remaining = require('./ask-lakenode-action-identity')
     .records(draft)
     .filter((ref) => !saved.some((row) => row.step === ref.step))
     .map((ref) => ref.step);
@@ -894,10 +894,10 @@ async function resumeDraft(req, id, validate) {
 async function actionOutcome(req, id) {
   if (!/^[a-f0-9]{24}$/i.test(String(id || ''))) return null;
   const s = scope(req);
-  const drafts = await collection('ask_posnic_action_drafts');
+  const drafts = await collection('ask_lakenode_action_drafts');
   const draft = await drafts.findOne({ _id: new ObjectId(id), ...s });
   if (!draft) return null;
-  const refs = require('./ask-posnic-action-identity').records(draft);
+  const refs = require('./ask-lakenode-action-identity').records(draft);
   const saved = await savedActionRecords(draft, s);
   const allSaved = saved.length === refs.length;
   let status = draft.status;
@@ -931,7 +931,7 @@ async function actionOutcome(req, id) {
 async function projectCompletedAction(req, draft, output) {
   // A stable audit ID lets status reads repair a missing audit entry exactly once.
   const result = await (
-    await collection('ask_posnic_audit')
+    await collection('ask_lakenode_audit')
   ).updateOne(
     { _id: `action_confirmed:${draft._id}` },
     {
@@ -945,7 +945,7 @@ async function projectCompletedAction(req, draft, output) {
     { upsert: true }
   );
   if (result?.upsertedCount === 1)
-    void require('./ask-posnic-metrics.service').record(
+    void require('./ask-lakenode-metrics.service').record(
       { licenseId: scope(req).license },
       'quality',
       { actions_confirmed: 1 }
@@ -954,20 +954,20 @@ async function projectCompletedAction(req, draft, output) {
 
 async function audit(req, event, detail) {
   const s = scope(req);
-  await (await collection('ask_posnic_audit')).insertOne({ ...s, event, detail, at: now() });
+  await (await collection('ask_lakenode_audit')).insertOne({ ...s, event, detail, at: now() });
   const counter =
     event === 'answer_feedback' && ['helpful', 'not_helpful'].includes(detail?.rating)
       ? detail.rating
       : null;
   if (counter)
-    void require('./ask-posnic-metrics.service').record({ licenseId: s.license }, 'quality', {
+    void require('./ask-lakenode-metrics.service').record({ licenseId: s.license }, 'quality', {
       [counter]: 1,
     });
 }
 
 async function listAudit(req) {
   const s = scope(req);
-  return (await collection('ask_posnic_audit'))
+  return (await collection('ask_lakenode_audit'))
     .find({ license: s.license }, { projection: { 'detail.token': 0, 'detail.key': 0 } })
     .sort({ at: -1 })
     .limit(100)
@@ -978,25 +978,25 @@ async function usage(req) {
   const s = scope(req);
   const cutoff = retention.cutoffFor(await getPreferences(req));
   const [questions, actions, documents, unanswered, feedback] = await Promise.all([
-    (await collection('ask_posnic_audit')).countDocuments({
+    (await collection('ask_lakenode_audit')).countDocuments({
       license: s.license,
       event: 'question',
     }),
-    (await collection('ask_posnic_audit')).countDocuments({
+    (await collection('ask_lakenode_audit')).countDocuments({
       license: s.license,
       event: 'action_confirmed',
     }),
-    (await collection('ask_posnic_documents')).countDocuments({
+    (await collection('ask_lakenode_documents')).countDocuments({
       license: s.license,
       status: 'published',
     }),
-    (await collection('ask_posnic_audit')).countDocuments({
+    (await collection('ask_lakenode_audit')).countDocuments({
       license: s.license,
       event: 'question',
       'detail.intent': 'help',
       'detail.verified': false,
     }),
-    (await collection('ask_posnic_feedback')).countDocuments({
+    (await collection('ask_lakenode_feedback')).countDocuments({
       license: s.license,
       at: { $type: 'date', $gte: cutoff },
     }),
@@ -1023,7 +1023,7 @@ async function saveFeedback(req, input) {
     note: clean(input.note, 500),
     at: now(),
   };
-  await (await collection('ask_posnic_feedback')).insertOne(row);
+  await (await collection('ask_lakenode_feedback')).insertOne(row);
   await audit(req, 'answer_feedback', { intent: row.intent, rating });
   return { rating };
 }

@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const { expectedNames, validateManifest, verifyFiles, predicate, sha256 } = require('../scripts/verify-windows-release');
 
 function fixture(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-release-verification-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-release-verification-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const tag = 'v1.9.0', commit = 'a'.repeat(40);
   const names = expectedNames(tag.slice(1));
@@ -18,14 +18,14 @@ function fixture(t) {
     fs.writeFileSync(path.join(directory, `${name}.cdx.json`), JSON.stringify({
       bomFormat: 'CycloneDX', metadata: { component: {
         version: tag.slice(1), hashes: [{ alg: 'SHA-256', content: sha256(fs.readFileSync(path.join(directory, name))) }],
-        properties: [{ name: 'posnic:artifact:file-name', value: name }, { name: 'posnic:source:commit', value: commit }],
+        properties: [{ name: 'lakenode:artifact:file-name', value: name }, { name: 'lakenode:source:commit', value: commit }],
       } },
     }));
   }
   const bytes = fs.readFileSync(path.join(directory, installer));
   const sha512 = crypto.createHash('sha512').update(bytes).digest('base64');
   fs.writeFileSync(path.join(directory, 'latest.yml'), `version: 1.9.0\nfiles:\n  - url: ${installer}\n    sha512: ${sha512}\n    size: ${bytes.length}\npath: ${installer}\nsha512: ${sha512}\n`);
-  const manifest = { schemaVersion: 1, repository: 'Posnic/POS', tag, sourceCommit: commit, buildOrigin: 'local-certum-card',
+  const manifest = { schemaVersion: 1, repository: 'Lakenode/POS', tag, sourceCommit: commit, buildOrigin: 'local-certum-card',
     files: names.map(name => { const contents = fs.readFileSync(path.join(directory, name)); return { name, size: contents.length, sha256: sha256(contents) }; }) };
   const options = value => ({ tag, commit, digest: sha256(Buffer.from(JSON.stringify(value))) });
   return { directory, manifest, options, validate: value => validateManifest(Buffer.from(JSON.stringify(value)), options(value)) };
@@ -68,7 +68,7 @@ for (const mutation of ['source', 'hash', 'filename', 'updater']) {
     else {
       const data = JSON.parse(fs.readFileSync(file));
       if (mutation === 'hash') data.metadata.component.hashes[0].content = '0'.repeat(64);
-      else data.metadata.component.properties.find(p => p.name === (mutation === 'source' ? 'posnic:source:commit' : 'posnic:artifact:file-name')).value = 'wrong';
+      else data.metadata.component.properties.find(p => p.name === (mutation === 'source' ? 'lakenode:source:commit' : 'lakenode:artifact:file-name')).value = 'wrong';
       fs.writeFileSync(file, JSON.stringify(data));
     }
     const entry = f.manifest.files.find(entry => entry.name === name), bytes = fs.readFileSync(file);

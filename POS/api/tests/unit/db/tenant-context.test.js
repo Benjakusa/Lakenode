@@ -21,9 +21,9 @@ const {
   currentDb,
 } = require('../../../src/db/tenant-context');
 
-const processWide = { databaseName: 'PosnicPro' };
-const shopA = { databaseName: 'posnic_t_a' };
-const shopB = { databaseName: 'posnic_t_b' };
+const processWide = { databaseName: 'LakenodePro' };
+const shopA = { databaseName: 'lakenode_t_a' };
+const shopB = { databaseName: 'lakenode_t_b' };
 
 afterEach(() => enableMultiTenant(false));
 
@@ -46,7 +46,7 @@ describe('multi-tenant - one process, several shops', () => {
   beforeEach(() => enableMultiTenant(true));
 
   test('a request in scope reads its own shop', async () => {
-    await runWithTenant({ db: shopA, tenantDb: 'posnic_t_a' }, async () => {
+    await runWithTenant({ db: shopA, tenantDb: 'lakenode_t_a' }, async () => {
       expect(currentDb(processWide)).toBe(shopA);
     });
   });
@@ -87,8 +87,8 @@ describe('multi-tenant - one process, several shops', () => {
       }),
     ]);
     expect(seen.sort()).toEqual([
-      ['A', 'posnic_t_a'],
-      ['B', 'posnic_t_b'],
+      ['A', 'lakenode_t_a'],
+      ['B', 'lakenode_t_b'],
     ]);
   });
 

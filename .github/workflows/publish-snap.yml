@@ -8,7 +8,7 @@
 #
 # Secrets it waits for:
 #   SNAPCRAFT_STORE_CREDENTIALS - `snapcraft export-login` output for the
-#                                 account that registered the name `posnic`
+#                                 account that registered the name `lakenode`
 name: Publish to Snap Store
 
 on:
@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           sudo snap install snapcraft --classic
           # Betas land in the beta channel; stable tags in stable. A visitor
-          # running `snap install posnic` only ever gets the stable channel.
+          # running `snap install lakenode` only ever gets the stable channel.
           TAG="${{ inputs.tag || github.event.release.tag_name }}"
           case "$TAG" in
             *beta*) CHANNEL=beta ;;

@@ -25,7 +25,7 @@ async function main() {
         createMediaStreamSource(){return {connect(){},disconnect(){}};}
         createScriptProcessor(){return f.node={connect(){},disconnect(){}};}
       };
-      window.PosnicPro={local:{get:key=>localStorage.getItem(key)},request(options,success){
+      window.LakenodePro={local:{get:key=>localStorage.getItem(key)},request(options,success){
         const answer=data=>success({type:'success',data});
         if(options.url.endsWith('/access'))answer({cloud:f.voice,voice:f.voice,mode:'ask'});
         if(options.url.endsWith('/dictate')){
@@ -109,12 +109,12 @@ async function main() {
     await click('Dictate');
     await page.evaluate(()=>{fixture.samples(0.5,0.2);fixture.samples(1,0);});
     await page.getByText('Transcribing…',{exact:true}).waitFor();
-    await page.evaluate(()=>document.dispatchEvent(new Event('posnic:till-locked')));
+    await page.evaluate(()=>document.dispatchEvent(new Event('lakenode:till-locked')));
     await click('Open AI Assist');
     await page.evaluate(()=>fixture.complete());
     assert.equal(await draft.inputValue(),'');
     await draft.fill('Previous sign-in');
-    await settings.evaluate(()=>localStorage.setItem('posnic_jwt_token','another-fixture-session'));
+    await settings.evaluate(()=>localStorage.setItem('lakenode_jwt_token','another-fixture-session'));
     await page.locator('#ai-assist-chat').waitFor({state:'hidden'});
     await settings.close();
     await page.evaluate(()=>{fixture.voice=false;});

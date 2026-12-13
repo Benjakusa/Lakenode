@@ -1,7 +1,7 @@
 /* Separate restaurant workspace. All writes use the existing scoped order services. */
 (function () {
     'use strict';
-    const P = PosnicPro,
+    const P = LakenodePro,
         esc = (v) => P.escapeHtml(String(v ?? ''));
     const branch = () => P.local.get('branch_id_set');
     const enabled = () =>
@@ -88,7 +88,7 @@
     const button = (label, action, extra = '') =>
         `<button type="button" data-action="${action}" ${["editLine", "cancelLine"].includes(action) ? `title="${esc(label)}" aria-label="${esc(label)}"` : ""} ${extra}>${actionIcons[action] ? icon(actionIcons[action]) : ""}<span>${esc(label)}</span>${action === "actions" ? icon("chevron") : ""}</button>`;
     function scopeKey() {
-        return 'posnic.kot-v2.draft:' + location.origin + ':' + branch() + ':' + P.local.get('username');
+        return 'lakenode.kot-v2.draft:' + location.origin + ':' + branch() + ':' + P.local.get('username');
     }
     function persist() {
         if (state.draft) localStorage.setItem(scopeKey(), JSON.stringify(state.draft));
@@ -110,7 +110,7 @@
         const control = root()?.querySelector('[data-action="refresh"]');
         if (!control) return;
         const loading = refreshFeedback === 'loading';
-        const label = loading ? PosnicPro.i18n.t('lang_refreshing', 'Refreshing…') : refreshFeedback === 'success' ? PosnicPro.i18n.t('lang_orders_updated', 'Orders updated') : refreshFeedback === 'error' ? PosnicPro.i18n.t('lang_refresh_failed_try_again', 'Refresh failed. Try again.') : PosnicPro.i18n.t('lang_refresh_orders', 'Refresh orders');
+        const label = loading ? LakenodePro.i18n.t('lang_refreshing', 'Refreshing…') : refreshFeedback === 'success' ? LakenodePro.i18n.t('lang_orders_updated', 'Orders updated') : refreshFeedback === 'error' ? LakenodePro.i18n.t('lang_refresh_failed_try_again', 'Refresh failed. Try again.') : LakenodePro.i18n.t('lang_refresh_orders', 'Refresh orders');
         control.dataset.feedback = refreshFeedback;
         control.disabled = loading;
         control.setAttribute('aria-busy', String(loading));
@@ -410,7 +410,7 @@
                 status: 'occupied',
                 sales: [sale],
             });
-        return `<aside class="kv2-floor"><header><strong><lang class="lang_orders_tables">Orders & tables</lang></strong><small>${state.sales.length} active</small>${button(state.expanded ? PosnicPro.i18n.t('lang_po_receive_back', 'Back to order') : PosnicPro.i18n.t('lang_expand_tables', 'Expand tables'), 'expand')}</header><nav>${['active', 'available', 'all'].map((f) => button(f[0].toUpperCase() + f.slice(1), 'filter', `data-value="${f}" class="${state.filter === f ? 'selected' : ''}"`)).join('')}</nav><div class="kv2-grid">${
+        return `<aside class="kv2-floor"><header><strong><lang class="lang_orders_tables">Orders & tables</lang></strong><small>${state.sales.length} active</small>${button(state.expanded ? LakenodePro.i18n.t('lang_po_receive_back', 'Back to order') : LakenodePro.i18n.t('lang_expand_tables', 'Expand tables'), 'expand')}</header><nav>${['active', 'available', 'all'].map((f) => button(f[0].toUpperCase() + f.slice(1), 'filter', `data-value="${f}" class="${state.filter === f ? 'selected' : ''}"`)).join('')}</nav><div class="kv2-grid">${
             rows
                 .filter(
                     (t) =>
@@ -433,7 +433,7 @@
                     const room = t.sales.length && t.sales.every(s => s.dine_type === 'Room') ? t.sales[0] : null;
                     return `<button class="kv2-table ${room ? 'kv2-room' : ''} ${t.sales.some((s) => String(s._id) === state.selected) ? 'selected' : ''}" data-action="table" data-table="${esc(t.id)}" data-sale="${esc(t.sales[0]?._id || '')}" data-opened="${t.sales.length ? Math.min(...t.sales.map((s) => Date.parse(s.created_date) || Date.now())) : ''}" data-age="${!t.sales.length ? '' : minutes >= 30 ? 'late' : minutes >= 15 ? 'waiting' : 'fresh'}"><strong>${room ? `${icon('room')} <span>${esc(P.i18n.t('lang_room', 'Room'))} ${esc(room.venue?.unit || room.table_number)}${room.venue?.venue_name ? `<small>${esc(room.venue.venue_name)}</small>` : ''}</span>` : `${icon(t.id.startsWith('takeaway-') ? 'takeaway' : 'table')} ${esc(t.tableorder_value)}`}</strong><small>${t.sales.length ? t.sales.reduce((n, s) => n + (s.items || []).reduce((q, l) => q + Number(l.item_quantity || 0), 0), 0) + ' items · ' + t.sales.reduce((n, s) => n + Number(s.person_count || 0), 0) + ' guests' : esc(t.status)}</small>${t.sales.length ? `<b>${esc(money(t.sales.reduce((n, s) => n + Number(s.sales_total || 0), 0)))}</b><small data-elapsed>${minutes} min ago</small>` : ''}</button>`;
                 })
-                .join('') || `<div class="kv2-floor-empty">${icon('table')}<p><lang class="lang_no_orders_here">No orders here.</lang></p>${state.filter === 'active' ? button(PosnicPro.i18n.t('lang_choose_a_table', 'Choose a table'), 'filter', 'data-value="available"') : ''}</div>`
+                .join('') || `<div class="kv2-floor-empty">${icon('table')}<p><lang class="lang_no_orders_here">No orders here.</lang></p>${state.filter === 'active' ? button(LakenodePro.i18n.t('lang_choose_a_table', 'Choose a table'), 'filter', 'data-value="available"') : ''}</div>`
         }</div></aside>`;
     }
     function updateElapsed() {
@@ -455,7 +455,7 @@
                 .map((r, i) => {
                     const lines = r.items.filter((l) => !state.pending || l.remaining > 0);
                     if (!lines.length) return '';
-                    return `<div class="kv2-round"><strong>${i ? PosnicPro.i18n.t('lang_additional_order', 'Additional order') : PosnicPro.i18n.t('lang_first_order', 'First order')} · KOT ${i + 1}</strong><small>${esc(time(r.ordered_at || r.fired_at))}</small></div>${lines.map((l) => `<div class="kv2-line"><b>${esc(l.quantity)}</b><div><strong>${esc(l.name)}</strong><small>${esc([l.note, l.allergy_note, l.course].filter(Boolean).join(' · '))}</small></div>${sale.payment_status === 'Paid' ? '' : button(PosnicPro.i18n.t('lang_increase_quantity', 'Increase quantity'), 'again', `data-line="${esc(l.id)}"`)}<span>${esc(lineAmount(sale, l))}</span>${button(l.held ? 'Send now' : l.remaining <= 0 ? '✓ Served' : l.quantity === 1 ? 'Mark served' : 'Serve 1 · ' + l.served + '/' + l.quantity, 'serve', `data-line="${esc(l.id)}" ${l.remaining <= 0 ? 'disabled' : ''}`)}${sale.payment_status === 'Paid' ? '' : button(PosnicPro.i18n.t('lang_edit_dish', 'Edit dish'), 'editLine', `data-line="${esc(l.id)}"`) + (l.remaining > 0 ? button(PosnicPro.i18n.t('lang_cancel_item_action', 'Cancel item'), 'cancelLine', `data-line="${esc(l.id)}"`) : '')}</div>`).join('')}`;
+                    return `<div class="kv2-round"><strong>${i ? LakenodePro.i18n.t('lang_additional_order', 'Additional order') : LakenodePro.i18n.t('lang_first_order', 'First order')} · KOT ${i + 1}</strong><small>${esc(time(r.ordered_at || r.fired_at))}</small></div>${lines.map((l) => `<div class="kv2-line"><b>${esc(l.quantity)}</b><div><strong>${esc(l.name)}</strong><small>${esc([l.note, l.allergy_note, l.course].filter(Boolean).join(' · '))}</small></div>${sale.payment_status === 'Paid' ? '' : button(LakenodePro.i18n.t('lang_increase_quantity', 'Increase quantity'), 'again', `data-line="${esc(l.id)}"`)}<span>${esc(lineAmount(sale, l))}</span>${button(l.held ? 'Send now' : l.remaining <= 0 ? '✓ Served' : l.quantity === 1 ? 'Mark served' : 'Serve 1 · ' + l.served + '/' + l.quantity, 'serve', `data-line="${esc(l.id)}" ${l.remaining <= 0 ? 'disabled' : ''}`)}${sale.payment_status === 'Paid' ? '' : button(LakenodePro.i18n.t('lang_edit_dish', 'Edit dish'), 'editLine', `data-line="${esc(l.id)}"`) + (l.remaining > 0 ? button(LakenodePro.i18n.t('lang_cancel_item_action', 'Cancel item'), 'cancelLine', `data-line="${esc(l.id)}"`) : '')}</div>`).join('')}`;
                 })
                 .join('') ||
             '<p class="kv2-empty"><lang class="lang_no_pending_portions">No pending portions.</lang></p>'
@@ -467,7 +467,7 @@
         const paymentArt = method === 'Card' ? '<rect x="62" y="48" width="116" height="78" rx="12" fill="#fff"/><path d="M62 70h116M79 101h24m10 0h14"/>' : method === 'Cash' ? '<rect x="58" y="56" width="124" height="70" rx="10" fill="#fff"/><circle cx="120" cy="91" r="19"/><path d="M73 78v26m94-26v26"/>' : method === 'Upi' ? '<rect x="88" y="29" width="64" height="113" rx="12" fill="#fff"/><path d="M109 40h22m-18 89h14M101 62h12v12h-12zm25 0h12v12h-12zm-25 25h12v12h-12zm26 0h11v12h-11z"/>' : '<path d="M82 35h76v110l-10-7-10 7-10-7-10 7-10-7-10 7-16-9Z" fill="#fff"/><path d="M98 60h43m-43 17h43m-43 17h25"/>';
         const paymentImage = '<svg data-payment-art="' + esc(method || 'receipt') + '" viewBox="0 0 240 180"><ellipse cx="120" cy="155" rx="76" ry="10" fill="#edf3fa" stroke="none"/><circle cx="120" cy="85" r="66" fill="#f0f6ff" stroke="none"/>' + paymentArt + '<circle cx="175" cy="119" r="21" fill="#f5fbff"/><path d="m165 119 7 7 13-15"/></svg>';
         const methodLabel = {Cash: P.i18n.t('lang_cash', 'Cash'), Card: P.i18n.t('lang_card', 'Card'), Upi: 'UPI'}[method];
-        return `<section class="kv2-order kv2-welcome"><div class="kv2-illustration" aria-hidden="true">${state.paymentMessage ? paymentImage : !idle ? `<svg viewBox="0 0 240 180"><circle cx="120" cy="85" r="66" fill="#f0f6ff" stroke="none"/><ellipse cx="120" cy="155" rx="76" ry="10" fill="#edf3fa" stroke="none"/><rect x="67" y="66" width="106" height="50" rx="10" fill="#fff"/><path d="M79 116v25m82-25v25M94 52v-9h52v9M47 78v39h9m137-39v39h-9"/><circle cx="120" cy="91" r="12"/></svg>` : `<svg viewBox="0 0 240 180"><ellipse cx="120" cy="155" rx="83" ry="12" fill="#edf3fa" stroke="none"/><circle cx="120" cy="79" r="66" fill="#f0f6ff" stroke="none"/><g class="kv2-cloche"><path d="M66 103h108M75 99a45 45 0 0 1 90 0M113 49h14M120 49v6"/><path d="M63 112h114l-9 10H72Z" fill="#e1edff"/></g><path d="M76 132h88M87 132v20m66-20v20"/><g class="kv2-steam"><path d="M104 32q-6-7 0-14m16 12q-6-7 0-14m16 16q-6-7 0-14"/></g><circle cx="182" cy="54" r="17" fill="#e5f5ef" stroke="none"/><path d="m175 54 5 5 9-11" stroke="#4d9b80"/></svg>`}</div><h2>${esc(state.paymentMessage ? (methodLabel ? methodLabel + ' · ' : '') + P.i18n.t('lang_captain_payment_recorded', 'Payment recorded') : idle ? P.i18n.t('lang_no_active_orders_2', 'No active orders') : P.i18n.t('lang_choose_a_table', 'Choose a table'))}</h2>${state.paymentMessage ? '<p role="status">' + esc(state.paymentMessage) + '</p>' : ''}<p>${esc(idle ? P.i18n.t('lang_start_a_table_order', 'Start a table order') : P.i18n.t('lang_choose_an_active_table_or_start_a_new_orde', 'Choose an active table, or start a new order.'))}</p><div class="kv2-welcome-actions">${button(PosnicPro.i18n.t('lang_new_order', 'New order'), 'new', 'class="primary"')}${button(PosnicPro.i18n.t('lang_takeaway', 'Takeaway'), 'takeaway')}</div></section>`;
+        return `<section class="kv2-order kv2-welcome"><div class="kv2-illustration" aria-hidden="true">${state.paymentMessage ? paymentImage : !idle ? `<svg viewBox="0 0 240 180"><circle cx="120" cy="85" r="66" fill="#f0f6ff" stroke="none"/><ellipse cx="120" cy="155" rx="76" ry="10" fill="#edf3fa" stroke="none"/><rect x="67" y="66" width="106" height="50" rx="10" fill="#fff"/><path d="M79 116v25m82-25v25M94 52v-9h52v9M47 78v39h9m137-39v39h-9"/><circle cx="120" cy="91" r="12"/></svg>` : `<svg viewBox="0 0 240 180"><ellipse cx="120" cy="155" rx="83" ry="12" fill="#edf3fa" stroke="none"/><circle cx="120" cy="79" r="66" fill="#f0f6ff" stroke="none"/><g class="kv2-cloche"><path d="M66 103h108M75 99a45 45 0 0 1 90 0M113 49h14M120 49v6"/><path d="M63 112h114l-9 10H72Z" fill="#e1edff"/></g><path d="M76 132h88M87 132v20m66-20v20"/><g class="kv2-steam"><path d="M104 32q-6-7 0-14m16 12q-6-7 0-14m16 16q-6-7 0-14"/></g><circle cx="182" cy="54" r="17" fill="#e5f5ef" stroke="none"/><path d="m175 54 5 5 9-11" stroke="#4d9b80"/></svg>`}</div><h2>${esc(state.paymentMessage ? (methodLabel ? methodLabel + ' · ' : '') + P.i18n.t('lang_captain_payment_recorded', 'Payment recorded') : idle ? P.i18n.t('lang_no_active_orders_2', 'No active orders') : P.i18n.t('lang_choose_a_table', 'Choose a table'))}</h2>${state.paymentMessage ? '<p role="status">' + esc(state.paymentMessage) + '</p>' : ''}<p>${esc(idle ? P.i18n.t('lang_start_a_table_order', 'Start a table order') : P.i18n.t('lang_choose_an_active_table_or_start_a_new_orde', 'Choose an active table, or start a new order.'))}</p><div class="kv2-welcome-actions">${button(LakenodePro.i18n.t('lang_new_order', 'New order'), 'new', 'class="primary"')}${button(LakenodePro.i18n.t('lang_takeaway', 'Takeaway'), 'takeaway')}</div></section>`;
     }
     function takeawayStatus(sale) {
         if (!isTakeaway(sale)) return '';
@@ -494,7 +494,7 @@
         }).join('');
     }
     function categoriesHTML() {
-        return button(PosnicPro.i18n.t('lang_all_items', 'All items'), 'category', 'data-category="" class="' + (!state.category ? 'selected' : '') + '"') + state.categories.map(c => button(c.name, 'category', 'data-category="' + esc(c.id) + '" class="' + (state.category === String(c.id) ? 'selected' : '') + '"')).join('');
+        return button(LakenodePro.i18n.t('lang_all_items', 'All items'), 'category', 'data-category="" class="' + (!state.category ? 'selected' : '') + '"') + state.categories.map(c => button(c.name, 'category', 'data-category="' + esc(c.id) + '" class="' + (state.category === String(c.id) ? 'selected' : '') + '"')).join('');
     }
     async function loadCatalogue() {
         if (state.loadingMenu) return;
@@ -503,7 +503,7 @@
         try {
             const r = await api('get', 'items/getOnlineItemsAjaxList', {query: '', limit: 50, ...(category ? {categoryId: category} : {})});
             if (scope !== scopeKey() || category !== state.category) return;
-            state.catalogue = (r.suggestions || []).map(v => v.data || v).filter(v => !window.PosnicBillingSearch?.expired(v.items_expiry_date));
+            state.catalogue = (r.suggestions || []).map(v => v.data || v).filter(v => !window.LakenodeBillingSearch?.expired(v.items_expiry_date));
             state.catalogueLoaded = true;
             const menu = root()?.querySelector('.kv2-menu');
             if (menu) menu.innerHTML = catalogueHTML();
@@ -530,15 +530,15 @@
     }
     function draftHTML() {
         const d = state.draft;
-        return `<section class="kv2-order kv2-editor"><div class="kv2-customer"><strong>${esc(d.customer?.name || 'Walk-in customer')}</strong>${button('Choose customer', 'customer')}</div><header><div><h2>${PosnicPro.i18n.t('lang_add_items', 'Add items')} <span class="kv2-editor-table">/ ${esc(d.table || 'Takeaway')}</span></h2><small><lang class="lang_search_all_dishes_by_name_barcode_or_quick">Search all dishes by name, barcode or quick code. F2 to focus.</lang></small></div>${d.intent ? button('Review latest order', 'rebase') : button('Discard draft', 'discard')}</header>${d.tableConflict ? `<div class="kv2-table-conflict" role="status"><span>${esc(d.tableConflict)} Your items are kept.</span>${button('Change table', 'changeDraftTable')}</div>` : ''}<div class="kv2-draft-body"><section class="kv2-catalogue"><div class="kv2-search-row"><div class="kv2-searchbar"><input id="kv2-search" type="search" autocomplete="off" placeholder="Search name, SKU, barcode or quick code" data-t-placeholder="lang_search_name_sku_barcode_or_quick_code"><div id="kv2-results"></div></div>${button('Item not on menu', 'offmenu')}</div><div class="kv2-category-chips">${categoriesHTML()}</div><div class="kv2-menu">${catalogueHTML()}</div></section><aside class="kv2-review"><div class="kv2-review-heading"><h3><lang class="lang_review_this_round">Review this round</lang></h3></div><p class="kv2-review-hint"><lang class="lang_nothing_is_sent_until_you_choose_send_to_k">Nothing is sent until you choose Send to kitchen.</lang></p><div class="kv2-basket">${d.items.length ? d.items.map((l, i) => `<div class="kv2-draft-line"><div class="kv2-draft-name"><strong>${esc(l.name)}</strong><span>${esc(money(l.price * l.quantity))}</span></div>${l.item_description ? `<small>${esc(l.item_description)}</small>` : ''}<div class="kv2-stepper">${button('−', 'qty', `data-index="${i}" data-delta="-1" aria-label="${esc(PosnicPro.i18n.t('lang_quantity','Quantity'))} −"`)}<b>${l.quantity}</b>${button('+', 'qty', `data-index="${i}" data-delta="1" aria-label="${esc(PosnicPro.i18n.t('lang_quantity','Quantity'))} +"`)}${button('Note', 'draftNote', `data-index="${i}"`)}${button(PosnicPro.i18n.t('lang_remove','Remove'), 'removeDraft', `data-index="${i}" class="kv2-remove"`)}</div></div>`).join('') : `<div class="kv2-basket-empty">${icon('takeaway')}<p><lang class="lang_add_item">Add item</lang></p></div>`}</div><div class="kv2-round-total">${d.roomChargeAccepted && d.roomCharge?.enabled ? `<p>${esc(roomText("{0}: {1}% of food after discounts, before tax.").replace("{0}",d.roomCharge.name).replace("{1}",Number(d.roomCharge.percent)))} ${esc(roomText("Included on the final bill."))}</p>` : ""}<span><lang class="lang_amount">Amount</lang></span><strong>${esc(money(d.items.reduce((sum, l) => sum + Number(l.price) * Number(l.quantity), 0)))}</strong></div></aside></div><footer>${button(PosnicPro.i18n.t('lang_cancel', 'Cancel'), 'discard')}<small>${d.items.reduce((n, l) => n + Number(l.quantity), 0)} <lang class="lang_items">Items</lang></small>${button(d.intent ? PosnicPro.i18n.t('lang_retry_saved_send', 'Retry saved send') : PosnicPro.i18n.t('lang_kot_workspace_send', 'Send to kitchen'), 'send', `class="primary" ${d.items.length ? '' : 'disabled'}`)}</footer></section>`;
+        return `<section class="kv2-order kv2-editor"><div class="kv2-customer"><strong>${esc(d.customer?.name || 'Walk-in customer')}</strong>${button('Choose customer', 'customer')}</div><header><div><h2>${LakenodePro.i18n.t('lang_add_items', 'Add items')} <span class="kv2-editor-table">/ ${esc(d.table || 'Takeaway')}</span></h2><small><lang class="lang_search_all_dishes_by_name_barcode_or_quick">Search all dishes by name, barcode or quick code. F2 to focus.</lang></small></div>${d.intent ? button('Review latest order', 'rebase') : button('Discard draft', 'discard')}</header>${d.tableConflict ? `<div class="kv2-table-conflict" role="status"><span>${esc(d.tableConflict)} Your items are kept.</span>${button('Change table', 'changeDraftTable')}</div>` : ''}<div class="kv2-draft-body"><section class="kv2-catalogue"><div class="kv2-search-row"><div class="kv2-searchbar"><input id="kv2-search" type="search" autocomplete="off" placeholder="Search name, SKU, barcode or quick code" data-t-placeholder="lang_search_name_sku_barcode_or_quick_code"><div id="kv2-results"></div></div>${button('Item not on menu', 'offmenu')}</div><div class="kv2-category-chips">${categoriesHTML()}</div><div class="kv2-menu">${catalogueHTML()}</div></section><aside class="kv2-review"><div class="kv2-review-heading"><h3><lang class="lang_review_this_round">Review this round</lang></h3></div><p class="kv2-review-hint"><lang class="lang_nothing_is_sent_until_you_choose_send_to_k">Nothing is sent until you choose Send to kitchen.</lang></p><div class="kv2-basket">${d.items.length ? d.items.map((l, i) => `<div class="kv2-draft-line"><div class="kv2-draft-name"><strong>${esc(l.name)}</strong><span>${esc(money(l.price * l.quantity))}</span></div>${l.item_description ? `<small>${esc(l.item_description)}</small>` : ''}<div class="kv2-stepper">${button('−', 'qty', `data-index="${i}" data-delta="-1" aria-label="${esc(LakenodePro.i18n.t('lang_quantity','Quantity'))} −"`)}<b>${l.quantity}</b>${button('+', 'qty', `data-index="${i}" data-delta="1" aria-label="${esc(LakenodePro.i18n.t('lang_quantity','Quantity'))} +"`)}${button('Note', 'draftNote', `data-index="${i}"`)}${button(LakenodePro.i18n.t('lang_remove','Remove'), 'removeDraft', `data-index="${i}" class="kv2-remove"`)}</div></div>`).join('') : `<div class="kv2-basket-empty">${icon('takeaway')}<p><lang class="lang_add_item">Add item</lang></p></div>`}</div><div class="kv2-round-total">${d.roomChargeAccepted && d.roomCharge?.enabled ? `<p>${esc(roomText("{0}: {1}% of food after discounts, before tax.").replace("{0}",d.roomCharge.name).replace("{1}",Number(d.roomCharge.percent)))} ${esc(roomText("Included on the final bill."))}</p>` : ""}<span><lang class="lang_amount">Amount</lang></span><strong>${esc(money(d.items.reduce((sum, l) => sum + Number(l.price) * Number(l.quantity), 0)))}</strong></div></aside></div><footer>${button(LakenodePro.i18n.t('lang_cancel', 'Cancel'), 'discard')}<small>${d.items.reduce((n, l) => n + Number(l.quantity), 0)} <lang class="lang_items">Items</lang></small>${button(d.intent ? LakenodePro.i18n.t('lang_retry_saved_send', 'Retry saved send') : LakenodePro.i18n.t('lang_kot_workspace_send', 'Send to kitchen'), 'send', `class="primary" ${d.items.length ? '' : 'disabled'}`)}</footer></section>`;
     }
     function render() {
-        const desktopTools = document.getElementById('posnic-desktop-fab');
+        const desktopTools = document.getElementById('lakenode-desktop-fab');
         if (desktopTools) document.body.append(desktopTools);
         if (!root()) return;
         root().classList.toggle('kv2-composing', !!state.draft);
         root().classList.toggle('kv2-playful', !!P.restaurantFeedback?.allowed?.());
-        root().innerHTML = `<div class="kv2-heading"><h1><lang class="lang_table_orders">Table orders</lang></h1><small>${state.refreshed ? 'Refreshed ' + esc(time(state.refreshed)) : ''}</small><div>${state.draft ? button(state.expanded ? PosnicPro.i18n.t('lang_review_this_round','Review this round') : PosnicPro.i18n.t('lang_tables','Tables'), 'expand') : ''}${iconButton('refresh', 'Refresh orders')}${state.draft ? '' : (state.roomVenues?.length ? button(roomText('Rooms'), 'rooms') : '') + button('Takeaway', 'takeaway') + button('＋ New order', 'new', 'class="primary"')}</div></div><div class="kv2-workspace ${state.expanded ? 'kv2-expanded' : ''}">${floorHTML()}${state.draft ? draftHTML() : orderHTML()}</div>`;
+        root().innerHTML = `<div class="kv2-heading"><h1><lang class="lang_table_orders">Table orders</lang></h1><small>${state.refreshed ? 'Refreshed ' + esc(time(state.refreshed)) : ''}</small><div>${state.draft ? button(state.expanded ? LakenodePro.i18n.t('lang_review_this_round','Review this round') : LakenodePro.i18n.t('lang_tables','Tables'), 'expand') : ''}${iconButton('refresh', 'Refresh orders')}${state.draft ? '' : (state.roomVenues?.length ? button(roomText('Rooms'), 'rooms') : '') + button('Takeaway', 'takeaway') + button('＋ New order', 'new', 'class="primary"')}</div></div><div class="kv2-workspace ${state.expanded ? 'kv2-expanded' : ''}">${floorHTML()}${state.draft ? draftHTML() : orderHTML()}</div>`;
         if (state.draft) {
             bindSearch();
             if (!state.catalogueLoaded) loadCatalogue();
@@ -558,7 +558,7 @@
     }
     window.addEventListener('resize', fitEditor);
     window.addEventListener('hashchange', () => {
-        const tools = document.getElementById('posnic-desktop-fab');
+        const tools = document.getElementById('lakenode-desktop-fab');
         if (tools && !/^#\/kot(?:_v2)?(?:\/|$)/.test(location.hash)) document.body.append(tools);
     });
     function startDraft(meta) {
@@ -713,7 +713,7 @@
             modal.querySelectorAll('[data-customer-panel]').forEach(panel => { panel.hidden = panel.dataset.customerPanel !== mode; });
             modal.querySelectorAll('[data-customer-mode]').forEach(control => control.setAttribute('aria-pressed', String(control.dataset.customerMode === mode)));
             const submit = modal.querySelector('[type=submit]');
-            submit.textContent = mode === 'walkin' ? 'Use walk-in customer' : mode === 'new' ? PosnicPro.i18n.t('lang_add_to_order', 'Add to order') : PosnicPro.i18n.t('lang_use_this_customer', 'Use this customer');
+            submit.textContent = mode === 'walkin' ? 'Use walk-in customer' : mode === 'new' ? LakenodePro.i18n.t('lang_add_to_order', 'Add to order') : LakenodePro.i18n.t('lang_use_this_customer', 'Use this customer');
             submit.disabled = mode === 'find' && !selected;
             modal.querySelector('[data-selected-customer]').textContent = selected ? selected.name + (selected.phone ? ' · ' + selected.phone : '') : '';
             modal.querySelector('[data-selected-customer]').hidden = !selected;
@@ -740,7 +740,7 @@
                         .then((r) => {
                             if (!modal.isConnected || version !== customerQuery) return;
                             const suggestions = (query.trim() ? r.suggestions || [] : r.list || []).slice(0, 10).map(c => ({ ...c, id: c.id || c._id }));
-                            modal.querySelector('[data-search-status]').textContent = suggestions.length ? PosnicPro.i18n.t('lang_select_a_customer_below', 'Select a customer below.') : PosnicPro.i18n.t('lang_no_customers_found_choose_add_new_customer', 'No customers found. Choose Add new customer.');
+                            modal.querySelector('[data-search-status]').textContent = suggestions.length ? LakenodePro.i18n.t('lang_select_a_customer_below', 'Select a customer below.') : LakenodePro.i18n.t('lang_no_customers_found_choose_add_new_customer', 'No customers found. Choose Add new customer.');
                             done({
                                 suggestions: suggestions.map((c) => ({
                                     value: c.name + ' · ' + (c.phone || ''),
@@ -750,7 +750,7 @@
                         })
                         .catch(() => {
                             if (!modal.isConnected || version !== customerQuery) return;
-                            modal.querySelector('[data-search-status]').textContent = PosnicPro.i18n.t('lang_could_not_load_customers_try_again', 'Could not load customers - try again.');
+                            modal.querySelector('[data-search-status]').textContent = LakenodePro.i18n.t('lang_could_not_load_customers_try_again', 'Could not load customers - try again.');
                             done({ suggestions: [] });
                         });
                 },
@@ -940,8 +940,8 @@ default: return text; } };
         }
         const free = state.floor.filter((t) => t.status === 'available');
         const modal = dialog(
-            takeaway ? PosnicPro.i18n.t('lang_new_takeaway', 'New takeaway') : PosnicPro.i18n.t('lang_start_a_table_order', 'Start a table order'),
-            `<div class="kv2-seating-layout">${takeaway ? '' : `<div class="kv2-table-section"><h4>${icon('table')} <lang class="lang_choose_a_table">Choose a table</lang></h4><div class="kv2-choices kv2-seat-grid">${[...state.floor].sort((a, b) => Number(b.status === 'available') - Number(a.status === 'available')).map((t) => `<label class="kv2-seat ${t.status !== 'available' ? 'occupied' : ''}"><input type="radio" name="table" value="${esc(t.id)}" ${tableId === t.id && t.status === 'available' ? 'checked' : ''} ${t.status !== 'available' ? 'disabled' : ''}>${icon('table')}<strong>${esc(t.tableorder_value)}</strong><small>${esc(t.status)}</small></label>`).join('')}</div><label>Other table number<input name="custom" maxlength="30" placeholder="For example, Garden 2" data-t-placeholder="lang_for_example_garden_2"></label></div>`}<div class="kv2-guest-section"><h4>${icon('guests')} <lang class="lang_kot_workspace_covers">Number of guests</lang></h4>${takeaway ? '' : `<div class="kv2-choices kv2-guest-grid">${[1, 2, 3, 4, 5, 6, 8, 10].map((n) => `<button type="button" data-guests="${n}" aria-pressed="false">${icon('guests')}<strong>${n}</strong></button>`).join('')}</div>`}<label>${guestsRequired ? PosnicPro.i18n.t('lang_kot_workspace_covers', 'Number of guests') : PosnicPro.i18n.t('lang_guests_optional', 'Guests (optional)')}<input name="guests" inputmode="numeric" type="number" value="" min="${guestsRequired ? 1 : 0}" max="1000" ${guestsRequired ? 'required' : ''}></label></div></div>`,
+            takeaway ? LakenodePro.i18n.t('lang_new_takeaway', 'New takeaway') : LakenodePro.i18n.t('lang_start_a_table_order', 'Start a table order'),
+            `<div class="kv2-seating-layout">${takeaway ? '' : `<div class="kv2-table-section"><h4>${icon('table')} <lang class="lang_choose_a_table">Choose a table</lang></h4><div class="kv2-choices kv2-seat-grid">${[...state.floor].sort((a, b) => Number(b.status === 'available') - Number(a.status === 'available')).map((t) => `<label class="kv2-seat ${t.status !== 'available' ? 'occupied' : ''}"><input type="radio" name="table" value="${esc(t.id)}" ${tableId === t.id && t.status === 'available' ? 'checked' : ''} ${t.status !== 'available' ? 'disabled' : ''}>${icon('table')}<strong>${esc(t.tableorder_value)}</strong><small>${esc(t.status)}</small></label>`).join('')}</div><label>Other table number<input name="custom" maxlength="30" placeholder="For example, Garden 2" data-t-placeholder="lang_for_example_garden_2"></label></div>`}<div class="kv2-guest-section"><h4>${icon('guests')} <lang class="lang_kot_workspace_covers">Number of guests</lang></h4>${takeaway ? '' : `<div class="kv2-choices kv2-guest-grid">${[1, 2, 3, 4, 5, 6, 8, 10].map((n) => `<button type="button" data-guests="${n}" aria-pressed="false">${icon('guests')}<strong>${n}</strong></button>`).join('')}</div>`}<label>${guestsRequired ? LakenodePro.i18n.t('lang_kot_workspace_covers', 'Number of guests') : LakenodePro.i18n.t('lang_guests_optional', 'Guests (optional)')}<input name="guests" inputmode="numeric" type="number" value="" min="${guestsRequired ? 1 : 0}" max="1000" ${guestsRequired ? 'required' : ''}></label></div></div>`,
 
             async (form) => {
                 let t = free.find((t) => t.id === form.get('table'));
@@ -988,7 +988,7 @@ default: return text; } };
                     render();
                 } else startDraft(seating);
             },
-            PosnicPro.i18n.t('lang_next', 'Next'),
+            LakenodePro.i18n.t('lang_next', 'Next'),
             movingDraft || null,
         );
         modal.classList.add('kv2-seating-dialog');
@@ -1026,7 +1026,7 @@ default: return text; } };
             original = originalLine(sale, line);
         if (!original) throw new Error('Refresh the order before editing.');
         dialog(
-            (cancelling ? PosnicPro.i18n.t('lang_cancel_item', 'Cancel item: ') : PosnicPro.i18n.t('lang_edit_title', 'Edit ')) + line.name,
+            (cancelling ? LakenodePro.i18n.t('lang_cancel_item', 'Cancel item: ') : LakenodePro.i18n.t('lang_edit_title', 'Edit ')) + line.name,
             `<label>Quantity for this round<input name="qty" type="number" min="${line.served}" step="1" required value="${cancelling ? line.served : line.quantity}"></label>${cancelling ? "" : `<label>Kitchen note<textarea name="note" maxlength="500">${esc(line.note)}</textarea></label>${templates(['No onion', 'Less spicy', 'Less oil'], 'note')}`}<label>Reason for reducing or removing<textarea name="reason" maxlength="200" ${cancelling ? 'required' : ''}></textarea></label>${templates(cancellationReasons, 'reason')}`,
             async (f) => {
                 const qty = Number(f.get('qty')),
@@ -1196,7 +1196,7 @@ default: return text; } };
         control.disabled = true;
         control.setAttribute('aria-busy', 'true');
         control.classList.add('kv2-serving');
-        control.textContent = PosnicPro.i18n.t('lang_loading_3', 'Loading…');
+        control.textContent = LakenodePro.i18n.t('lang_loading_3', 'Loading…');
         try {
             await action();
             P.restaurantFeedback?.play('served');

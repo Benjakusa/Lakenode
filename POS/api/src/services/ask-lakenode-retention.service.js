@@ -17,8 +17,8 @@ async function ensureIndexes(db) {
     indexed.set(
       db,
       Promise.all([
-        db.collection('ask_posnic_conversations').createIndex({ license: 1, 'messages.at': 1 }),
-        db.collection('ask_posnic_feedback').createIndex({ license: 1, at: 1 }),
+        db.collection('ask_lakenode_conversations').createIndex({ license: 1, 'messages.at': 1 }),
+        db.collection('ask_lakenode_feedback').createIndex({ license: 1, at: 1 }),
       ]).catch((error) => {
         indexed.delete(db);
         throw error;
@@ -32,8 +32,8 @@ async function sweep(db, { licenseId, at = new Date(), limit = 500 } = {}) {
     throw new Error('A valid retention time is required.');
   await ensureIndexes(db);
   const bound = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 500) : 500;
-  const conversations = db.collection('ask_posnic_conversations');
-  const feedback = db.collection('ask_posnic_feedback');
+  const conversations = db.collection('ask_lakenode_conversations');
+  const feedback = db.collection('ask_lakenode_feedback');
   // Per-tenant databases are selected by the caller, and license scope is still
   // required in every mutation for installations with more than one shop.
   const licenses = licenseId
@@ -48,7 +48,7 @@ async function sweep(db, { licenseId, at = new Date(), limit = 500 } = {}) {
     conversationsDeleted = 0,
     feedbackDeleted = 0;
   for (const license of licenses) {
-    const preferences = await db.collection('ask_posnic_preferences').findOne({ license });
+    const preferences = await db.collection('ask_lakenode_preferences').findOne({ license });
     const cutoff = cutoffFor(preferences, at);
     const expired = { $or: [{ at: { $lt: cutoff } }, { at: { $not: { $type: 'date' } } }] };
     const candidates = await conversations

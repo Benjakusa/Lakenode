@@ -53,7 +53,7 @@ function zip(entries) {
 }
 function signedEntries(extra = []) {
   const metadata = {
-    id: 'posnic.example',
+    id: 'lakenode.example',
     version: '1.0.0',
     manifestVersion: 1,
     apiVersion: 1,
@@ -69,7 +69,7 @@ function signedEntries(extra = []) {
     ...extra,
   ];
   const manifest = {
-    kind: 'extension:posnic.example',
+    kind: 'extension:lakenode.example',
     version: '1.0.0',
     files: entries.map((entry) => ({ path: entry.name, sha256: AssetUpdater.hash(entry.body) })),
   };
@@ -80,7 +80,7 @@ function signedEntries(extra = []) {
 }
 test('a signed compressed ZIP verifies completely without extracting or executing it', async () => {
   const result = await readExtensionArchive(zip(signedEntries()), options);
-  assert.equal(result.metadata.id, 'posnic.example');
+  assert.equal(result.metadata.id, 'lakenode.example');
   assert.equal(result.contents.get('worker.cjs').toString(), 'module.exports = {};');
   assert.equal(result.contents.size, 3);
   assert.match(result.packageDigest, /^[a-f0-9]{64}$/);
@@ -157,18 +157,18 @@ test('truncated, unsigned, tampered and incompatible packages never pass the arc
 });
 
 test('offline staging is immutable, repeatable and does not activate or replace an installed version', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-install-test-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-install-test-'));
   try {
     const root = path.join(directory, 'extensions');
     const bytes = zip(signedEntries());
     const first = await stageExtensionArchive(bytes, { ...options, root });
     assert.equal(first.existing, false);
-    assert.equal(fs.existsSync(path.join(root, 'posnic.example', 'current')), false);
+    assert.equal(fs.existsSync(path.join(root, 'lakenode.example', 'current')), false);
     assert.equal(
       fs.readFileSync(path.join(first.directory, 'worker.cjs'), 'utf8'),
       'module.exports = {};'
     );
-    fs.writeFileSync(path.join(root, 'posnic.example', 'current'), 'previous-compatible-version');
+    fs.writeFileSync(path.join(root, 'lakenode.example', 'current'), 'previous-compatible-version');
     const second = await stageExtensionArchive(bytes, { ...options, root });
     assert.equal(second.existing, true);
     assert.equal(second.packageDigest, first.packageDigest);
@@ -180,10 +180,10 @@ test('offline staging is immutable, repeatable and does not activate or replace 
       { code: 'extension_version_already_exists' }
     );
     assert.equal(
-      fs.readFileSync(path.join(root, 'posnic.example', 'current'), 'utf8'),
+      fs.readFileSync(path.join(root, 'lakenode.example', 'current'), 'utf8'),
       'previous-compatible-version'
     );
-    assert.deepEqual(fs.readdirSync(root), ['posnic.example']);
+    assert.deepEqual(fs.readdirSync(root), ['lakenode.example']);
     assert.equal(fs.existsSync(path.join(first.directory, 'extra.js')), false);
   } finally {
     assert.equal(
@@ -196,7 +196,7 @@ test('offline staging is immutable, repeatable and does not activate or replace 
 });
 
 test('invalid archive cannot create installation directories, and linked targets are refused', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-install-test-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-install-test-'));
   try {
     const root = path.join(directory, 'extensions');
     await assert.rejects(stageExtensionArchive(Buffer.from('not a zip'), { ...options, root }));
@@ -219,7 +219,7 @@ test('invalid archive cannot create installation directories, and linked targets
 });
 
 test('activation queue persists only a verified package identity and rejects parameter tampering', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-queue-test-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-queue-test-'));
   try {
     const root = path.join(directory, 'extensions');
     const installed = await stageExtensionArchive(zip(signedEntries()), { ...options, root });

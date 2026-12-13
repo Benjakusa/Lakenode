@@ -1,12 +1,12 @@
 # Business on a Community desktop
 
-This mode serves prepared Business summaries from the shop's own desktop database. It does not require a Posnic Cloud account or sync agent. It is an explicit operator configuration, not a second sign-in choice shown every day.
+This mode serves prepared Business summaries from the shop's own desktop database. It does not require a Lakenode Cloud account or sync agent. It is an explicit operator configuration, not a second sign-in choice shown every day.
 
 ## Supported topology
 
 Use an updated POS desktop that owns the shop database and remains running, with the Business API reached through the operator's HTTPS origin. The mobile app uses Connect your own server and the same browser-consent, PIN, session-revocation and branch-ACL protocol as Cloud. Configure a trusted TLS reverse proxy/private access arrangement; do not expose MongoDB or an unprotected till port. The existing API recognizes forwarded HTTPS only in its production configuration and trusts one proxy hop, so the origin API must only be reachable through that trusted hop. Preserve the public Host and overwrite forwarding headers at the proxy.
 
-Set `POSNIC_BUSINESS_LOCAL_REPORTING=1` in the desktop launch environment. `POSNIC_DESKTOP=1` is set by the Electron runtime itself; do not set it on a Cloud/shared API process to enable report preparation. Multi-tenant processes refuse this mode. Restart the desktop after changing the deployment setting.
+Set `LAKENODE_BUSINESS_LOCAL_REPORTING=1` in the desktop launch environment. `LAKENODE_DESKTOP=1` is set by the Electron runtime itself; do not set it on a Cloud/shared API process to enable report preparation. Multi-tenant processes refuse this mode. Restart the desktop after changing the deployment setting.
 
 Open Today in Business. The API records a bounded preparation request. The desktop worker checks requests on its existing 30-second tick, creates a stable local installation identity, claims unassigned branches and prepares one scoped date at a time. Once available, refresh Today to read the summary. The same work/time limits apply as Cloud desktop preparation; it is not a historical report service.
 

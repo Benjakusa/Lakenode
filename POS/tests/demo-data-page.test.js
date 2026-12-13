@@ -45,7 +45,7 @@ function between(source, from, to) {
   return source.slice(a, b);
 }
 
-const demoPacks = between(settingsJs, 'PosnicPro.settings.demoPacks = {', "$(document).on('change', '#demo_pack_choice'");
+const demoPacks = between(settingsJs, 'LakenodePro.settings.demoPacks = {', "$(document).on('change', '#demo_pack_choice'");
 
 test('Demo Data has its own page - a real pane with a sidebar entry', () => {
   /* One system (owner): the card shows the guide; configuration lives in the
@@ -153,7 +153,7 @@ test('a swap removes before it seeds', () => {
   /* The server refuses to seed on top of existing samples, so the other order
      reports a failure that is really the guard doing its job. */
   const run = between(demoPacks, '_run: function', '_seed: function');
-  assert.match(run, /PosnicPro\.delete\(\{ url: 'items\/demo'/);
+  assert.match(run, /LakenodePro\.delete\(\{ url: 'items\/demo'/);
   assert.match(run, /self\._seed\(key\)/);
 });
 
@@ -185,7 +185,7 @@ test('the progress bar says which work is running', () => {
    * stages of that job. Showing "Adding products…" while rows are being
    * REMOVED is a bar describing work other than the work being done.
    */
-  const prog = between(settingsJs, 'PosnicPro.settings.demoProgress = {', 'PosnicPro.settings.syncDemoDataAfterSave');
+  const prog = between(settingsJs, 'LakenodePro.settings.demoProgress = {', 'LakenodePro.settings.syncDemoDataAfterSave');
   assert.match(prog, /open: function \(title, options\)/);
   assert.match(prog, /step: function \(label\)/);
   assert.match(prog, /_scripted = false/);
@@ -199,7 +199,7 @@ test('the list is fetched when the page opens, not at boot', () => {
      screen most shops never open. The pill that opens the pane is the
      trigger now. */
   assert.match(settingsHtml,
-    /id="v-pills-demodata-tab"[\s\S]{0,400}?onclick="PosnicPro\.settings\.demoPacks\.load\(\);"/);
+    /id="v-pills-demodata-tab"[\s\S]{0,400}?onclick="LakenodePro\.settings\.demoPacks\.load\(\);"/);
 });
 
 test('a failed fetch says so instead of reading as still working', () => {

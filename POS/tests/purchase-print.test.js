@@ -13,7 +13,7 @@ function setup(format = 'standard', options = {}) {
   const calls = [], alerts = [], requests = [];
   const item = {item_name: 'Purchase rice', item_quantity: 2, item_unit: 'bag', item_price: 125, total_amount: 250, item_total_amount: 250, tax: 0, item_tax: 0, tax_type: 'exclusive', item_tax_type: 'exclusive', tax_fields: [], item_tax_fields: [], igst_tax: 0, cgst_tax: 0, item_igst_tax: 0, item_cgst_tax: 0, item_discount: 0, item_discount_percentage: 0};
   const data = {receiving_id: 'PUR-7', items_subtotal: 250, items_total: 250, tax: 0, return_tax: 0, items: [item], items_return: [], receipt_barcode: !!options.barcode, supplier_name: 'Supply shop', created_date: '01/10/2026'};
-  const p = w.PosnicPro = {
+  const p = w.LakenodePro = {
     receivings: {}, i18n: {t: (key, fallback) => fallback}, roundoff: false,
     local: {get: key => ({branch_id_set: 'branch-1', currencySign: 'Rs', receiving_title: 'Purchase Invoice', receiving_return_title: 'Purchase Return', printing_size: 'receipt_medium'})[key]},
     resolvePrintType: () => format, alert: (...args) => alerts.push(args),

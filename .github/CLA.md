@@ -1,13 +1,13 @@
-# Posnic Individual Contributor Licence Agreement
+# Lakenode Individual Contributor Licence Agreement
 
 **Version 1.0.** Adapted from the Apache Software Foundation's Individual
 Contributor Licence Agreement v2.0. If you are unsure what you are agreeing to,
 please take your own advice before signing: nothing here is legal advice from us
 to you.
 
-Thank you for contributing to Posnic. This agreement sets out the terms under
-which you contribute, so that both you and Posnic Innovations Private Limited
-("Posnic") know where you stand. It protects you as much as us: it records that
+Thank you for contributing to Lakenode. This agreement sets out the terms under
+which you contribute, so that both you and Lakenode Innovations Private Limited
+("Lakenode") know where you stand. It protects you as much as us: it records that
 you had the right to contribute what you contributed, and it records exactly
 what you granted and what you kept.
 
@@ -16,48 +16,48 @@ You remain free to use, publish and relicense your own contribution anywhere
 else, for any purpose, forever.
 
 You accept and agree to the following terms for your present and future
-Contributions to Posnic. Except for the licence granted here, you reserve all
+Contributions to Lakenode. Except for the licence granted here, you reserve all
 right, title and interest in and to your Contributions.
 
 ## 1. Definitions
 
-**"You"** means the individual who submits a Contribution to Posnic, or the
+**"You"** means the individual who submits a Contribution to Lakenode, or the
 legal entity authorised by that individual.
 
 **"Contribution"** means any original work of authorship, including any
 modification of or addition to an existing work, that is intentionally
-submitted by You to Posnic for inclusion in, or documentation of, any of the
-products owned or managed by Posnic. "Submitted" means any form of electronic,
-verbal or written communication sent to Posnic or its representatives,
+submitted by You to Lakenode for inclusion in, or documentation of, any of the
+products owned or managed by Lakenode. "Submitted" means any form of electronic,
+verbal or written communication sent to Lakenode or its representatives,
 including but not limited to communication on electronic mailing lists, source
 code control systems and issue tracking systems that are managed by, or on
-behalf of, Posnic for the purpose of discussing and improving the Work. It
+behalf of, Lakenode for the purpose of discussing and improving the Work. It
 excludes communication that is conspicuously marked or otherwise designated in
 writing by You as "Not a Contribution."
 
-**"Work"** means the software and documentation of the Posnic project.
+**"Work"** means the software and documentation of the Lakenode project.
 
 ## 2. Grant of copyright licence
 
-Subject to the terms and conditions of this agreement, You grant to Posnic and
-to recipients of software distributed by Posnic a perpetual, worldwide,
+Subject to the terms and conditions of this agreement, You grant to Lakenode and
+to recipients of software distributed by Lakenode a perpetual, worldwide,
 non-exclusive, no-charge, royalty-free, irrevocable copyright licence to
 reproduce, prepare derivative works of, publicly display, publicly perform,
 **sublicense**, and distribute Your Contributions and such derivative works.
 
-**What the sublicense right means, in plain words.** Posnic publishes the Work
+**What the sublicense right means, in plain words.** Lakenode publishes the Work
 under the GNU Affero General Public Licence version 3, and intends to continue
-doing so. The sublicense right additionally allows Posnic to distribute the
+doing so. The sublicense right additionally allows Lakenode to distribute the
 Work, including Your Contribution, under other licence terms, including
 commercial terms, for example a branded and supported build sold to a business.
-Without this right Posnic could not offer a paid edition at all. Your
+Without this right Lakenode could not offer a paid edition at all. Your
 contribution remains available to everyone under AGPL-3.0 regardless, and
-nothing here permits Posnic to withdraw that.
+nothing here permits Lakenode to withdraw that.
 
 ## 3. Grant of patent licence
 
-Subject to the terms and conditions of this agreement, You grant to Posnic and
-to recipients of software distributed by Posnic a perpetual, worldwide,
+Subject to the terms and conditions of this agreement, You grant to Lakenode and
+to recipients of software distributed by Lakenode a perpetual, worldwide,
 non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this
 section) patent licence to make, have made, use, offer to sell, sell, import
 and otherwise transfer the Work, where such licence applies only to those
@@ -78,8 +78,8 @@ You represent that You are legally entitled to grant the above licences. If
 your employer has rights to intellectual property that You create, You
 represent that You have received permission to make the Contributions on behalf
 of that employer, that your employer has waived such rights for your
-Contributions to Posnic, or that your employer has executed a separate
-Corporate Contributor Licence Agreement with Posnic.
+Contributions to Lakenode, or that your employer has executed a separate
+Corporate Contributor Licence Agreement with Lakenode.
 
 ## 5. It is your own work
 
@@ -102,14 +102,14 @@ MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE.
 ## 7. Work that is not yours
 
 Should You wish to submit work that is not Your original creation, You may
-submit it to Posnic separately from any Contribution, identifying the complete
+submit it to Lakenode separately from any Contribution, identifying the complete
 details of its source and of any licence or other restriction of which You are
 personally aware, and conspicuously marking the work as "Submitted on behalf of
 a third-party: [named here]".
 
 ## 8. Keeping it accurate
 
-You agree to notify Posnic of any facts or circumstances of which You become
+You agree to notify Lakenode of any facts or circumstances of which You become
 aware that would make these representations inaccurate in any respect.
 
 ## How to sign
@@ -126,6 +126,6 @@ this document changes.
 
 ---
 
-Posnic Innovations Private Limited, No. 1-48A, First Floor, Main Road,
+Lakenode Innovations Private Limited, No. 1-48A, First Floor, Main Road,
 Neermulai, Nagapattinam 614711, Tamil Nadu, India. CIN U74999TN2016PTC111585.
 Questions: info@posnic.com

@@ -2,7 +2,7 @@
 REM Always work at the repo root, wherever this was launched from
 cd /d "%~dp0.."
 echo ========================================
-echo Downloading MongoDB for Posnic
+echo Downloading MongoDB for Lakenode
 echo ========================================
 echo.
 echo This will download MongoDB 7.0 (portable version)
@@ -81,7 +81,7 @@ echo MongoDB is now bundled with your project at:
 echo %CD%\mongodb
 echo.
 echo Next steps:
-echo 1. MongoDB will start automatically with Posnic
+echo 1. MongoDB will start automatically with Lakenode
 echo 2. No external installation needed
 echo 3. All data stored in: mongodb\data
 echo.

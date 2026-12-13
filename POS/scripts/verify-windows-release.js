@@ -8,13 +8,13 @@ const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 
-const REPO = 'Posnic/POS';
+const REPO = 'Lakenode/POS';
 const MANIFEST = 'WINDOWS-RELEASE.json';
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function expectedNames(version) {
-  const installer = `Posnic-${version}-windows-x64-installer.exe`;
-  const portable = `Posnic-${version}-windows-x64-portable.exe`;
+  const installer = `Lakenode-${version}-windows-x64-installer.exe`;
+  const portable = `Lakenode-${version}-windows-x64-portable.exe`;
   return [installer, portable, `${installer}.cdx.json`, `${portable}.cdx.json`,
     `${installer}.blockmap`, 'latest.yml'].sort();
 }
@@ -53,12 +53,12 @@ function verifyFiles(directory, manifest) {
     const component = sbom.metadata.component;
     const property = name => component.properties.find(p => p.name === name)?.value;
     assert.equal(component.hashes.find(h => h.alg === 'SHA-256')?.content, file.sha256);
-    assert.equal(property('posnic:artifact:file-name'), file.name);
-    assert.equal(property('posnic:source:commit'), manifest.sourceCommit);
+    assert.equal(property('lakenode:artifact:file-name'), file.name);
+    assert.equal(property('lakenode:source:commit'), manifest.sourceCommit);
     assert.equal(component.version, manifest.tag.slice(1));
   }
   const yaml = fs.readFileSync(path.join(directory, 'latest.yml'), 'utf8');
-  const installer = `Posnic-${manifest.tag.slice(1)}-windows-x64-installer.exe`;
+  const installer = `Lakenode-${manifest.tag.slice(1)}-windows-x64-installer.exe`;
   const bytes = fs.readFileSync(path.join(directory, installer));
   assert.equal(/^version: (.+)$/m.exec(yaml)?.[1].trim(), manifest.tag.slice(1));
   assert.equal(/^path: (.+)$/m.exec(yaml)?.[1].trim(), installer);

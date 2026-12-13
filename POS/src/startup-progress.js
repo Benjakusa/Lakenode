@@ -30,7 +30,7 @@ function createStartupProgress() {
 function clearLoginRenderer(contents, targetUrl, logger = console) {
   const clean = () => {
     if (contents.isDestroyed() || contents.getURL() !== targetUrl) return;
-    contents.executeJavaScript("localStorage.removeItem('posnic_jwt_token'); document.cookie = 'loginuser=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';")
+    contents.executeJavaScript("localStorage.removeItem('lakenode_jwt_token'); document.cookie = 'loginuser=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';")
       .catch(error => logger.warn('[Auth] Renderer token cleanup skipped:', error.message));
   };
   // loadPageAndReveal resolves at DOM-ready; executeJavaScript otherwise adds

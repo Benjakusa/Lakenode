@@ -19,7 +19,7 @@ function fixture() {
   let recoveryPage, unknownLookup = false;
   let record = null, saves = 0, local = 0, failCreate = false, failRead = false;
   const calls = [], alerts = [];
-  window.PosnicPro = { sales: { SaleAction: 'add', saleProcess: 'add' }, i18n: { t: (_key, fallback) => fallback }, alert: (...args) => alerts.push(args) };
+  window.LakenodePro = { sales: { SaleAction: 'add', saleProcess: 'add' }, i18n: { t: (_key, fallback) => fallback }, alert: (...args) => alerts.push(args) };
   function request(method, options, success, failure) {
     const body = options.data ? JSON.parse(options.data) : null;
     calls.push({ method, url: options.url, body });
@@ -35,10 +35,10 @@ function fixture() {
     if (failRead) return failure({ status: 0 });
     return success({ data: record });
   }
-  window.PosnicPro.get = (options, success, failure) => request('get', options, success, failure);
-  window.PosnicPro.post = (options, success, failure) => request('post', options, success, failure);
+  window.LakenodePro.get = (options, success, failure) => request('get', options, success, failure);
+  window.LakenodePro.post = (options, success, failure) => request('post', options, success, failure);
   window.eval(source);
-  const api = window.PosnicPro.businessApproval;
+  const api = window.LakenodePro.businessApproval;
   const offer = () => api.offer(params, () => { saves++; }, () => { local++; });
   const button = label => Array.from(document.querySelectorAll('dialog button')).find(node => node.textContent === label);
   async function send(reason = 'Regular customer') {
@@ -136,7 +136,7 @@ test('local reconciliation overrides an approved owner status and never offers a
 });
 
 test('every cashier approval message is present in the initial 18 language packs', () => {
-  const keys = [...new Set([...source.matchAll(/PosnicPro\.i18n\.t\('(lang_business_[^']+)'/g)].map(match => match[1]))];
+  const keys = [...new Set([...source.matchAll(/LakenodePro\.i18n\.t\('(lang_business_[^']+)'/g)].map(match => match[1]))];
   assert.equal(keys.length, 40);
   for (const locale of ['_english', 'ta', 'hi', 'ml', 'kn', 'te', 'si', 'ne', 'ar', 'fr', 'es', 'pt', 'id', 'th', 'de', 'sw', 'nl', 'it']) {
     const dictionary = JSON.parse(fs.readFileSync(path.join(__dirname, '../languages', locale + '.json'), 'utf8'));

@@ -367,5 +367,5 @@
   /* Node takes it as a module; the desktop bundle hangs it on the window,
      where the item screen's live preview reads it. */
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.PosnicDishFacts = api;
+  else root.LakenodeDishFacts = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

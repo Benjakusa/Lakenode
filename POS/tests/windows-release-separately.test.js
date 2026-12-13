@@ -62,7 +62,7 @@ test('no step is left conditioned on a platform the matrix no longer has', () =>
 });
 
 test('the publisher refuses anything unsigned or untimestamped', () => {
-  /* Signing is opt-in in this repo: a build with POSNIC_SIGN_SHA1 unset
+  /* Signing is opt-in in this repo: a build with LAKENODE_SIGN_SHA1 unset
      succeeds and produces an unsigned installer. Without a gate here, the
      easiest way to ship "Unknown publisher" to every customer is to forget one
      environment variable. */
@@ -128,7 +128,7 @@ test('release:windows is wired, and the release notes tell the truth', () => {
   );
   assert.match(workflow, /signed and notarized/,
     'the notes no longer state the macOS trust chain');
-  assert.match(workflow, /packages\.posnic\.com/,
+  assert.match(workflow, /packages\.lakenode\.com/,
     'the notes no longer point Linux users at the signed APT repository');
 });
 
@@ -140,7 +140,7 @@ test('a stable release does not greet customers as a beta', () => {
   const compose = workflow.slice(workflow.indexOf('Compose the release notes'));
   assert.match(compose, /\*beta\*\|\*alpha\*\|\*rc\*/,
     'the notes no longer branch on the tag - stable would read as a beta again');
-  assert.match(compose, /## Posnic \$\{TAG\}/, 'a stable release has no header of its own');
+  assert.match(compose, /## Lakenode \$\{TAG\}/, 'a stable release has no header of its own');
   assert.match(workflow, /body_path: release\/NOTES\.md/,
     'the composed notes are not the ones published');
   assert.ok(

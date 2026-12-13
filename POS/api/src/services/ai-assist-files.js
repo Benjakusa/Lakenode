@@ -7,10 +7,10 @@ const unzip = require('unzipper');
 const Base = require('../models/base.model');
 const ItemService = require('./item.service');
 const catalog = require('./ai-assist-catalog');
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const access = require('./ai-assist-access');
 const prices = require('./ai-assist-price-import');
-const { activeCatalog } = require('./ask-posnic-catalog');
+const { activeCatalog } = require('./ask-lakenode-catalog');
 
 const fields =
   'name itemid barcode_id category_name supplier_name discount_amount discount_percentage hsncode hsndescription tax_name tax tax_type mrp_price company_price selling_price available_quantity unit sort_order'.split(

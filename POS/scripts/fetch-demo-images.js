@@ -23,7 +23,7 @@
  *
  * It will not invent a match. A search that returns nothing acceptable leaves
  * that product without an image, and the till already has a good answer for
- * that: PosnicPro.autoTile gives it a coloured tile from its own name. A wrong
+ * that: LakenodePro.autoTile gives it a coloured tile from its own name. A wrong
  * photograph is worse than no photograph - a picture of the wrong thing on a
  * sale grid is read as fact and slows the person down.
  *
@@ -101,7 +101,7 @@ const PACKS = {
 /* Wikimedia asks for a real User-Agent that identifies the caller and a way to
    reach them. Sending a default one is how a tool gets the whole project
    rate-limited. */
-const UA = "PosnicDemoImages/1.0 (https://www.posnic.com; info@posnic.com)";
+const UA = "LakenodeDemoImages/1.0 (https://www.posnic.com; info@posnic.com)";
 
 /* Licences whose terms allow shipping inside a commercial product, with
    attribution. Anything not on this list is refused rather than guessed at -

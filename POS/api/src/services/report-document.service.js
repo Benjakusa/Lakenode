@@ -42,7 +42,7 @@ async function prepare(schedule, report, { share = false } = {}) {
     .text(`Source: ${report.source || 'Sales report'}`);
   doc.end();
   const buffer = await complete;
-  const filename = `posnic-summary-${moment(report.range.starting_date)
+  const filename = `lakenode-summary-${moment(report.range.starting_date)
     .tz(schedule.timezone || 'UTC')
     .format('YYYY-MM-DD')}.pdf`;
   let url = null;

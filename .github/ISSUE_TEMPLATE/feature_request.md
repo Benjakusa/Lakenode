@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest something Posnic should do
+about: Suggest something Lakenode should do
 title: ''
 labels: enhancement
 assignees: ''
@@ -49,7 +49,7 @@ starts.
 ## Does it need an internet connection?
 
 <!-- The local edition must work fully offline. Anything that needs a
-     connection belongs in Posnic Cloud rather than here. -->
+     connection belongs in Lakenode Cloud rather than here. -->
 
 - [ ] It works entirely offline
 - [ ] It needs a connection

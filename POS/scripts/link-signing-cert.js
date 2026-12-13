@@ -124,7 +124,7 @@ function main() {
   }
 
   console.log('\n  Ready. To sign the next build:\n');
-  console.log(`    set POSNIC_SIGN_SHA1=${thumb}`);
+  console.log(`    set LAKENODE_SIGN_SHA1=${thumb}`);
   console.log('    npm run build');
   console.log('    npm run sign:verify\n');
 }

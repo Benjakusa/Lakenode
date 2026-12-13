@@ -34,10 +34,10 @@ describe('what a rate limit counts against', () => {
 
   test('two shops at the same address get different keys', () => {
     ctx.enableMultiTenant(true);
-    const a = ctx.runWithTenant({ tenantDb: 'posnic_t_alpha', db: {}, secrets: {} }, () =>
+    const a = ctx.runWithTenant({ tenantDb: 'lakenode_t_alpha', db: {}, secrets: {} }, () =>
       perShopKey(req({ ip: '203.0.113.5' }))
     );
-    const b = ctx.runWithTenant({ tenantDb: 'posnic_t_beta', db: {}, secrets: {} }, () =>
+    const b = ctx.runWithTenant({ tenantDb: 'lakenode_t_beta', db: {}, secrets: {} }, () =>
       perShopKey(req({ ip: '203.0.113.5' }))
     );
     expect(a).not.toEqual(b);
@@ -48,7 +48,7 @@ describe('what a rate limit counts against', () => {
 
   test('two customers of one shop also get different keys', () => {
     ctx.enableMultiTenant(true);
-    const shop = { tenantDb: 'posnic_t_alpha', db: {}, secrets: {} };
+    const shop = { tenantDb: 'lakenode_t_alpha', db: {}, secrets: {} };
     const one = ctx.runWithTenant(shop, () => perShopKey(req({ ip: '203.0.113.5' })));
     const two = ctx.runWithTenant(shop, () => perShopKey(req({ ip: '198.51.100.9' })));
     expect(one).not.toEqual(two);
@@ -62,10 +62,10 @@ describe('what a rate limit counts against', () => {
 
   test('sign-in is counted per address across every shop', () => {
     ctx.enableMultiTenant(true);
-    const a = ctx.runWithTenant({ tenantDb: 'posnic_t_alpha', db: {}, secrets: {} }, () =>
+    const a = ctx.runWithTenant({ tenantDb: 'lakenode_t_alpha', db: {}, secrets: {} }, () =>
       perClientKey(req({ ip: '203.0.113.5' }))
     );
-    const b = ctx.runWithTenant({ tenantDb: 'posnic_t_beta', db: {}, secrets: {} }, () =>
+    const b = ctx.runWithTenant({ tenantDb: 'lakenode_t_beta', db: {}, secrets: {} }, () =>
       perClientKey(req({ ip: '203.0.113.5' }))
     );
     /* Deliberately the same. One attacker, one budget. */
@@ -113,7 +113,7 @@ describe('the shop is read from the request scope', () => {
   afterEach(() => ctx.enableMultiTenant(false));
 
   test('no shop outside multi-tenant mode', () => {
-    expect(shopOf(req({ headers: { host: 'alpha.posnic.io' } }))).toEqual('');
+    expect(shopOf(req({ headers: { host: 'alpha.lakenode.io' } }))).toEqual('');
   });
 
   test('the host names the shop when the scope is unavailable', () => {
@@ -121,7 +121,7 @@ describe('the shop is read from the request scope', () => {
     /* Outside runWithTenant, currentTenant() throws by design. The key still
        has to separate shops, and the host it arrived on is the thing that
        chose the shop in the first place. */
-    expect(shopOf(req({ headers: { host: 'alpha.posnic.io' } }))).toEqual('alpha.posnic.io');
+    expect(shopOf(req({ headers: { host: 'alpha.lakenode.io' } }))).toEqual('alpha.lakenode.io');
   });
 });
 

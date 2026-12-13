@@ -4,9 +4,9 @@ function fixture(options={}) {
  const subscription={endpoint:'https://push.example/device',toJSON(){return {endpoint:this.endpoint};}};
  const reg={active:{},pushManager:{getSubscription:async()=>options.existing?subscription:null,subscribe:async()=>{if(options.subscribeError)throw Error('browser');return subscription;}}};
  const Notification={permission:options.permission||'granted',requestPermission:async()=>options.grant||'granted'};
- const PosnicPro={i18n:{t:(k,f)=>f},alert:(type,text)=>alerts.push({type,text}),get:(p,done)=>{calls.push(p.url);done({type:'success',data:{key:'AQID'}});},post:(p,done)=>{calls.push(p.url);done(p.url===options.fail?{type:'error'}:{type:'success',data:{sent:options.sent??1}});}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/modules/js/device-notifications.js'),'utf8'),{PosnicPro,$,window:{isSecureContext:true,Notification,PushManager:{}},Notification,navigator:{serviceWorker:{getRegistration:async()=>options.noWorker?null:reg}},setTimeout,clearTimeout,Uint8Array,atob:s=>Buffer.from(s,'base64').toString('binary')});
- return {api:PosnicPro.deviceNotifications,calls,alerts,elements,$};
+ const LakenodePro={i18n:{t:(k,f)=>f},alert:(type,text)=>alerts.push({type,text}),get:(p,done)=>{calls.push(p.url);done({type:'success',data:{key:'AQID'}});},post:(p,done)=>{calls.push(p.url);done(p.url===options.fail?{type:'error'}:{type:'success',data:{sent:options.sent??1}});}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/modules/js/device-notifications.js'),'utf8'),{LakenodePro,$,window:{isSecureContext:true,Notification,PushManager:{}},Notification,navigator:{serviceWorker:{getRegistration:async()=>options.noWorker?null:reg}},setTimeout,clearTimeout,Uint8Array,atob:s=>Buffer.from(s,'base64').toString('binary')});
+ return {api:LakenodePro.deviceNotifications,calls,alerts,elements,$};
 }
 test('notification setup persists before reporting success',async()=>{const f=fixture();await f.api.click();assert.deepEqual(f.calls,['push/key','push/subscribe']);assert.equal(f.alerts.at(-1).type,'success');});
 test('notification registration and browser failures are visible, never false successes',async()=>{for(const options of [{fail:'push/subscribe'},{subscribeError:true},{noWorker:true}]){const f=fixture(options);await f.api.click();assert.equal(f.alerts.at(-1).type,'error');assert.equal(f.$('#bell_feed_push').values.disabled,false);}});

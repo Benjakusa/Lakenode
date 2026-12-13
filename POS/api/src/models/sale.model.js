@@ -1477,7 +1477,7 @@ Sale.sendDailySalesMail = async function (input, shopTransport = null) {
       const { brandFor, renderEmail, kvBlock } = require('../utils/email-layout');
       const brand = brandFor(shopTransport.branch || { branch_name: branch.branch_name });
       await shopTransport.transporter.sendMail({
-        from: `${branch.branch_name || 'Posnic POS'} <${shopTransport.from}>`,
+        from: `${branch.branch_name || 'Lakenode POS'} <${shopTransport.from}>`,
         to: input.email,
         subject,
         html: renderEmail({

@@ -3,7 +3,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const output = path.resolve(process.argv[2] || path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-cold-print-')), 'result.json'));
+const output = path.resolve(process.argv[2] || path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-cold-print-')), 'result.json'));
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 fs.writeFileSync(output, JSON.stringify({ running: true }));

@@ -26,7 +26,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 function findSignTool() {
-  if (process.env.POSNIC_SIGNTOOL) return process.env.POSNIC_SIGNTOOL;
+  if (process.env.LAKENODE_SIGNTOOL) return process.env.LAKENODE_SIGNTOOL;
   const roots = [
     'C:/Program Files (x86)/Windows Kits/10/bin',
     'C:/Program Files/Windows Kits/10/bin',
@@ -106,7 +106,7 @@ function main() {
       bad += 1;
       if (!ok) {
         console.log(
-          '\n    Not signed. POSNIC_SIGN_SHA1 was probably unset for this build -\n' +
+          '\n    Not signed. LAKENODE_SIGN_SHA1 was probably unset for this build -\n' +
             '    run `npm run sign:cert` with the card in, then rebuild.'
         );
       }

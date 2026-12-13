@@ -62,8 +62,8 @@ class MessagingController extends BaseController {
       const result = await transporter.sendMail({
         from,
         to,
-        subject: 'Posnic email delivery test',
-        text: 'This is a test from your Posnic email settings. No payment or action is required.',
+        subject: 'Lakenode email delivery test',
+        text: 'This is a test from your Lakenode email settings. No payment or action is required.',
       });
       if (
         !result.messageId ||
@@ -109,7 +109,7 @@ class MessagingController extends BaseController {
   async reportSchedules(req, res) {
     if (!messagingAccess.allowed(req.user, 'manage_reports')) return this._denied(res);
     try {
-      const rows = await require('../services/ask-posnic-schedule.service').list(
+      const rows = await require('../services/ask-lakenode-schedule.service').list(
         this._reportContext(req)
       );
       return this.success(
@@ -126,7 +126,7 @@ class MessagingController extends BaseController {
     if (!messagingAccess.allowed(req.user, 'manage_reports')) return this._denied(res);
     try {
       const context = this._reportContext(req);
-      const schedules = require('../services/ask-posnic-schedule.service');
+      const schedules = require('../services/ask-lakenode-schedule.service');
       const input = req.body || {};
       if (input.id) {
         const row = (await schedules.list(context)).find(
@@ -154,7 +154,7 @@ class MessagingController extends BaseController {
   async testReport(req, res) {
     if (!messagingAccess.allowed(req.user, 'manage_reports')) return this._denied(res);
     try {
-      const rows = await require('../services/ask-posnic-schedule.service').list(
+      const rows = await require('../services/ask-lakenode-schedule.service').list(
         this._reportContext(req)
       );
       const row = rows.find(
@@ -163,9 +163,9 @@ class MessagingController extends BaseController {
       if (!row) return this.error(res, 'Report delivery not found.', 404);
       if (!messagingAccess.allowed(req.user, messagingAccess.channelAction(row.channel)))
         return this._denied(res);
-      const runner = require('../services/ask-posnic-runner.service');
+      const runner = require('../services/ask-lakenode-runner.service');
       const report = await runner.buildReport(row, new Date(), await BaseModel.getDb());
-      report.answer = 'POSNIC TEST - report delivery check.\n' + report.answer;
+      report.answer = 'LAKENODE TEST - report delivery check.\n' + report.answer;
       const result = await runner.deliver({ ...row, test: true }, report);
       return this.success(
         res,

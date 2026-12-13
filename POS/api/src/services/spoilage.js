@@ -238,7 +238,7 @@ async function save(req) {
       payloadHash,
       lines: items,
       audit: [event(c, req, 'Created')],
-      origin: process.env.POSNIC_DESKTOP === '1' ? 'Desktop' : 'Cloud',
+      origin: process.env.LAKENODE_DESKTOP === '1' ? 'Desktop' : 'Cloud',
     };
     try {
       await coll.insertOne(doc);

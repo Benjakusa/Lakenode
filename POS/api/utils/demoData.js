@@ -866,7 +866,7 @@ function getDemoDataByType(businessType) {
  * manifest means the two cannot disagree: an image exists and is used, or it
  * does not and the product simply has none.
  *
- * A product without one is a normal, finished state - PosnicPro.autoTile gives
+ * A product without one is a normal, finished state - LakenodePro.autoTile gives
  * it a coloured tile from its own name, which is a real answer on a sale grid.
  * Many of these products have no photograph because the automated search
  * returned somebody's brand, a photograph of people, or the wrong object

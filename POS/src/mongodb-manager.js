@@ -12,11 +12,11 @@ const net = require('net');
  * connected to the resolved 47590 and the app reported "MongoDB Service Not
  * Running" with a healthy database sitting right there.
  *
- * Same shape as the POSNIC_BRAND_DIR bug: a constant that reads the
+ * Same shape as the LAKENODE_BRAND_DIR bug: a constant that reads the
  * environment before the environment is ready.
  */
 function mongoPort() {
-  return Number(process.env.POSNIC_MONGO_PORT) || 47017;
+  return Number(process.env.LAKENODE_MONGO_PORT) || 47017;
 }
 const READY_TIMEOUT_MS = 90_000; // first boot on old shop PCs can be slow
 const READY_POLL_MS = 500;
@@ -99,7 +99,7 @@ class MongoDBManager {
     let writableBasePath = path.join(__dirname, '..');
     try {
       const { app } = require('electron');
-      if (app.isPackaged || process.env.POSNIC_ISOLATED_SHOP === '1') {
+      if (app.isPackaged || process.env.LAKENODE_ISOLATED_SHOP === '1') {
         writableBasePath = app.getPath('userData');
         const userMongoDir = path.join(writableBasePath, 'mongodb');
         if (!fs.existsSync(userMongoDir)) {
@@ -305,13 +305,13 @@ class MongoDBManager {
       // silently attach to whichever shop is already open and then sync that
       // shop's records to the wrong cloud tenant. Say so loudly.
       if (!this._ownsRunningMongo()) {
-        if (process.env.POSNIC_USER_DATA || process.env.POSNIC_MULTIPLE_SHOPS === '1') {
-          const error = new Error('The database port belongs to another Posnic installation. No connection was made. Contact support to correct this installation\'s local ports.');
+        if (process.env.LAKENODE_USER_DATA || process.env.LAKENODE_MULTIPLE_SHOPS === '1') {
+          const error = new Error('The database port belongs to another Lakenode installation. No connection was made. Contact support to correct this installation\'s local ports.');
           error.code = 'MONGODB_PROFILE_MISMATCH';
           throw error;
         }
         console.warn('⚠️ That MongoDB is not serving this profile\'s data directory:', this.dataPath);
-        console.warn('⚠️ If another POSNIC profile is open, close it first — otherwise this window shows the other shop\'s data.');
+        console.warn('⚠️ If another LAKENODE profile is open, close it first — otherwise this window shows the other shop\'s data.');
       }
       console.warn('♻️ MongoDB already listening on 127.0.0.1:' + mongoPort() + ' — reusing existing instance');
       this.isRunning = true;
@@ -390,7 +390,7 @@ class MongoDBManager {
        * .mongodb-credentials.json deliberately carries no credentials at all -
        * credentials-store rebuilds it on read, after decrypting. Reading the
        * file directly, as this did, therefore produced
-       * mongodb://127.0.0.1:<port>/PosnicPro?authSource=admin and connected
+       * mongodb://127.0.0.1:<port>/LakenodePro?authSource=admin and connected
        * anonymously to a server started with --auth.
        *
        * Which is why closing was slow. The shutdown command was refused, the

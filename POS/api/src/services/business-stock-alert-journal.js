@@ -28,7 +28,7 @@ async function journalStockObservation(
   branch,
   { now = Date.now, signal, afterItemId = null, limit = 100 } = {}
 ) {
-  if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant()) fail('desktop_required');
+  if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant()) fail('desktop_required');
   observation = structuredClone(observation);
   validateStockObservation(observation, branch, { now });
   const { summary, facts } = observation;

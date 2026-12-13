@@ -1,14 +1,14 @@
 jest.mock('../../../src/models/base.model', () => class {});
 jest.mock('../../../src/services/messaging.service', () => jest.fn());
-jest.mock('../../../src/services/ask-posnic-schedule.service', () => ({
+jest.mock('../../../src/services/ask-lakenode-schedule.service', () => ({
   list: jest.fn(),
   save: jest.fn(),
 }));
-jest.mock('../../../src/services/ask-posnic-runner.service', () => ({
+jest.mock('../../../src/services/ask-lakenode-runner.service', () => ({
   buildReport: jest.fn(),
   deliver: jest.fn(),
 }));
-const schedules = require('../../../src/services/ask-posnic-schedule.service');
+const schedules = require('../../../src/services/ask-lakenode-schedule.service');
 const controller = require('../../../src/controllers/messaging.controller');
 const req = () => ({
   user: { _id: 'owner', license: 'shop', usertype: 'super_admin', branch_id: 'branch' },
@@ -48,7 +48,7 @@ test('cashier cannot create report deliveries', async () => {
 test('other outlet or non-messaging schedule cannot be edited', async () => {
   const request = req();
   request.body.id = 'some-id';
-  schedules.list.mockResolvedValue([{ _id: 'some-id', source: 'ask_posnic' }]);
+  schedules.list.mockResolvedValue([{ _id: 'some-id', source: 'ask_lakenode' }]);
   expect((await controller.saveReportSchedule(request, {})).status).toBe(404);
   expect(schedules.save).not.toHaveBeenCalled();
 });
@@ -68,13 +68,13 @@ test('report test checks scope and does not enable or save a schedule', async ()
     { _id: 'test', source: 'messaging', channel: 'email', enabled: false },
   ]);
   require('../../../src/models/base.model').getDb = jest.fn().mockResolvedValue({});
-  const runner = require('../../../src/services/ask-posnic-runner.service');
+  const runner = require('../../../src/services/ask-lakenode-runner.service');
   runner.buildReport.mockResolvedValue({ answer: 'Sales summary' });
   runner.deliver.mockResolvedValue({ status: 'sent' });
   await controller.testReport(request, {});
   expect(runner.deliver).toHaveBeenCalledWith(
     expect.objectContaining({ test: true, enabled: false }),
-    expect.objectContaining({ answer: expect.stringContaining('POSNIC TEST') })
+    expect.objectContaining({ answer: expect.stringContaining('LAKENODE TEST') })
   );
   expect(schedules.save).not.toHaveBeenCalled();
   schedules.list.mockResolvedValue([]);

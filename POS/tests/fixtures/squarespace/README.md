@@ -106,7 +106,7 @@ This fixture does not implement:
 * Webhooks.
 * A production CSV importer.
 * Real merchant-data ingestion.
-* Posnic Cloud-only functionality.
+* Lakenode Cloud-only functionality.
 
 All data is synthetic and intended only for local development, testing, and
 documentation.

@@ -15,7 +15,7 @@ async function main() {
         await page.pdf({path: sample});
         await page.goto(url.href);
         await Promise.all([
-            page.waitForResponse(response => response.url().endsWith('/ask-posnic/access')),
+            page.waitForResponse(response => response.url().endsWith('/ask-lakenode/access')),
             page.getByRole('button', {name:'Open AI Assist'}).click()
         ]);
         await page.waitForFunction(()=>!document.querySelector('#ai-assist-chat [data-do=attach]').disabled);
@@ -92,7 +92,7 @@ async function main() {
         await ask('Find reference on page 1?', /couldn’t find matching text/);
         assert.deepEqual(outgoing, []);
         await ask('How do I make a sale?', /\S/);
-        assert(outgoing.some(address => address.endsWith('/ask-posnic/ask')));
+        assert(outgoing.some(address => address.endsWith('/ask-lakenode/ask')));
         await page.getByRole('button',{name:'New chat',exact:true}).click();
         await page.getByRole('button',{name:'Chat history',exact:true}).click();
         await page.locator('#assist-drawer').getByRole('button',{name:'How do I make a sale?',exact:true}).first().click();
@@ -112,7 +112,7 @@ async function main() {
             const changed=await page.request.post(url.origin+'/beta/edition',{data:{cloud,expired}});
             assert.equal(changed.status(),200);
             const [access]=await Promise.all([
-                page.waitForResponse(response=>response.url().endsWith('/ask-posnic/access')),
+                page.waitForResponse(response=>response.url().endsWith('/ask-lakenode/access')),
                 page.getByRole('button',{name:'Open AI Assist'}).click(),
             ]);
             assert.equal((await access.json()).data.cloud,cloud);
@@ -121,7 +121,7 @@ async function main() {
         await card.waitFor({state:'hidden'});
         assert.equal(await approve.count(),0);
         outgoing.length=0;
-        await ask('Read private-note.txt',/Renew Posnic Cloud/);
+        await ask('Read private-note.txt',/Renew Lakenode Cloud/);
         await page.getByRole('link',{name:'Renew Cloud subscription'}).waitFor();
         assert.deepEqual(outgoing,[]);
         await switchEdition(true,false);

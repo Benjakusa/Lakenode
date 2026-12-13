@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const { ObjectId } = require('mongodb');
-const owner = require('./ask-posnic-execution-owner');
+const owner = require('./ask-lakenode-execution-owner');
 const budget = require('./ai-budget');
 
 function scope(context) {
@@ -44,7 +44,7 @@ function receipt(input, operator) {
 
 async function pendingHolds(db, license, operation) {
   const rows = [];
-  for (const collection of ['managed_ai_credits', 'ask_posnic_embedding_budget']) {
+  for (const collection of ['managed_ai_credits', 'ask_lakenode_embedding_budget']) {
     for await (const account of db
       .collection(collection)
       .find({ license, holds: { $exists: true } })) {
@@ -77,7 +77,7 @@ async function inspect(db, context) {
   const wall = scope(context);
   const [actions, documents, schedules, holds] = await Promise.all([
     db
-      .collection('ask_posnic_action_drafts')
+      .collection('ask_lakenode_action_drafts')
       .find(
         { ...wall, status: { $in: ['executing', 'needs_review'] } },
         { projection: { type: 1, status: 1, user_id: 1, confirmed_at: 1, execution_owner: 1 } }
@@ -85,7 +85,7 @@ async function inspect(db, context) {
       .limit(100)
       .toArray(),
     db
-      .collection('ask_posnic_documents')
+      .collection('ask_lakenode_documents')
       .find(
         {
           ...wall,
@@ -107,7 +107,7 @@ async function inspect(db, context) {
       .limit(100)
       .toArray(),
     db
-      .collection('ask_posnic_schedules')
+      .collection('ask_lakenode_schedules')
       .find(
         { ...wall, $or: [{ running_at: { $exists: true } }, { last_status: 'needs_review' }] },
         {
@@ -150,11 +150,11 @@ async function inspect(db, context) {
 
 async function recoverAction(db, context, value, options = {}) {
   const wall = scope(context),
-    drafts = db.collection('ask_posnic_action_drafts');
+    drafts = db.collection('ask_lakenode_action_drafts');
   const draft = await drafts.findOne({ _id: id(value), ...wall, status: 'executing' });
   if (!draft) throw new Error('No executing action found in this outlet.');
   owner.requireStopped(draft.execution_owner, options.process);
-  const refs = require('./ask-posnic-action-identity').records(draft),
+  const refs = require('./ask-lakenode-action-identity').records(draft),
     saved = [];
   for (const ref of refs) {
     const record = await db.collection(ref.collection).findOne(
@@ -162,8 +162,8 @@ async function recoverAction(db, context, value, options = {}) {
         _id: ref.id,
         license: id(wall.license),
         branch_id: id(wall.branch_id),
-        ask_posnic_action_id: String(draft._id),
-        ask_posnic_step: ref.step,
+        ask_lakenode_action_id: String(draft._id),
+        ask_lakenode_step: ref.step,
       },
       { projection: { _id: 1, po_id: 1, quote_id: 1 } }
     );
@@ -223,7 +223,7 @@ async function resolveHold(db, context, value, input, options = {}) {
   if (!/^[a-f0-9-]{36}$/.test(String(value))) throw new Error('Choose a valid reservation ID.');
   const name =
     options.engine === 'own_key'
-      ? 'ask_posnic_embedding_budget'
+      ? 'ask_lakenode_embedding_budget'
       : options.engine === 'managed'
         ? 'managed_ai_credits'
         : null;
@@ -285,9 +285,9 @@ async function resolveHold(db, context, value, input, options = {}) {
     license: wall.license,
     branch_id: hold.branch_id || account.branch_id || wall.branch_id,
     month: budget.monthKey(new Date(hold.created_at || hold.at || proof.at)),
-    feature: hold.feature || 'ask_posnic_own_key_embedding',
+    feature: hold.feature || 'ask_lakenode_own_key_embedding',
     last_model: hold.model,
-    payer: options.engine === 'managed' ? 'posnic' : 'shop',
+    payer: options.engine === 'managed' ? 'lakenode' : 'shop',
     currency: hold.meter_currency?.code || hold.currency?.code || account.currency || '',
     tokens_in: proof.tokens_in,
     tokens_out: proof.tokens_out,
@@ -346,7 +346,7 @@ async function projectUsage(db, context, value, options = {}) {
   if (!/^[a-f0-9-]{36}$/.test(String(value))) throw new Error('Choose a valid reservation ID.');
   const name =
     options.engine === 'own_key'
-      ? 'ask_posnic_embedding_budget'
+      ? 'ask_lakenode_embedding_budget'
       : options.engine === 'managed'
         ? 'managed_ai_credits'
         : null;
@@ -390,7 +390,7 @@ async function recoverIndex(db, context, value, options = {}) {
           ? 'semantic'
           : null;
   if (!field) throw new Error('Choose managed or own_key.');
-  const documents = db.collection('ask_posnic_documents');
+  const documents = db.collection('ask_lakenode_documents');
   const doc = await documents.findOne({
     _id: id(value),
     ...wall,
@@ -405,7 +405,7 @@ async function recoverIndex(db, context, value, options = {}) {
   const cache =
     options.engine === 'own_key'
       ? await db
-          .collection('ask_posnic_local_vectors')
+          .collection('ask_lakenode_local_vectors')
           .find({
             license: wall.license,
             operation_id: state.operation,
@@ -428,7 +428,7 @@ async function recoverIndex(db, context, value, options = {}) {
     );
   owner.requireStopped(state.execution_owner, options.process);
   for (const row of cache)
-    await db.collection('ask_posnic_local_vectors').updateOne(
+    await db.collection('ask_lakenode_local_vectors').updateOne(
       {
         _id: row._id,
         state: row.state,
@@ -469,7 +469,7 @@ async function recoverIndex(db, context, value, options = {}) {
 async function recoverSchedule(db, context, value, input, options = {}) {
   const wall = scope(context),
     proof = receipt(input, options.operator);
-  const schedules = db.collection('ask_posnic_schedules');
+  const schedules = db.collection('ask_lakenode_schedules');
   const row = await schedules.findOne({
     _id: id(value),
     ...wall,
@@ -479,7 +479,7 @@ async function recoverSchedule(db, context, value, input, options = {}) {
   // A caught provider failure has already ended its execution. An abandoned
   // running claim needs independent proof that its process cannot resume.
   if (row.running_at) owner.requireStopped(row.execution_owner, options.process);
-  const next = require('./ask-posnic-schedule.service').nextRun(row);
+  const next = require('./ask-lakenode-schedule.service').nextRun(row);
   const result = {
     id: value,
     state: 'reviewed',

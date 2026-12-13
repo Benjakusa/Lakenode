@@ -56,12 +56,12 @@ test('the screen has a meter: a table, a total, a bar against the limit, and the
 });
 
 test('the meter is drawn from the answer: the shop currency, a label per feature, minutes for voice, the limit as a bar', () => {
-  assert.match(loadSpend, /PosnicPro\.settings\.ai\.currencySymbol\(data\)/, 'the figures are not in the currency the server named');
-  assert.match(JS, /currencySymbol: function \(data\) \{[\s\S]*?data\.currency\.symbol[\s\S]*?PosnicPro\.local\.get\('currencySign'\)/, 'the currency does not come from the server first and the till second');
+  assert.match(loadSpend, /LakenodePro\.settings\.ai\.currencySymbol\(data\)/, 'the figures are not in the currency the server named');
+  assert.match(JS, /currencySymbol: function \(data\) \{[\s\S]*?data\.currency\.symbol[\s\S]*?LakenodePro\.local\.get\('currencySign'\)/, 'the currency does not come from the server first and the till second');
   assert.match(loadSpend, /<table class="ai-spend">/, 'the meter is not a table');
-  assert.match(loadSpend, /PosnicPro\.settings\.ai\.featureLabel\(row\.feature\)/, 'feature keys are shown raw');
+  assert.match(loadSpend, /LakenodePro\.settings\.ai\.featureLabel\(row\.feature\)/, 'feature keys are shown raw');
   for (const feature of ['item_description', 'ordering_assistant', 'voice_order_live', 'voice_order']) {
-    assert.match(JS, new RegExp(`${feature}: PosnicPro\\.i18n\\.t\\('lang_ai_feature_${feature}'`), `${feature} has no name a shopkeeper reads`);
+    assert.match(JS, new RegExp(`${feature}: LakenodePro\\.i18n\\.t\\('lang_ai_feature_${feature}'`), `${feature} has no name a shopkeeper reads`);
   }
   assert.match(loadSpend, /row\.seconds > 0 \? \(row\.seconds \/ 60\)\.toFixed\(1\) : ''/, 'seconds of voice are not shown as minutes');
   assert.match(loadSpend, /\$\('#ai_spend_total'\)\.text\(sym \+ ' ' \+ \(data\.total \|\| '0\.00'\)\)/);

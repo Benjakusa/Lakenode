@@ -1,6 +1,6 @@
 'use strict';
 
-const service = require('../../../src/services/ask-posnic.service');
+const service = require('../../../src/services/ask-lakenode.service');
 
 describe('AI Assist service', () => {
   test.each([

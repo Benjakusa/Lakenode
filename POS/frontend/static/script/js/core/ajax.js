@@ -7,7 +7,7 @@
  * one at a time, 300ms apart. Dashboard content itself (overview, checklist,
  * low stock, auth) is never deferred. Desktop is untouched.
  */
-PosnicPro._bootStage = {
+LakenodePro._bootStage = {
     start: Date.now(),
     queue: [],
     draining: false,
@@ -17,7 +17,7 @@ PosnicPro._bootStage = {
         /* a convalescent boot (reopened within minutes of a kill) never
            fires the warm-ups at all - the tab is living on the smallest
            memory budget iOS will ever give it */
-        if (window.__posnicConvalescent) { return true; }
+        if (window.__lakenodeConvalescent) { return true; }
         if (Date.now() - this.start > 8000) { return false; }
         var h = window.location.hash;
         if (h && h !== '#/' && h !== '#/dashboard') { return false; }
@@ -30,23 +30,23 @@ PosnicPro._bootStage = {
         (function next() {
             var job = self.queue.shift();
             if (!job) { return; }
-            try { PosnicPro.request(job.p, job.cb, job.fail); } catch (e) { }
+            try { LakenodePro.request(job.p, job.cb, job.fail); } catch (e) { }
             setTimeout(next, 300);
         })();
     }
 };
 setTimeout(function () {
-    if (!window.__posnicConvalescent) { PosnicPro._bootStage.drain(); }
+    if (!window.__lakenodeConvalescent) { LakenodePro._bootStage.drain(); }
 }, 8000);
 window.addEventListener('hashchange', function () {
-    if (window.location.hash !== '#/dashboard') { PosnicPro._bootStage.drain(); }
+    if (window.location.hash !== '#/dashboard') { LakenodePro._bootStage.drain(); }
 });
 
 // Register ownership belongs to a browser profile, not its IP address or
 // Electron version. Keep this across sign-ins, restarts and application updates.
-PosnicPro.requestDeviceId = function () {
-    if (PosnicPro._requestDeviceId) { return PosnicPro._requestDeviceId; }
-    var key = 'posnic_request_device_id';
+LakenodePro.requestDeviceId = function () {
+    if (LakenodePro._requestDeviceId) { return LakenodePro._requestDeviceId; }
+    var key = 'lakenode_request_device_id';
     var id;
     try { id = localStorage.getItem(key); } catch (e) { /* storage unavailable */ }
     if (!/^[a-f0-9]{32}$/.test(id || '')) {
@@ -56,14 +56,14 @@ PosnicPro.requestDeviceId = function () {
         id = Array.from(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
         try { localStorage.setItem(key, id); } catch (e) { /* stable for this page */ }
     }
-    PosnicPro._requestDeviceId = id;
+    LakenodePro._requestDeviceId = id;
     return id;
 };
 
-PosnicPro.request = function (params, callback, failure = null) {
+LakenodePro.request = function (params, callback, failure = null) {
     var method = params.method ? params.method : 'GET';
-    if (PosnicPro._bootStage.shouldDefer(params, method)) {
-        PosnicPro._bootStage.queue.push({ p: params, cb: callback, fail: failure });
+    if (LakenodePro._bootStage.shouldDefer(params, method)) {
+        LakenodePro._bootStage.queue.push({ p: params, cb: callback, fail: failure });
         return;
     }
     var url = API_URL + params.url;
@@ -81,30 +81,30 @@ PosnicPro.request = function (params, callback, failure = null) {
         // JWT Token support for Electron cross-origin requests
         var headers = {};
         if (typeof params.idempotencyKey === 'string' && /^[a-zA-Z0-9:_-]{16,160}$/.test(params.idempotencyKey)) headers['Idempotency-Key'] = params.idempotencyKey;
-        var activeBranch = PosnicPro.local && PosnicPro.local.get('branch_id_set');
+        var activeBranch = LakenodePro.local && LakenodePro.local.get('branch_id_set');
         if (activeBranch && params.url !== 'users/changeBranch') headers['X-Branch-Id'] = activeBranch;
         if (typeof billingWindowId !== 'undefined' && billingWindowId && params.url === 'users/changeBranch') {
             window.alert('This window belongs to one branch. Open another outlet from the main window.'); return;
         }
-        if (PosnicPro.billingoutlets && /^(POST|PUT)$/i.test(method) && /^sales(?:$|\/(?:hold|[a-f0-9]{24})$)/.test(params.url)) {
-            data = PosnicPro.billingoutlets.payload(data);
+        if (LakenodePro.billingoutlets && /^(POST|PUT)$/i.test(method) && /^sales(?:$|\/(?:hold|[a-f0-9]{24})$)/.test(params.url)) {
+            data = LakenodePro.billingoutlets.payload(data);
         }
-        var deviceId = PosnicPro.requestDeviceId();
+        var deviceId = LakenodePro.requestDeviceId();
         if (deviceId) { headers['X-Device-Id'] = deviceId; }
         /* The API returns this derived token on any cookie-authenticated
          * response. It is useless without the HttpOnly credential it is bound
          * to, but proves an unsafe browser request came from code that could
          * read a prior API response rather than from an attacker page. */
-        if (PosnicPro.csrfToken && !/^(GET|HEAD|OPTIONS)$/i.test(method)) {
-            headers['X-XSRF-TOKEN'] = PosnicPro.csrfToken;
+        if (LakenodePro.csrfToken && !/^(GET|HEAD|OPTIONS)$/i.test(method)) {
+            headers['X-XSRF-TOKEN'] = LakenodePro.csrfToken;
         }
         if (navigator.userAgent.indexOf('Electron') !== -1) {
-            const token = localStorage.getItem('posnic_jwt_token');
+            const token = localStorage.getItem('lakenode_jwt_token');
             if (token) {
                 headers['Authorization'] = 'Bearer ' + token;
-                console.log('✅ JWT added to PosnicPro.request:', url.substring(0, 50) + '...');
+                console.log('✅ JWT added to LakenodePro.request:', url.substring(0, 50) + '...');
             } else {
-                console.log('❌ No JWT for PosnicPro.request:', url.substring(0, 50) + '...');
+                console.log('❌ No JWT for LakenodePro.request:', url.substring(0, 50) + '...');
             }
         }
 
@@ -126,7 +126,7 @@ PosnicPro.request = function (params, callback, failure = null) {
 
         request.done(function (data, _status, xhr) {
             var csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-            if (csrfToken) { PosnicPro.csrfToken = csrfToken; }
+            if (csrfToken) { LakenodePro.csrfToken = csrfToken; }
             callback(data);
         });
 
@@ -138,7 +138,7 @@ PosnicPro.request = function (params, callback, failure = null) {
                under an expired login, still learns the token it needs for
                its next write instead of being refused for not having it. */
             var refreshed = xhr && xhr.getResponseHeader && xhr.getResponseHeader('X-CSRF-TOKEN');
-            if (refreshed) { PosnicPro.csrfToken = refreshed; }
+            if (refreshed) { LakenodePro.csrfToken = refreshed; }
 
             // A non-JSON body (proxy error page, dropped connection, offline)
             // used to throw here and kill the whole handler, so the user saw
@@ -153,7 +153,7 @@ PosnicPro.request = function (params, callback, failure = null) {
             }
 
             if (xhr.status === 422 && String(params.url).replace(/^\//, '') === 'sales/updateOrder' &&
-                PosnicPro.retryOrderApproval && PosnicPro.retryOrderApproval(params, callback, failure, response)) return;
+                LakenodePro.retryOrderApproval && LakenodePro.retryOrderApproval(params, callback, failure, response)) return;
 
             // login.html / forgotpassword.html have no session by definition.
             // Redirecting to login from here just reloads the page and wipes
@@ -164,11 +164,11 @@ PosnicPro.request = function (params, callback, failure = null) {
             var isThemeSettingsMissing = false;
             if (url.indexOf('setting/getThemeSettings') !== -1 && response && response.type === 'error' && response.message === 'No theme settings found') {
                 isThemeSettingsMissing = true;
-                if (typeof PosnicPro !== 'undefined' && PosnicPro.themeManager && PosnicPro.themeManager.defaults) {
+                if (typeof LakenodePro !== 'undefined' && LakenodePro.themeManager && LakenodePro.themeManager.defaults) {
                     try {
-                        var defaultSettings = Object.assign({}, PosnicPro.themeManager.defaults);
-                        PosnicPro.themeManager.applyTheme(defaultSettings);
-                        PosnicPro.themeManager.saveToLocal(defaultSettings);
+                        var defaultSettings = Object.assign({}, LakenodePro.themeManager.defaults);
+                        LakenodePro.themeManager.applyTheme(defaultSettings);
+                        LakenodePro.themeManager.saveToLocal(defaultSettings);
                     } catch (e) {
                     }
                 }
@@ -209,7 +209,7 @@ PosnicPro.request = function (params, callback, failure = null) {
             if (noSessionYet) {
                 console.debug('[auth] no session yet on the sign-in screen, which is expected:', url);
             } else if (!quietFailure && !isThemeSettingsMissing && response && response.message) {
-                PosnicPro.alert(response.type || 'error', response.message);
+                LakenodePro.alert(response.type || 'error', response.message);
             }
 
             /*
@@ -235,13 +235,13 @@ PosnicPro.request = function (params, callback, failure = null) {
 
             if (!isThemeSettingsMissing && unauthenticated) {
                 if (navigator.userAgent.indexOf('Electron') !== -1) {
-                    localStorage.removeItem('posnic_jwt_token');
+                    localStorage.removeItem('lakenode_jwt_token');
                     console.log('JWT token cleared on session invalidation');
                 }
-                PosnicPro.users.createCookie('loginuser', '', -1);
+                LakenodePro.users.createCookie('loginuser', '', -1);
                 if (!onAuthPage) {
                     var reason = (response && response.message)
-                        || PosnicPro.i18n.t('lang_your_session_has_ended_please_sign_in_ag',
+                        || LakenodePro.i18n.t('lang_your_session_has_ended_please_sign_in_ag',
                             'Your session has ended. Please sign in again.');
                     window.location = 'login.html?msg=' + encodeURIComponent(reason)
                         + '&type=error';
@@ -265,20 +265,20 @@ PosnicPro.request = function (params, callback, failure = null) {
                      * person what happened and lets them carry on.
                      */
                     if (xhr.status === 0) {
-                        PosnicPro.alert('error', PosnicPro.i18n.t('lang_no_connection_check_the_network_and_try_ag', 'No connection. Check the network and try again - nothing was saved.'));
+                        LakenodePro.alert('error', LakenodePro.i18n.t('lang_no_connection_check_the_network_and_try_ag', 'No connection. Check the network and try again - nothing was saved.'));
                     } else if (xhr.status === 403) {
-                        PosnicPro.alert('error', PosnicPro.i18n.t('lang_you_do_not_have_permission_for_that', 'You do not have permission for that.'));
+                        LakenodePro.alert('error', LakenodePro.i18n.t('lang_you_do_not_have_permission_for_that', 'You do not have permission for that.'));
                     } else if (xhr.status === 404) {
-                        PosnicPro.alert('error', PosnicPro.i18n.t('lang_that_could_not_be_found_try_refreshing_the', 'That could not be found. Try refreshing the page.'));
+                        LakenodePro.alert('error', LakenodePro.i18n.t('lang_that_could_not_be_found_try_refreshing_the', 'That could not be found. Try refreshing the page.'));
                     } else if (xhr.status >= 500) {
-                        PosnicPro.alert('error', PosnicPro.i18n.t('lang_the_server_hit_a_problem_try_again_in_a_mo', 'The server hit a problem. Try again in a moment.'));
+                        LakenodePro.alert('error', LakenodePro.i18n.t('lang_the_server_hit_a_problem_try_again_in_a_mo', 'The server hit a problem. Try again in a moment.'));
                     } else if (error === 'timeout') {
-                        PosnicPro.alert('error', PosnicPro.i18n.t('lang_the_server_took_too_long_try_again', 'The server took too long. Try again.'));
+                        LakenodePro.alert('error', LakenodePro.i18n.t('lang_the_server_took_too_long_try_again', 'The server took too long. Try again.'));
                     } else if (error === 'abort') {
                         return false; // a cancelled request is not an error to shout about
                     } else {
                         console.error('Unhandled request failure:', xhr.status, xhr.responseText);
-                        PosnicPro.alert('error', PosnicPro.i18n.t('lang_something_went_wrong_try_again_and_check_t', 'Something went wrong. Try again, and check the network if it keeps happening.'));
+                        LakenodePro.alert('error', LakenodePro.i18n.t('lang_something_went_wrong_try_again_and_check_t', 'Something went wrong. Try again, and check the network if it keeps happening.'));
                     }
                     return false;
                 }
@@ -287,7 +287,7 @@ PosnicPro.request = function (params, callback, failure = null) {
     }
 };
 
-PosnicPro.get = function (params, callback, failure) {
+LakenodePro.get = function (params, callback, failure) {
     var parameters = {};
     if (typeof params === 'string') {
         parameters.url = params;
@@ -296,10 +296,10 @@ PosnicPro.get = function (params, callback, failure) {
         parameters = params;
     }
     parameters.method = 'GET';
-    PosnicPro.request(parameters, callback, failure);
+    LakenodePro.request(parameters, callback, failure);
 };
 
-PosnicPro.post = function (params, callback, failure) {
+LakenodePro.post = function (params, callback, failure) {
     var parameters = {};
     if (typeof params === 'string') {
         parameters.url = params;
@@ -308,10 +308,10 @@ PosnicPro.post = function (params, callback, failure) {
         parameters = params;
     }
     parameters.method = 'POST';
-    PosnicPro.request(parameters, callback, failure);
+    LakenodePro.request(parameters, callback, failure);
 };
 
-PosnicPro.delete = function (params, callback, failure) {
+LakenodePro.delete = function (params, callback, failure) {
     var parameters = {};
     if (typeof params === 'string') {
         parameters.url = params;
@@ -320,10 +320,10 @@ PosnicPro.delete = function (params, callback, failure) {
         parameters = params;
     }
     parameters.method = 'DELETE';
-    PosnicPro.request(parameters, callback, failure);
+    LakenodePro.request(parameters, callback, failure);
 };
 
-PosnicPro.put = function (params, callback, failure) {
+LakenodePro.put = function (params, callback, failure) {
     var parameters = {};
     if (typeof params === 'string') {
         parameters.url = params;
@@ -332,10 +332,10 @@ PosnicPro.put = function (params, callback, failure) {
         parameters = params;
     }
     parameters.method = 'PUT';
-    PosnicPro.request(parameters, callback, failure);
+    LakenodePro.request(parameters, callback, failure);
 };
 
-PosnicPro.patch = function (params, callback, failure) {
+LakenodePro.patch = function (params, callback, failure) {
     var parameters = {};
     if (typeof params === 'string') {
         parameters.url = params;
@@ -344,27 +344,27 @@ PosnicPro.patch = function (params, callback, failure) {
         parameters = params;
     }
     parameters.method = 'PATCH';
-    PosnicPro.request(parameters, callback, failure);
+    LakenodePro.request(parameters, callback, failure);
 };
 
 // Approval is requested only after the server has refused the unchanged order.
-PosnicPro.retryOrderApproval = function (params, callback, failure, response) {
+LakenodePro.retryOrderApproval = function (params, callback, failure, response) {
     var message = response && response.message;
     if (['Enter a reason for this change.', 'Manager approval required: cancellation', 'Manager approval required: discount'].indexOf(message) < 0 || (params.orderApprovalAttempts || 0) >= 4) return false;
     var body;
     try { body = typeof params.data === 'string' ? JSON.parse(params.data) : Object.assign({}, params.data); } catch (_) { return false; }
-    var retry = function () { PosnicPro.request(Object.assign({}, params, { data: JSON.stringify(body), orderApprovalAttempts: (params.orderApprovalAttempts || 0) + 1 }), callback, failure); };
-    var cancel = function () { callback({type:'error',message:PosnicPro.i18n.t('lang_changes_not_saved', 'Changes were not saved.')}); };
+    var retry = function () { LakenodePro.request(Object.assign({}, params, { data: JSON.stringify(body), orderApprovalAttempts: (params.orderApprovalAttempts || 0) + 1 }), callback, failure); };
+    var cancel = function () { callback({type:'error',message:LakenodePro.i18n.t('lang_changes_not_saved', 'Changes were not saved.')}); };
     if (message !== 'Enter a reason for this change.') {
         var action = message.endsWith('cancellation') ? 'void_sale' : 'discount_apply';
-        PosnicPro.requireManagerApproval(action, {saleId:body.order_id, force:true}, function (approval) {
+        LakenodePro.requireManagerApproval(action, {saleId:body.order_id, force:true}, function (approval) {
             if (!approval || !approval.approval_token) return cancel();
             body.approval_tokens = Object.assign({}, body.approval_tokens); body.approval_tokens[action] = approval.approval_token; retry();
         }, cancel);
         return true;
     }
     var cancelling = body.status === 'cancelled' || /sales\/cancel\//.test(params.url || '');
-    var t = function(key, text) { return PosnicPro.i18n.t(key, text); };
+    var t = function(key, text) { return LakenodePro.i18n.t(key, text); };
     var dialog=document.createElement('dialog'), form=document.createElement('form'), label=document.createElement('label'), input=document.createElement('textarea'), footer=document.createElement('div'), save=document.createElement('button'), close=document.createElement('button');
     dialog.style.cssText='width:min(480px,92vw);border:0;border-radius:16px;padding:24px;background:var(--card-bg,#fff);color:var(--body-color,#182738);box-shadow:0 12px 60px #0005';
     var title=document.createElement('h2');title.id='order-change-reason-title';title.style.cssText='font-size:20px;margin:0 0 16px';title.textContent=cancelling?t('lang_cancel_order','Cancel order'):t('lang_reason_for_change','Reason for this change');dialog.setAttribute('aria-labelledby',title.id);

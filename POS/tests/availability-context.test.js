@@ -4,10 +4,10 @@ test('availability explains empty states and reviews only actual edits',()=>{
  try {
  w.eval(fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/jquery.min.js'),'utf8'));
  w.$.fn.modal=function(){return this;};let response={rows:[],permissions:{write:true}};
- w.PosnicPro={items:{},i18n:{t:(k,v)=>v},get:(url,cb)=>cb(response)};
+ w.LakenodePro={items:{},i18n:{t:(k,v)=>v},get:(url,cb)=>cb(response)};
  const source=fs.readFileSync(path.join(__dirname,'../frontend/static/script/js/modules/js/items.js'),'utf8');
- w.eval(source.slice(source.indexOf('PosnicPro.items.availability = function')));
- w.PosnicPro.items.availability();const m=w.$('#product-availability-dialog');
+ w.eval(source.slice(source.indexOf('LakenodePro.items.availability = function')));
+ w.LakenodePro.items.availability();const m=w.$('#product-availability-dialog');
  assert.equal(m.find('.availability-review').prop('hidden'),true);
  assert.match(m.find('.availability-status').text(),/get started/);
  m.find('form').trigger('submit');assert.match(m.find('.availability-status').text(),/No products found/);

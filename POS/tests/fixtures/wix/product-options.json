@@ -29,7 +29,7 @@
         },
         "sku": "SYNTH-SKU-1001",
         "barcode": "SYNTH-BC-1001",
-        "expected_posnic": {
+        "expected_lakenode": {
           "variant_parent_name": "Classic T-Shirt",
           "variant_axis": "Variant",
           "variant_value": "Small - Red",
@@ -46,7 +46,7 @@
         },
         "sku": "SYNTH-SKU-1002",
         "barcode": null,
-        "expected_posnic": {
+        "expected_lakenode": {
           "variant_parent_name": "Classic T-Shirt",
           "variant_axis": "Variant",
           "variant_value": "Small - Blue",
@@ -63,7 +63,7 @@
         },
         "sku": null,
         "barcode": "SYNTH-BC-1003",
-        "expected_posnic": {
+        "expected_lakenode": {
           "variant_parent_name": "Classic T-Shirt",
           "variant_axis": "Variant",
           "variant_value": "Large - Red",
@@ -80,7 +80,7 @@
         },
         "sku": null,
         "barcode": null,
-        "expected_posnic": {
+        "expected_lakenode": {
           "variant_parent_name": "Classic T-Shirt",
           "variant_axis": "Variant",
           "variant_value": "Large - Blue",

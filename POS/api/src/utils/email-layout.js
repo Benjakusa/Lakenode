@@ -9,12 +9,12 @@
  * bills or other stuff. not just unprofessional few text."
  *
  * The rules this file enforces:
- *  - HEADER: the brand (white-label name when configured, else Posnic) and
+ *  - HEADER: the brand (white-label name when configured, else Lakenode) and
  *    the shop's own name. The logo renders only when the shop has a real
  *    https image - mail clients block most images anyway, so the design
  *    stands WITHOUT them and the logo is an upgrade, never a dependency.
  *  - FOOTER: the shop's company details (address, phone, email) and the
- *    sending brand. "Powered by Posnic" appears only when NOT white-labelled.
+ *    sending brand. "Powered by Lakenode" appears only when NOT white-labelled.
  *  - BODY: table-based, 600px, inline styles only - the dialect every mail
  *    client from Outlook down actually renders. No external CSS, no fonts,
  *    no scripts.
@@ -32,15 +32,15 @@ const esc = (v) =>
  * Who this mail is FROM, in the eyes of the reader.
  *
  * White-label resolution order: the branch's own configuration first, the
- * instance environment second, Posnic last. A white-labelled send never
- * mentions Posnic anywhere in the mail.
+ * instance environment second, Lakenode last. A white-labelled send never
+ * mentions Lakenode anywhere in the mail.
  */
 const brandFor = (branch) => {
   const b = branch || {};
   const whiteLabelName = String(b.white_label_name || process.env.WHITE_LABEL_NAME || '').trim();
   const logoCandidate = String(b.branch_image_url || b.branch_image || '');
   return {
-    name: whiteLabelName || 'Posnic',
+    name: whiteLabelName || 'Lakenode',
     whiteLabel: !!whiteLabelName,
     shopName: String(b.branch_name || '').trim(),
     logoUrl: /^https:\/\//i.test(logoCandidate) ? logoCandidate : '',
@@ -124,7 +124,7 @@ const renderEmail = ({ brand, title, preheader, greeting, bodyHtml, footerNote }
     .join(' &nbsp;·&nbsp; ');
   const powered = b.whiteLabel
     ? `Sent by ${esc(b.name)}`
-    : `Sent by ${esc(b.shopName || 'your shop')} &nbsp;·&nbsp; Powered by Posnic`;
+    : `Sent by ${esc(b.shopName || 'your shop')} &nbsp;·&nbsp; Powered by Lakenode`;
 
   return (
     '<!doctype html><html><body style="margin:0;padding:0;background:#eef1f6;">' +

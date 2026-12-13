@@ -7,7 +7,7 @@ const asar = require('@electron/asar');
 const root = path.resolve(__dirname, '..');
 const archive = path.join(root, 'dist/win-unpacked/resources/app.asar');
 const pkg = JSON.parse(asar.extractFile(archive, 'package.json'));
-const marker = pkg.posnicDiagnostic;
+const marker = pkg.lakenodeDiagnostic;
 assert.equal(marker?.enabled, true, 'Not a diagnostic package');
 assert.equal(marker.endpoint, new URL(marker.endpoint).origin);
 assert.equal(new URL(marker.endpoint).protocol, 'https:');
@@ -24,7 +24,7 @@ for (const file of fs.readdirSync(path.join(root, 'frontend/public/script')).fil
   assert.ok(fs.readFileSync(path.join(root, 'frontend/public/script', file)).equals(fs.readFileSync(path.join(root, 'dist/win-unpacked/resources/frontend/public/script', file))), 'Stale frontend: ' + file); bundles++;
 }
 assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'dist/DIAGNOSTIC-BUILD.json'))), marker);
-const name = `Posnic-${pkg.version}-diagnostic-${marker.buildId}.exe`;
+const name = `Lakenode-${pkg.version}-diagnostic-${marker.buildId}.exe`;
 const executable = path.join(root, 'dist', name);
 const result = { verified: true, executable, bytes: fs.statSync(executable).size,
   sha256: crypto.createHash('sha256').update(fs.readFileSync(executable)).digest('hex'), packagedSourceFiles: files.length, frontendBundles: bundles, marker };

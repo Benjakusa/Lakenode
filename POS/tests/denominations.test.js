@@ -28,21 +28,21 @@ const cssRule = cssReader(read('frontend', 'static', 'style', 'css', 'custom.css
 /* The real function, run against a stub. Read out of the file rather than
    copied, so the test cannot pass while the till does something else. */
 function loadDenominations() {
-  const from = salesRaw.indexOf('PosnicPro.sales.defaultDenominations = function () {');
+  const from = salesRaw.indexOf('LakenodePro.sales.defaultDenominations = function () {');
   assert.notStrictEqual(from, -1, 'defaultDenominations is gone');
   const body = salesRaw.slice(from, salesRaw.indexOf('\n};', from) + 3);
 
   /* The table lives at module scope, so it is evaluated alongside the
      function - and shared between calls, which is exactly what makes the
      copy-on-return worth asserting. */
-  const tableAt = salesRaw.indexOf('var POSNIC_DENOMINATION_SETS = {');
+  const tableAt = salesRaw.indexOf('var LAKENODE_DENOMINATION_SETS = {');
   assert.notStrictEqual(tableAt, -1, 'the denomination table is gone');
   const table = salesRaw.slice(tableAt, salesRaw.indexOf('\n};', tableAt) + 3);
 
   const store = {};
   const scope = { local: { get: (k) => store[k] || '' }, sales: {} };
   // eslint-disable-next-line no-new-func
-  new Function('PosnicPro', table + '\n' + body)(scope);
+  new Function('LakenodePro', table + '\n' + body)(scope);
   return {
     body: table,
     for: (sign) => { store.currencySign = sign; return scope.sales.defaultDenominations(); },
@@ -73,7 +73,7 @@ function loadStatus() {
     hide() { state.shown = false; return el; },
   };
   // eslint-disable-next-line no-new-func
-  const fn = new Function('$', 'PosnicPro', body + '\nreturn showTenderStatus;')(
+  const fn = new Function('$', 'LakenodePro', body + '\nreturn showTenderStatus;')(
     () => el,
     /* i18n answers with the English it is given, exactly as the real t()
        does before a language pack has loaded. */

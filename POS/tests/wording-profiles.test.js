@@ -14,7 +14,7 @@ function memory() {
 }
 test('draft remains inactive; publish atomically assigns branches and locale; unassignment restores default', async () => {
   const svc = new WordingProfiles(memory(), tenant, labels());
-  let state = await svc.save({ name: 'Shop English', locale: 'en', overrides: { 'posnic.lang_takeaway': 'Parcel' }, expectedRevision: 0 }, 'owner');
+  let state = await svc.save({ name: 'Shop English', locale: 'en', overrides: { 'lakenode.lang_takeaway': 'Parcel' }, expectedRevision: 0 }, 'owner');
   assert.deepEqual({ ...resolveBundle(state, branch, 'en', labels()).values }, {});
   state = await svc.publish({ id: state.profiles[0].id, expectedRevision: 1, branches: [branch] }, 'owner', [branch]);
   assert.equal(resolveBundle(state, branch, 'en', labels()).values.lang_takeaway, 'Parcel');
@@ -32,12 +32,12 @@ test('mobile source bridge includes unique labels but skips ambiguous wording', 
   const registry = createRegistry({ lang_one: 'Product', lang_two: 'Product', lang_room: 'Room number' }, []);
   const state = { schemaVersion: 1, revision: 1, assignments: { [branch]: { en: { profileId: 'p', revisionId: 'r' } } },
     profiles: [{ id: 'p', revisions: [{ id: 'r', name: 'Published', locale: 'en', overrides: {
-      'posnic.lang_one': 'Item', 'posnic.lang_room': 'Suite number'
+      'lakenode.lang_one': 'Item', 'lakenode.lang_room': 'Suite number'
     } }] }] };
   const bundle = resolveBundle(state, branch, 'en', registry);
   assert.equal(bundle.sourceValues['Room number'], 'Suite number');
   assert.equal(bundle.sourceValues.Product, undefined);
-  state.profiles[0].revisions[0].overrides['posnic.lang_two'] = 'Item';
+  state.profiles[0].revisions[0].overrides['lakenode.lang_two'] = 'Item';
   assert.equal(resolveBundle(state, branch, 'en', registry).sourceValues.Product, 'Item');
 });
 test('concurrent edit is rejected without losing published or draft changes', async () => {
@@ -50,16 +50,16 @@ test('concurrent edit is rejected without losing published or draft changes', as
 test('upgrade adds defaults without overwriting overrides; extension uninstall/reinstall retains values', () => {
   const ext = { extensionId: 'rooms', labelSchemaVersion: 1, labels: [{ id: 'ext.rooms.charge', defaults: { en: 'Room charge' } }] };
   const withExt = createRegistry({ lang_takeaway: 'Take away', lang_new: 'New default' }, [ext]);
-  const state = { schemaVersion: 1, revision: 3, assignments: { [branch]: { en: { profileId: 'p', revisionId: 'r' } } }, profiles: [{ id: 'p', revisions: [{ id: 'r', locale: 'en', overrides: { 'posnic.lang_takeaway': 'Parcel', 'ext.rooms.charge': 'Service charge' } }] }] };
+  const state = { schemaVersion: 1, revision: 3, assignments: { [branch]: { en: { profileId: 'p', revisionId: 'r' } } }, profiles: [{ id: 'p', revisions: [{ id: 'r', locale: 'en', overrides: { 'lakenode.lang_takeaway': 'Parcel', 'ext.rooms.charge': 'Service charge' } }] }] };
   assert.equal(resolveBundle(state, branch, 'en', withExt).values.lang_takeaway, 'Parcel');
   assert.equal(resolveBundle(state, branch, 'en', withExt).values.lang_new, undefined);
   assert.equal(resolveBundle(state, branch, 'en', labels()).values['ext.rooms.charge'], undefined);
   assert.equal(resolveBundle(state, branch, 'en', withExt).values['ext.rooms.charge'], 'Service charge');
 });
 test('rejects markup and placeholder loss; duplicate or foreign extension namespaces rejected', () => {
-  const draft = { name: 'English', locale: 'en', overrides: { 'posnic.lang_count': 'Items' } };
+  const draft = { name: 'English', locale: 'en', overrides: { 'lakenode.lang_count': 'Items' } };
   assert.throws(() => validateDraft(draft, labels(), ['en']), /placeholders/);
-  draft.overrides = { 'posnic.lang_product': '<img src=x>' };
+  draft.overrides = { 'lakenode.lang_product': '<img src=x>' };
   assert.throws(() => validateDraft(draft, labels(), ['en']), /plain text/);
   assert.throws(() => createRegistry({}, [{ extensionId: 'rooms', labelSchemaVersion: 1, labels: [{ id: 'ext.other.test', defaults: { en: 'Test' } }] }]), /extension/);
 });
@@ -72,7 +72,7 @@ test('publish denies unauthorized branch and preserves revision', async () => {
 
 test('unassigning every branch restores defaults without deleting profile history', async () => {
   const svc = new WordingProfiles(memory(), tenant, labels());
-  let state = await svc.save({ name: 'English', locale: 'en', overrides: { 'posnic.lang_takeaway': 'Parcel' }, expectedRevision: 0 }, 'owner');
+  let state = await svc.save({ name: 'English', locale: 'en', overrides: { 'lakenode.lang_takeaway': 'Parcel' }, expectedRevision: 0 }, 'owner');
   const id = state.profiles[0].id;
   state = await svc.publish({ id, branches: [branch], expectedRevision: 1 }, 'owner', [branch]);
   state = await svc.publish({ id, branches: [], expectedRevision: 2 }, 'owner', [branch]);
@@ -81,12 +81,12 @@ test('unassigning every branch restores defaults without deleting profile histor
 });
 
 test('unsupported future schema is rejected instead of replacing a valid cached bundle', () => {
-  assert.throws(() => resolveBundle({ schemaVersion: 2 }, branch, 'en', labels()), /newer Posnic/);
+  assert.throws(() => resolveBundle({ schemaVersion: 2 }, branch, 'en', labels()), /newer Lakenode/);
 });
 
 test('deletion removes assignments atomically, preserves revisions and rejects stale clients', async () => {
   const store = memory(), svc = new WordingProfiles(store, tenant, labels());
-  let state = await svc.save({name:'Shop',locale:'en',overrides:{'posnic.lang_takeaway':'Parcel'},expectedRevision:0}, 'owner');
+  let state = await svc.save({name:'Shop',locale:'en',overrides:{'lakenode.lang_takeaway':'Parcel'},expectedRevision:0}, 'owner');
   const id = state.profiles[0].id;
   state = await svc.publish({id,branches:[branch],expectedRevision:1}, 'owner', [branch]);
   const history = JSON.stringify(state.profiles[0].revisions);

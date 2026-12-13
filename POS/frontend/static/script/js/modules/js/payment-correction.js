@@ -1,4 +1,4 @@
-/* global PosnicPro, jQuery */
+/* global LakenodePro, jQuery */
 (function ($) {
     'use strict';
     const reasons = ['Wrong method selected', 'Cash recorded as UPI', 'UPI recorded as cash',
@@ -38,7 +38,7 @@
         { label: 'UPI recorded as cash', t: 'lang_pc_upi_recorded_as_cash' },
         { label: 'Wrong method selected', t: 'lang_pc_wrong_method_selected' }
     ];
-    const t = text => { const entry = messages.find(m => m.label === text); return entry ? PosnicPro.i18n.t(entry.t, text) : text; };
+    const t = text => { const entry = messages.find(m => m.label === text); return entry ? LakenodePro.i18n.t(entry.t, text) : text; };
     const esc = text => $('<span>').text(String(text == null ? '' : text)).html();
     function api(id, data, background = false) {
         return new Promise((resolve, reject) => {
@@ -47,18 +47,18 @@
                 try { response = response || JSON.parse(xhr.responseText); } catch (_) { /* Network error */ }
                 reject(new Error(response && (response.message || response.error?.message) || t('Connection lost. Retry the same correction.')));
             };
-            if (data) PosnicPro.post({ url: 'sales/payment-correction/' + id, processData: false, data: JSON.stringify(data) }, resolve, fail);
-            else PosnicPro.get({ url: 'sales/payment-correction/' + id, quietStatuses: background ? [403, 404, 409] : [] }, resolve, fail);
+            if (data) LakenodePro.post({ url: 'sales/payment-correction/' + id, processData: false, data: JSON.stringify(data) }, resolve, fail);
+            else LakenodePro.get({ url: 'sales/payment-correction/' + id, quietStatuses: background ? [403, 404, 409] : [] }, resolve, fail);
         });
     }
     function open(id) {
-        api(id).then(data => { if (!data.enabled) throw new Error(t('Enable payment corrections in Sale settings first.')); show(id, data); }).catch(error => PosnicPro.alert('error', error.message));
+        api(id).then(data => { if (!data.enabled) throw new Error(t('Enable payment corrections in Sale settings first.')); show(id, data); }).catch(error => LakenodePro.alert('error', error.message));
     }
     function show(id, data) {
         $('#payment-correction').remove();
         const factor = data.money.factor, digits = data.money.currencyDigits;
         const total = data.payments.reduce((n, r) => n + Math.round(r.amount * factor), 0);
-        const money = n => (PosnicPro.local.get('currencySign') || '') + ' ' + (n / factor).toFixed(digits);
+        const money = n => (LakenodePro.local.get('currencySign') || '') + ' ' + (n / factor).toFixed(digits);
         const breakdown = rows => rows.map(r => esc(r.method) + ' ' + esc(money(Math.round(r.amount * factor)))).join(' + ');
         let selected = data.payments.length > 1 ? 'Mixed' : (data.methods.find(m => m.toLowerCase() === data.payments[0].method.toLowerCase()) || data.payments[0].method);
         let reason = '', request = null, busy = false;
@@ -132,14 +132,14 @@
             try {
                 result = await api(id, request);
                 busy = false; $modal.modal('hide');
-                PosnicPro.alert('success', t('Payment correction saved.'));
-                if (PosnicPro.sales._correctionSaleId === id) PosnicPro.sales.openDoc(id);
+                LakenodePro.alert('success', t('Payment correction saved.'));
+                if (LakenodePro.sales._correctionSaleId === id) LakenodePro.sales.openDoc(id);
             } catch (error) {
                 $modal.find('.pc-error').text(error.message);
                 // Keep the same id and payload on an uncertain retry.
                 $modal.find('.pc-back').hide();
             } finally { busy = false; $modal.find('button').prop('disabled', false); }
-            if (result?.saved && result.print === true) PosnicPro.sales.view.printSale(id, 'sale');
+            if (result?.saved && result.print === true) LakenodePro.sales.view.printSale(id, 'sale');
         });
         $modal.on('hide.bs.modal', event => { if (busy) event.preventDefault(); });
         $modal.on('hidden.bs.modal', () => $modal.remove());
@@ -159,7 +159,7 @@
         $('#sales_doc [data-correct-payment]').remove();
         if (sale.payment_status !== 'Paid' || /cancel|return|refund/i.test(sale.sale_process || '')) return;
         api(id, null, true).then(data => {
-            if (PosnicPro.sales._correctionSaleId !== id) return;
+            if (LakenodePro.sales._correctionSaleId !== id) return;
             if (data.enabled) $('<button type="button" class="dropdown-item" data-correct-payment data-module="sales" data-access="write">').text(t('Correct payment')).on('click', () => open(id)).appendTo('#sales_doc [data-sale-edit-actions]');
             if (data.history.length) {
                 const $history = $('<details class="card p-3 mb-3"><summary></summary><div></div></details>');
@@ -176,7 +176,7 @@
         before = before.recorded_bill || before;
         $('#paid-bill-review').remove();
         const $modal = $('<div id="paid-bill-review" class="modal fade" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="paid-bill-review-title"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h4 id="paid-bill-review-title"><lang class="lang_paid_bill_review">Correct recorded bill</lang></h4><button type="button" class="btn btn-light" data-dismiss="modal" aria-label="Close" data-t-aria-label="lang_close_title">×</button></div><div class="modal-body"><p><lang class="lang_paid_bill_no_movement">This changes a wrongly recorded bill and payment. No money is collected or refunded.</lang></p><p class="bill-before"></p><p class="bill-after"></p><p><lang class="lang_paid_bill_use_return">If the original money was actually collected, use Return items to record the refund instead.</lang></p><label for="paid-bill-reason"><lang class="lang_pc_reason_for_correction">Reason for correction</lang></label><textarea id="paid-bill-reason" class="form-control" rows="3" maxlength="300"></textarea></div><div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal"><lang class="lang_pc_cancel">Cancel</lang></button><button type="button" class="btn btn-primary" data-save-correction disabled><lang class="lang_pc_save_correction">Save correction</lang></button></div></div></div></div>');
-        const money = amount => (PosnicPro.local.get('currencySign') || '') + ' ' + Number(amount).toFixed(2);
+        const money = amount => (LakenodePro.local.get('currencySign') || '') + ' ' + Number(amount).toFixed(2);
         $modal.find('.bill-before').text(t('Previously recorded') + ': ' + money(before.sales_total));
         $modal.find('.bill-after').text(t('Corrected bill') + ': ' + money(after.sales_total) + ' · ' + after.payment_mode);
         $modal.find('textarea').on('input', function () { $modal.find('[data-save-correction]').prop('disabled', $(this).val().trim().length < 3); });
@@ -189,7 +189,7 @@
             save(request);
         });
         $modal.on('hidden.bs.modal', () => $modal.remove());
-        $('body').append($modal); if (PosnicPro.i18n.apply) PosnicPro.i18n.apply($modal[0]); $modal.modal({backdrop:'static',keyboard:false,show:true});
+        $('body').append($modal); if (LakenodePro.i18n.apply) LakenodePro.i18n.apply($modal[0]); $modal.modal({backdrop:'static',keyboard:false,show:true});
     }
-    window.PosnicPaymentCorrection = { open, attach, reviewBillEdit };
+    window.LakenodePaymentCorrection = { open, attach, reviewBillEdit };
 })(jQuery);

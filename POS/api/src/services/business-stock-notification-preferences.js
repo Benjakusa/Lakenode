@@ -23,7 +23,7 @@ function branchFor(context, branchId) {
     !context.capabilities.includes('notifications.self.manage')
   )
     fail('access_denied', 403);
-  if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') fail('stock_alerts_disabled', 404);
+  if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') fail('stock_alerts_disabled', 404);
   return branch;
 }
 function validSettings(value, branch) {

@@ -875,7 +875,7 @@ class CustomerController extends BaseController {
   });
 
   /**
-   * Legacy delete endpoint for PosnicPro compatibility
+   * Legacy delete endpoint for LakenodePro compatibility
    */
   delete = asyncHandler(async (req, res) => {
     return this.bulkDelete(req, res);
@@ -1358,7 +1358,7 @@ class CustomerController extends BaseController {
       // Generate unique filename matching PHP format
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
       const uniqueId = Math.random().toString(36).substring(2, 15);
-      const fileName = `${timestamp}-posnic_category-${uniqueId}${fileExtension}`;
+      const fileName = `${timestamp}-lakenode_category-${uniqueId}${fileExtension}`;
 
       // Use transaction_images folder as requested (without public folder)
       const uploadDir = path.join(uploadsRoot, 'transaction_images');

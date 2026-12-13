@@ -1,11 +1,11 @@
 # Backup and restore policy
 
-What Posnic backs up, when, where it goes, and what it does not protect you
+What Lakenode backs up, when, where it goes, and what it does not protect you
 from. Written so a shop can check its own arrangements against it, and so
 support has one description to work from rather than several.
 
 Everything here describes the **local edition**, where the data is on the
-shop's own computer. Posnic Cloud is noted where it differs.
+shop's own computer. Lakenode Cloud is noted where it differs.
 
 ---
 
@@ -21,7 +21,7 @@ SHA-256 of the set.
 
 | Not included | Why, and what to do about it |
 |---|---|
-| The database password | Tied to the Windows account that installed Posnic. A backup restored on a different machine is restored into that machine's own database. |
+| The database password | Tied to the Windows account that installed Lakenode. A backup restored on a different machine is restored into that machine's own database. |
 | Receipt and report PDFs | Regenerated from the data. |
 | The application itself | Reinstall from the releases page; the data is separate. |
 
@@ -34,7 +34,7 @@ SHA-256 of the set.
 | Scheduled | Daily at 22:00 | Configurable to hourly, daily or weekly in *Backup Manager → Settings* |
 | Before an update | Always | Forced, and **not optional**. If it fails, the update is cancelled rather than applied. |
 | On demand | — | *Backup Manager → Backup Now* |
-| While Posnic is closed | Off by default | Needs a Windows scheduled task. See below. |
+| While Lakenode is closed | Off by default | Needs a Windows scheduled task. See below. |
 
 ### The gap that catches people
 
@@ -44,11 +44,11 @@ that matters is the one where the disk does not come back.
 
 Two fixes:
 
-- **Posnic Cloud** runs backups on our servers regardless of whether any till is
+- **Lakenode Cloud** runs backups on our servers regardless of whether any till is
   switched on.
-- **On the local edition**, ask Windows to do it. Posnic writes the exact
+- **On the local edition**, ask Windows to do it. Lakenode writes the exact
   command with the real paths already filled in: *Backup Manager → Settings →
-  Backups when Posnic is closed → Show me the command*. It starts the database,
+  Backups when Lakenode is closed → Show me the command*. It starts the database,
   takes the backup, stops the database, and reports a non-zero exit code if
   anything failed — so Task Scheduler never shows success for a backup that did
   not happen. Node.js is not required.
@@ -57,7 +57,7 @@ Two fixes:
 
 ## Where backups go
 
-`Documents\Posnic-Backups` by default, one folder per backup, named by date and
+`Documents\Lakenode-Backups` by default, one folder per backup, named by date and
 time. Changeable in *Backup Manager → Settings*.
 
 **A backup on the same disk as the original is not a backup.** It survives a
@@ -100,7 +100,7 @@ discard anything.
 
 ### Onto a different machine
 
-Install Posnic, complete the setup wizard so a database exists, then restore.
+Install Lakenode, complete the setup wizard so a database exists, then restore.
 The new installation uses its own database credentials; the backup carries data,
 not credentials.
 

@@ -8,7 +8,7 @@
   const panel = (title, nodes) => { const box = make('section', 'hw-panel'); if (title) box.append(make('h3', '', title)); nodes.filter(Boolean).forEach(n => box.append(n)); return box; };
   const details = (title, nodes) => { const el = make('details', 'hw-details'); el.append(make('summary', '', title)); nodes.filter(Boolean).forEach(n => el.append(n)); return el; };
   const shopButton = (label, section) => button(label, async () => {
-    try { if (!await window.electronAPI.desktop.open('shop:' + section)) throw Error('Open the main Posnic window and sign in first.'); }
+    try { if (!await window.electronAPI.desktop.open('shop:' + section)) throw Error('Open the main Lakenode window and sign in first.'); }
     catch (error) { window.alert(error.message || 'Could not open shop settings.'); }
   });
   function heading(id, title, subtitle) {
@@ -182,11 +182,11 @@
       if(resolution.value!=='actual')[width,height]=resolution.value.split('x').map(Number);
       if(orientation.value==='portrait')[width,height]=[Math.min(width,height),Math.max(width,height)];
       if(orientation.value==='landscape')[width,height]=[Math.max(width,height),Math.min(width,height)];
-      const fit=window.PosnicScreenFit.fit({widthPx:width,heightPx:height,diagonalInches:cfg.diagonalInches,distanceM:cfg.viewingDistanceM,targetArcmin:cfg.targetArcmin,safeArea:cfg.safeAreaPercent/100});
+      const fit=window.LakenodeScreenFit.fit({widthPx:width,heightPx:height,diagonalInches:cfg.diagonalInches,distanceM:cfg.viewingDistanceM,targetArcmin:cfg.targetArcmin,safeArea:cfg.safeAreaPercent/100});
       cfg._previewScenario=scenario.value;cfg._fit=fit;cfg._feedStatus='Sample orders';cfg.name='Kitchen preview';cfg.setupMode=false;
       viewport.style.width=Math.min(preview.clientWidth||360,(card.classList.contains('hw-preview-expanded')?720:420)*width/height)+'px';
       const scale=Math.min(1,(viewport.clientWidth||360)/width);frame.style.width=width+'px';frame.style.height=height+'px';frame.style.transform='scale('+scale+')';viewport.style.height=(height*scale)+'px';
-      frame.contentWindow?.postMessage({type:'posnic-hardware-preview',config:cfg},'*');
+      frame.contentWindow?.postMessage({type:'lakenode-hardware-preview',config:cfg},'*');
       const diagonal=Number(cfg.diagonalInches)||32,unit=diagonal*2.54/Math.hypot(width,height);
       summary.textContent=diagonal+'″ · '+Math.round(width*unit)+' × '+Math.round(height*unit)+' cm screen area · '+width+' × '+height+'. Scaled preview; rotate the actual display in Windows display settings.';
     }
@@ -198,10 +198,10 @@
   while(walker.nextNode()){const node=walker.currentNode;if(node.parentElement.closest('button,label,h1,h2,h3,summary'))node.textContent=node.textContent.replace(/^[\s]*(?:[\p{Extended_Pictographic}\uFE0F]+\s*)+/u,'');}
   let checkingDisplays = false;
   const displayTimer = setInterval(async()=>{
-    if(!window.restaurantHardwareEnabled || checkingDisplays || document.hidden || !window.posnicKitchenScreen?.list || document.querySelector('.hw-screen-card[data-unsaved=true]')) return;
+    if(!window.restaurantHardwareEnabled || checkingDisplays || document.hidden || !window.lakenodeKitchenScreen?.list || document.querySelector('.hw-screen-card[data-unsaved=true]')) return;
     checkingDisplays=true;
     try {
-      const result=await window.posnicKitchenScreen.list();
+      const result=await window.lakenodeKitchenScreen.list();
       const signature=JSON.stringify((result?.displays||[]).map(d=>[d.id,d.connected,d.configured]));
       const displayed=JSON.stringify((window.screenState?.displays||[]).map(d=>[d.id,d.connected,d.configured]));
       if(signature!==displayed && typeof window.refreshScreens==='function') await window.refreshScreens();

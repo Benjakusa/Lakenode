@@ -13,11 +13,11 @@ const envVarsSchema = Joi.object()
 
     // Database
     MONGODB_URI: Joi.string()
-      .default('mongodb://localhost:27017/posnic')
+      .default('mongodb://localhost:27017/lakenode')
       .description('MongoDB connection URL'),
     MONGO_USERNAME: Joi.string().allow(''),
     MONGO_PASSWORD: Joi.string().allow(''),
-    MONGO_DATABASE: Joi.string().default('posnic'),
+    MONGO_DATABASE: Joi.string().default('lakenode'),
 
     // JWT
     /*
@@ -89,8 +89,8 @@ const envVarsSchema = Joi.object()
     // Guards the install and cleanup endpoints, and cleanup deletes a whole
     // shop. No default: a fixed one in a public repository is a working
     // credential for anybody who has not overridden it.
-    POSNIC_KEY: Joi.string().optional(),
-    POSNIC_SECRET: Joi.string().optional(),
+    LAKENODE_KEY: Joi.string().optional(),
+    LAKENODE_SECRET: Joi.string().optional(),
   })
   .unknown();
 
@@ -171,7 +171,7 @@ module.exports = {
   },
   sendinblue_key: envVars.SENDINBLUE_API_KEY, // For backward compatibility
   api: {
-    posnicKey: envVars.POSNIC_KEY,
-    posnicSecret: envVars.POSNIC_SECRET,
+    lakenodeKey: envVars.LAKENODE_KEY,
+    lakenodeSecret: envVars.LAKENODE_SECRET,
   },
 };

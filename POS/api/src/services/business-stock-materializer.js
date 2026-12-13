@@ -12,7 +12,7 @@ const fail = (code) => {
  * Only a committed transition can enqueue a private provider notification. */
 async function materializeStockAlert(db, target, { now = Date.now, signal } = {}) {
   if (signal?.aborted) return { status: 'cancelled' };
-  if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') return { status: 'disabled' };
+  if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') return { status: 'disabled' };
   if (
     ![target?.accountId, target?.businessId, target?.branchId].every(
       (value) => typeof value === 'string' && /^[a-f\d]{24}$/.test(value)

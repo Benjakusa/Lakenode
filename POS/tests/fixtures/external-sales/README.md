@@ -13,7 +13,7 @@ This directory contains synthetic fixtures demonstrating stable idempotency key 
 
 ## Connector Guidelines for Conflict and Manual Review
 
-When importing sales into Posnic, connectors MUST follow these rules:
+When importing sales into Lakenode, connectors MUST follow these rules:
 
 1. **Exact Duplicate Retries (`DUPLICATE_RETRY`):**
    - The POS API responds with the existing recorded sale identifier without creating a duplicate record or adjusting inventory a second time.

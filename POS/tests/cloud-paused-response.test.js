@@ -14,8 +14,8 @@ test('expired browser session offers existing desktop, new install and renewal p
   const r = response();
   assert.equal(r.status, 403);
   assert.match(r.body, /Your cloud trial has ended/);
-  assert.match(r.body, /posnic:\/\/open/);
-  assert.match(r.body, /Installing Posnic alone will not recover your cloud shop/);
+  assert.match(r.body, /lakenode:\/\/open/);
+  assert.match(r.body, /Installing Lakenode alone will not recover your cloud shop/);
   assert.match(r.body, /after payment is verified/);
   assert.equal(r.headers['Cache-Control'], 'no-store');
   assert.match(r.headers['Content-Security-Policy'], /frame-ancestors 'none'/);

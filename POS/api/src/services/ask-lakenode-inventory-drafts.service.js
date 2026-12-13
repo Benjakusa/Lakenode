@@ -1,6 +1,6 @@
 'use strict';
 
-const { activeCatalog } = require('./ask-posnic-catalog');
+const { activeCatalog } = require('./ask-lakenode-catalog');
 const number = (value) => ({ $convert: { input: value, to: 'double', onError: null, onNull: 0 } });
 const string = (value) => ({ $convert: { input: value, to: 'string', onError: '', onNull: '' } });
 

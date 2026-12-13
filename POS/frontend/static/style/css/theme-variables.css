@@ -3100,8 +3100,8 @@ html:not([data-theme]) .vertical-menu > li > a.active {
     /* Fade only - NO transform. Bootstrap/Popper position dropdowns with their
        own transform, so animating transform here made the menu appear in the
        wrong corner and snap into place. Opacity is safe. */
-    .dropdown-menu.show { animation: posnicDropIn .14s ease; }
-    @keyframes posnicDropIn {
+    .dropdown-menu.show { animation: lakenodeDropIn .14s ease; }
+    @keyframes lakenodeDropIn {
         from { opacity: 0; }
         to   { opacity: 1; }
     }
@@ -3314,8 +3314,8 @@ html:not([data-theme]) .infobar-settings-sidebar-head {
    inside the pane. Retriggers every time a pane gains .active/.tab-pane-active. */
 @media (prefers-reduced-motion: no-preference) {
     .tab-pane.active,
-    .tab-pane-active { animation: posnicTabFade .22s ease; }
-    @keyframes posnicTabFade { from { opacity: 0; } to { opacity: 1; } }
+    .tab-pane-active { animation: lakenodeTabFade .22s ease; }
+    @keyframes lakenodeTabFade { from { opacity: 0; } to { opacity: 1; } }
 
     /* Slide-over (item detail) panel: snappier, nicely-eased open (was a slow
        0.5s linear width tween) + a fading dark backdrop. Kept width-based so it

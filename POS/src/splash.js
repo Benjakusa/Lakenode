@@ -126,7 +126,7 @@ function splashIsOpen() {
    file path against. Read once; a missing file just means no mark. */
 function markDataUri() {
   try {
-    const file = path.join(__dirname, "..", "builds", "icon-256.png");
+    const file = path.join(__dirname, "..", "Assets", "Logo.png");
     if (!fs.existsSync(file)) return null;
     return `data:image/png;base64,${fs.readFileSync(file).toString("base64")}`;
   } catch (e) {
@@ -166,7 +166,7 @@ function brandName(app) {
     typeof brand.name === "string" &&
     brand.name.trim()
     ? brand.name.trim()
-    : "Posnic";
+    : "Lakenode";
 }
 
 function html(name) {
@@ -292,7 +292,7 @@ function showShutdown(electron, options = {}) {
 
   /* An update installing on quit is the slowest of these by a long way - the
      database is closed, a backup is taken, and then an installer replaces the
-     application. Told only that Posnic is "closing down safely", the wait reads
+     application. Told only that Lakenode is "closing down safely", the wait reads
      as a hang, and the reasonable thing to do about a hang is kill it - during
      the one minute where killing it is genuinely a bad idea. */
   const message = options.updating
@@ -390,7 +390,7 @@ function setShutdownProgress(done, total, label) {
 }
 
 /**
- * The window shown to somebody who reopened Posnic while it was still closing.
+ * The window shown to somebody who reopened Lakenode while it was still closing.
  *
  * They double-clicked the icon and, before this existed, nothing happened at
  * all - the new process could not take the single-instance lock and exited

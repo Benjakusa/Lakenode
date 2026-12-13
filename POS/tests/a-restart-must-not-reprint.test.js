@@ -59,7 +59,7 @@ Module._load = function (request, ...rest) {
 const KOTManager = require(path.join(ROOT, 'src', 'kot-manager.js'));
 Module._load = load;
 
-const fresh = () => fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-ledger-'));
+const fresh = () => fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-ledger-'));
 
 /* --------------------------------------------------------------- the ledger */
 

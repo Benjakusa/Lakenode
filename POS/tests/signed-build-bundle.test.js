@@ -9,9 +9,9 @@ const yaml = require('js-yaml');
 const { bundle } = require('../scripts/signed-build-bundle');
 
 function fixture(t, change = () => {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-handoff-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-handoff-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const name = 'Posnic-1.9.2-windows-x64-installer.exe';
+  const name = 'Lakenode-1.9.2-windows-x64-installer.exe';
   const bytes = Buffer.from('synthetic installer bytes, not a signed executable');
   fs.writeFileSync(path.join(dir, name), bytes);
   fs.writeFileSync(path.join(dir, name + '.blockmap'), 'synthetic blockmap');

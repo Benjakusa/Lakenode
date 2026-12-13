@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $packageArgs = @{
   packageName    = $env:ChocolateyPackageName
-  softwareName   = 'Posnic*'
+  softwareName   = 'Lakenode*'
   fileType       = 'exe'
   silentArgs     = '/S'
   validExitCodes = @(0)
@@ -14,5 +14,5 @@ if ($keys.Count -eq 1) {
   $packageArgs.file = $keys[0].UninstallString
   Uninstall-ChocolateyPackage @packageArgs
 } elseif ($keys.Count -gt 1) {
-  throw "Found $($keys.Count) Posnic uninstall entries; refusing to choose one automatically."
+  throw "Found $($keys.Count) Lakenode uninstall entries; refusing to choose one automatically."
 }

@@ -1,7 +1,7 @@
 /**
  * Essae weighing scale over TCP/IP.
  *
- * Ported from the implementation used on a real SI-810 (Posnic/desktop), kept
+ * Ported from the implementation used on a real SI-810 (Lakenode/desktop), kept
  * behaviour-for-behaviour because it is proven against the device: the polling
  * commands, the two frame shapes, the two-reading average and the reconnect
  * loop all match. What is new here is that every value is configurable rather

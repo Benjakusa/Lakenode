@@ -16,9 +16,9 @@ const {
 } = require('../src/services/business-stock-snapshot-community');
 let mongo, client;
 before(async () => {
-  process.env.POSNIC_DESKTOP = '1';
-  process.env.POSNIC_BUSINESS_LOCAL_REPORTING = '1';
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_DESKTOP = '1';
+  process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   mongo = await MongoMemoryServer.create({
     binary: process.env.MONGOMS_SYSTEM_BINARY
       ? { systemBinary: process.env.MONGOMS_SYSTEM_BINARY }
@@ -340,10 +340,10 @@ test('maximum observation remains 100 bounded pages and incomplete receipt avoid
 
 test(
   'actual desktop snapshot pages traverse Gateway and match Community receipts and retained state',
-  { skip: !process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT },
+  { skip: !process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT },
   async () => {
     const path = require('node:path');
-    const gatewayRoot = process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT;
+    const gatewayRoot = process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT;
     const { MongoClient: GatewayClient } = require(
       path.join(gatewayRoot, 'apps/sync-gateway/node_modules/mongodb')
     );
@@ -564,7 +564,7 @@ test('tampered source snapshots cannot be retried, silently overwritten or trans
 async function cloudSenderFixture(count = 103, transform) {
   const f = await senderFixture(count);
   const path = require('node:path'),
-    root = process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT;
+    root = process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT;
   const { MongoClient: GatewayClient } = require(
     path.join(root, 'apps/sync-gateway/node_modules/mongodb')
   );
@@ -615,7 +615,7 @@ async function cloudSenderFixture(count = 103, transform) {
     });
   return { ...f, gateway, cloud, sender, agent, publications, transform };
 }
-const cloudTest = { skip: !process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT };
+const cloudTest = { skip: !process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT };
 test(
   'real desktop mailbox, agent and Gateway resume after lost acknowledgement and consume exact saved receipts',
   cloudTest,
@@ -751,13 +751,13 @@ test(
       const path = require('node:path');
       const { createBusinessPublisher } = require(
         path.join(
-          process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT,
+          process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT,
           'apps/sync-agent/src/business-reporting'
         )
       );
       const { receiveStockSnapshot } = require(
         path.join(
-          process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT,
+          process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT,
           'apps/sync-gateway/src/business-stock-snapshots'
         )
       );
@@ -840,7 +840,7 @@ async function recipientFixture(enabled = true) {
 test('stock-only recipients page the complete verified set on Cloud without desktop mode', async () => {
   const f = await recipientFixture();
   assert.equal(f.context.capabilities.includes('overview.read'), false);
-  process.env.POSNIC_DESKTOP = '0';
+  process.env.LAKENODE_DESKTOP = '0';
   try {
     const first = await f.readPage();
     assert.equal(first.status, 'ready');
@@ -850,7 +850,7 @@ test('stock-only recipients page the complete verified set on Cloud without desk
     assert.equal(last.facts.length, 3);
     assert.equal(last.nextCursor, null);
   } finally {
-    process.env.POSNIC_DESKTOP = '1';
+    process.env.LAKENODE_DESKTOP = '1';
   }
 });
 test('recipient selection enforces current ACL, branch membership, account activation and tenant', async () => {
@@ -1536,13 +1536,13 @@ test('stock Inbox and read acknowledgement recheck live ACL, branch, activation 
       await f.db
         .collection('business_stock_notification_preferences')
         .updateOne({}, { $set: { enabled: false } });
-    const prior = process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-    if (mode === 'feature') process.env.POSNIC_BUSINESS_STOCK_ALERTS = '0';
+    const prior = process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+    if (mode === 'feature') process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '0';
     try {
       assert.equal((await stockInbox(f)).entries.length, 0, mode);
       await assert.rejects(readStockEvent(f, f.eventId), { code: 'entry_unavailable' }, mode);
     } finally {
-      process.env.POSNIC_BUSINESS_STOCK_ALERTS = prior;
+      process.env.LAKENODE_BUSINESS_STOCK_ALERTS = prior;
     }
   }
 });

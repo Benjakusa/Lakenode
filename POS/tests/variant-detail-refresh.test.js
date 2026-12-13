@@ -29,7 +29,7 @@ function fixture() {
   };
   const source = fs.readFileSync(path.join(__dirname,
     '../frontend/static/script/js/modules/js/variants.js'), 'utf8');
-  vm.runInNewContext(source.slice(0, source.indexOf('\n};') + 3), { PosnicPro: app, $ });
+  vm.runInNewContext(source.slice(0, source.indexOf('\n};') + 3), { LakenodePro: app, $ });
   app.variants._chrome = () => {};
   app.variants.loadList = () => {};
   return { app, requests, text: () => $('#detail').text(),

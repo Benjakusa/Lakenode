@@ -1,6 +1,6 @@
-# Verify a Posnic release
+# Verify a Lakenode release
 
-Use this procedure before installing a Posnic package or citing its contents in
+Use this procedure before installing a Lakenode package or citing its contents in
 a review. Work with one exact GitHub release and keep these three files together:
 
 1. the package you intend to install;
@@ -24,7 +24,7 @@ it with the package you downloaded.
 ### Windows PowerShell
 
 ```powershell
-$artifact = "Posnic-1.4.0-windows-x64-installer.exe"
+$artifact = "Lakenode-1.4.0-windows-x64-installer.exe"
 $line = Select-String -LiteralPath .\SHA256SUMS.txt -Pattern "  $([regex]::Escape($artifact))$"
 if ($line.Count -ne 1) { throw "Expected one checksum line for $artifact" }
 $expected = $line.Line.Split(' ', [System.StringSplitOptions]::RemoveEmptyEntries)[0].ToLowerInvariant()
@@ -36,7 +36,7 @@ if ($actual -ne $expected) { throw "Checksum mismatch for $artifact" }
 ### macOS or Linux
 
 ```bash
-artifact='Posnic-1.4.0-macos-arm64.dmg'
+artifact='Lakenode-1.4.0-macos-arm64.dmg'
 expected=$(awk -v file="$artifact" '$2 == file { print $1 }' SHA256SUMS.txt)
 test -n "$expected" || { echo "No checksum for $artifact" >&2; exit 1; }
 actual=$(shasum -a 256 "$artifact" | awk '{ print $1 }')
@@ -59,7 +59,7 @@ Its file name is the complete artifact name followed by `.cdx.json`.
 $sbom = Get-Content -LiteralPath ".\$artifact.cdx.json" -Raw | ConvertFrom-Json
 $recorded = ($sbom.metadata.component.hashes | Where-Object alg -eq 'SHA-256').content
 if ($recorded -ne $actual) { throw "SBOM does not describe $artifact" }
-$recordedName = ($sbom.metadata.component.properties | Where-Object name -eq 'posnic:artifact:file-name').value
+$recordedName = ($sbom.metadata.component.properties | Where-Object name -eq 'lakenode:artifact:file-name').value
 if ($recordedName -ne $artifact) { throw "SBOM names $recordedName, not $artifact" }
 "SBOM matches $recordedName"
 ```
@@ -72,15 +72,15 @@ This command uses `jq` to read the JSON document.
 sbom="$artifact.cdx.json"
 recorded=$(jq -r '.metadata.component.hashes[] | select(.alg == "SHA-256") | .content' "$sbom")
 test "$recorded" = "$actual" || { echo "SBOM does not describe $artifact" >&2; exit 1; }
-recorded_name=$(jq -r '.metadata.component.properties[] | select(.name == "posnic:artifact:file-name") | .value' "$sbom")
+recorded_name=$(jq -r '.metadata.component.properties[] | select(.name == "lakenode:artifact:file-name") | .value' "$sbom")
 test "$recorded_name" = "$artifact" || { echo "SBOM names $recorded_name" >&2; exit 1; }
 printf 'SBOM matches %s\n' "$recorded_name"
 ```
 
 The document lists the locked production API packages and explicit components
-for the Posnic source, Electron runtime and bundled MongoDB Community Server.
+for the Lakenode source, Electron runtime and bundled MongoDB Community Server.
 It records separate component licences. The complete package is a mixed-licence
-aggregate; do not assign Posnic's AGPL licence to every bundled component.
+aggregate; do not assign Lakenode's AGPL licence to every bundled component.
 
 ## 3. Verify release provenance
 
@@ -88,11 +88,11 @@ Install the [GitHub CLI](https://cli.github.com/) and verify both the package an
 its SBOM against the public repository:
 
 ```bash
-gh attestation verify "$artifact" -R Posnic/POS
-gh attestation verify "$artifact.cdx.json" -R Posnic/POS
+gh attestation verify "$artifact" -R Lakenode/POS
+gh attestation verify "$artifact.cdx.json" -R Lakenode/POS
 ```
 
-The command must identify `Posnic/POS` and the expected release source. Stop if
+The command must identify `Lakenode/POS` and the expected release source. Stop if
 no valid attestation is found or if the repository, ref or workflow is not the
 one you intended to trust.
 
@@ -116,8 +116,8 @@ Windows uses a custom verification predicate, not GitHub's hosted-build SLSA
 predicate. Verify both files with the explicit type and workflow restriction:
 
 ```powershell
-gh attestation verify "$artifact" -R Posnic/POS --predicate-type https://posnic.com/attestations/windows-release-verification/v1 --signer-workflow Posnic/POS/.github/workflows/windows-release-verify.yml
-gh attestation verify "$artifact.cdx.json" -R Posnic/POS --predicate-type https://posnic.com/attestations/windows-release-verification/v1 --signer-workflow Posnic/POS/.github/workflows/windows-release-verify.yml
+gh attestation verify "$artifact" -R Lakenode/POS --predicate-type https://posnic.com/attestations/windows-release-verification/v1 --signer-workflow Lakenode/POS/.github/workflows/windows-release-verify.yml
+gh attestation verify "$artifact.cdx.json" -R Lakenode/POS --predicate-type https://posnic.com/attestations/windows-release-verification/v1 --signer-workflow Lakenode/POS/.github/workflows/windows-release-verify.yml
 ```
 
 ## 4. Read the package licence material
@@ -125,7 +125,7 @@ gh attestation verify "$artifact.cdx.json" -R Posnic/POS --predicate-type https:
 Installed packages expose a `resources/licenses` directory without requiring
 `app.asar` to be unpacked. It contains:
 
-- `POSNIC-AGPL-3.0.txt` for Posnic's own source;
+- `LAKENODE-AGPL-3.0.txt` for Lakenode's own source;
 - `MONGODB-SSPL-1.0.txt` for the bundled MongoDB Community Server; and
 - `THIRD-PARTY-NOTICES.md` for known package components and boundaries.
 

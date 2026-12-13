@@ -4,8 +4,8 @@ const electron = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 if (!electron.app) {
-  const output = path.resolve(process.argv[2] || require('node:os').tmpdir() + '/posnic-designed-proof.json');
-  const env = { ...process.env, POSNIC_PROOF_JSDOM: require.resolve('jsdom'), POSNIC_PROOF_JQUERY: require.resolve('jquery') }; delete env.ELECTRON_RUN_AS_NODE;
+  const output = path.resolve(process.argv[2] || require('node:os').tmpdir() + '/lakenode-designed-proof.json');
+  const env = { ...process.env, LAKENODE_PROOF_JSDOM: require.resolve('jsdom'), LAKENODE_PROOF_JQUERY: require.resolve('jquery') }; delete env.ELECTRON_RUN_AS_NODE;
   const child = require('node:child_process').spawn(electron, [__filename, output], { env, stdio: 'ignore', windowsHide: true });
   const timer = setTimeout(() => { child.kill(); process.exitCode = 1; }, 60000);
   child.on('error', error => { clearTimeout(timer); console.error(error.message); process.exitCode = 1; });
@@ -27,11 +27,11 @@ app.on('window-all-closed', () => {});
 app.whenReady().then(async () => {
   const results = [];
   try {
-    const { JSDOM } = require(process.env.POSNIC_PROOF_JSDOM || 'jsdom');
+    const { JSDOM } = require(process.env.LAKENODE_PROOF_JSDOM || 'jsdom');
     const dom = new JSDOM('', { url: 'http://localhost/', runScripts: 'outside-only' });
     const w = dom.window;
-    w.$ = w.jQuery = require(process.env.POSNIC_PROOF_JQUERY || 'jquery')(w);
-    w.PosnicPro = { escapeHtml: value => w.$('<i>').text(value).html(), local: { get: () => 'Rs' }, i18n: { t: (_k, text) => text } };
+    w.$ = w.jQuery = require(process.env.LAKENODE_PROOF_JQUERY || 'jquery')(w);
+    w.LakenodePro = { escapeHtml: value => w.$('<i>').text(value).html(), local: { get: () => 'Rs' }, i18n: { t: (_k, text) => text } };
     for (const file of ['api/src/helpers/receipt-design.js', 'api/src/helpers/sale-payment-summary.js', 'frontend/static/script/js/core/receipt-designer.js']) {
       w.eval(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'));
     }
@@ -40,8 +40,8 @@ app.whenReady().then(async () => {
         const sale = { branch_name: 'Local shop', sales_id: 'PK-1', created_date: '01/10/2026 08:20 AM',
           items: Array.from({ length: count }, (_, i) => ({ item_name: 'Tea ' + i + ' — چائے', item_quantity: 1, item_price: 200, total_amount: 200 })),
           items_subtotal: count * 200, items_total: count * 200 };
-        sale.receipt_designs = w.PosnicPro.receiptDesigner.defaults(sale);
-        const html = w.PosnicPro.receiptDesigner.render(sale, paper, false);
+        sale.receipt_designs = w.LakenodePro.receiptDesigner.defaults(sale);
+        const html = w.LakenodePro.receiptDesigner.render(sale, paper, false);
         let rows = 0;
         const bytes = await renderDesignedReceipt(html, paper, async plan => {
           const strips = await rasterize(plan);
@@ -81,8 +81,8 @@ app.whenReady().then(async () => {
           { item_name: 'Chappathi', item_quantity: 2, item_price: 30, item_base_price: 30, total_amount: 63 }] },
         { branch_name: 'Azure Coastal Kitchen', currency: 'Rs', indian_gst: 'gst_on', bill_print_total_qty: true });
       const data = bill.receiptDocument;
-      data.receipt_designs = w.PosnicPro.receiptDesigner.defaults(data);
-      const expected = w.PosnicPro.receiptDesigner.render(data, paper, true);
+      data.receipt_designs = w.LakenodePro.receiptDesigner.defaults(data);
+      const expected = w.LakenodePro.receiptDesigner.render(data, paper, true);
       const actual = await require('../../src/bill-design').documentFor(data, paper, 'http://localhost:3000/api');
       assert.equal(actual, expected, 'Captain must use the exact desktop layout');
       assert.match(actual, /840.00/);

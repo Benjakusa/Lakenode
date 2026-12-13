@@ -4,9 +4,9 @@
     var opened = false;
     var contextLoaded = false;
     var demo = false;
-    function field(name) { return document.getElementById('posnic_feedback_' + name); }
+    function field(name) { return document.getElementById('lakenode_feedback_' + name); }
     function t(key, fallback) {
-        return PosnicPro.i18n && PosnicPro.i18n.t ? PosnicPro.i18n.t(key, fallback) : fallback;
+        return LakenodePro.i18n && LakenodePro.i18n.t ? LakenodePro.i18n.t(key, fallback) : fallback;
     }
     function status(message, ok) {
         var node = field('status');
@@ -22,7 +22,7 @@
             ? t('lang_feedback_sending', 'Sending...') : t('lang_feedback_send', 'Send');
         field('form').setAttribute('aria-busy', String(value));
     }
-    $(document).on('show.bs.modal', '#posnic_feedback_dialog', function () {
+    $(document).on('show.bs.modal', '#lakenode_feedback_dialog', function () {
         // Only fetch after the user opens the form. Never overwrite manual edits
         // if context arrives after they have begun typing.
         const assist = !!$(this).data('assistSubmit');
@@ -30,7 +30,7 @@
         field('include_chat').checked = false;
         if (opened || contextLoaded) { return; }
         opened = true;
-        PosnicPro.get('base/help-feedback', function (response) {
+        LakenodePro.get('base/help-feedback', function (response) {
             opened = false;
             contextLoaded = true;
             var data = (response && response.data) || {};
@@ -47,18 +47,18 @@
             field('context').textContent = details ? t('lang_feedback_included', 'Shop / account / version included:') + ' ' + details : '';
         }, function () { opened = false; });
     });
-    $(document).on('input', '#posnic_feedback_email, #posnic_feedback_name', function () {
+    $(document).on('input', '#lakenode_feedback_email, #lakenode_feedback_name', function () {
         this.dataset.edited = 'true';
     });
     // Closing does not discard the draft. Prevent a dismissal during a request
     // so its result remains visible, including when Escape/backdrop is used.
-    $(document).on('hide.bs.modal', '#posnic_feedback_dialog', function (event) {
+    $(document).on('hide.bs.modal', '#lakenode_feedback_dialog', function (event) {
         if (busy) { event.preventDefault(); }
     });
-    $(document).on('hidden.bs.modal', '#posnic_feedback_dialog', function () {
+    $(document).on('hidden.bs.modal', '#lakenode_feedback_dialog', function () {
         $(this).removeData('assistSubmit');
     });
-    $(document).on('submit', '#posnic_feedback_form', function (event) {
+    $(document).on('submit', '#lakenode_feedback_form', function (event) {
         event.preventDefault();
         if (demo || busy || !this.reportValidity()) { return; }
         if (!field('comment').value.trim()) { field('comment').focus(); return; }
@@ -66,24 +66,24 @@
         field('status').hidden = true;
         var data = {};
         ['email', 'name', 'category', 'comment', 'website'].forEach(function (name) { data[name] = field(name).value.trim(); });
-        const sendChat = $('#posnic_feedback_dialog').data('assistSubmit');
+        const sendChat = $('#lakenode_feedback_dialog').data('assistSubmit');
         if (field('include_chat').checked && sendChat) {
             if (!contextLoaded || data.website) { pending(false); status(t('lang_feedback_failed', 'Could not send your message.'), false); return; }
             Promise.resolve().then(function () { return sendChat(data); }).then(function (result) {
                 if (!result || !result.reference) throw Error(t('lang_feedback_failed', 'Could not send your message.'));
-                status(t('lang_feedback_received', 'Posnic support received your message. Reference:') + ' ' + result.reference, true);
+                status(t('lang_feedback_received', 'Lakenode support received your message. Reference:') + ' ' + result.reference, true);
                 field('comment').value = '';
                 field('include_chat').checked = false;
             }).catch(function (error) { status(error.message, false); }).finally(function () { pending(false); });
             return;
         }
-        PosnicPro.request({ url: 'base/help-feedback', method: 'POST', timeout: 30000, data: JSON.stringify(data), quietStatuses: [400, 403, 429, 502, 503] }, function (response) {
+        LakenodePro.request({ url: 'base/help-feedback', method: 'POST', timeout: 30000, data: JSON.stringify(data), quietStatuses: [400, 403, 429, 502, 503] }, function (response) {
             pending(false);
             if (response.type !== 'success' || !response.data || !response.data.reference) {
                 status(t('lang_feedback_failed', 'Could not send your message. Your comment is kept; please retry.'), false);
                 return;
             }
-            status(t('lang_feedback_received', 'Posnic support received your message. Reference:') + ' ' + response.data.reference, true);
+            status(t('lang_feedback_received', 'Lakenode support received your message. Reference:') + ' ' + response.data.reference, true);
             field('comment').value = '';
         }, function (xhr) {
             pending(false);

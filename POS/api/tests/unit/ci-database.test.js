@@ -24,8 +24,8 @@ describe('pointing a connection string at a run of its own', () => {
 
   test('a URI that already names a database has it replaced, not appended', () => {
     /* The old string replace left this one untouched, so the tests ran in
-       "posnic" and the cleanup dropped an empty database instead. */
-    expect(withDatabase('mongodb+srv://ci:p@host.mongodb.net/posnic?w=majority', 'ci_123')).toBe(
+       "lakenode" and the cleanup dropped an empty database instead. */
+    expect(withDatabase('mongodb+srv://ci:p@host.mongodb.net/lakenode?w=majority', 'ci_123')).toBe(
       'mongodb+srv://ci:p@host.mongodb.net/ci_123?w=majority'
     );
   });
@@ -158,9 +158,9 @@ describe('the sweeper recognises its own leftovers', () => {
        this list is deliberately blunt: tenant databases, the databases every
        MongoDB deployment has, and near-misses that merely start with "ci". */
     for (const name of [
-      'posnic_t_bala',
-      'posnic_t_kiranastore',
-      'PosnicPro',
+      'lakenode_t_bala',
+      'lakenode_t_kiranastore',
+      'LakenodePro',
       'Web',
       'admin',
       'local',

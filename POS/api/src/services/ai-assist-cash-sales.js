@@ -3,8 +3,8 @@ const { ObjectId } = require('mongodb');
 const { isDeepStrictEqual } = require('node:util');
 const Base = require('../models/base.model');
 const access = require('./ai-assist-access');
-const platform = require('./ask-posnic-platform.service');
-const drafts = require('./ask-posnic-sale-draft.service');
+const platform = require('./ask-lakenode-platform.service');
+const drafts = require('./ask-lakenode-sale-draft.service');
 const { chatLines } = require('./ai-assist-order-lines');
 const { allowed } = require('./ai-assist-operator');
 const { computeLineTax } = require('./tax-engine');
@@ -229,7 +229,7 @@ async function prepareReview(req, linesText, quotedRupees, reviewId) {
   };
   if (reviewId) {
     const lookup = { checkoutKey: 'assist-cash-' + reviewId };
-    await db.collection('ask_posnic_conversations').updateOne(
+    await db.collection('ask_lakenode_conversations').updateOne(
       { ...platform.scope(req), 'messages.payload.checkoutKey': lookup.checkoutKey },
       {
         $set: {

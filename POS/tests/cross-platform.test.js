@@ -4,7 +4,7 @@
  * Two of them reached a real machine on the same day, both at the worst
  * possible moment - in front of a client:
  *
- *   macOS  "Posnic is damaged and can't be opened."
+ *   macOS  "Lakenode is damaged and can't be opened."
  *   Ubuntu  a failure naming 7za.exe, on a machine with no .exe files at all.
  *
  * Neither is a mystery once seen. Every build shipped
@@ -100,7 +100,7 @@ test('printing has a path that is not PowerShell', () => {
   assert.match(HW, /_sendRawViaCups/, 'raw printing is PowerShell-only');
   assert.match(HW, /'-o', 'raw'/, 'the CUPS path does not ask for raw mode, so ESC/POS is filtered as text');
   assert.match(HW, /_printPdfFile/, 'PDF printing goes straight to the Windows-only library');
-  assert.match(HW, /fs\.mkdtempSync\(path\.join\(app\.getPath\('temp'\), 'posnic-raw-'\)\)/, 'raw print files share predictable names in the system temp directory');
+  assert.match(HW, /fs\.mkdtempSync\(path\.join\(app\.getPath\('temp'\), 'lakenode-raw-'\)\)/, 'raw print files share predictable names in the system temp directory');
   assert.match(HW, /flag: 'wx'/, 'raw print files can replace a pre-existing temporary file');
   assert.match(HW, /fs\.rmSync\(rawTempDir, \{ recursive: true, force: true \}\)/, 'raw receipt data is retained after the print job');
 

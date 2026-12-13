@@ -14,10 +14,10 @@ function setup() {
   };
   w.setTimeout = () => {};
   const calls = [];
-  w.PosnicPro = { i18n: { t: (key, fallback) => fallback }, alert: (...a) => calls.push(a) };
-  w.PosnicPro.get = (_params, callback) => callback({type:'success', data: w.periodOptions || {restaurant_enabled:true, serving_periods:[]} });
-  const core = fs.readFileSync('frontend/static/script/js/core/PosnicPro.js', 'utf8');
-  w.eval(core.slice(core.indexOf('PosnicPro.mountServingPeriodFilter = function')));
+  w.LakenodePro = { i18n: { t: (key, fallback) => fallback }, alert: (...a) => calls.push(a) };
+  w.LakenodePro.get = (_params, callback) => callback({type:'success', data: w.periodOptions || {restaurant_enabled:true, serving_periods:[]} });
+  const core = fs.readFileSync('frontend/static/script/js/core/LakenodePro.js', 'utf8');
+  w.eval(core.slice(core.indexOf('LakenodePro.mountServingPeriodFilter = function')));
   w.$('#dailysale_branch_value').append(w.$('<option>').val('branch-a').text('A')).val('branch-a');
   w.eval(
     fs.readFileSync(
@@ -25,9 +25,9 @@ function setup() {
       "utf8",
     ),
   );
-  w.PosnicPro.quickreport.salereportTable = () =>
-    calls.push(w.PosnicPro.quickreport.periodParams());
-  return { w, $: w.$, r: w.PosnicPro.quickreport, calls };
+  w.LakenodePro.quickreport.salereportTable = () =>
+    calls.push(w.LakenodePro.quickreport.periodParams());
+  return { w, $: w.$, r: w.LakenodePro.quickreport, calls };
 }
 test("meal dropdown sets the request window and selected state", () => {
   const { w, $, r, calls } = setup();
@@ -71,7 +71,7 @@ test("exports keep the applied period even after selecting custom", () => {
     period: "Lunch · 12:00–18:00 · Asia/Kolkata",
     branch: {},
   };
-  w.PosnicPro.i18n = { t: (_, s) => s };
+  w.LakenodePro.i18n = { t: (_, s) => s };
   r.chooseMeal("custom");
   assert.match(r._exportMeta().range, /Lunch/);
   w.close();

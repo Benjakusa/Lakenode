@@ -14,13 +14,13 @@ var taskCount = 0;
  * each source file once per build - memoized, since core files appear in
  * every page's bundle - with top-level names untouched (the concatenated
  * bundle is one shared scope; only function-local names are mangled, so
- * window-attached objects and the inline onclick="PosnicPro..." handlers in
+ * window-attached objects and the inline onclick="LakenodePro..." handlers in
  * the HTML keep working). A file terser cannot parse ships unminified with a
  * warning: a slightly larger bundle beats a broken build.
  *
- * POSNIC_MINIFY=0 turns it off for debugging a production build locally.
+ * LAKENODE_MINIFY=0 turns it off for debugging a production build locally.
  */
-const MINIFY = process.env.POSNIC_MINIFY !== '0' && env !== 'dev';
+const MINIFY = process.env.LAKENODE_MINIFY !== '0' && env !== 'dev';
 const minified = new Map(); // url -> Promise<string>
 const unminifiable = [];
 function minifyFile(url, data) {

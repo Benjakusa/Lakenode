@@ -67,7 +67,7 @@ function signature(branch, actor) {
     .digest('hex');
 }
 async function context(req) {
-  if (process.env.POSNIC_DESKTOP === '1')
+  if (process.env.LAKENODE_DESKTOP === '1')
     throw new Error(
       'Apply branch-wide catalogue updates in the cloud admin account, then let the tills sync. A local till may not have every branch’s catalogue.'
     );
@@ -383,7 +383,7 @@ async function automatic(ids) {
     .collection('branches')
     .findOne({ _id: oid(t.branchId), license: oid(t.licenseId) });
   if (branch?.catalogue_apply_all_branches !== true) return;
-  if (process.env.POSNIC_DESKTOP === '1') {
+  if (process.env.LAKENODE_DESKTOP === '1') {
     req.catalogueSharingQueued = true;
     return { queuedAfterSync: true };
   }
@@ -402,7 +402,7 @@ async function automatic(ids) {
 // Run only on the authoritative server. A signed cloud policy authorizes
 // propagation of later synced edits; local item rows never grant branch access.
 async function drain(db) {
-  if (process.env.POSNIC_DESKTOP === '1') return;
+  if (process.env.LAKENODE_DESKTOP === '1') return;
   const branches = await db
     .collection('branches')
     .find({ catalogue_apply_all_branches: true })
@@ -459,7 +459,7 @@ async function drain(db) {
   }
 }
 function start({ tenants }) {
-  if (process.env.POSNIC_DESKTOP === '1') return () => {};
+  if (process.env.LAKENODE_DESKTOP === '1') return () => {};
   let busy = false,
     stopped = false;
   async function tick() {

@@ -8,15 +8,15 @@ const express = require('express');
 const puppeteer = require('puppeteer');
 
 async function main() {
-  const root = process.env.POSNIC_INTRANET_ROOT ? path.resolve(process.env.POSNIC_INTRANET_ROOT) : path.resolve(__dirname, '../../../Intranet');
-  const { mount } = require(path.join(root, 'ask-posnic-preview'));
+  const root = process.env.LAKENODE_INTRANET_ROOT ? path.resolve(process.env.LAKENODE_INTRANET_ROOT) : path.resolve(__dirname, '../../../Intranet');
+  const { mount } = require(path.join(root, 'ask-lakenode-preview'));
   const app = express(); app.use(express.json());
   app.get('/api/me', (_req, res) => res.json({ email: 'preview@example.invalid', role: 'admin' }));
-  app.get('/api/ask-posnic/knowledge', (_req, res) => res.json([]));
+  app.get('/api/ask-lakenode/knowledge', (_req, res) => res.json([]));
   const pdf = require('../src/services/knowledge-page-map').fromPages([{ num: 2, text: 'To connect a receipt printer, open Print settings.' }], 3);
-  app.post('/api/ask-posnic/extract', (_req, res) => res.json({ kind: 'pdf', ...pdf }));
+  app.post('/api/ask-lakenode/extract', (_req, res) => res.json({ kind: 'pdf', ...pdf }));
   let writes = 0;
-  app.post('/api/ask-posnic/knowledge', (_req, res) => { writes++; res.sendStatus(500); });
+  app.post('/api/ask-lakenode/knowledge', (_req, res) => { writes++; res.sendStatus(500); });
   mount(app, { control: { collection: () => ({ find: () => ({ limit: () => ({ toArray: async () => [] }) }) }) }, requireAuth: (_req, _res, next) => next(), requireAdmin: (_req, _res, next) => next() });
   app.use(express.static(path.join(root, 'public')));
   const server = await new Promise((resolve) => { const server = app.listen(0, '127.0.0.1', () => resolve(server)); });
@@ -25,10 +25,10 @@ async function main() {
     browser = await puppeteer.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
     const page = await browser.newPage(), errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const output = path.resolve(__dirname, '../../output/ask-posnic-ui'); fs.mkdirSync(output, { recursive: true });
+    const output = path.resolve(__dirname, '../../output/ask-lakenode-ui'); fs.mkdirSync(output, { recursive: true });
     for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 844]]) {
       await page.setViewport({ width, height });
-      await page.goto(`http://127.0.0.1:${server.address().port}/ask-posnic.html`, { waitUntil: 'networkidle0' });
+      await page.goto(`http://127.0.0.1:${server.address().port}/ask-lakenode.html`, { waitUntil: 'networkidle0' });
       await page.type('#title', 'How do I open a register?');
       await page.type('#content', 'Open Cash Register and enter the opening float. <img src=x onerror="window.previewInjected=true">');
       await page.type('#preview-questions', 'How do I open a register?\nWhat is the weather forecast?');

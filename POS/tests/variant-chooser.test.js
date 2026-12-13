@@ -382,7 +382,7 @@ test('the first level is a thumb target too', () => {
  * is done on the right string.
  *
  * `analyse` is lifted out of sales.js and evaluated on its own. It touches
- * nothing outside itself - no jQuery, no PosnicPro, no DOM - which is what
+ * nothing outside itself - no jQuery, no LakenodePro, no DOM - which is what
  * makes that possible, and is worth keeping true.
  */
 const analyse = (() => {

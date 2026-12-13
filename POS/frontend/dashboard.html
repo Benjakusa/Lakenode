@@ -3,13 +3,13 @@
     <head>
         <link type='file' href='layouts/session-context.html' />
         <script>
-            function requirePosnicLogin() {
-                if (hasPosnicLoginContext()) return;
+            function requireLakenodeLogin() {
+                if (hasLakenodeLoginContext()) return;
                 document.documentElement.style.display = 'none';
                 window.location.replace('login.html');
             }
-            requirePosnicLogin();
-            window.addEventListener('pageshow', requirePosnicLogin);
+            requireLakenodeLogin();
+            window.addEventListener('pageshow', requireLakenodeLogin);
         </script>
         <!--
             The shop's theme, before the first paint.
@@ -34,7 +34,7 @@
         <script>
             (function () {
                 try {
-                    var K = 'posnic_boot_flight';
+                    var K = 'lakenode_boot_flight';
                     var prev = null;
                     try { prev = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { }
                     var now = Date.now();
@@ -117,7 +117,7 @@
                                    leaves the device - the skeleton boots
                                    alone, and its survival or death splits
                                    parse code from its API callbacks */
-                                if (window.__posnicSkip === 'noapi' && String(x.__fl || '').indexOf('client-errors') === -1) {
+                                if (window.__lakenodeSkip === 'noapi' && String(x.__fl || '').indexOf('client-errors') === -1) {
                                     move('api-BLOCKED ' + x.__fl);
                                     return;
                                 }
@@ -281,12 +281,12 @@
                         });
                     } else if (false) { /* PROBES DISARMED - the owner's device is not a lab */
                         try {
-                            var FP = 'posnic_fn_probe';
+                            var FP = 'lakenode_fn_probe';
                             var SKIPS = ['noapi', 'hold', 'all', 'menu', 'overview', 'store'];
                             var fpi = parseInt(localStorage.getItem(FP) || '0', 10) || 0;
                             localStorage.setItem(FP, String(fpi + 1));
                             var skipName = SKIPS[fpi % SKIPS.length];
-                            window.__posnicSkip = skipName;
+                            window.__lakenodeSkip = skipName;
                             rec.probe = 'skip-' + skipName;
                             beaconMsg('FNPROBE boot #' + fpi + ' skipping the "' + skipName + '" render');
                         } catch (efp) { }
@@ -299,11 +299,11 @@
                             var link = document.querySelector('link[href*="style/dashboard."]');
                             var jsEl = document.querySelector('script[src*="script/dashboard."]');
                             var buildId = (link ? link.getAttribute('href') : '') + '+' + (jsEl ? jsEl.getAttribute('src') : '');
-                            if (localStorage.getItem('posnic_css_seen') !== buildId) {
-                                localStorage.setItem('posnic_css_seen', buildId);
+                            if (localStorage.getItem('lakenode_css_seen') !== buildId) {
+                                localStorage.setItem('lakenode_css_seen', buildId);
                                 localStorage.setItem(K + '_cdeaths', '0');
-                                localStorage.setItem('posnic_fn_probe', '0');
-                                localStorage.setItem('posnic_fresh_boot', '1');
+                                localStorage.setItem('lakenode_fn_probe', '0');
+                                localStorage.setItem('lakenode_fresh_boot', '1');
                                 beaconMsg('FRESH BUILD ' + buildId.slice(-30) + ' - streak and probes reset');
                             }
                         } catch (efb) { }
@@ -313,7 +313,7 @@
                     setTimeout(function () {
                         try {
                             localStorage.setItem(K + '_cdeaths', '0');
-                            localStorage.removeItem('posnic_fresh_boot');
+                            localStorage.removeItem('lakenode_fresh_boot');
                             if (rec.probe && rec.probe.indexOf('skip-') === 0) {
                                 beaconMsg('FNPROBE "' + rec.probe.slice(5) + '" SURVIVED 20s - THE KILLER RENDER IS ' + rec.probe.slice(5).toUpperCase());
                             }
@@ -352,8 +352,8 @@
                                     }).catch(function () { });
                                 }
                             } catch (e6) { }
-                            if (!sessionStorage.getItem('posnic_safemode_said')) {
-                                sessionStorage.setItem('posnic_safemode_said', '1');
+                            if (!sessionStorage.getItem('lakenode_safemode_said')) {
+                                sessionStorage.setItem('lakenode_safemode_said', '1');
                                 try {
                                     var payloadS = JSON.stringify({ message: '[boot-flight] SAFE-MODE active: worker unregistered, caches + indexeddb wiped on this phone boot', at: 'boot-flight' });
                                     if (navigator.sendBeacon) { navigator.sendBeacon('client-errors', new Blob([payloadS], { type: 'application/json' })); }
@@ -376,7 +376,7 @@
                     /* The previous session's verdict: died without pagehide =
                        the OS or the browser took the tab. Say precisely where. */
                     if (prev && prev.started !== now && !prev.clean) {
-                        try { localStorage.removeItem('posnic_fresh_boot'); } catch (efr) { }
+                        try { localStorage.removeItem('lakenode_fresh_boot'); } catch (efr) { }
                         /* CONVALESCENT BOOT. The death records show the
                            pattern in pairs: a kill, then the reopened tab
                            dead again within seconds - a tab relaunched
@@ -388,7 +388,7 @@
                            instead of firing on a timer into the squeeze. */
                         try {
                             if (prev.started && (Date.now() - prev.started - (prev.alive || 0)) < 300000) {
-                                window.__posnicConvalescent = true;
+                                window.__lakenodeConvalescent = true;
                             }
                         } catch (ecv) { }
                         var line = '[boot-flight] previous session DIED ' +
@@ -420,7 +420,7 @@
         <script>
             (function () {
                 try {
-                    var saved = JSON.parse(localStorage.getItem('posnic_theme_settings') || '{}');
+                    var saved = JSON.parse(localStorage.getItem('lakenode_theme_settings') || '{}');
                     if (saved && saved.preset && saved.preset !== 'default' && saved.preset !== 'custom') {
                         document.documentElement.setAttribute('data-theme', saved.preset);
                     }
@@ -560,8 +560,8 @@
                            makes it ONE - a still-broken origin never loops. */
                         try {
                             var isOwn = /\/(style|script)\/(dashboard|login)\.[0-9a-f]{8}\.(css|js)/.test(String(t.href || t.src));
-                            if (isOwn && !sessionStorage.getItem('posnic_repair_reload')) {
-                                sessionStorage.setItem('posnic_repair_reload', '1');
+                            if (isOwn && !sessionStorage.getItem('lakenode_repair_reload')) {
+                                sessionStorage.setItem('lakenode_repair_reload', '1');
                                 location.reload();
                             }
                         } catch (e) { /* storage blocked: stay put, the card will tell */ }
@@ -641,13 +641,13 @@
                 }
 
                 function show() {
-                    if (document.getElementById('posnic_boot_help')) { return; }
+                    if (document.getElementById('lakenode_boot_help')) { return; }
                     /* Say so in the console: the rig greps for this, and a
                        card that appears silently cannot be told apart from a
                        page that hung. */
                     try { console.log('[watchdog] boot card shown at ' + location.hash); } catch (e) { }
                     var card = document.createElement('div');
-                    card.id = 'posnic_boot_help';
+                    card.id = 'lakenode_boot_help';
                     /* TRANSLUCENT, deliberately. The solid backdrop made every
                        card look like a dead white page - including the false
                        alarm above, where the page behind it was working. */
@@ -754,14 +754,14 @@
                 var style = document.createElement('style');
                 style.id = 'lock_pending_style';
                 style.textContent =
-                    'html.lock-pending body > *:not(#posnic-lock){visibility:hidden !important;}'
+                    'html.lock-pending body > *:not(#lakenode-lock){visibility:hidden !important;}'
                     + 'html.lock-pending{background:#101725;}';
                 document.head.appendChild(style);
-                window.__posnicUncover = function () {
+                window.__lakenodeUncover = function () {
                     document.documentElement.className =
                         document.documentElement.className.replace(/\s*lock-pending\b/, '');
                 };
-                setTimeout(window.__posnicUncover, 5000);
+                setTimeout(window.__lakenodeUncover, 5000);
             }());
         </script>
 
@@ -771,7 +771,7 @@
             }
         </script>
         <script>
-            // Posnic (desktop/self-hosted): the API is always the origin that
+            // Lakenode (desktop/self-hosted): the API is always the origin that
             // served this page - Electron window, LAN device, or self-hosted server.
             // Cloud sync runs in a separate background process, never in the browser.
             let API_URL = window.location.protocol.startsWith('http')
@@ -782,7 +782,7 @@
         <meta charset="utf-8"/>
         <title><lang class="lang_posnic_title">Lakenode - POS</lang></title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <meta content="Posnic - Point of Sale" name="description"/>
+        <meta content="Lakenode - Point of Sale" name="description"/>
         <meta content="Lakenode" name="author"/>
         <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
         <link rel="shortcut icon" href="static/images/favicon/favicon.ico" type="image/x-icon">
@@ -830,7 +830,7 @@
                                     <span><lang class="lang_text">&times;</lang></span>
                                 </button>
                                 <h4 class="modal-title"><lang class="lang_printed">Print</lang> 
-                                    <span class="print-title"><lang class="lang_posnic">Posnic</lang></span>
+                                    <span class="print-title"><lang class="lang_posnic">Lakenode</lang></span>
                                 </h4>
                             </div>
                             <div class="modal-body print-modal-body">
@@ -853,7 +853,7 @@
                                     <span><lang class="lang_text">&times;</lang></span>
                                 </button>
                                 <h4 class="modal-title"><lang class="lang_printed">Print</lang> 
-                                    <span class="print-title"><lang class="lang_posnic">Posnic</lang></span>
+                                    <span class="print-title"><lang class="lang_posnic">Lakenode</lang></span>
                                 </h4>
                             </div>
                             <div class="modal-body print-modal-a4-body">
@@ -886,11 +886,11 @@
                                     <i class="feather icon-x-circle mr-2"></i><lang class="lang_close_title"> Close</lang>
                                 </button>
                                 <button type="button" class="btn btn-outline-primary" id="resetSaleButton"
-                                        onclick="PosnicPro.sales.clear.cartItems();"><i class="feather icon-send mr-2"></i><lang class="lang_confirmed_title"> confirm</lang>
+                                        onclick="LakenodePro.sales.clear.cartItems();"><i class="feather icon-send mr-2"></i><lang class="lang_confirmed_title"> confirm</lang>
                                 </button>
                                 <button type="button" class="btn btn-outline-primary"
                                         id="resetReceivingButton"
-                                        onclick="return PosnicPro.receivings.resetReceivingsForm();"><i class="feather icon-send mr-2"></i><lang class="lang_confirmed_title"> confirm</lang>
+                                        onclick="return LakenodePro.receivings.resetReceivingsForm();"><i class="feather icon-send mr-2"></i><lang class="lang_confirmed_title"> confirm</lang>
                                 </button>
                             </div>
                         </div>
@@ -922,7 +922,7 @@
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-outline-danger" data-dismiss="modal"><i class="feather icon-x-circle mr-2"></i> <lang class="lang_close_title">Close</lang></button>
-                                <button type="button" onclick="PosnicPro.settings.removeBranchImage();" class="btn btn-outline-primary"><i class="feather icon-send mr-2"></i> <lang class="lang_proceed_title">Proceed</lang></button>
+                                <button type="button" onclick="LakenodePro.settings.removeBranchImage();" class="btn btn-outline-primary"><i class="feather icon-send mr-2"></i> <lang class="lang_proceed_title">Proceed</lang></button>
                             </div>
                         </div>
                     </div>
@@ -940,7 +940,7 @@
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-outline-danger" data-dismiss="modal"><i class="feather icon-x-circle mr-2"></i> <lang class="lang_close_title">Close</lang></button>
-                                <button type="button" onclick="PosnicPro.users.removeProfileImage();" class="btn btn-outline-primary"><i class="feather icon-send mr-2"></i> <lang class="lang_proceed_title">Proceed</lang></button>
+                                <button type="button" onclick="LakenodePro.users.removeProfileImage();" class="btn btn-outline-primary"><i class="feather icon-send mr-2"></i> <lang class="lang_proceed_title">Proceed</lang></button>
                             </div>
                         </div>
                     </div>
@@ -960,7 +960,7 @@
                    here convicts the ready-handlers; death here convicts
                    parse-time work. */
                 try {
-                    if (window.__posnicSkip === 'hold' && window.jQuery) {
+                    if (window.__lakenodeSkip === 'hold' && window.jQuery) {
                         jQuery.holdReady(true);
                         __flight.stamp('ready-held');
                     }
@@ -977,8 +977,8 @@
                                          * login, with no idea who was holding
                                          * it.
                                          */
-                                        if (PosnicPro.lockScreen) {
-                                            PosnicPro.lockScreen.start();
+                                        if (LakenodePro.lockScreen) {
+                                            LakenodePro.lockScreen.start();
                                         }
                                         $.sidebarMenu($('.vertical-menu'));
                                         $(function () {
@@ -992,28 +992,28 @@
                                         });
 
 
-                                        var branch_id = PosnicPro.local.get('branch_id_set');
+                                        var branch_id = LakenodePro.local.get('branch_id_set');
                                         $("#branch_name option[value='" + branch_id + "']").prop("selected", "selected");
                                     });
 
 
-                                    PosnicPro.get('users/getUserAccessDetails', function (response) {
+                                    LakenodePro.get('users/getUserAccessDetails', function (response) {
                                         if (!response || response.type !== 'success' || !response.data) return;
-                                        PosnicPro.userACL = response.data;
-                                        PosnicPro.ACLApplyForAll();
+                                        LakenodePro.userACL = response.data;
+                                        LakenodePro.ACLApplyForAll();
                                         $(function () {
-                                            PosnicPro.stocklogs.viewLowStockDashboard();
-                                            PosnicPro.settings.viewSettings(PosnicPro.local.get('branch_id_set'));
+                                            LakenodePro.stocklogs.viewLowStockDashboard();
+                                            LakenodePro.settings.viewSettings(LakenodePro.local.get('branch_id_set'));
                                         });
-                                        PosnicPro.dashboard.datePicker();
-                                        PosnicPro.redirectPage();
+                                        LakenodePro.dashboard.datePicker();
+                                        LakenodePro.redirectPage();
                                     });
-                                    PosnicPro.configPaymentType = [];
-                                    PosnicPro.get('setting/getPaymentAll', function (response) {
+                                    LakenodePro.configPaymentType = [];
+                                    LakenodePro.get('setting/getPaymentAll', function (response) {
                                         var data = response.data;
                                         for (var i = 0; i < data.length; i++) {
                                             let row = data[i];
-                                            PosnicPro.configPaymentType[i] = {
+                                            LakenodePro.configPaymentType[i] = {
                                                 payment_value: row.payment_value
                                             };
                                             let paymentMethod;
@@ -1030,39 +1030,39 @@
                 const style = document.createElement('style');
                 // Keep the familiar green shortcut; the menu follows the app theme.
                 style.textContent =
-                    '#posnic-desktop-fab{position:fixed;bottom:18px;right:18px;z-index:99990;font-family:inherit}' +
-                    '#posnic-desktop-fab .fab-btn{background:#15803d;' +
+                    '#lakenode-desktop-fab{position:fixed;bottom:18px;right:18px;z-index:99990;font-family:inherit}' +
+                    '#lakenode-desktop-fab .fab-btn{background:#15803d;' +
                     'color:#fff;border:1px solid #15803d;border-radius:24px;' +
                     'height:46px;min-width:46px;padding:0 14px;display:flex;align-items:center;justify-content:center;' +
                     'font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.10)}' +
-                    '#posnic-desktop-fab .fab-label{white-space:nowrap;margin-inline-start:8px}' +
-                    '#posnic-desktop-fab button:focus-visible{outline:2px solid var(--theme-primary-color,#506fe4);outline-offset:-3px}' +
-                    '#posnic-desktop-fab .fab-menu{display:none;position:absolute;bottom:48px;right:0;' +
+                    '#lakenode-desktop-fab .fab-label{white-space:nowrap;margin-inline-start:8px}' +
+                    '#lakenode-desktop-fab button:focus-visible{outline:2px solid var(--theme-primary-color,#506fe4);outline-offset:-3px}' +
+                    '#lakenode-desktop-fab .fab-menu{display:none;position:absolute;bottom:48px;right:0;' +
                     'background:var(--theme-card-bg,#fff);border:1px solid var(--theme-border-color,#e6e6e6);' +
                     'border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:250px;max-width:calc(100vw - 36px);max-height:calc(100vh - 90px);overflow:auto}' +
-                    '#posnic-desktop-fab.open .fab-menu{display:block}' +
-                    '#posnic-desktop-fab .fab-menu button{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:none;' +
+                    '#lakenode-desktop-fab.open .fab-menu{display:block}' +
+                    '#lakenode-desktop-fab .fab-menu button{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:none;' +
                     'border:none;border-radius:5px;padding:10px 12px;font:inherit;font-size:13px;color:var(--theme-text-primary,#16203a);cursor:pointer}' +
-                    '#posnic-desktop-fab .fab-menu button:hover{background:var(--theme-menu-active-bg,#f0f2ff);' +
+                    '#lakenode-desktop-fab .fab-menu button:hover{background:var(--theme-menu-active-bg,#f0f2ff);' +
                     'color:var(--theme-menu-active-text,inherit)}';
                 document.head.appendChild(style);
 
                 const fab = document.createElement('div');
-                fab.id = 'posnic-desktop-fab';
-                fab.innerHTML = '<div class="fab-menu" id="posnic-desktop-menu" role="menu"></div><button type="button" class="fab-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="posnic-desktop-menu" title="Desktop tools" data-t-title="lang_desktop_tools"><i class="feather icon-monitor" aria-hidden="true"></i><span class="fab-label"><lang class="lang_desktop">Desktop</lang></span><span id="posnic-sync-dot"></span></button>';
+                fab.id = 'lakenode-desktop-fab';
+                fab.innerHTML = '<div class="fab-menu" id="lakenode-desktop-menu" role="menu"></div><button type="button" class="fab-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lakenode-desktop-menu" title="Desktop tools" data-t-title="lang_desktop_tools"><i class="feather icon-monitor" aria-hidden="true"></i><span class="fab-label"><lang class="lang_desktop">Desktop</lang></span><span id="lakenode-sync-dot"></span></button>';
                 document.body.appendChild(fab);
 
                 const dotStyle = document.createElement('style');
                 dotStyle.textContent =
-                    '#posnic-sync-dot{display:none;width:9px;height:9px;border-radius:50%;margin-left:8px;' +
+                    '#lakenode-sync-dot{display:none;width:9px;height:9px;border-radius:50%;margin-left:8px;' +
                     'vertical-align:middle;display:inline-block}' +
-                    '#posnic-sync-dot.on{background:#4ade80;box-shadow:0 0 5px #4ade80}' +
-                    '#posnic-sync-dot.off{background:#f87171;box-shadow:0 0 5px #f87171}' +
-                    '#posnic-sync-dot.none{display:none}';
+                    '#lakenode-sync-dot.on{background:#4ade80;box-shadow:0 0 5px #4ade80}' +
+                    '#lakenode-sync-dot.off{background:#f87171;box-shadow:0 0 5px #f87171}' +
+                    '#lakenode-sync-dot.none{display:none}';
                 document.head.appendChild(dotStyle);
 
                 // Live cloud sync indicator on the button (only when activated)
-                const syncDot = fab.querySelector('#posnic-sync-dot');
+                const syncDot = fab.querySelector('#lakenode-sync-dot');
                 const refreshSyncDot = async () => {
                     try {
                         const status = await window.electronAPI.cloud.status();
@@ -1097,7 +1097,7 @@
                                 if (opened === false || (opened && opened.ok === false)) throw new Error('Desktop action unavailable');
                             } catch (error) {
                                 console.error('[Desktop tools] Could not open ' + target, error);
-                                PosnicPro.alert('error', PosnicPro.i18n.t('lang_request_failed', 'Request failed'));
+                                LakenodePro.alert('error', LakenodePro.i18n.t('lang_request_failed', 'Request failed'));
                             }
                         }
                     });
@@ -1105,13 +1105,13 @@
                 };
 
                 window.electronAPI.desktop.capabilities().then((caps) => {
-                    if (PosnicPro.userACL && PosnicPro.userACL.branch && PosnicPro.userACL.branch.write) addItem(PosnicPro.i18n.t('lang_desktop_app', 'App Settings'), 'app', 'settings', true);
-                    addItem(PosnicPro.i18n.t('lang_hardware_manager', 'Hardware Manager'), 'hardware', 'printer');
-                    if (caps.backup) addItem(PosnicPro.i18n.t('lang_desktop_backups', 'Backup & Recovery'), 'backup', 'database');
-                    addItem(PosnicPro.i18n.t('lang_desktop_update_recovery', 'Updates & recovery'), 'update', 'download-cloud');
-                    addItem(PosnicPro.i18n.t('lang_desktop_cloudsync', 'Cloud Sync'), 'cloud', 'cloud');
-                    addItem(PosnicPro.i18n.t('lang_desktop_view_logs', 'View application logs'), 'log', 'file-text');
-                    addItem(PosnicPro.i18n.t('lang_about_posnic', 'About Posnic'), 'about', 'info');
+                    if (LakenodePro.userACL && LakenodePro.userACL.branch && LakenodePro.userACL.branch.write) addItem(LakenodePro.i18n.t('lang_desktop_app', 'App Settings'), 'app', 'settings', true);
+                    addItem(LakenodePro.i18n.t('lang_hardware_manager', 'Hardware Manager'), 'hardware', 'printer');
+                    if (caps.backup) addItem(LakenodePro.i18n.t('lang_desktop_backups', 'Backup & Recovery'), 'backup', 'database');
+                    addItem(LakenodePro.i18n.t('lang_desktop_update_recovery', 'Updates & recovery'), 'update', 'download-cloud');
+                    addItem(LakenodePro.i18n.t('lang_desktop_cloudsync', 'Cloud Sync'), 'cloud', 'cloud');
+                    addItem(LakenodePro.i18n.t('lang_desktop_view_logs', 'View application logs'), 'log', 'file-text');
+                    addItem(LakenodePro.i18n.t('lang_about_posnic', 'About Lakenode'), 'about', 'info');
                 }).catch(() => {});
 
                 fab.querySelector('.fab-btn').addEventListener('click', (e) => {
@@ -1164,8 +1164,8 @@
                     arm();
 
                     window.electronAPI.tray.onSwitchBranch((id) => {
-                        if (window.PosnicPro?.branches?.showChange) {
-                            PosnicPro.branches.showChange(id);
+                        if (window.LakenodePro?.branches?.showChange) {
+                            LakenodePro.branches.showChange(id);
                         } else {
                             window.location.hash = '#/branches/' + id + '/change';
                         }

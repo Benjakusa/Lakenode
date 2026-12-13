@@ -47,7 +47,7 @@ function boot({ weighed = false, quantity = '1' } = {}) {
     get: (target, prop) => (prop in target ? target[prop] : () => {}),
   };
 
-  const PosnicPro = {
+  const LakenodePro = {
     alert: () => {},
     local: { get: () => null },
     sales: new Proxy({
@@ -73,13 +73,13 @@ function boot({ weighed = false, quantity = '1' } = {}) {
   };
 
   /*
-   * sales.js is one large file that assigns onto PosnicPro. Rather than
+   * sales.js is one large file that assigns onto LakenodePro. Rather than
    * evaluate all of it - it reaches for the DOM of a whole till at load - lift
    * out the quantity object under test and evaluate that alone.
    */
   const source = fs.readFileSync(
     path.join(ROOT, 'frontend/static/script/js/modules/js/sales.js'), 'utf8');
-  const start = source.indexOf('PosnicPro.sales.quantity = {');
+  const start = source.indexOf('LakenodePro.sales.quantity = {');
   assert.notStrictEqual(start, -1, 'quantity object not found in sales.js');
   // Walk to the matching close brace.
   let depth = 0, i = source.indexOf('{', start), end = i;
@@ -90,25 +90,25 @@ function boot({ weighed = false, quantity = '1' } = {}) {
   const quantitySource = source.slice(start, end) + ';';
 
   const db = { customerDisplay: { put: () => {}, add: () => {} } };
-  new dom.window.Function('PosnicPro', '$', 'db', 'window', 'document', quantitySource)(
-    PosnicPro, $, db, dom.window, dom.window.document);
+  new dom.window.Function('LakenodePro', '$', 'db', 'window', 'document', quantitySource)(
+    LakenodePro, $, db, dom.window, dom.window.document);
 
-  return { $, PosnicPro };
+  return { $, LakenodePro };
 }
 
 const qty = ($) => $('#touchsale_item_qty7').val();
 
 test('minus on a weighed line steps down by 100g, not up to a kilo', () => {
-  const { $, PosnicPro } = boot({ weighed: true, quantity: '0.300' });
-  PosnicPro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
+  const { $, LakenodePro } = boot({ weighed: true, quantity: '0.300' });
+  LakenodePro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
 
   assert.strictEqual(parseFloat(qty($)), 0.2,
     'pressing minus on 300g must not raise the quantity');
 });
 
 test('a weighed line never jumps to 1 at the bottom', () => {
-  const { $, PosnicPro } = boot({ weighed: true, quantity: '0.050' });
-  PosnicPro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
+  const { $, LakenodePro } = boot({ weighed: true, quantity: '0.050' });
+  LakenodePro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
 
   const after = parseFloat(qty($));
   assert.ok(after <= 0.05, 'quantity went up when it should have gone down or held: ' + after);
@@ -116,8 +116,8 @@ test('a weighed line never jumps to 1 at the bottom', () => {
 });
 
 test('plus on a weighed line adds 100g and keeps the gram', () => {
-  const { $, PosnicPro } = boot({ weighed: true, quantity: '0.305' });
-  PosnicPro.sales.quantity.qtyIncreaseDecrease('7', 1, 'false', 'true');
+  const { $, LakenodePro } = boot({ weighed: true, quantity: '0.305' });
+  LakenodePro.sales.quantity.qtyIncreaseDecrease('7', 1, 'false', 'true');
 
   assert.strictEqual(parseFloat(qty($)), 0.405,
     'the third decimal is grams and must survive the button');
@@ -125,17 +125,17 @@ test('plus on a weighed line adds 100g and keeps the gram', () => {
 
 test('a counted item still steps by one and floors at one', () => {
   // The change must not alter what every other shop already relies on.
-  const { $, PosnicPro } = boot({ weighed: false, quantity: '3' });
-  PosnicPro.sales.quantity.qtyIncreaseDecrease('7', 1, 'false', 'true');
+  const { $, LakenodePro } = boot({ weighed: false, quantity: '3' });
+  LakenodePro.sales.quantity.qtyIncreaseDecrease('7', 1, 'false', 'true');
   assert.strictEqual(parseFloat(qty($)), 4);
 
-  PosnicPro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
+  LakenodePro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
   assert.strictEqual(parseFloat(qty($)), 3);
 });
 
 test('a counted item does not go below one', () => {
-  const { $, PosnicPro } = boot({ weighed: false, quantity: '1' });
-  PosnicPro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
+  const { $, LakenodePro } = boot({ weighed: false, quantity: '1' });
+  LakenodePro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
   assert.strictEqual(parseFloat(qty($)), 1);
 });
 
@@ -145,7 +145,7 @@ test('a decimal quantity can actually be typed', () => {
   // minmax runs from oninput and writes straight back into the field, so what
   // it returns lands under the cursor.
   const source = fs.readFileSync(
-    path.join(ROOT, 'frontend/static/script/js/core/PosnicPro.js'), 'utf8');
+    path.join(ROOT, 'frontend/static/script/js/core/LakenodePro.js'), 'utf8');
   const start = source.indexOf('    minmax: function (value, min, max) {');
   assert.notStrictEqual(start, -1, 'minmax not found');
   let depth = 0, i = source.indexOf('{', start + 20), end = i;

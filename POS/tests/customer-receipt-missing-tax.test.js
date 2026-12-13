@@ -17,20 +17,20 @@ test('customer receipt renders every item with missing tax details and mismatche
       { item_name: 'Ice Cream', item_price: 70, item_quantity: 1, tax_fields: [] }
     ]
   }};
-  dom.window.PosnicPro = {
+  dom.window.LakenodePro = {
     getAllUrlParams: () => ({ id: 'test' }),
     get: (_params, done) => done(response),
     printBarcode: () => {}, nestedTaxCalculation: () => [],
     removeDuplicates: values => values, alert: () => {}
   };
   dom.window.eval(fs.readFileSync('frontend/static/script/js/modules/js/customer_mail.js', 'utf8'));
-  dom.window.PosnicPro.customermail.customerMailPrint();
+  dom.window.LakenodePro.customermail.customerMailPrint();
   assert.equal($('#customer_item_list tbody tr').length, 3);
   assert.match($('#customer_item_list').text(), /Green Salad/);
   assert.doesNotMatch($('#customer_item_list').text(), /NaN/);
   assert.equal($('.customer_itemqty_view').text(), '3');
   assert.match($('.customer_total_view').text(), /420.00/);
-  dom.window.PosnicPro.customermail.customerMailPrint();
+  dom.window.LakenodePro.customermail.customerMailPrint();
   assert.equal($('#customer_item_list tbody tr').length, 3);
   dom.window.close();
 });

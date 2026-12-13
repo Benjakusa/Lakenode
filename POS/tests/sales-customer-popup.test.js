@@ -8,14 +8,14 @@ function setup(){
  const dom=new JSDOM(fs.readFileSync('frontend/modules/sales_write.html','utf8'),{runScripts:'outside-only'});
  const w=dom.window,$=jquery(w);w.$=$;
  const calls=[];
- w.PosnicPro={i18n:{t(key,fallback){return fallback;}},sales:{renderRecentCustomers(){},updateCustomerChip(){},applyCustomerPick(d){calls.push(d);}},request(p,ok,fail){calls.push({p,ok,fail});}};
- const a=source.indexOf('PosnicPro.sales.setCustomerPopup =');
+ w.LakenodePro={i18n:{t(key,fallback){return fallback;}},sales:{renderRecentCustomers(){},updateCustomerChip(){},applyCustomerPick(d){calls.push(d);}},request(p,ok,fail){calls.push({p,ok,fail});}};
+ const a=source.indexOf('LakenodePro.sales.setCustomerPopup =');
  w.eval(source.slice(a,source.indexOf('// Customer popover:',a)));
  return {dom,w,$,calls};
 }
 test('customer name stays beside item search and details opens separately',()=>{
  const {dom,w,$}=setup();try{
- w.PosnicPro.sales.updateCustomerGst=()=>{};
+ w.LakenodePro.sales.updateCustomerGst=()=>{};
  assert.equal($('#sales_new_customer_name').closest('.sales-search-toolbar').length,1);
  assert.equal($('#sales_customer_popup #sales_new_customer_name').length,0);
  $('#sales_new_customer_name').val('Prasad').trigger('input');
@@ -30,7 +30,7 @@ test('customer name stays beside item search and details opens separately',()=>{
 });
 test('entering optional new customer details performs no write before sale save',()=>{
  const {dom,w,$,calls}=setup();try{
- w.PosnicPro.sales.updateCustomerGst=()=>{};
+ w.LakenodePro.sales.updateCustomerGst=()=>{};
  $('#sales_new_customer_name').val('New customer');$('#sales_customer_add_new').trigger('click');
  $('#sales_new_customer_phone').val('9876543210');$('#sales_customer_done').trigger('click');
  assert.equal(calls.length,0);assert.equal($('#sales_new_customer_name').val(),'New customer');

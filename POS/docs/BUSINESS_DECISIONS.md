@@ -1,6 +1,6 @@
 # Business discount decision ledger
 
-Status: disabled unless `POSNIC_BUSINESS_DECISIONS=1`. The ledger, authenticated mobile review, till/controller and Cloud/Community device transport are implemented; see [current device integration evidence](BUSINESS_DEVICE_DECISIONS.md). This document also preserves earlier design-stage integration notes below. Those notes are not the current completion checklist. Deployed checkout qualification and the [unresolved-execution operator procedure](BUSINESS_APPROVAL_OPERATIONS.md) remain release gates. Existing local manager PIN approval remains unchanged.
+Status: disabled unless `LAKENODE_BUSINESS_DECISIONS=1`. The ledger, authenticated mobile review, till/controller and Cloud/Community device transport are implemented; see [current device integration evidence](BUSINESS_DEVICE_DECISIONS.md). This document also preserves earlier design-stage integration notes below. Those notes are not the current completion checklist. Deployed checkout qualification and the [unresolved-execution operator procedure](BUSINESS_APPROVAL_OPERATIONS.md) remain release gates. Existing local manager PIN approval remains unchanged.
 
 ## Authenticated review
 

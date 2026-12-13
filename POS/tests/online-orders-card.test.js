@@ -29,7 +29,7 @@ function card(order) {
     window,
     document: window.document,
     $: window.$,
-    PosnicPro: {
+    LakenodePro: {
       i18n: { t: (key, fallback) => fallback },
       local: { get: () => '₹' },
       HideSideBarModal() {},
@@ -41,7 +41,7 @@ function card(order) {
   };
   vm.createContext(sandbox);
   vm.runInContext(SRC, sandbox);
-  const html = sandbox.PosnicPro.onlineorders.card(order);
+  const html = sandbox.LakenodePro.onlineorders.card(order);
   window.document.body.innerHTML = html;
   return window.document.body;
 }

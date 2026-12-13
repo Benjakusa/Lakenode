@@ -13,7 +13,7 @@ function fixture(t) {
   const doc = dom.window.document;
   const set = (id, value) => { doc.getElementById(id).value = value; };
   const country = value => { set('qCountry', value); doc.getElementById('qCountry').dispatchEvent(new dom.window.Event('change')); };
-  return { dom, doc, set, country, api: dom.window.PosnicSetupRegion };
+  return { dom, doc, set, country, api: dom.window.LakenodeSetupRegion };
 }
 test('regional choices supply the selected country, state, city, currency and timezone offline', t => {
   const f = fixture(t);

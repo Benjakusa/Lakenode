@@ -1,5 +1,5 @@
 /**
- * Optional build step: bundle the POSNIC Cloud sync agent into the installer.
+ * Optional build step: bundle the LAKENODE Cloud sync agent into the installer.
  *
  * The agent is proprietary and lives in the private Cloud repo. If a sibling
  * checkout exists (../Cloud/apps/sync-agent, or SYNC_AGENT_DIR env), it is

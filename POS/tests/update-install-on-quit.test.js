@@ -120,7 +120,7 @@ test('the screen says what will actually happen, not a generic instruction', () 
   const fn = UI.slice(UI.indexOf("if (st === 'downloaded'"));
   const body = fn.slice(0, fn.indexOf('\n        }'));
   assert.match(body, /setInstallOnQuit/, 'the message ignores the setting');
-  assert.match(body, /close Posnic/i, 'it never mentions the close-to-install behaviour');
+  assert.match(body, /close Lakenode/i, 'it never mentions the close-to-install behaviour');
 });
 
 test('what changed is shown, and shown as text', () => {

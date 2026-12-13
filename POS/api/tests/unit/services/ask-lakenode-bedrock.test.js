@@ -30,9 +30,9 @@ const originalEnv = { ...process.env };
 const context = { licenseId: 'shop-a', branchId: 'branch-a' };
 beforeEach(() => {
   jest.clearAllMocks();
-  process.env.POSNIC_MANAGED_AI_PROVIDER = 'bedrock';
-  delete process.env.POSNIC_MANAGED_AI_KEY;
-  delete process.env.POSNIC_MANAGED_AI_MODEL;
+  process.env.LAKENODE_MANAGED_AI_PROVIDER = 'bedrock';
+  delete process.env.LAKENODE_MANAGED_AI_KEY;
+  delete process.env.LAKENODE_MANAGED_AI_MODEL;
   mockResolve.mockResolvedValue({ status: true, data: { values: {} } });
   ledger.reserve.mockResolvedValue({ ok: true, id: 'hold' });
   ledger.reconcile.mockResolvedValue();
@@ -50,13 +50,13 @@ test('managed Bedrock works without a tenant API key and reconciles the reservat
   expect(ai.modeFor(settings)).toBe('managed');
   expect(
     await ai.ask(
-      { prompt: 'Question', system: 'Approved sources only', feature: 'ask_posnic_help' },
+      { prompt: 'Question', system: 'Approved sources only', feature: 'ask_lakenode_help' },
       context
     )
   ).toEqual({ status: true, data: { text: 'Approved answer [1]' } });
   expect(ledger.reserve).toHaveBeenCalledWith(
     context,
-    expect.objectContaining({ feature: 'ask_posnic_help', model: bedrock.DEFAULT_MODEL })
+    expect.objectContaining({ feature: 'ask_lakenode_help', model: bedrock.DEFAULT_MODEL })
   );
   expect(ledger.reconcile).toHaveBeenCalledWith(context, expect.anything(), {
     model: bedrock.DEFAULT_MODEL,
@@ -117,8 +117,8 @@ test('own provider takes precedence over managed model settings', async () => {
   expect(settings.provider).toBe('openai');
   expect(settings.model).toBe('gpt-4o-mini');
   expect(ai.modeFor(settings)).toBe('own_key');
-  const previous = process.env.POSNIC_AI_ASSIST_INCLUDED_BEDROCK;
-  process.env.POSNIC_AI_ASSIST_INCLUDED_BEDROCK = '1';
+  const previous = process.env.LAKENODE_AI_ASSIST_INCLUDED_BEDROCK;
+  process.env.LAKENODE_AI_ASSIST_INCLUDED_BEDROCK = '1';
   try {
     const { includedCloudAssist } = require('../../../src/services/ai-assist-usage');
     const included = await ai.settingsFor({ ...context, [includedCloudAssist]: true });
@@ -128,7 +128,7 @@ test('own provider takes precedence over managed model settings', async () => {
       'openai'
     );
   } finally {
-    if (previous === undefined) delete process.env.POSNIC_AI_ASSIST_INCLUDED_BEDROCK;
-    else process.env.POSNIC_AI_ASSIST_INCLUDED_BEDROCK = previous;
+    if (previous === undefined) delete process.env.LAKENODE_AI_ASSIST_INCLUDED_BEDROCK;
+    else process.env.LAKENODE_AI_ASSIST_INCLUDED_BEDROCK = previous;
   }
 });

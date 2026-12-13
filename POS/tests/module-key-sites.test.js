@@ -81,7 +81,7 @@ function blobBlocks(clientSource) {
   for (;;) {
     const open = clientSource.indexOf('generalSettings = {', from);
     if (open < 0) break;
-    const close = clientSource.indexOf("PosnicPro.local.set('general_settings'", open);
+    const close = clientSource.indexOf("LakenodePro.local.set('general_settings'", open);
     assert.ok(close > open, 'generalSettings block without its localStorage write');
     blocks.push(clientSource.slice(open, close));
     from = close + 1;
@@ -98,7 +98,7 @@ test('every moduleToggleMap key is wired through every client site', () => {
 
   const payloadStart = client.indexOf("'setting/updateCommonSettings'");
   assert.ok(payloadStart >= 0, 'updateCommonSettings payload not found');
-  const payload = client.slice(payloadStart, client.indexOf('PosnicPro.put', payloadStart));
+  const payload = client.slice(payloadStart, client.indexOf('LakenodePro.put', payloadStart));
 
   const togglesStart = client.indexOf('_moduleToggleIds: [');
   assert.ok(togglesStart >= 0, '_moduleToggleIds not found');

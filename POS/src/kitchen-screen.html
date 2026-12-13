@@ -810,7 +810,7 @@
   if (new URLSearchParams(location.search).get('hardwarePreview') === '1' && parent !== window) {
     var previewScenario;
     window.addEventListener('message', function (event) {
-      if (event.source !== parent || !event.data || event.data.type !== 'posnic-hardware-preview') return;
+      if (event.source !== parent || !event.data || event.data.type !== 'lakenode-hardware-preview') return;
       setConfig(event.data.config);
       var scenario = event.data.config._previewScenario || 'new';
       if (!tickets.length || previewScenario !== scenario) {
@@ -833,7 +833,7 @@
   }
 
 
-  if (window.posnicKitchenScreen && window.posnicKitchenScreen.onConfig) {
+  if (window.lakenodeKitchenScreen && window.lakenodeKitchenScreen.onConfig) {
     $('refresh-orders').addEventListener('click', async function () {
       const button = this;
       if (button.disabled || config?.setupMode) return;
@@ -841,7 +841,7 @@
       button.textContent = t("Refreshing…");
       $('connection').textContent = t("Checking active orders…");
       try {
-        const result = await window.posnicKitchenScreen.refresh();
+        const result = await window.lakenodeKitchenScreen.refresh();
         if (!result || !result.ok) throw new Error(result?.why || 'Refresh failed');
         $('connection').textContent = t("Active orders updated");
       } catch (error) {
@@ -851,9 +851,9 @@
         button.textContent = t("↻ Refresh");
       }
     });
-    window.posnicKitchenScreen.onConfig(setConfig);
-    window.posnicKitchenScreen.onTickets(setTickets);
-    window.posnicKitchenScreen.ready(displayId).catch(function () {
+    window.lakenodeKitchenScreen.onConfig(setConfig);
+    window.lakenodeKitchenScreen.onTickets(setTickets);
+    window.lakenodeKitchenScreen.ready(displayId).catch(function () {
       $('connection').textContent = t("Kitchen display could not connect. Close and reopen it in Hardware Manager.");
     });
   }

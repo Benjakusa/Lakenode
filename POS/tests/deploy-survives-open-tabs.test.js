@@ -85,12 +85,12 @@ test('the worker steps aside when its cache layer is wedged', () => {
 
 test('a page that watches its own stylesheet die reloads once to re-pair', () => {
   const dash = read('frontend/dashboard.html');
-  const at = dash.indexOf('posnic_repair_reload');
+  const at = dash.indexOf('lakenode_repair_reload');
   assert.ok(at > -1, 'the one-shot repair reload is gone');
   const block = dash.slice(at - 700, at + 400);
   /* own bundles only, and exactly once per tab session */
   assert.match(block, /(dashboard\|login)/);
-  assert.match(block, /sessionStorage\.getItem\('posnic_repair_reload'\)/);
+  assert.match(block, /sessionStorage\.getItem\('lakenode_repair_reload'\)/);
   assert.match(block, /location\.reload\(\)/);
 });
 
@@ -104,7 +104,7 @@ test('the develop deploy keeps them alive too', () => {
    * four inside thirteen minutes on the day this was written - and every one
    * of those deleted the bundles that tab was still asking for by name.
    *
-   * The owner's report was "i cant access in develop.posnic.io". Every page
+   * The owner's report was "i cant access in develop.lakenode.io". Every page
    * answered 200, every deploy was green, the bundle parsed and sign-in
    * returned a clean 401. His open tab was asking for a dashboard.<hash>.js
    * that a later deploy had removed.

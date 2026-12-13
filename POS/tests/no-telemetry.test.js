@@ -4,7 +4,7 @@
  * it verifiable.
  *
  * It was not always true. Twelve frontend pages carried a loader that read
- * localStorage 'posnic_monitoring' and, if it held a config, injected Google
+ * localStorage 'lakenode_monitoring' and, if it held a config, injected Google
  * Tag Manager and Sentry from their CDNs. Nothing in the product ever wrote
  * that key, so it never ran - but it shipped in the installer, and the API's
  * Content-Security-Policy allowlisted exactly those hosts to let it work. A
@@ -63,9 +63,9 @@ test('no shipped page loads an analytics or error-reporting script', () => {
         offenders.push(`${path.relative(ROOT, file)} references ${host}`);
       }
     }
-    if (text.includes('posnic_monitoring')) {
+    if (text.includes('lakenode_monitoring')) {
       offenders.push(
-        `${path.relative(ROOT, file)} still has the posnic_monitoring loader`,
+        `${path.relative(ROOT, file)} still has the lakenode_monitoring loader`,
       );
     }
   }

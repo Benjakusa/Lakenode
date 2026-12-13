@@ -50,10 +50,10 @@ function modal(id) {
   throw new Error(`${id} never closes`);
 }
 
-/** One named method of PosnicPro.items, lifted out by brace matching. */
+/** One named method of LakenodePro.items, lifted out by brace matching. */
 function method(name) {
   const at = ITEMS.indexOf('\n    ' + name + ': function (');
-  assert.ok(at !== -1, 'PosnicPro.items.' + name + ' is not in items.js');
+  assert.ok(at !== -1, 'LakenodePro.items.' + name + ' is not in items.js');
   const open = ITEMS.indexOf('{', ITEMS.indexOf('(', at));
   let depth = 0;
   let i = open;
@@ -96,7 +96,7 @@ function toolPage(answer) {
   const posted = [];
   const alerts = [];
   const refreshed = [];
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (key, fallback) => fallback },
     alert: (kind, message) => alerts.push({ kind, message }),
     get: (opts, ok) => ok({ suggestions: [{ id: 'c1', name: 'Breads' }] }),
@@ -109,10 +109,10 @@ function toolPage(answer) {
     items: { itemsTable: () => refreshed.push(true) },
   };
   window.eval(
-    'PosnicPro.items = Object.assign(PosnicPro.items, {' + METHODS.map(method).join(',\n') + '});'
+    'LakenodePro.items = Object.assign(LakenodePro.items, {' + METHODS.map(method).join(',\n') + '});'
   );
 
-  return { window, document: window.document, posted, alerts, refreshed, shown, PosnicPro: window.PosnicPro };
+  return { window, document: window.document, posted, alerts, refreshed, shown, LakenodePro: window.LakenodePro };
 }
 
 const el = (page, id) => page.document.getElementById(id);
@@ -127,7 +127,7 @@ test('it opens on everything, sparing what the shop set by hand', () => {
    */
   const page = toolPage();
   el(page, 'prep_minutes_check_result').innerHTML = 'left over from last time';
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
 
   assert.strictEqual(
     page.document.querySelector('input[name="prep_minutes_scope"][value="all"]').checked,
@@ -149,17 +149,17 @@ test('an empty box is refused, never sent as zero', () => {
    * gives the busy-kitchen notice a floor of nothing to work from.
    */
   const page = toolPage();
-  page.PosnicPro.items.openPrepMinutes();
-  assert.strictEqual(page.PosnicPro.items.submitPrepMinutes(), false);
+  page.LakenodePro.items.openPrepMinutes();
+  assert.strictEqual(page.LakenodePro.items.submitPrepMinutes(), false);
   assert.strictEqual(page.posted.length, 0, 'it posted an empty box');
   assert.match(page.alerts[0].message, /minutes/i);
 });
 
 test('a wait longer than a day is refused at the form', () => {
   const page = toolPage();
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '2000';
-  assert.strictEqual(page.PosnicPro.items.submitPrepMinutes(), false);
+  assert.strictEqual(page.LakenodePro.items.submitPrepMinutes(), false);
   assert.strictEqual(page.posted.length, 0);
 });
 
@@ -167,24 +167,24 @@ test('"one category" with nothing chosen is refused rather than sent as all', ()
   /* Falling through to every dish in the shop because a select was empty is
      the worst reading of an unanswered question. */
   const page = toolPage();
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
   page.document.querySelector('input[value="category"]').checked = true;
   el(page, 'prep_minutes_category').innerHTML = '';
 
-  assert.strictEqual(page.PosnicPro.items.submitPrepMinutes(), false);
+  assert.strictEqual(page.LakenodePro.items.submitPrepMinutes(), false);
   assert.strictEqual(page.posted.length, 0);
   assert.match(page.alerts[0].message, /category/i);
 });
 
 test('the minutes go out as a number, and the scope with them', () => {
   const page = toolPage(() => ({ type: 'success', message: '84 dish(es) updated' }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
   page.document.querySelector('input[value="category"]').checked = true;
   el(page, 'prep_minutes_category').innerHTML = '<option value="c1" selected>Breads</option>';
 
-  page.PosnicPro.items.submitPrepMinutes();
+  page.LakenodePro.items.submitPrepMinutes();
   assert.strictEqual(page.posted[0].url, 'items/bulkPrepMinutes');
   assert.deepStrictEqual(page.posted[0].body, {
     scope: 'category',
@@ -197,10 +197,10 @@ test('the minutes go out as a number, and the scope with them', () => {
 
 test('unticking the box asks to overwrite, explicitly', () => {
   const page = toolPage(() => ({ type: 'success', message: 'done' }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '25';
   el(page, 'prep_minutes_only_empty').checked = false;
-  page.PosnicPro.items.submitPrepMinutes();
+  page.LakenodePro.items.submitPrepMinutes();
   assert.strictEqual(page.posted[0].body.only_empty, false);
 });
 
@@ -217,9 +217,9 @@ test('Check says what would change, from what to what', () => {
       sample: [{ name: 'Butter Naan', old_value: 0, new_value: 8 }],
     },
   }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
-  page.PosnicPro.items.checkPrepMinutes();
+  page.LakenodePro.items.checkPrepMinutes();
 
   assert.strictEqual(page.posted[0].url, 'items/bulkPrepMinutesPreview');
   const text = el(page, 'prep_minutes_check_result').textContent;
@@ -236,9 +236,9 @@ test('a cautious run says out loud what it is sparing', () => {
     type: 'success',
     data: { total: 272, willChange: 84, keeping: 6, minutes: 8, sample: [] },
   }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
-  page.PosnicPro.items.checkPrepMinutes();
+  page.LakenodePro.items.checkPrepMinutes();
   assert.match(
     el(page, 'prep_minutes_check_result').textContent,
     /by hand/i,
@@ -251,9 +251,9 @@ test('a check that would change nothing says so, not zero of nothing', () => {
     type: 'success',
     data: { total: 272, willChange: 0, keeping: 272, minutes: 8, sample: [] },
   }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
-  page.PosnicPro.items.checkPrepMinutes();
+  page.LakenodePro.items.checkPrepMinutes();
   assert.match(el(page, 'prep_minutes_check_result').textContent, /already/i);
 });
 
@@ -268,9 +268,9 @@ test('a dish name with markup in it cannot reach the page as markup', () => {
       sample: [{ name: '<img src=x onerror=1>', old_value: 0, new_value: 8 }],
     },
   }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
-  page.PosnicPro.items.checkPrepMinutes();
+  page.LakenodePro.items.checkPrepMinutes();
   const box = el(page, 'prep_minutes_check_result');
   assert.strictEqual(box.querySelectorAll('img').length, 0, 'the name was drawn as markup');
   assert.match(box.textContent, /onerror/);
@@ -280,27 +280,27 @@ test('a dish name with markup in it cannot reach the page as markup', () => {
 
 test('a good run closes the sheet and redraws the list', () => {
   const page = toolPage(() => ({ type: 'success', message: '84 dish(es) updated' }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
-  page.PosnicPro.items.submitPrepMinutes();
+  page.LakenodePro.items.submitPrepMinutes();
   assert.deepStrictEqual(page.shown, ['show', 'hide']);
   assert.deepStrictEqual(page.refreshed, [true]);
 });
 
 test('a refusal leaves the sheet open with the button usable again', () => {
   const page = toolPage(() => ({ type: 'error', message: 'Not allowed' }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
-  page.PosnicPro.items.submitPrepMinutes();
+  page.LakenodePro.items.submitPrepMinutes();
   assert.deepStrictEqual(page.shown, ['show'], 'it closed on a refusal');
   assert.strictEqual(el(page, 'prep_minutes_submit').disabled, false);
 });
 
 test('a request that never lands leaves the button usable too', () => {
   const page = toolPage(() => ({ __fail: { status: 500 } }));
-  page.PosnicPro.items.openPrepMinutes();
+  page.LakenodePro.items.openPrepMinutes();
   el(page, 'prep_minutes_value').value = '8';
-  page.PosnicPro.items.submitPrepMinutes();
+  page.LakenodePro.items.submitPrepMinutes();
   assert.strictEqual(el(page, 'prep_minutes_submit').disabled, false);
 });
 

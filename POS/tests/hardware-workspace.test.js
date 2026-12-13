@@ -38,7 +38,7 @@ test('section navigation exposes one page, supports keyboard navigation and reta
 });
 test('multiple display drafts retain every setting and use isolated previews without configuring hardware', t => {
   const { w, d, html } = setup(t);
-  let configured = 0; w.posnicKitchenScreen = { configure: () => configured++ };
+  let configured = 0; w.lakenodeKitchenScreen = { configure: () => configured++ };
   w.eval('var screenState={displays:[],branches:[]};' + html.slice(html.indexOf('        function esc(t)'), html.indexOf('        function numOr')));
   const displays = [1,2].map(id=>({id,label:'Kitchen '+id,widthPx:1080,heightPx:1920,primary:id===1,config:{viewingDistanceM:2.5,diagonalInches:43,fontSizePx:32,portraitColumns:2},fit:{}}));
   w.screenState.displays = displays; w.drawScreens();
@@ -48,7 +48,7 @@ test('multiple display drafts retain every setting and use isolated previews wit
   const frame=d.querySelector('#screenList iframe');assert.equal(frame.getAttribute('sandbox'),'allow-scripts');
   let message; frame.contentWindow.postMessage=data=>{message=data;};
   const font=d.getElementById('font-px-1');font.value='48';font.dispatchEvent(new w.Event('input',{bubbles:true}));
-  assert.equal(message.type,'posnic-hardware-preview');assert.equal(message.config.fontSizePx,48);
+  assert.equal(message.type,'lakenode-hardware-preview');assert.equal(message.config.fontSizePx,48);
   assert.equal(configured,0);assert.equal(d.getElementById('use-1').getAttribute('onchange'),null);
   assert.match(d.querySelector('.hw-screen-card').textContent,/cover the sale screen/);
 });
@@ -67,11 +67,11 @@ test('screen Save persists the draft; test service does not open if saving fails
   w.screensAvailable=()=>true;w.alert=()=>{};
   const display={id:5,label:'Kitchen',widthPx:1920,heightPx:1080,config:{fontSizePx:32},fit:{}};
   w.screenState.displays=[display];w.drawScreens();
-  w.posnicKitchenScreen={configure:async(_id,patch)=>{saved=patch;return {displays:[{...display,config:patch}]};},preview:async()=>opened++};
+  w.lakenodeKitchenScreen={configure:async(_id,patch)=>{saved=patch;return {displays:[{...display,config:patch}]};},preview:async()=>opened++};
   d.getElementById('font-px-5').value='48';
   assert.equal(await w.saveScreen('5'),true);assert.equal(saved.fontSizePx,48);assert.equal(opened,0);
   assert.match(d.getElementById('screenSaveStatus').textContent,/saved/);
-  w.posnicKitchenScreen.configure=async()=>{throw Error('Disconnected');};
+  w.lakenodeKitchenScreen.configure=async()=>{throw Error('Disconnected');};
   await w.previewScreen('5');assert.equal(opened,0);assert.match(d.getElementById('screenSaveStatus').textContent,/Could not save/);
 });
 
@@ -109,12 +109,12 @@ test('active-order refresh gives progress, clears busy state and reports failed 
  const {w,d,html}=setup(t);
  w.eval(html.slice(html.indexOf('        async function refreshKitchenOrders'),html.indexOf('        async function refreshScreens')));
  const button=d.getElementById('screenOrdersRefresh'), status=d.getElementById('screenOrdersStatus');
- let finish; w.posnicKitchenScreen={refresh:()=>new Promise(resolve=>finish=resolve)};
+ let finish; w.lakenodeKitchenScreen={refresh:()=>new Promise(resolve=>finish=resolve)};
  const updating=w.refreshKitchenOrders(button);
  assert.equal(button.disabled,true); assert.match(status.textContent,/Checking/);
  finish({ok:true}); await updating;
  assert.equal(button.disabled,false); assert.match(status.textContent,/updated/);
- w.posnicKitchenScreen.refresh=async()=>({ok:false,why:'Connection unavailable'});
+ w.lakenodeKitchenScreen.refresh=async()=>({ok:false,why:'Connection unavailable'});
  await w.refreshKitchenOrders(button);
  assert.equal(button.disabled,false); assert.equal(status.textContent,'Connection unavailable');
 });

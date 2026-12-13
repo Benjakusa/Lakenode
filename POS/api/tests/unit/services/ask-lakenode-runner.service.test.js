@@ -29,8 +29,8 @@ jest.mock(
       }
     }
 );
-const runner = require('../../../src/services/ask-posnic-runner.service');
-const assistant = require('../../../src/services/ask-posnic.service');
+const runner = require('../../../src/services/ask-lakenode-runner.service');
+const assistant = require('../../../src/services/ask-lakenode.service');
 
 test('sales report includes card and all other tenders without mixing them into cash', () => {
   const metrics = runner.paymentMetrics({

@@ -14,8 +14,8 @@ function clientConfig() {
   return {
     region: process.env.AWS_REGION || 'ap-south-1',
     maxAttempts: 1,
-    ...(process.env.POSNIC_MANAGED_AI_AWS_PROFILE
-      ? { credentials: fromIni({ profile: process.env.POSNIC_MANAGED_AI_AWS_PROFILE }) }
+    ...(process.env.LAKENODE_MANAGED_AI_AWS_PROFILE
+      ? { credentials: fromIni({ profile: process.env.LAKENODE_MANAGED_AI_AWS_PROFILE }) }
       : {}),
   };
 }
@@ -72,8 +72,8 @@ async function ask(
       maxAttempts: 1,
       // A Lightsail-specific profile applies only to this client. Setting the
       // process-wide AWS_PROFILE would also change S3 and other AWS integrations.
-      ...(process.env.POSNIC_MANAGED_AI_AWS_PROFILE
-        ? { credentials: fromIni({ profile: process.env.POSNIC_MANAGED_AI_AWS_PROFILE }) }
+      ...(process.env.LAKENODE_MANAGED_AI_AWS_PROFILE
+        ? { credentials: fromIni({ profile: process.env.LAKENODE_MANAGED_AI_AWS_PROFILE }) }
         : {}),
     });
   const content = images.map((image) => ({

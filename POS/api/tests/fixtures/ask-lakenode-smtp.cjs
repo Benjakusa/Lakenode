@@ -8,7 +8,7 @@ require.cache[require.resolve('../../src/models/base.model')] = { exports: class
   static async getDb() { throw new Error('The SMTP check must not access an application database.'); }
 } };
 require('../../src/services/shop-email').read = async branch => branch;
-const runner = require('../../src/services/ask-posnic-runner.service');
+const runner = require('../../src/services/ask-lakenode-runner.service');
 
 // A loopback SMTP peer, never an external recipient or provider account.
 async function withSmtp(rejectRecipient, run, { withholdAcknowledgement = false } = {}) {

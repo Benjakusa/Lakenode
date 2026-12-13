@@ -12,7 +12,7 @@
                     <h4 class="page-title break_title"><span id="sales-text-change"><lang class="lang_addvariant_title">New</lang></span>
                         <lang class="lang_printsale">&nbsp;Sale</lang>
                     </h4>
-                    <div id="sale-header-actions" class="sale-header-actions"><button type="button" id="billing_outlets_open" style="display:none" class="btn btn-outline-secondary btn-sm" onclick="PosnicPro.billingoutlets.show()"><lang class="lang_billing_outlets">Billing outlets</lang></button></div>
+                    <div id="sale-header-actions" class="sale-header-actions"><button type="button" id="billing_outlets_open" style="display:none" class="btn btn-outline-secondary btn-sm" onclick="LakenodePro.billingoutlets.show()"><lang class="lang_billing_outlets">Billing outlets</lang></button></div>
                 </div>
                 <div class="sale-header-time">
                     <input type="text" id="time-format" name="date"
@@ -40,7 +40,7 @@
                                 <a href="javascript:void(0)" id="sales_read_weight_btn_top"
                                     class="btn btn-info-rgba"
                                     style="height:38px;border: transparent;border-radius: 4px; flex: 1; min-width: 0;"
-                                    onclick="PosnicPro.sales.readWeightFromMachine()">
+                                    onclick="LakenodePro.sales.readWeightFromMachine()">
                                     <i class="feather icon-anchor"></i> <lang class="lang_weight">Weight</lang>
                                 </a>
                                 <div id="live_weight_display" style="background: #f0f0f0; padding: 8px 12px; border-radius: 4px; font-weight: bold; text-align: center; height: 38px; display: flex; align-items: center; justify-content: center; flex: 1; min-width: 0;">
@@ -151,7 +151,7 @@
                                     <a href="javascript:void(0)" id="camera_scan_btn"
                                         style="height:38px;border: transparent;border-radius: 0px;display:none;"
                                         class="btn btn-primary-rgba"
-                                        onclick="PosnicPro.sales.cameraScan.open();"
+                                        onclick="LakenodePro.sales.cameraScan.open();"
                                         data-toggle="tooltip" title="Scan with the camera" data-t-title="lang_scan_with_the_camera">
                                         <i class="feather icon-camera"></i>
                                     </a>
@@ -160,7 +160,7 @@
                                     <a href="javascript:void(0)" id="quick_sale_btn"
                                         style="height:38px;border: transparent;border-radius: 0px;"
                                         class="btn btn-warning-rgba"
-                                        onclick="PosnicPro.sales.quickSale.open();"
+                                        onclick="LakenodePro.sales.quickSale.open();"
                                         data-toggle="tooltip" title="Quick sale - just an amount" data-t-title="lang_quick_sale_just_an_amount">
                                         <i class="feather icon-zap"></i>
                                     </a>
@@ -226,7 +226,7 @@
                                         <a class="nav-link active items_head"
                                             id="home-tab-justified" data-toggle="tab" href="#home-justified" role="tab"
                                             aria-controls="home" aria-selected="true"
-                                            onclick="PosnicPro.sales.itemsMenu.onlineProductList();"><i class="feather icon-package mr-1"></i>
+                                            onclick="LakenodePro.sales.itemsMenu.onlineProductList();"><i class="feather icon-package mr-1"></i>
                                             <lang class="lang_itemcut_title">Items</lang>
                                         </a>
                                     </li>
@@ -234,7 +234,7 @@
                                         <a class="nav-link items_head" id="profile-tab-justified"
                                             data-toggle="tab" href="#profile-justified" role="tab"
                                             aria-controls="profile" aria-selected="false"
-                                            onclick="PosnicPro.sales.categoryMenu.listCategories();"><i class="feather icon-list mr-1"></i>
+                                            onclick="LakenodePro.sales.categoryMenu.listCategories();"><i class="feather icon-list mr-1"></i>
                                             <lang class="lang_itemcategory_title">Categories</lang>
                                         </a>
                                     </li>
@@ -242,7 +242,7 @@
                                         <a class="nav-link items_head" id="parked-tab-justified"
                                             data-toggle="tab" href="#home-justified" role="tab"
                                             aria-controls="parked" aria-selected="false"
-                                            onclick="PosnicPro.sales.parkedMenu.list();"><i class="feather icon-pause-circle mr-1"></i>
+                                            onclick="LakenodePro.sales.parkedMenu.list();"><i class="feather icon-pause-circle mr-1"></i>
                                             <lang class="lang_parked_title">Parked</lang>
                                         </a>
                                     </li>
@@ -250,7 +250,7 @@
                                         <a class="nav-link items_head" id="contact-tab-justified"
                                             data-toggle="tab" href="#contact-justified" role="tab"
                                             aria-controls="contact" aria-selected="false"
-                                            onclick="PosnicPro.sales.recentMenu.salesList();"><i class="feather icon-shopping-cart mr-1"></i>
+                                            onclick="LakenodePro.sales.recentMenu.salesList();"><i class="feather icon-shopping-cart mr-1"></i>
                                             <lang class="lang_recentsale_title">Recent Sales</lang>
                                         </a>
                                     </li>
@@ -372,7 +372,7 @@
                                         style="margin-bottom:0px; background: white;">
                                         <td class="customer-display-hide pay_amount_total" id="button_return">
                                             <button type="button"
-                                                onclick="PosnicPro.sales.quantity.removeReturnAllLineRowItems();"
+                                                onclick="LakenodePro.sales.quantity.removeReturnAllLineRowItems();"
                                                 class="col-md-12 btn btn-success-rgba customer-display-hide pay_amount_total"
                                                 id="return_button">
                                                 <lang class="lang_returnall_title">Return All</lang>
@@ -536,7 +536,7 @@
                                                         <button type="button"
                                                             class="col-xs-12 col-md-12 col-lg-2 btn btn-warning-rgba"
                                                             id="holdSaleButton"
-                                                            onclick="return PosnicPro.sales.holdSale.holdOrderSubmit();">
+                                                            onclick="return LakenodePro.sales.holdSale.holdOrderSubmit();">
                                                             <span class="feather icon-pause"
                                                                 style="margin-left:-5px;"></span>
                                                         </button>
@@ -546,7 +546,7 @@
                                                         <button type="button"
                                                             class="col-xs-12 col-md-12 col-lg-2 btn btn-info-rgba"
                                                             id="saveQuoteButton"
-                                                            onclick="return PosnicPro.quotes.saveFromSale();">
+                                                            onclick="return LakenodePro.quotes.saveFromSale();">
                                                             <span class="feather icon-file-text"
                                                                 style="margin-left:-5px;"></span>
                                                         </button>
@@ -556,7 +556,7 @@
                                                         <button type="button"
                                                             class="col-xs-12 col-md-12 col-lg-2 btn btn-info-rgba"
                                                             id="saveInvoiceButton"
-                                                            onclick="return PosnicPro.invoices.saveFromSale();">
+                                                            onclick="return LakenodePro.invoices.saveFromSale();">
                                                             <span class="feather icon-file"
                                                                 style="margin-left:-5px;"></span>
                                                         </button>
@@ -565,7 +565,7 @@
                                                         data-original-title="Clear Sale">
                                                         <button type="button" id="clearSaleButton"
                                                             class="col-xs-12 col-md-12 col-lg-2 btn btn-secondary-rgba"
-                                                            onclick="return PosnicPro.resetForm('sale');"
+                                                            onclick="return LakenodePro.resetForm('sale');"
                                                             style="display: none;" aria-label="Reset" data-t-aria-label="lang_reset_title"><i class="feather icon-refresh-ccw"
                                                                 style="margin-left:-5px;"></i>
                                                         </button>
@@ -577,7 +577,7 @@
                                                         <lang class="lang_close_title"> Close</lang>
                                                     </a>
                                                     <button type="button"
-                                                        onclick="if (PosnicPro.sales && PosnicPro.sales.SaleAction === 'return') { PosnicPro.sales.editSale.cartOrderSubmit(); } else { PosnicPro.sales.openTenderModel(); }"
+                                                        onclick="if (LakenodePro.sales && LakenodePro.sales.SaleAction === 'return') { LakenodePro.sales.editSale.cartOrderSubmit(); } else { LakenodePro.sales.openTenderModel(); }"
                                                         class="col-sm-12 col-xs-12 col-md-12 col-lg-5 btn btn-primary-rgba changeSales customer-display-hide"
                                                         id="check_button"><i class="feather icon-share"></i>
                                                         <lang class="lang_return_title"> &nbsp;&nbsp;Return</lang>
@@ -586,7 +586,7 @@
                                                     <span id="sales_save_button" style="display:none;">
                                                         <button type="button" name="submit"
                                                             class="col-xs-12 col-md-12 col-lg-6 btn btn-success-rgba wav_pad save_return_submit"
-                                                            onclick="PosnicPro.sales.addSale.cartOrderSubmit();"
+                                                            onclick="LakenodePro.sales.addSale.cartOrderSubmit();"
                                                             style="display:none;"><i class="feather icon-save mr-2"></i>
                                                             <span class="changeSalesBtnText"></span>
                                                             <span class="save_text" style="display: none;">
@@ -597,7 +597,7 @@
                                                     <span class="salesBalanceAmount" style="display:none;">
                                                         <a href="javascript:void(0)"
                                                             class="col-xs-12 col-md-12 col-lg-6 btn btn-success-rgba custom_balance change-pay-text"
-                                                            onclick="PosnicPro.sales.openTenderModel()"><lang class="lang_pay">PAY</lang></a>
+                                                            onclick="LakenodePro.sales.openTenderModel()"><lang class="lang_pay">PAY</lang></a>
                                                     </span>
 
                                                 </td>
@@ -655,10 +655,10 @@
                             <div class="text-right kot-save-hide">
                                 <button type="button" name="cancel" id="kot_cancel_btn"
                                     class="col-4 btn btn-outline-secondary"
-                                    onclick="PosnicPro.kotorder.cancelKotSales()"><lang class="lang_cancel_title">Cancel</lang></button>
+                                    onclick="LakenodePro.kotorder.cancelKotSales()"><lang class="lang_cancel_title">Cancel</lang></button>
                                 <button type="button" name="submit" id="kot_sales_btn"
                                     class="col-4 btn btn-outline-success"
-                                    onclick="PosnicPro.sales.openTenderModel()"><lang class="lang_save_title">Save</lang></button>
+                                    onclick="LakenodePro.sales.openTenderModel()"><lang class="lang_save_title">Save</lang></button>
                             </div>
 
                             <!-- end row -->
@@ -1012,7 +1012,7 @@
                                     class="col-4 btn btn-outline-secondary infobar-tender-close"><lang class="lang_cancel_title">Cancel</lang></button>
                                 <button type="button" name="submit" id="save_btn"
                                     class="col-4 save_btn btn btn-outline-success wav_pad save_return_submit"
-                                    onclick="return PosnicPro.sales.addSale.cartOrderSubmit()">
+                                    onclick="return LakenodePro.sales.addSale.cartOrderSubmit()">
                                     <span class="changeSalesBtnText"><lang class="lang_save_title">Save</lang></span>
                                     <span class="save_text" style="display:none"><lang class="lang_save_title">Save</lang></span>
                                 </button>
@@ -1188,7 +1188,7 @@
                 </div>
             </div>
             <div class="modal-footer" style="border-top: 1px solid #e9ecef; padding: 1.5rem 2rem; background-color: #f8f9fa; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
-                <button type="button" class="btn btn-block" onclick="PosnicPro.sales.openRegisterFromSales();" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.875rem 1.5rem; font-weight: 600; font-size: 1rem; border: none; border-radius: 8px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); transition: all 0.3s ease;">
+                <button type="button" class="btn btn-block" onclick="LakenodePro.sales.openRegisterFromSales();" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.875rem 1.5rem; font-weight: 600; font-size: 1rem; border: none; border-radius: 8px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); transition: all 0.3s ease;">
                     <i class="feather icon-unlock mr-2"></i> 
                     <lang class="lang_registeredopen">Open Register</lang>
                 </button>

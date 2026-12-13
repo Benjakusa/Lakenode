@@ -54,22 +54,22 @@ test('Wix fixture contains every size and color combination', () => {
   ]);
 });
 
-test('Wix fixture maps SKU and barcode to Posnic identifiers', () => {
+test('Wix fixture maps SKU and barcode to Lakenode identifiers', () => {
   const fixture = readFixture();
 
   for (const variant of fixture.product.variants) {
     assert.strictEqual(
-      variant.expected_posnic.itemid,
+      variant.expected_lakenode.itemid,
       variant.sku,
     );
 
     assert.strictEqual(
-      variant.expected_posnic.barcode_id,
+      variant.expected_lakenode.barcode_id,
       variant.barcode,
     );
   }
 });
-test('Wix variants map option choices to the Posnic variant fields', () => {
+test('Wix variants map option choices to the Lakenode variant fields', () => {
   const fixture = readFixture();
 
   for (const variant of fixture.product.variants) {
@@ -77,17 +77,17 @@ test('Wix variants map option choices to the Posnic variant fields', () => {
       `${variant.choices.Size} - ${variant.choices.Color}`;
 
     assert.strictEqual(
-      variant.expected_posnic.variant_parent_name,
+      variant.expected_lakenode.variant_parent_name,
       fixture.product.name,
     );
 
     assert.strictEqual(
-      variant.expected_posnic.variant_axis,
+      variant.expected_lakenode.variant_axis,
       'Variant',
     );
 
     assert.strictEqual(
-      variant.expected_posnic.variant_value,
+      variant.expected_lakenode.variant_value,
       expectedValue,
     );
   }
@@ -109,7 +109,7 @@ test('Wix fixture covers missing SKU and barcode behavior', () => {
 
   for (const variant of fixture.product.variants) {
     assert.strictEqual(
-      variant.expected_posnic.review,
+      variant.expected_lakenode.review,
       variant.sku === null,
     );
   }
@@ -141,7 +141,7 @@ test('Wix fixture documentation describes the integration boundary', () => {
 
   assert.match(documentation, /Official Wix documentation/i);
   assert.match(documentation, /Product options and variants/i);
-  assert.match(documentation, /Expected Posnic mapping/i);
+  assert.match(documentation, /Expected Lakenode mapping/i);
   assert.match(documentation, /Missing SKU and barcode behavior/i);
   assert.match(documentation, /Unsupported areas/i);
   assert.match(documentation, /live Wix API calls/i);

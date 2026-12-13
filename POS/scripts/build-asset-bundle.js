@@ -3,7 +3,7 @@
 /*
  * Build and sign the asset-update manifest (SEAMLESS_UPDATE_ROADMAP U2).
  *
- *   POSNIC_ASSET_SIGNING_KEY="<pem>" node scripts/build-asset-bundle.js <out-manifest.json> [assets-dir]
+ *   LAKENODE_ASSET_SIGNING_KEY="<pem>" node scripts/build-asset-bundle.js <out-manifest.json> [assets-dir]
  *
  * Walks the built frontend (frontend/public by default), hashes every file,
  * signs the canonical payload with the Ed25519 private key from the
@@ -17,7 +17,7 @@
  * till.
  *
  * The file BYTES travel separately (the release workflow zips the same tree
- * as posnic-assets.zip); this manifest is what makes them trustworthy.
+ * as lakenode-assets.zip); this manifest is what makes them trustworthy.
  */
 
 const fs = require('fs');
@@ -33,9 +33,9 @@ if (!out) {
 const root = path.join(__dirname, '..');
 const assetsDir = path.resolve(process.argv[3] || path.join(root, 'frontend', 'public'));
 
-const privatePem = process.env.POSNIC_ASSET_SIGNING_KEY;
+const privatePem = process.env.LAKENODE_ASSET_SIGNING_KEY;
 if (!privatePem || !privatePem.includes('PRIVATE KEY')) {
-  console.error('POSNIC_ASSET_SIGNING_KEY is not set (PEM Ed25519 private key). Refusing to');
+  console.error('LAKENODE_ASSET_SIGNING_KEY is not set (PEM Ed25519 private key). Refusing to');
   console.error('emit an unsigned manifest - the till would rightly reject it.');
   process.exit(1);
 }
@@ -70,12 +70,12 @@ manifest.signature = crypto
   .toString('base64');
 
 // Prove the pair: verify with the committed public key before shipping.
-const publicKey = process.env.POSNIC_ASSET_PUBLIC_KEY
+const publicKey = process.env.LAKENODE_ASSET_PUBLIC_KEY
   || fs.readFileSync(path.join(root, 'src', 'asset-signing-key.pub'), 'utf8');
 const check = new AssetUpdater({ root: '/tmp/x', publicKey, baseline: null }).verifyManifest(manifest);
 if (!check.ok) {
   console.error('signed manifest does not verify against asset-signing-key.pub:', check.reason);
-  console.error('the POSNIC_ASSET_SIGNING_KEY secret does not match the committed public key.');
+  console.error('the LAKENODE_ASSET_SIGNING_KEY secret does not match the committed public key.');
   process.exit(1);
 }
 

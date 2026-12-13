@@ -147,7 +147,7 @@ async function upload(req) {
 async function scoped(req) {
   const target = req.query?.targetBranchId || req.body?.targetBranchId;
   if (!target || String(target) === String(req.tenantContext.branchId)) return req;
-  if (req.handsetDevice || process.env.POSNIC_DESKTOP === '1')
+  if (req.handsetDevice || process.env.LAKENODE_DESKTOP === '1')
     throw new Error('Use the cloud account to adjust another branch.');
   const c = await require('./price-scope').context(
     req.user,

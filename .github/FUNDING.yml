@@ -4,5 +4,5 @@
 # it takes no fee and sponsors can pay through the account they already have.
 # The custom links stay for anyone who would rather pay directly, and Razorpay
 # is the one that matters for Indian shops paying in rupees.
-github: [Posnic]
+github: [Lakenode]
 custom: ["https://razorpay.me/@posnic", "https://www.paypal.com/ncp/payment/QW9PHBM6YYSA4"]

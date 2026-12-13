@@ -148,8 +148,8 @@ function validateTargets(manifest, only) {
   const databases = new Set();
   for (const t of targets) {
     if (!/^[a-f\d]{24}$/i.test(t.license || '') || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(t.subdomain || '')) throw Error('Invalid tenant identity');
-    t.tenantDb = t.tenantDb || 'posnic_t_' + t.subdomain.replace(/-/g, '');
-    if (!/^posnic_t_[a-z0-9_]+$/.test(t.tenantDb) || databases.has(t.tenantDb)) throw Error('Invalid or repeated tenant database');
+    t.tenantDb = t.tenantDb || 'lakenode_t_' + t.subdomain.replace(/-/g, '');
+    if (!/^lakenode_t_[a-z0-9_]+$/.test(t.tenantDb) || databases.has(t.tenantDb)) throw Error('Invalid or repeated tenant database');
     databases.add(t.tenantDb);
   }
   return targets;
@@ -261,7 +261,7 @@ async function main(argv = process.argv.slice(2)) {
   let journal, lock;
   try {
     await Promise.all([source.connect(), destination.connect()]);
-    const srcDb = source.db(process.env.SOURCE_DB || 'PosnicPro');
+    const srcDb = source.db(process.env.SOURCE_DB || 'LakenodePro');
     for (const target of targets) {
       // This tool imports the shared legacy schema, never a same-named tenant
       // database. Refuse even if URI aliases conceal an identical server.

@@ -1,15 +1,15 @@
-PosnicPro.registerreport = {
+LakenodePro.registerreport = {
     showModuleDetails: function (id) {
         $(".infobar-settings-sidebar-overlay").css({"background": "rgba(0,0,0,0.4)", "position": "fixed"});
         $("#infobar-settings-sidebar-register-details").addClass("sidebarview");
-        PosnicPro.record_id = id;
-        PosnicPro.registerreport.registerdetailsTable();
+        LakenodePro.record_id = id;
+        LakenodePro.registerreport.registerdetailsTable();
     },
     showDataTablePage: function () {
         var loader = $(".loader-register-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.dashboard.datePicker();
-        PosnicPro.HideSideBarModal();
+        LakenodePro.dashboard.datePicker();
+        LakenodePro.HideSideBarModal();
         $(".vertical-menu li a").removeClass("active");
         $('.dropdown-item').removeClass('active');
         $('.page_loader,#osk-container').hide();
@@ -17,11 +17,11 @@ PosnicPro.registerreport = {
         $('#v-pills-report-tab,#viewregisterreport_page').addClass('active');
         $('#v-pills-report').addClass('show active');
         if ($('a#register-tab-line').hasClass('active')) {
-            PosnicPro.registerreport.registerTableTabClick();
+            LakenodePro.registerreport.registerTableTabClick();
         } else {
-            PosnicPro.registerproductreport.registerProductTabClick();
+            LakenodePro.registerproductreport.registerProductTabClick();
         }
-        if (PosnicPro.local.get('userplan') === 'free') {
+        if (LakenodePro.local.get('userplan') === 'free') {
             $('#register-line').css('filter', 'blur(2px)');
             $('#registerreport_exportbtn').attr('disabled', true).css({
                 'pointer-events': 'none',
@@ -44,7 +44,7 @@ PosnicPro.registerreport = {
         if (registerId !== '') {
             var loader = $(".loader-register-report");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.appendReportTableBody('registerreport');
+            LakenodePro.appendReportTableBody('registerreport');
             var daterange = $(".view_register_report_daterange").val();
             var $dateFilter = $('.view_registerreport_date_filter_value').empty();
             $('<span class="field-value-color"><lang class="lang_date_range">Date Range</lang></span>').appendTo($dateFilter);
@@ -70,7 +70,7 @@ PosnicPro.registerreport = {
                 url: 'registers/registerReportTable',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     (response.data.total > 0) ? $('#registerreport_exportbtn').removeAttr('disabled') : $('#registerreport_exportbtn').attr('disabled', 'disabled');
@@ -85,7 +85,7 @@ PosnicPro.registerreport = {
                         table.data('total_pages', response.data.total_pages);
                         table.data('current_page', response.data.current_page);
                         table.data('per_page', response.data.per_page);
-                        PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                        LakenodePro.paging(response.data.total_pages, response.data.current_page);
                         table.children('tbody').text('');
                         $('#view_registerreport_total').text(response.data.total);
                         var rowTotal = response.data.total;
@@ -102,7 +102,7 @@ PosnicPro.registerreport = {
                         $('#view_registerreport_page_total').text(row_total);
                         var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                         $('#view_registerreport_page_perpage_total').text(page_totals + response.data.list.length);
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         var payment_detail = response.data.data;
                         var pendingtotal = 0;
                         var total = 0;
@@ -115,10 +115,10 @@ PosnicPro.registerreport = {
                         for (var i = 0; i < response.data.list.length; i++) {
                             var row = response.data.list[i];
                             var row_no = (table.data('current_page') - 1) * table.data('per_page') + i + 1;
-                            var openDate = PosnicPro.convertDate(row.open_date);
+                            var openDate = LakenodePro.convertDate(row.open_date);
                             var closeDate = 'N/A';
                             if (row.close_date) {
-                                closeDate = PosnicPro.convertDate(row.close_date);
+                                closeDate = LakenodePro.convertDate(row.close_date);
                             }
                             let trow = '<tr> <td scope="row">' + row_no + '</td> <td><a href="#/registerreport/' + row.id + '/details"><i data-toggle="tooltip" class="table_model_item">' + row.register_name + '</i></a></td> <td>' + openDate + '</td> <td>' + closeDate + '</td><td class="text-right">' + currency + '&nbsp;<span class="number">' + row.opening_float + '</span></td><td class="text-right">' + currency + '&nbsp;<span class="number">' + row.register_amount + '</span></td></tr>';
                             $('#view_registerreport').children('tbody').append(trow);
@@ -129,25 +129,25 @@ PosnicPro.registerreport = {
                         data = response.data.list;
                         $(data).each(function (key, val) {
                             var name = val.register_name;
-                            var openDate = PosnicPro.convertDate(val.open_date);
+                            var openDate = LakenodePro.convertDate(val.open_date);
                             var closeDate = 'N/A';
                             if (val.close_date) {
-                                closeDate = PosnicPro.convertDate(val.close_date);
+                                closeDate = LakenodePro.convertDate(val.close_date);
                             }
                             var float = val.opening_float;
                             var amount = val.register_amount;
                             registerreport.push({RegisterName: name, OpenDate: openDate, CloseDate: closeDate, FloatAmount: float, RegisterAmount: amount});
                         });
-                        PosnicPro.JSONToCSVConvertor(registerreport, 'register-reports', true);
-                        PosnicPro.registerreport.registerreportTable();
+                        LakenodePro.JSONToCSVConvertor(registerreport, 'register-reports', true);
+                        LakenodePro.registerreport.registerreportTable();
                     }
                 } else {
                     loader.find(".loadingSpinner:first").remove();
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $("#register_report_value").focus();
@@ -155,36 +155,36 @@ PosnicPro.registerreport = {
     },
     registerReportExport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.registerreport.registerreportTable(type);
+        LakenodePro.registerreport.registerreportTable(type);
     },
     registerdetailsTable: function (id) {
-        PosnicPro.appendReportTableBody('registerdetails');
+        LakenodePro.appendReportTableBody('registerdetails');
         var table = $('#view_registerdetails');
         var current_page = table.data('current_page');
         var per_page = table.data('per_page');
         var data = {
             page: current_page,
             limit: per_page,
-            id: PosnicPro.record_id
+            id: LakenodePro.record_id
         };
         var params = {
             url: 'registers/registerSaleDetails',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 table.data('total', response.data.total);
                 table.data('total_pages', response.data.total_pages);
                 table.data('current_page', response.data.current_page);
                 table.data('per_page', response.data.per_page);
-                PosnicPro.paging(response.data.total_pages, response.data.current_page);
+                LakenodePro.paging(response.data.total_pages, response.data.current_page);
                 table.children('tbody').text('');
                 $('#view_registerdetails_total,.register_details_noofsale').text(response.data.total);
                 var row_total = (table.data('current_page') - 1) * table.data('per_page') + 1;
                 $('#view_registerdetails_page_total').text(row_total);
                 var page_totals = (table.data('current_page') - 1) * table.data('per_page');
                 $('#view_registerdetails_page_perpage_total').text(page_totals + response.data.list.length);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
                 $('.register_view_user').html(response.data.details.current_user);
                 $('.register_view_name').html(response.data.details.register_name);
                 $('.register_view_branch').html(response.data.details.branch_name);
@@ -244,16 +244,16 @@ PosnicPro.registerreport = {
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     registerTableTabClick: function () {
         $('#change_register_view').data('id', 'tableView');
-        PosnicPro.registerreport.registerreportTable();
+        LakenodePro.registerreport.registerreportTable();
     }
 };
 
-PosnicPro.registerproductreport = {
+LakenodePro.registerproductreport = {
     registerproductreportTable: function (type) {
         let loader = $(".loader-table-register");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
@@ -272,9 +272,9 @@ PosnicPro.registerproductreport = {
                 url: 'registers/getRegisterReportDetails',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 if (response.type === 'success') {
-                    var currency = PosnicPro.local.get('currencySign');
+                    var currency = LakenodePro.local.get('currencySign');
                     $('.clear_register_text').html('');
                     $('.clear_register_value').html(currency + '&nbsp;<span class="number">0.00</span>');
                     const commonData = response.data.common_details;
@@ -372,13 +372,13 @@ PosnicPro.registerproductreport = {
                             "refund": refund,
                             "netSale": netsale
                         });
-                        PosnicPro.JSONToCSVConvertor(csv, 'CSV', true);
+                        LakenodePro.JSONToCSVConvertor(csv, 'CSV', true);
                     }
 
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         }
     },
@@ -386,7 +386,7 @@ PosnicPro.registerproductreport = {
         $('#change_register_view').data('id', 'productView');
     },
     registerReportCsv: function () {
-        PosnicPro.registerproductreport.registerproductreportTable("CSV");
+        LakenodePro.registerproductreport.registerproductreportTable("CSV");
     },
     registerReportPdf: function () {
         var registerId = $("#register_report_value").val() ? $("#register_report_value").val().toString() : '';
@@ -401,19 +401,19 @@ PosnicPro.registerproductreport = {
     }
 };
 
-PosnicPro.registerroot = {
+LakenodePro.registerroot = {
     viewPage: function (index) {
         var type = $(index).data('id');
         if (type === 'tableView') {
-            PosnicPro.registerreport.registerreportTable();
+            LakenodePro.registerreport.registerreportTable();
         } else {
-            PosnicPro.registerproductreport.registerproductreportTable();
+            LakenodePro.registerproductreport.registerproductreportTable();
         }
     },
     registerLoad: function () {
         let loader = $(".loader-table-register");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.get('users/getUserRegisterList', function (response) {
+        LakenodePro.get('users/getUserRegisterList', function (response) {
             if (response.type === 'success') {
                 var data = response.data;
                 var registerOption = [];
@@ -421,23 +421,23 @@ PosnicPro.registerroot = {
                     registerOption += '<option value="' + value.register_id + '" data-register-name="' + value.register_name + '" data-register-id="' + value.register_id + '" >' + value.register_name + '</option>';
                 });
                 $('#register_report_value').html(registerOption);
-                $("#register_report_value option[value='" + PosnicPro.local.get('RegisterId') + "']").prop("selected", true);
-                PosnicPro.registerreport.registerreportTable();
-                PosnicPro.registerproductreport.registerproductreportTable();
+                $("#register_report_value option[value='" + LakenodePro.local.get('RegisterId') + "']").prop("selected", true);
+                LakenodePro.registerreport.registerreportTable();
+                LakenodePro.registerproductreport.registerproductreportTable();
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         });
     }
 };
 
-PosnicPro.registerdetails = {
+LakenodePro.registerdetails = {
     registerdetailsTable: function () {
-        PosnicPro.registerreport.registerdetailsTable();
+        LakenodePro.registerreport.registerdetailsTable();
     }
 };
 
 $(document).ready(function () {
-    PosnicPro.registerroot.registerLoad();
+    LakenodePro.registerroot.registerLoad();
 });

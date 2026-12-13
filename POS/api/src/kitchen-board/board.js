@@ -18,7 +18,7 @@
     const scope = JSON.stringify([
       locale,
       wordingBranch,
-      localStorage.getItem('posnic.kitchen.device'),
+      localStorage.getItem('lakenode.kitchen.device'),
     ]);
     if (scope !== wordingScope) {
       wordingScope = scope;
@@ -35,7 +35,7 @@
           JSON.stringify([
             window.DisplayI18n.language,
             wordingBranch,
-            localStorage.getItem('posnic.kitchen.device'),
+            localStorage.getItem('lakenode.kitchen.device'),
           ]) &&
         bundle.schemaVersion === 1 &&
         bundle.locale === locale &&
@@ -133,8 +133,8 @@
       cache: 'no-store',
       headers: {
         'Content-Type': 'application/json',
-        ...(localStorage.getItem('posnic.kitchen.device')
-          ? { 'X-Kitchen-Device': localStorage.getItem('posnic.kitchen.device') }
+        ...(localStorage.getItem('lakenode.kitchen.device')
+          ? { 'X-Kitchen-Device': localStorage.getItem('lakenode.kitchen.device') }
           : {}),
       },
       body: body ? JSON.stringify(body) : undefined,

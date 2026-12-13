@@ -8,7 +8,7 @@ test('AI Assist database boundaries, concurrent credits, actions and schedules',
   try {
     execFileSync(
       process.execPath,
-      ['--test', path.join(__dirname, '../../fixtures/ask-posnic-database.cjs')],
+      ['--test', path.join(__dirname, '../../fixtures/ask-lakenode-database.cjs')],
       { timeout: 60000, encoding: 'utf8', stdio: 'pipe' }
     );
   } catch (error) {

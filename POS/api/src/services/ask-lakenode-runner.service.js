@@ -5,9 +5,9 @@ const moment = require('moment-timezone');
 const BaseModel = require('../models/base.model');
 const { runWithTenant } = require('../db/tenant-context');
 const { runWithRequestContext } = require('../utils/request-context');
-const platform = require('./ask-posnic-platform.service');
-const schedules = require('./ask-posnic-schedule.service');
-const assistant = require('./ask-posnic.service');
+const platform = require('./ask-lakenode-platform.service');
+const schedules = require('./ask-lakenode-schedule.service');
+const assistant = require('./ask-lakenode.service');
 
 const idMatch = (value) => ({
   $in: ObjectId.isValid(String(value))
@@ -22,7 +22,7 @@ const isOwner = (user) =>
 async function authorize(db, schedule) {
   if (
     schedule.source !== 'messaging' &&
-    !(await require('./ask-posnic-feature').enabled({
+    !(await require('./ask-lakenode-feature').enabled({
       licenseId: schedule.license,
       branchId: schedule.branch_id,
     }))
@@ -209,7 +209,7 @@ async function deliverScoped(schedule, report) {
   const info = await transporter.sendMail({
     from,
     to: schedule.destination,
-    subject: `Posnic ${schedule.report.replace('_', ' ')} summary`,
+    subject: `Lakenode ${schedule.report.replace('_', ' ')} summary`,
     text,
     scheduledReport: true,
     attachments: [
@@ -237,12 +237,12 @@ async function deliverScoped(schedule, report) {
 async function sweep({ db, at = new Date(), context, build = buildReport, send = deliver } = {}) {
   db = db || (await BaseModel.getDb());
   try {
-    await require('./ask-posnic-retention.service').sweep(db, {
+    await require('./ask-lakenode-retention.service').sweep(db, {
       licenseId: context?.licenseId,
       at,
     });
   } catch (_error) {
-    console.warn('[ask-posnic] retention cleanup failed');
+    console.warn('[ask-lakenode] retention cleanup failed');
   }
   await schedules.reconcileQueued(db, { context, at });
   const filter = {
@@ -275,7 +275,7 @@ async function sweep({ db, at = new Date(), context, build = buildReport, send =
 }
 
 function start({ tenants, everyMs = 60000 } = {}) {
-  const stopIndexing = require('./ask-posnic-semantic.service').start({ tenants, everyMs });
+  const stopIndexing = require('./ask-lakenode-semantic.service').start({ tenants, everyMs });
   let running = false;
   const timer = setInterval(async () => {
     if (running) return;
@@ -289,12 +289,12 @@ function start({ tenants, everyMs = 60000 } = {}) {
           try {
             await runWithTenant(tenant, () => sweep({ db: tenant.db }));
           } catch (_error) {
-            console.warn('[ask-posnic] tenant schedule sweep failed');
+            console.warn('[ask-lakenode] tenant schedule sweep failed');
           }
         }
       } else await sweep();
     } catch (_error) {
-      console.warn('[ask-posnic] schedule sweep failed');
+      console.warn('[ask-lakenode] schedule sweep failed');
     } finally {
       running = false;
     }

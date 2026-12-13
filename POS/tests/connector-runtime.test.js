@@ -90,7 +90,7 @@ function setup(t, { spawnImpl, publicKey = PUBLIC_KEY } = {}) {
 function enable(root, name, extra = {}) {
   fs.writeFileSync(
     path.join(root, name + '.config.json'),
-    JSON.stringify({ enabled: true, token: 'posnic_test_token', ...extra })
+    JSON.stringify({ enabled: true, token: 'lakenode_test_token', ...extra })
   );
 }
 
@@ -105,9 +105,9 @@ test('a genuine signed bundle is adopted and runs with the local API as its whol
   assert.strictEqual(spawned.length, 1);
   const env = spawned[0].opts.env;
   assert.strictEqual(env.LOCAL_API_URL, 'http://127.0.0.1:5555');
-  assert.strictEqual(env.CONNECTOR_TOKEN, 'posnic_test_token');
+  assert.strictEqual(env.CONNECTOR_TOKEN, 'lakenode_test_token');
   assert.strictEqual(env.CONNECTOR_NAME, 'whatsapp');
-  assert.strictEqual(env.POSNIC_CONNECTOR_VERSION, '1.0.0');
+  assert.strictEqual(env.LAKENODE_CONNECTOR_VERSION, '1.0.0');
   assert.strictEqual(env.MONGO_URI, undefined, 'no database access');
   assert.strictEqual(env.LOCAL_URI, undefined, 'no database access');
   sup.stopAll();

@@ -1,4 +1,4 @@
-PosnicPro.customersearch = {
+LakenodePro.customersearch = {
     productListFunction: function () {
         var loader = $(".loader-customer-search");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
@@ -18,10 +18,10 @@ PosnicPro.customersearch = {
             url: 'items/itemSearchTable',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             loader.find(".loadingSpinner:first").remove();
             if (response.type === 'success') {
-                var currencySign = PosnicPro.local.get('currencySign');
+                var currencySign = LakenodePro.local.get('currencySign');
                 var getItemdata = response.data.list;
                 $('#view_customersearch_total').html(response.data.total);
                 $('#view_customersearch_total_pages').val(response.data.total_pages);
@@ -85,7 +85,7 @@ PosnicPro.customersearch = {
                         app = app + '<div class="col-lg-6 col-xl-3">' +
                                 '<div class="product-bar m-b-30">' +
                                 '<div class="product-head">' +
-                                '<a href="javascript:void(0);" id="' + getItemdata[i]['_id'] + '" onclick="return PosnicPro.customersearch.viewCustomerViewItem(this.id);"><img loading="lazy" decoding="async" src="' + image_path + '" class="img-fluid" alt="product"></a>' +
+                                '<a href="javascript:void(0);" id="' + getItemdata[i]['_id'] + '" onclick="return LakenodePro.customersearch.viewCustomerViewItem(this.id);"><img loading="lazy" decoding="async" src="' + image_path + '" class="img-fluid" alt="product"></a>' +
                                 '</div>' +
                                 '<div class="product-body py-3">' +
                                 '<div class="row align-items-center">' +
@@ -115,7 +115,7 @@ PosnicPro.customersearch = {
                                 '</div>' +
                                 '<div class="col-6">' +
                                 '<div class="text-right">' +
-                                '<button type="button" class="btn btn-primary-rgba font-18" id="' + getItemdata[i]['_id'] + '" onclick="return PosnicPro.customersearch.viewCustomerViewItem(this.id);" aria-label="View details" data-t-aria-label="lang_view_details"><i class="fa fa-eye"></i></button>' +
+                                '<button type="button" class="btn btn-primary-rgba font-18" id="' + getItemdata[i]['_id'] + '" onclick="return LakenodePro.customersearch.viewCustomerViewItem(this.id);" aria-label="View details" data-t-aria-label="lang_view_details"><i class="fa fa-eye"></i></button>' +
                                 '</div>' +
                                 '</div>' +
                                 '</div>' +
@@ -131,12 +131,12 @@ PosnicPro.customersearch = {
                 }
                 $('span.number').number(true, 2);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
             return false;
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     viewCustomerViewItem: function (id) {
@@ -144,13 +144,13 @@ PosnicPro.customersearch = {
         $('#item_view_discriptions,#item_view_discription').html('');
         var loader = $(".loader-customer-search-view");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.get('items/' + id, function (response) {
+        LakenodePro.get('items/' + id, function (response) {
             if (response.type === 'success') {
                 loader.find(".loadingSpinner:first").remove();
                 data = response.data;
                 $('.show-branch-list').html('');
                 $.each(data.branch_access, function (key, val) {
-                    var html = '<a href="javascript:void(0)" id="' + val.branch_id.$oid + '" class="btn btn-primary-rgba font-17" onclick="PosnicPro.customersearch.getBranchDetails(this.id);">' + val.branch_name + '</a>';
+                    var html = '<a href="javascript:void(0)" id="' + val.branch_id.$oid + '" class="btn btn-primary-rgba font-17" onclick="LakenodePro.customersearch.getBranchDetails(this.id);">' + val.branch_name + '</a>';
                     $('.show-branch-list').append(html);
                 });
                 $('#customer_item_name').text(data.name);
@@ -199,7 +199,7 @@ PosnicPro.customersearch = {
                 if (sellingPrice.toFixed(2) === price.toFixed(2)) {
                     $('.hide-total-customer-search').hide();
                 }
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
                 $('.current-currency').html(currency);
                 $('#item_view_sellingprice').number(sellingPrice, 2);
                 $('#item_view_sellingprice_discount').number(price, 2);
@@ -294,17 +294,17 @@ PosnicPro.customersearch = {
                     ]
                 });
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     getBranchDetails: function (id) {
         var loader = $(".loader-branch-search-view");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
-        PosnicPro.get('branches/' + id, function (response) {
+        LakenodePro.get('branches/' + id, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
                 $('.search-branch-no').html(data.branch_no);
@@ -314,11 +314,11 @@ PosnicPro.customersearch = {
                 $('.search-branch-email').html(data.store_email);
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     nextPage: function () {
@@ -326,7 +326,7 @@ PosnicPro.customersearch = {
         var total_pages = $('#view_customersearch_total_pages').val();
         if ((parseInt(current_page) + 1) <= parseInt(total_pages)) {
             $('#view_customersearch_page_total').html(parseInt(current_page) + 1);
-            PosnicPro.customersearch.productListFunction();
+            LakenodePro.customersearch.productListFunction();
         } else if (current_page === 1) {
             $('.next').attr("disabled", false).css({cursor: 'pointer', color: '#212529'});
         } else {
@@ -337,7 +337,7 @@ PosnicPro.customersearch = {
         var current_page = $('#view_customersearch_page_total').html();
         if (parseInt(current_page) - 1 >= 1) {
             $('#view_customersearch_page_total').html(parseInt(current_page) - 1);
-            PosnicPro.customersearch.productListFunction();
+            LakenodePro.customersearch.productListFunction();
         } else if (current_page === 1) {
             $('.previous').attr("disabled", false).css({cursor: 'pointer', color: '#212529'});
         } else {
@@ -355,7 +355,7 @@ $(function () {
                 url: 'items/getCustomerSearchItemsAjaxList',
                 data: 'query=' + query
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 suggestions: $.map(response.suggestions, function (dataItem) {
                     suggestions.push({"value": dataItem.item_name, "data": dataItem});
                 });
@@ -363,12 +363,12 @@ $(function () {
                 done(result);
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         },
         onSelect: function (suggestion) {
 
-            var currencySign = PosnicPro.local.get('currencySign');
+            var currencySign = LakenodePro.local.get('currencySign');
             var image_path = (suggestion.data.image !== "item.svg") ? suggestion.data.image : 'static/images/default/item.svg';
 
             var price = 0;
@@ -420,7 +420,7 @@ $(function () {
             var listItem = '<div class="col-lg-6 col-xl-3">' +
                     '<div class="product-bar m-b-30">' +
                     '<div class="product-head">' +
-                    '<a href="javascript:void(0);" id="' + suggestion.data.item_id + '" onclick="return PosnicPro.customersearch.viewCustomerViewItem(this.id);"><img loading="lazy" decoding="async" src="' + image_path + '" class="img-fluid" alt="product"></a>' +
+                    '<a href="javascript:void(0);" id="' + suggestion.data.item_id + '" onclick="return LakenodePro.customersearch.viewCustomerViewItem(this.id);"><img loading="lazy" decoding="async" src="' + image_path + '" class="img-fluid" alt="product"></a>' +
                     '</div>' +
                     '<div class="product-body py-3">' +
                     '<div class="row align-items-center">' +
@@ -450,7 +450,7 @@ $(function () {
                     '</div>' +
                     '<div class="col-6">' +
                     '<div class="text-right">' +
-                    '<button type="button" class="btn btn-primary-rgba font-18" id="' + suggestion.data.item_id + '" onclick="return PosnicPro.customersearch.viewCustomerViewItem(this.id);" aria-label="View details" data-t-aria-label="lang_view_details"><i class="fa fa-eye"></i></button>' +
+                    '<button type="button" class="btn btn-primary-rgba font-18" id="' + suggestion.data.item_id + '" onclick="return LakenodePro.customersearch.viewCustomerViewItem(this.id);" aria-label="View details" data-t-aria-label="lang_view_details"><i class="fa fa-eye"></i></button>' +
                     '</div>' +
                     '</div>' +
                     '</div>' +
@@ -475,7 +475,7 @@ $(function () {
         formatResult: function (suggestion, currentValue) {
             var data = suggestion.data.image;
             var price = 0;
-            var currency = PosnicPro.local.get('currencySign');
+            var currency = LakenodePro.local.get('currencySign');
             if (suggestion.data === -1 || typeof suggestion.price === undefined) {
                 data = "item.svg";
                 price = "";
@@ -541,14 +541,14 @@ $(function () {
 
 $('#filter_customer_search').change(function () {
     $('#view_customersearch_page_total').html('1');
-    PosnicPro.customersearch.productListFunction();
+    LakenodePro.customersearch.productListFunction();
 });
 
 $(document).ready(function () {
     db.customerPlan.get('1').then(function (data) {
         if(data.read ===  false) {
             swal({
-                title: PosnicPro.i18n.t('lang_you_are_unauthorized', 'You are Unauthorized'),
+                title: LakenodePro.i18n.t('lang_you_are_unauthorized', 'You are Unauthorized'),
                 showCancelButton: true,
                 confirmButtonClass: 'btn btn-outline-primary',
                 cancelButtonClass: 'btn btn-outline-danger m-l-10',
@@ -559,11 +559,11 @@ $(document).ready(function () {
         }
     }).catch(function () {
     });
-    if (typeof PosnicPro.themeManager !== 'undefined') {
-        PosnicPro.themeManager.init();
+    if (typeof LakenodePro.themeManager !== 'undefined') {
+        LakenodePro.themeManager.init();
         window.addEventListener('storage', function (e) {
-            if (e.key === 'posnic_theme_settings') {
-                PosnicPro.themeManager.init();
+            if (e.key === 'lakenode_theme_settings') {
+                LakenodePro.themeManager.init();
             }
         });
     }
@@ -578,11 +578,11 @@ $(document).ready(function () {
         prefix: "$",
         onStart: function () {
             $('#view_customersearch_page_total').html('1');
-            PosnicPro.customersearch.productListFunction();
+            LakenodePro.customersearch.productListFunction();
         },
         onFinish: function () {
             $('#view_customersearch_page_total').html('1');
-            PosnicPro.customersearch.productListFunction();
+            LakenodePro.customersearch.productListFunction();
         }
     });
 });

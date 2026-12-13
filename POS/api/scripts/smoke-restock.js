@@ -51,11 +51,11 @@ async function main() {
      * arriving weeks later on a commit that had nothing to do with it.
      *
      * The tenant db is derived exactly the way the provisioner names them:
-     * posnic_t_<subdomain without dashes>.
+     * lakenode_t_<subdomain without dashes>.
      */
     const writeTenant = String(process.env.SMOKE_WRITE_TENANT || '').trim();
     if (writeTenant) {
-      const dbName = 'posnic_t_' + writeTenant.replace(/-/g, '');
+      const dbName = 'lakenode_t_' + writeTenant.replace(/-/g, '');
       const items = client.db(dbName).collection('items');
       const first = await items
         .find({ del_status: { $nin: [1, '1', true] } })

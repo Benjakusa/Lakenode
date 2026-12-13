@@ -101,7 +101,7 @@ async function save(payload, context) {
     updated_at: new Date(),
   };
   const db = await BaseModel.getDb();
-  const result = await require('./ask-posnic-action-identity').insertOnce(
+  const result = await require('./ask-lakenode-action-identity').insertOnce(
     db.collection(COLLECTION),
     doc,
     context
@@ -110,7 +110,7 @@ async function save(payload, context) {
 }
 
 async function list(req) {
-  const s = require('./ask-posnic-platform.service').scope(req);
+  const s = require('./ask-lakenode-platform.service').scope(req);
   if (![s.license, s.branch_id, s.user_id].every((id) => ObjectId.isValid(id))) return [];
   const db = await BaseModel.getDb();
   return db

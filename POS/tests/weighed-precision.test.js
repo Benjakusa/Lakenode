@@ -54,7 +54,7 @@ function boot({ weighed = false, quantity = '1' } = {}) {
   });
   const noops = { get: (target, prop) => (prop in target ? target[prop] : deepNoop()) };
 
-  const PosnicPro = {
+  const LakenodePro = {
     alert: () => {},
     local: { get: () => null },
     sales: new Proxy({
@@ -79,16 +79,16 @@ function boot({ weighed = false, quantity = '1' } = {}) {
   const source = fs.readFileSync(SOURCE, 'utf8');
 
   /* Only the quantity object and isWeighedItem are needed here. */
-  const start = source.indexOf('PosnicPro.sales.quantity = {');
+  const start = source.indexOf('LakenodePro.sales.quantity = {');
   assert.notStrictEqual(start, -1, 'quantity block not found');
-  let depth = 0; let i = start + 'PosnicPro.sales.quantity = {'.length - 1;
+  let depth = 0; let i = start + 'LakenodePro.sales.quantity = {'.length - 1;
   for (; i < source.length; i++) {
     if (source[i] === '{') depth++;
     else if (source[i] === '}') { depth--; if (depth === 0) break; }
   }
   const quantityBlock = source.slice(start, i + 1) + ';';
 
-  const weighedStart = source.indexOf('PosnicPro.sales.isWeighedItem = function');
+  const weighedStart = source.indexOf('LakenodePro.sales.isWeighedItem = function');
   const weighedEnd = source.indexOf('\n};', weighedStart) + 3;
   const weighedFn = source.slice(weighedStart, weighedEnd);
 
@@ -96,16 +96,16 @@ function boot({ weighed = false, quantity = '1' } = {}) {
   const db = { customerDisplay: { put: () => {} } };
 
   // eslint-disable-next-line no-new-func
-  new Function('PosnicPro', '$', 'db', 'window', 'document',
-    weighedFn + '\n' + quantityBlock)(PosnicPro, $, db, dom.window, dom.window.document);
+  new Function('LakenodePro', '$', 'db', 'window', 'document',
+    weighedFn + '\n' + quantityBlock)(LakenodePro, $, db, dom.window, dom.window.document);
 
-  return { $, PosnicPro, dom };
+  return { $, LakenodePro, dom };
 }
 
 /* The Qty column helper, which lives in core because every page renders it. */
 function bootCore() {
   const source = fs.readFileSync(
-    path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js'), 'utf8');
+    path.join(ROOT, 'frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js'), 'utf8');
 
   const pick = (name) => {
     const start = source.indexOf('    ' + name + ':');
@@ -113,25 +113,25 @@ function bootCore() {
     let depth = 0; let i = source.indexOf('{', start);
     if (source.slice(start, i).includes('[')) {   // an array member, not a function
       const end = source.indexOf('],', start);
-      return source.slice(start, end + 1).replace('    ' + name + ':', 'PosnicPro.' + name + ' =') + ';';
+      return source.slice(start, end + 1).replace('    ' + name + ':', 'LakenodePro.' + name + ' =') + ';';
     }
     for (; i < source.length; i++) {
       if (source[i] === '{') depth++;
       else if (source[i] === '}') { depth--; if (depth === 0) break; }
     }
-    return source.slice(start, i + 1).replace('    ' + name + ':', 'PosnicPro.' + name + ' =') + ';';
+    return source.slice(start, i + 1).replace('    ' + name + ':', 'LakenodePro.' + name + ' =') + ';';
   };
 
-  const PosnicPro = {};
+  const LakenodePro = {};
   // eslint-disable-next-line no-new-func
-  new Function('PosnicPro',
-    [pick('measuredUnits'), pick('isMeasuredUnit'), pick('formatQuantity')].join('\n'))(PosnicPro);
-  return PosnicPro;
+  new Function('LakenodePro',
+    [pick('measuredUnits'), pick('isMeasuredUnit'), pick('formatQuantity')].join('\n'))(LakenodePro);
+  return LakenodePro;
 }
 
 test('a weight keeps three decimals even when they are zeros', () => {
-  const { PosnicPro } = boot();
-  const f = PosnicPro.sales.quantity.formatQty;
+  const { LakenodePro } = boot();
+  const f = LakenodePro.sales.quantity.formatQty;
 
   assert.strictEqual(f(0.25, true), '0.250');
   assert.strictEqual(f(0.1, true), '0.100');
@@ -142,8 +142,8 @@ test('a weight keeps three decimals even when they are zeros', () => {
 test('a weight is not rounded away', () => {
   // The reason three decimals exist at all: 0.375kg is 375g, and two decimals
   // would hand the customer 380g.
-  const { PosnicPro } = boot();
-  const f = PosnicPro.sales.quantity.formatQty;
+  const { LakenodePro } = boot();
+  const f = LakenodePro.sales.quantity.formatQty;
 
   assert.strictEqual(f(0.375, true), '0.375');
   assert.strictEqual(f(4.055, true), '4.055');
@@ -152,8 +152,8 @@ test('a weight is not rounded away', () => {
 
 test('counted goods stay plain', () => {
   // 2 must not read as 2.00 in a column beside a weight.
-  const { PosnicPro } = boot();
-  const f = PosnicPro.sales.quantity.formatQty;
+  const { LakenodePro } = boot();
+  const f = LakenodePro.sales.quantity.formatQty;
 
   assert.strictEqual(f(2, false), '2');
   assert.strictEqual(f(10, false), '10');
@@ -162,8 +162,8 @@ test('counted goods stay plain', () => {
 
 test('every weight in the column is the same width', () => {
   // The actual complaint: 0.25 beside 0.1 beside 1 does not line up.
-  const { PosnicPro } = boot();
-  const f = PosnicPro.sales.quantity.formatQty;
+  const { LakenodePro } = boot();
+  const f = LakenodePro.sales.quantity.formatQty;
 
   const widths = [0.25, 0.1, 1, 0.005, 12.5].map((v) => f(v, true).length);
   const decimals = [0.25, 0.1, 1, 0.005, 12.5]
@@ -174,17 +174,17 @@ test('every weight in the column is the same width', () => {
 });
 
 test('the minus button lands on a padded weight', () => {
-  const { $, PosnicPro } = boot({ weighed: true, quantity: '0.350' });
+  const { $, LakenodePro } = boot({ weighed: true, quantity: '0.350' });
 
-  PosnicPro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
+  LakenodePro.sales.quantity.qtyIncreaseDecrease('7', 0, 'false', 'true');
 
   assert.strictEqual($('#touchsale_item_qty7').val(), '0.250');
 });
 
 test('the plus button lands on a padded weight', () => {
-  const { $, PosnicPro } = boot({ weighed: true, quantity: '0.900' });
+  const { $, LakenodePro } = boot({ weighed: true, quantity: '0.900' });
 
-  PosnicPro.sales.quantity.qtyIncreaseDecrease('7', 1, 'false', 'true');
+  LakenodePro.sales.quantity.qtyIncreaseDecrease('7', 1, 'false', 'true');
 
   // A whole kilo is still three decimals - the column does not jump about when
   // a weight happens to be round.
@@ -192,10 +192,10 @@ test('the plus button lands on a padded weight', () => {
 });
 
 test('a typed weight is squared up when the box is left', () => {
-  const { $, PosnicPro } = boot({ weighed: true, quantity: '1' });
+  const { $, LakenodePro } = boot({ weighed: true, quantity: '1' });
   $('#touchsale_item_qty7').val('.25');
 
-  PosnicPro.sales.quantity.normalizeInput('7');
+  LakenodePro.sales.quantity.normalizeInput('7');
 
   assert.strictEqual($('#touchsale_item_qty7').val(), '0.250');
 });
@@ -203,11 +203,11 @@ test('a typed weight is squared up when the box is left', () => {
 test('a half-typed weight is left alone', () => {
   // Reformatting "0." into "0.000" mid-entry takes the decimal point away from
   // somebody still typing it.
-  const { $, PosnicPro } = boot({ weighed: true, quantity: '1' });
+  const { $, LakenodePro } = boot({ weighed: true, quantity: '1' });
 
   for (const partial of ['', '.', '0.']) {
     $('#touchsale_item_qty7').val(partial);
-    PosnicPro.sales.quantity.normalizeInput('7');
+    LakenodePro.sales.quantity.normalizeInput('7');
     assert.strictEqual($('#touchsale_item_qty7').val(), partial,
       'partial entry "' + partial + '" should survive');
   }
@@ -219,38 +219,38 @@ test('the Qty column pads by unit, wherever it is rendered', () => {
    * call - sixteen render sites that previously printed the stored number raw,
    * which is where 0.25 and 0.1 were coming from.
    */
-  const PosnicPro = bootCore();
+  const LakenodePro = bootCore();
 
-  assert.strictEqual(PosnicPro.formatQuantity(0.25, 'kg'), '0.250');
-  assert.strictEqual(PosnicPro.formatQuantity(0.1, 'kg'), '0.100');
-  assert.strictEqual(PosnicPro.formatQuantity(1, 'kg'), '1.000');
-  assert.strictEqual(PosnicPro.formatQuantity(0.375, 'KG'), '0.375');
-  assert.strictEqual(PosnicPro.formatQuantity('2.5', 'ltr'), '2.500');
+  assert.strictEqual(LakenodePro.formatQuantity(0.25, 'kg'), '0.250');
+  assert.strictEqual(LakenodePro.formatQuantity(0.1, 'kg'), '0.100');
+  assert.strictEqual(LakenodePro.formatQuantity(1, 'kg'), '1.000');
+  assert.strictEqual(LakenodePro.formatQuantity(0.375, 'KG'), '0.375');
+  assert.strictEqual(LakenodePro.formatQuantity('2.5', 'ltr'), '2.500');
 });
 
 test('counted units are left exactly as they are', () => {
-  const PosnicPro = bootCore();
+  const LakenodePro = bootCore();
 
-  assert.strictEqual(PosnicPro.formatQuantity(2, 'pcs'), '2');
-  assert.strictEqual(PosnicPro.formatQuantity(3, 'qty'), '3');
-  assert.strictEqual(PosnicPro.formatQuantity(5, ''), '5');
-  assert.strictEqual(PosnicPro.formatQuantity(5, undefined), '5');
+  assert.strictEqual(LakenodePro.formatQuantity(2, 'pcs'), '2');
+  assert.strictEqual(LakenodePro.formatQuantity(3, 'qty'), '3');
+  assert.strictEqual(LakenodePro.formatQuantity(5, ''), '5');
+  assert.strictEqual(LakenodePro.formatQuantity(5, undefined), '5');
 });
 
 test('a quantity that is not a number survives being rendered', () => {
   // These render sites run over saved sales, and an old row may hold anything.
-  const PosnicPro = bootCore();
+  const LakenodePro = bootCore();
 
-  assert.strictEqual(PosnicPro.formatQuantity('', 'kg'), '');
-  assert.strictEqual(PosnicPro.formatQuantity(null, 'kg'), null);
-  assert.strictEqual(PosnicPro.formatQuantity(undefined, 'kg'), undefined);
+  assert.strictEqual(LakenodePro.formatQuantity('', 'kg'), '');
+  assert.strictEqual(LakenodePro.formatQuantity(null, 'kg'), null);
+  assert.strictEqual(LakenodePro.formatQuantity(undefined, 'kg'), undefined);
 });
 
 test('a counted quantity is not padded on the way out', () => {
-  const { $, PosnicPro } = boot({ weighed: false, quantity: '1' });
+  const { $, LakenodePro } = boot({ weighed: false, quantity: '1' });
   $('#touchsale_item_qty7').val('3');
 
-  PosnicPro.sales.quantity.normalizeInput('7');
+  LakenodePro.sales.quantity.normalizeInput('7');
 
   assert.strictEqual($('#touchsale_item_qty7').val(), '3');
 });

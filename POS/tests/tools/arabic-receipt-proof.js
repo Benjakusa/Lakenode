@@ -9,7 +9,7 @@ const path = require('path');
 const assert = require('assert/strict');
 const { renderReceipt, layout, rasterize } = require('../../src/escpos-unicode');
 const { parse } = require('../../src/escpos-preview');
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-arabic-test-'));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-arabic-test-'));
 app.setPath('userData', profile);
 app.on('window-all-closed', () => {});
 
@@ -36,7 +36,7 @@ function preview(bytes, file) {
 }
 
 app.whenReady().then(async () => {
-  const destination = process.env.POSNIC_PRINT_TEST_DIR;
+  const destination = process.env.LAKENODE_PRINT_TEST_DIR;
   if (destination) fs.mkdirSync(destination, { recursive: true });
   const sale = {
     storeName: 'متجر التجربة', title: 'إيصال تجريبي', billNo: 'TEST-001', date: '19/09/2026',

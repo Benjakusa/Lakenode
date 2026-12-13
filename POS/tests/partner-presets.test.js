@@ -22,7 +22,7 @@ function presets() {
     path.join(ROOT, 'frontend', 'static', 'script', 'js', 'modules', 'js', 'settings.js'),
     'utf8'
   );
-  const at = src.indexOf('PosnicPro.partnerPresets = {');
+  const at = src.indexOf('LakenodePro.partnerPresets = {');
   assert.ok(at !== -1, 'the preset list is gone or was renamed');
   const block = src.slice(at, src.indexOf('    ],', at));
 

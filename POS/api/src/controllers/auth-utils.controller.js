@@ -124,7 +124,7 @@ const createAndSendToken = async (user, statusCode, res, req) => {
   let db = req?.db;
   if (!db && req?.app?.locals?.mongoClient) {
     const mongoClient = req.app.locals.mongoClient;
-    const dbName = process.env.MONGODB_URI?.split('/')?.pop()?.split('?')[0] || 'posnicpro';
+    const dbName = process.env.MONGODB_URI?.split('/')?.pop()?.split('?')[0] || 'lakenodepro';
     db = mongoClient.db(dbName);
   }
 
@@ -192,8 +192,8 @@ const createAndSendToken = async (user, statusCode, res, req) => {
 
         // Set session data
         if (req.session) {
-          req.session.PosnicPro = {
-            ...req.session.PosnicPro,
+          req.session.LakenodePro = {
+            ...req.session.LakenodePro,
             current_session_id: existingSession._id.toString(),
             session_login_time: existingSession.login_time,
           };
@@ -205,8 +205,8 @@ const createAndSendToken = async (user, statusCode, res, req) => {
 
         // Set session data
         if (req.session) {
-          req.session.PosnicPro = {
-            ...req.session.PosnicPro,
+          req.session.LakenodePro = {
+            ...req.session.LakenodePro,
             current_session_id: result.insertedId.toString(),
             session_login_time: loginTime,
           };

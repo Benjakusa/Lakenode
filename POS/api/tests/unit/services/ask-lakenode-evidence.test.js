@@ -2,12 +2,12 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { readEvidence } = require('../../../scripts/ask-posnic-evidence');
+const { readEvidence } = require('../../../scripts/ask-lakenode-evidence');
 
 describe('bounded recovery evidence file', () => {
   let directory, file;
   beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ask-posnic-evidence-'));
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ask-lakenode-evidence-'));
     file = path.join(directory, 'evidence.json');
   });
   afterEach(() => {

@@ -31,7 +31,7 @@ async function fixture() {
     lines: [{ productId, description: 'Candle', quantityMilli: 1500, priceMinor: 100 }],
   };
   const descriptor = {
-    id: 'posnic.example',
+    id: 'lakenode.example',
     initialState: {},
     readReceipt: async () => structuredClone(result),
   };

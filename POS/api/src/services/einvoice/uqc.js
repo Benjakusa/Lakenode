@@ -4,7 +4,7 @@
  *
  * THE PROBLEM
  *
- * Posnic stores a unit as whatever the shop typed - 'pcs', 'Kilogram', 'set',
+ * Lakenode stores a unit as whatever the shop typed - 'pcs', 'Kilogram', 'set',
  * 'packet'. The e-invoice schema does not accept any of those. ItemList[].Unit
  * takes one of about forty-five fixed codes, and a line carrying anything else
  * is refused by the IRP with error 2177. The same codes govern the HSN summary
@@ -30,7 +30,7 @@
  *
  * THE ONE MAPPING THAT IS A JUDGEMENT
  *
- * 'qty' is Posnic's default unit, carried by most items in most shops. Left
+ * 'qty' is Lakenode's default unit, carried by most items in most shops. Left
  * unmapped it would block essentially every line, which is a correct result
  * that helps nobody. It maps to NOS (NUMBERS), which is what a bare count is
  * in UQC terms and what every Indian accounting package sends for it. A shop

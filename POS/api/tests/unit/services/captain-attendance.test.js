@@ -11,7 +11,7 @@ jest.mock('../../../src/services/captain-access', () => ({
 jest.mock('../../../src/db/tenant-context', () => ({ isMultiTenant: () => false }));
 const service = require('../../../src/services/captain-attendance');
 let mem, db, req;
-const previousDesktop = process.env.POSNIC_DESKTOP;
+const previousDesktop = process.env.LAKENODE_DESKTOP;
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
   await mongoose.connect(mem.getUri('attendance'));
@@ -20,11 +20,11 @@ beforeAll(async () => {
 afterAll(async () => {
   await mongoose.disconnect();
   await mem?.stop();
-  if (previousDesktop === undefined) delete process.env.POSNIC_DESKTOP;
-  else process.env.POSNIC_DESKTOP = previousDesktop;
+  if (previousDesktop === undefined) delete process.env.LAKENODE_DESKTOP;
+  else process.env.LAKENODE_DESKTOP = previousDesktop;
 });
 beforeEach(async () => {
-  process.env.POSNIC_DESKTOP = '1';
+  process.env.LAKENODE_DESKTOP = '1';
   await db.dropDatabase();
   const branchId = new ObjectId(),
     licenseId = new ObjectId();
@@ -118,9 +118,9 @@ test.each(['203.0.113.1', '127.0.0.1', '::1', ''])(
   }
 );
 test('cloud private IP and forwarded Wi-Fi claims are not attendance proof', async () => {
-  process.env.POSNIC_DESKTOP = '0';
+  process.env.LAKENODE_DESKTOP = '0';
   await expect(service.current(req)).rejects.toMatchObject({ code: 'ATTENDANCE_WIFI_REQUIRED' });
-  process.env.POSNIC_DESKTOP = '1';
+  process.env.LAKENODE_DESKTOP = '1';
   req.headers['x-forwarded-for'] = '192.168.1.10';
   await expect(service.current(req)).rejects.toMatchObject({ code: 'ATTENDANCE_WIFI_REQUIRED' });
 });

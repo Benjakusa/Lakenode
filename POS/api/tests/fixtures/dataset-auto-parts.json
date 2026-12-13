@@ -130,7 +130,7 @@
     "imageSourceMode": "downloaded-real-product-photo",
     "imageRights": {
      "notice": "Images are downloaded real product/photo thumbnails from public demo, open product, or open image sources. Per-image source metadata is stored in data.json.",
-     "useBasis": "Demo POS catalog identification inside Posnic sample data",
+     "useBasis": "Demo POS catalog identification inside Lakenode sample data",
      "rightsReviewRequired": true,
      "removalPolicy": "Replace or remove any image if a rights holder or deployment owner requests a different catalog photo."
     },
@@ -152,7 +152,7 @@
     ],
     "skippedOptionalImages": []
    },
-   "posnicItem": {
+   "lakenodeItem": {
     "name": "Engine Oil 5W-30",
     "itemid": "aut-engine-oil-5w-30-001",
     "sku": "aut-ENGINE-OIL-5W-30-001",
@@ -300,7 +300,7 @@
     "imageSourceMode": "downloaded-real-product-photo",
     "imageRights": {
      "notice": "Images are downloaded real product/photo thumbnails from public demo, open product, or open image sources. Per-image source metadata is stored in data.json.",
-     "useBasis": "Demo POS catalog identification inside Posnic sample data",
+     "useBasis": "Demo POS catalog identification inside Lakenode sample data",
      "rightsReviewRequired": true,
      "removalPolicy": "Replace or remove any image if a rights holder or deployment owner requests a different catalog photo."
     },
@@ -322,7 +322,7 @@
     ],
     "skippedOptionalImages": []
    },
-   "posnicItem": {
+   "lakenodeItem": {
     "name": "Coolant Bottle",
     "itemid": "aut-coolant-bottle-002",
     "sku": "aut-COOLANT-BOTTLE-002",
@@ -470,7 +470,7 @@
     "imageSourceMode": "downloaded-real-product-photo",
     "imageRights": {
      "notice": "Images are downloaded real product/photo thumbnails from public demo, open product, or open image sources. Per-image source metadata is stored in data.json.",
-     "useBasis": "Demo POS catalog identification inside Posnic sample data",
+     "useBasis": "Demo POS catalog identification inside Lakenode sample data",
      "rightsReviewRequired": true,
      "removalPolicy": "Replace or remove any image if a rights holder or deployment owner requests a different catalog photo."
     },
@@ -492,7 +492,7 @@
     ],
     "skippedOptionalImages": []
    },
-   "posnicItem": {
+   "lakenodeItem": {
     "name": "Brake Fluid DOT 4",
     "itemid": "aut-brake-fluid-dot-4-003",
     "sku": "aut-BRAKE-FLUID-DOT-4-003",

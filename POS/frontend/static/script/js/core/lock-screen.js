@@ -68,7 +68,7 @@
     function enabled() {
         if (!api()) return false;
         try {
-            var raw = PosnicPro.local.get('general_settings');
+            var raw = LakenodePro.local.get('general_settings');
             if (!raw) return false;
             return JSON.parse(raw).till_lock_enable === true;
         } catch (e) {
@@ -78,7 +78,7 @@
 
     function configuredIdleMinutes() {
         try {
-            var raw = PosnicPro.local.get('general_settings');
+            var raw = LakenodePro.local.get('general_settings');
             if (!raw) return null;
             var value = JSON.parse(raw).till_lock_idle_minutes;
             return (value === undefined || value === null) ? null : parseInt(value, 10);
@@ -94,10 +94,10 @@
     var KEYPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
     function build() {
-        if (document.getElementById('posnic-lock')) return;
+        if (document.getElementById('lakenode-lock')) return;
 
         var root = document.createElement('div');
-        root.id = 'posnic-lock';
+        root.id = 'lakenode-lock';
         root.setAttribute('role', 'dialog');
         root.setAttribute('aria-modal', 'true');
         root.setAttribute('aria-label', 'Till locked');
@@ -272,7 +272,7 @@
             session: state.session,
         }).then(function (result) {
             if (result && result.success) {
-                PosnicPro.local.set(LAST_USER_KEY, state.username);
+                LakenodePro.local.set(LAST_USER_KEY, state.username);
                 state.mode = 'unlock';
                 close();
                 if (typeof state.onDone === 'function') state.onDone(true);
@@ -413,7 +413,7 @@
      * discovery that no lock is needed - uncovers.
      */
     function uncover() {
-        if (typeof window.__posnicUncover === 'function') window.__posnicUncover();
+        if (typeof window.__lakenodeUncover === 'function') window.__lakenodeUncover();
     }
 
     /*
@@ -424,7 +424,7 @@
      * localStorage and read synchronously on the way in.
      */
     function rememberEnrolled(yes) {
-        try { PosnicPro.local.set('lock.enrolled', yes ? 'yes' : 'no'); } catch (e) {}
+        try { LakenodePro.local.set('lock.enrolled', yes ? 'yes' : 'no'); } catch (e) {}
     }
 
     function open() {
@@ -435,10 +435,10 @@
             if (!users || !users.length) { uncover(); return; }   // nobody could unlock it
             if (state.open) { uncover(); return; }
 
-            if (PosnicPro.palette) PosnicPro.palette.resetSession();
+            if (LakenodePro.palette) LakenodePro.palette.resetSession();
             build();
             state.open = true;
-            document.dispatchEvent(new window.Event('posnic:till-locked'));
+            document.dispatchEvent(new window.Event('lakenode:till-locked'));
             state.mode = 'unlock';
             state.entered = '';
             document.getElementById('lock_password').textContent = 'Use password instead';
@@ -458,19 +458,19 @@
              * calling the API. It comes back only when a PIN produces it.
              */
             try {
-                localStorage.removeItem('posnic_jwt_token');
+                localStorage.removeItem('lakenode_jwt_token');
             } catch (e) { /* nothing to remove */ }
 
-            var root = document.getElementById('posnic-lock');
+            var root = document.getElementById('lakenode-lock');
             root.classList.add('is-open');
             clock();
             state.clockTimer = setInterval(clock, 10000);
 
             var brand = document.getElementById('lock_brand');
-            var logo = PosnicPro.local.get('branchimage') || '';
+            var logo = LakenodePro.local.get('branchimage') || '';
             if (logo) { brand.src = logo; brand.style.display = ''; }
 
-            var last = PosnicPro.local.get(LAST_USER_KEY);
+            var last = LakenodePro.local.get(LAST_USER_KEY);
             var chosen = users.filter(function (u) { return u.username === last; })[0] || users[0];
             showUser(chosen.username, chosen.displayName);
             document.querySelector('[data-action="switch"]').style.visibility =
@@ -486,7 +486,7 @@
     }
 
     function close() {
-        var root = document.getElementById('posnic-lock');
+        var root = document.getElementById('lakenode-lock');
         if (root) root.classList.remove('is-open');
         state.open = false;
         state.entered = '';
@@ -498,10 +498,10 @@
     function restore(session) {
         if (!session) return;
         if (session.token) {
-            try { localStorage.setItem('posnic_jwt_token', session.token); } catch (e) {}
+            try { localStorage.setItem('lakenode_jwt_token', session.token); } catch (e) {}
         }
-        if (session.cookie) PosnicPro.users.createCookie('loginuser', 'yes', 1);
-        PosnicPro.local.set(LAST_USER_KEY, state.username);
+        if (session.cookie) LakenodePro.users.createCookie('loginuser', 'yes', 1);
+        LakenodePro.local.set(LAST_USER_KEY, state.username);
     }
 
     function toPassword(message) {
@@ -509,10 +509,10 @@
             try { sessionStorage.setItem('lock.message', message); } catch (e) {}
         }
         try {
-            localStorage.removeItem('posnic_jwt_token');
-            PosnicPro.users.createCookie('loginuser', '', -1);
+            localStorage.removeItem('lakenode_jwt_token');
+            LakenodePro.users.createCookie('loginuser', '', -1);
         } catch (e) {}
-        PosnicPro.lockScreen.navigate('login.html');
+        LakenodePro.lockScreen.navigate('login.html');
     }
 
     /* ---------------------------------------------------------------- *
@@ -524,7 +524,7 @@
         // that has not synced its settings yet.
         var configured = configuredIdleMinutes();
         if (configured !== null && !isNaN(configured)) return configured;
-        var stored = parseInt(PosnicPro.local.get(IDLE_KEY), 10);
+        var stored = parseInt(LakenodePro.local.get(IDLE_KEY), 10);
         return isNaN(stored) ? DEFAULT_IDLE_MINUTES : stored;
     }
 
@@ -533,11 +533,11 @@
         var minutes = idleMinutes();
         if (!minutes || state.open) return;
         state.idleTimer = setTimeout(function () {
-            PosnicPro.lockScreen.lock();
+            LakenodePro.lockScreen.lock();
         }, minutes * 60000);
     }
 
-    PosnicPro.lockScreen = {
+    LakenodePro.lockScreen = {
         lock: open,
         isOpen: function () { return state.open; },
 
@@ -563,7 +563,7 @@
         enroll: function (details) {
             if (!api()) return Promise.resolve({ success: false });
             return api().enroll(details).then(function (result) {
-                if (result && result.success) PosnicPro.local.set(LAST_USER_KEY, details.username);
+                if (result && result.success) LakenodePro.local.set(LAST_USER_KEY, details.username);
                 return result;
             });
         },
@@ -604,7 +604,7 @@
             state.displayName = details.displayName || details.username;
             state.onDone = onDone;
 
-            var root = document.getElementById('posnic-lock');
+            var root = document.getElementById('lakenode-lock');
             root.classList.add('is-open');
             clock();
             state.clockTimer = setInterval(clock, 10000);
@@ -627,7 +627,7 @@
         },
 
         setIdleMinutes: function (minutes) {
-            PosnicPro.local.set(IDLE_KEY, String(minutes || 0));
+            LakenodePro.local.set(IDLE_KEY, String(minutes || 0));
             resetIdle();
         },
 
@@ -720,22 +720,22 @@
                  * once, because a prompt that returns every morning gets
                  * dismissed on reflex and teaches people to ignore it.
                  */
-                var username = PosnicPro.local.get('username');
+                var username = LakenodePro.local.get('username');
                 var token = null;
-                try { token = localStorage.getItem('posnic_jwt_token'); } catch (e) {}
-                if (!username || !token || PosnicPro.local.get('lock.declined') === 'yes') {
+                try { token = localStorage.getItem('lakenode_jwt_token'); } catch (e) {}
+                if (!username || !token || LakenodePro.local.get('lock.declined') === 'yes') {
                     resetIdle();
                     return;
                 }
 
-                var name = [PosnicPro.local.get('userfirstname'),
-                    PosnicPro.local.get('userlastname')].filter(Boolean).join(' ');
-                PosnicPro.lockScreen.setup({
+                var name = [LakenodePro.local.get('userfirstname'),
+                    LakenodePro.local.get('userlastname')].filter(Boolean).join(' ');
+                LakenodePro.lockScreen.setup({
                     username: username,
                     displayName: name || username,
                     session: { token: token, cookie: true },
                 }, function (enrolled) {
-                    if (!enrolled) PosnicPro.local.set('lock.declined', 'yes');
+                    if (!enrolled) LakenodePro.local.set('lock.declined', 'yes');
                 });
             });
 

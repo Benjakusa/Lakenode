@@ -1,8 +1,8 @@
 'use strict';
 
-const { linesFromQuestion } = require('../../../src/services/ask-posnic-sale-request');
-const { intentFrom } = require('../../../src/services/ask-posnic.service');
-const { catalog } = require('../../../src/services/ask-posnic-feature-catalog');
+const { linesFromQuestion } = require('../../../src/services/ask-lakenode-sale-request');
+const { intentFrom } = require('../../../src/services/ask-lakenode.service');
+const { catalog } = require('../../../src/services/ask-lakenode-feature-catalog');
 
 describe('natural language sale requests', () => {
   test.each([

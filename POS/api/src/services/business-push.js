@@ -20,10 +20,10 @@ function pushChannel(device, kind) {
   return 'business-updates';
 }
 function configuration() {
-  const projectId = process.env.POSNIC_BUSINESS_EXPO_PROJECT_ID;
-  const accessToken = process.env.POSNIC_BUSINESS_EXPO_ACCESS_TOKEN;
+  const projectId = process.env.LAKENODE_BUSINESS_EXPO_PROJECT_ID;
+  const accessToken = process.env.LAKENODE_BUSINESS_EXPO_ACCESS_TOKEN;
   const enabled =
-    process.env.POSNIC_BUSINESS_PUSH_ENABLED === '1' &&
+    process.env.LAKENODE_BUSINESS_PUSH_ENABLED === '1' &&
     /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(projectId || '') &&
     !!accessToken;
   return { enabled, projectId: enabled ? projectId : null, accessToken };

@@ -30,7 +30,7 @@ function context(req) {
   };
 }
 const authority = () =>
-  !(process.env.POSNIC_DESKTOP === '1' && process.env.POSNIC_SYNC_PAIRED === '1');
+  !(process.env.LAKENODE_DESKTOP === '1' && process.env.LAKENODE_SYNC_PAIRED === '1');
 const admin = (req) =>
   !req.isApiKey &&
   String(req.user?.usertype || req.user?.role || '').toLowerCase() === 'super_admin';

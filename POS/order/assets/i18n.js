@@ -42,7 +42,7 @@
   "use strict";
 
   var LANGS = { en: "English", ta: "தமிழ்" };
-  var STORAGE_KEY = "posnic_lang";
+  var STORAGE_KEY = "lakenode_lang";
   var ATTRS = ["placeholder", "aria-label", "title"];
 
   var DICT = {
@@ -519,7 +519,7 @@
   function fromUrl() {
     try {
       var code = new URLSearchParams(window.location.search).get("lang");
-      return code && (LANGS[code] || (window.PosnicItemText && window.PosnicItemText.locale(code))) ? code : "";
+      return code && (LANGS[code] || (window.LakenodeItemText && window.LakenodeItemText.locale(code))) ? code : "";
     } catch (e) {
       return "";
     }
@@ -536,7 +536,7 @@
 
   var lang = fromUrl();
   if (lang) remember(lang);
-  else lang = (LANGS[saved()] || (window.PosnicItemText && window.PosnicItemText.locale(saved()))) ? saved() : fromPhone() || "en";
+  else lang = (LANGS[saved()] || (window.LakenodeItemText && window.LakenodeItemText.locale(saved()))) ? saved() : fromPhone() || "en";
 
   document.documentElement.setAttribute("lang", lang);
 
@@ -640,10 +640,10 @@
   }
 
   function registerItems(items) {
-    if (!window.PosnicItemText) return;
+    if (!window.LakenodeItemText) return;
     (items || []).forEach(function (item) {
       [item.default_language].concat((item.translations || []).map(function (row) { return row.locale; })).forEach(function (code) {
-        code = window.PosnicItemText.locale(code);
+        code = window.LakenodeItemText.locale(code);
         if (!code || LANGS[code]) return;
         try { LANGS[code] = new Intl.DisplayNames([code], {type: 'language'}).of(code); }
         catch (_) { LANGS[code] = code; }

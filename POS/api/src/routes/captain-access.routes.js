@@ -163,7 +163,7 @@ router.post(
       return require('../services/kitchen-voice-archive').run(req);
     if (!['start', 'cancel', 'voice', 'status'].includes(req.params.action))
       access.fail('INVALID_ACTION', 'Unknown audio action.', 400);
-    if (!process.listenerCount('posnic:kitchen-audio'))
+    if (!process.listenerCount('lakenode:kitchen-audio'))
       access.fail('UNAVAILABLE', 'Connect to the local POS with Kitchen Sound enabled.', 503);
     const voice = require('../services/kitchen-voice');
     const call = (action) =>
@@ -178,7 +178,7 @@ router.post(
           10000
         );
         process.emit(
-          'posnic:kitchen-audio',
+          'lakenode:kitchen-audio',
           {
             action,
             branchId: String(c.branchId),

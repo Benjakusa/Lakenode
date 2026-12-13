@@ -19,7 +19,7 @@ jest.mock('../../../src/services/bedrock-provider', () => ({
     model: 'amazon.titan-embed-text-v2:0',
   })),
 }));
-const service = require('../../../src/services/ask-posnic-embedding.service');
+const service = require('../../../src/services/ask-lakenode-embedding.service');
 const credits = require('../../../src/services/managed-ai-credits.service');
 const provider = require('../../../src/services/bedrock-provider');
 beforeEach(() => jest.clearAllMocks());

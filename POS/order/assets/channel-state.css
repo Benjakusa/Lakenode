@@ -11,14 +11,14 @@
  * un-hides itself is worse than never having hidden it.
  */
 
-html.posnic-browse-only .cart-controls,
-html.posnic-browse-only .cart-footer,
-html.posnic-browse-only .cart-actions,
-html.posnic-browse-only .floating-cart,
-html.posnic-browse-only .top-cart,
-html.posnic-browse-only .checkout-btn,
-html.posnic-browse-only .sheet-add,
-html.posnic-browse-only #next-btn {
+html.lakenode-browse-only .cart-controls,
+html.lakenode-browse-only .cart-footer,
+html.lakenode-browse-only .cart-actions,
+html.lakenode-browse-only .floating-cart,
+html.lakenode-browse-only .top-cart,
+html.lakenode-browse-only .checkout-btn,
+html.lakenode-browse-only .sheet-add,
+html.lakenode-browse-only #next-btn {
     display: none !important;
 }
 
@@ -26,12 +26,12 @@ html.posnic-browse-only #next-btn {
  * The products page reserves room at the bottom for the bill bar. With the
  * bar gone that becomes a strip of dead space under the last row.
  */
-html.posnic-browse-only .content-wrapper {
+html.lakenode-browse-only .content-wrapper {
     padding-bottom: 0 !important;
 }
 
 /* The shop's own words - closed, paused, menu only - across the top. */
-#posnic-channel-banner {
+#lakenode-channel-banner {
     position: sticky;
     top: 0;
     z-index: 1080;

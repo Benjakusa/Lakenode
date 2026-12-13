@@ -2,9 +2,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const corpus = require('../tests/fixtures/ask-posnic-knowledge-sources.json');
-const dataset = require('../tests/fixtures/ask-posnic-answer-cases.json');
-const { rank, excerptAnswer, privateCredentialQuestion } = require('../src/services/ask-posnic-retrieval');
+const corpus = require('../tests/fixtures/ask-lakenode-knowledge-sources.json');
+const dataset = require('../tests/fixtures/ask-lakenode-answer-cases.json');
+const { rank, excerptAnswer, privateCredentialQuestion } = require('../src/services/ask-lakenode-retrieval');
 const normalize = (value) => String(value || '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 
 function retrievalCases() {
@@ -26,9 +26,9 @@ async function main() {
   const offered = process.argv.indexOf('--limit');
   const limit = offered >= 0 ? Number(process.argv[offered + 1]) : 100;
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error('Limit must be between 1 and 100.');
-  const tests = (conditions ? require('../tests/fixtures/ask-posnic-condition-cases.json').cases : retrievalCases()).slice(0, limit), results = [];
-  const fingerprints = Object.fromEntries(['../src/services/ask-posnic-retrieval.js', '../src/services/ask-posnic-grounding.service.js', `../tests/fixtures/ask-posnic-${conditions ? 'condition' : 'answer'}-cases.json`].map((file) => [path.basename(file), crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname, file))).digest('hex')]));
-  const output = path.resolve(__dirname, `../../output/ask-posnic-${conditions ? 'conditions' : 'answers'}-${live ? 'live' : 'offline'}.json`);
+  const tests = (conditions ? require('../tests/fixtures/ask-lakenode-condition-cases.json').cases : retrievalCases()).slice(0, limit), results = [];
+  const fingerprints = Object.fromEntries(['../src/services/ask-lakenode-retrieval.js', '../src/services/ask-lakenode-grounding.service.js', `../tests/fixtures/ask-lakenode-${conditions ? 'condition' : 'answer'}-cases.json`].map((file) => [path.basename(file), crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname, file))).digest('hex')]));
+  const output = path.resolve(__dirname, `../../output/ask-lakenode-${conditions ? 'conditions' : 'answers'}-${live ? 'live' : 'offline'}.json`);
   fs.mkdirSync(path.dirname(output), { recursive: true });
   let memory, mongoose, db, grounding, context;
   const report = () => {
@@ -50,11 +50,11 @@ async function main() {
     if (live) {
       const { MongoMemoryServer } = require('mongodb-memory-server');
       memory = await MongoMemoryServer.create();
-      process.env.MONGODB_URI = memory.getUri('ask_posnic_answer_evaluation');
-      process.env.NODE_ENV = 'test'; process.env.POSNIC_MANAGED_AI_PROVIDER = 'bedrock';
-      process.env.POSNIC_MANAGED_AI_MODEL = 'global.amazon.nova-2-lite-v1:0';
-      process.env.POSNIC_MANAGED_AI_KEY = ''; process.env.POSNIC_MANAGED_AI_MONTHLY_CAP = '2';
-      delete process.env.ASK_POSNIC_BILLING_URL; delete process.env.ASK_POSNIC_BILLING_TOKEN;
+      process.env.MONGODB_URI = memory.getUri('ask_lakenode_answer_evaluation');
+      process.env.NODE_ENV = 'test'; process.env.LAKENODE_MANAGED_AI_PROVIDER = 'bedrock';
+      process.env.LAKENODE_MANAGED_AI_MODEL = 'global.amazon.nova-2-lite-v1:0';
+      process.env.LAKENODE_MANAGED_AI_KEY = ''; process.env.LAKENODE_MANAGED_AI_MONTHLY_CAP = '2';
+      delete process.env.ASK_LAKENODE_BILLING_URL; delete process.env.ASK_LAKENODE_BILLING_TOKEN;
       mongoose = require('mongoose'); await mongoose.connect(process.env.MONGODB_URI);
       db = mongoose.connection.db;
       const BaseModel = require('../src/models/base.model'), { ObjectId } = require('mongodb');
@@ -62,7 +62,7 @@ async function main() {
       const license = new ObjectId(), branch = new ObjectId();
       context = { licenseId: String(license), branchId: String(branch) };
       await db.collection('branches').insertOne({ _id: branch, license, currency: 'USD' });
-      grounding = require('../src/services/ask-posnic-grounding.service');
+      grounding = require('../src/services/ask-lakenode-grounding.service');
     }
     let unavailable = 0;
     for (const test of tests) {
@@ -70,7 +70,7 @@ async function main() {
       const trace = [];
       let generated = null;
       if (live && test.matches.length && !privateCredentialQuestion(test.question)) generated = await grounding.answer(test.question, test.matches, { response_language: 'en' }, context, { ask: async (input, scope) => {
-        if (conditions && input.feature === 'ask_posnic_help') return { status: true, data: { text: JSON.stringify(test.draft) } };
+        if (conditions && input.feature === 'ask_lakenode_help') return { status: true, data: { text: JSON.stringify(test.draft) } };
         const response = await require('../src/services/ai.service').ask(input, scope);
         trace.push({ feature: input.feature, status: response.status, text: response.data?.text || null });
         return response;

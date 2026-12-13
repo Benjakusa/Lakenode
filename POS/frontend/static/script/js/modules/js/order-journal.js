@@ -4,7 +4,7 @@
     'use strict';
     function create(storage, getScope, translate) {
         var t = translate || function (key, fallback) { return fallback; };
-        var prefix = 'posnic.order-journal.v1:';
+        var prefix = 'lakenode.order-journal.v1:';
         function owner() {
             var scope = getScope();
             if (!scope || !scope.server || !scope.branch || !scope.user) throw new Error(t('lang_submission_sign_in', 'Sign in before saving an order.'));
@@ -85,5 +85,5 @@
         return { save: save, pending: pending, confirm: confirm, reject: reject };
     }
     if (typeof module === 'object' && module.exports) module.exports = { create: create };
-    else root.PosnicOrderJournal = { create: create };
+    else root.LakenodeOrderJournal = { create: create };
 })(typeof window === 'undefined' ? globalThis : window);

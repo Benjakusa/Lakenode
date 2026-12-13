@@ -11,7 +11,7 @@ const token = 'a'.repeat(64);
 const reply = data => ({ ok: true, text: async () => JSON.stringify(data) });
 
 test('offline sessions redact secrets, bound history and export without networking', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-diagnostic-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-diagnostic-'));
   const session = new DiagnosticSession({ directory, request: () => { throw Error('No network permitted'); },
     providers: { status: () => ({ password: 'sensitive', customer: { name: 'Private' }, html: '<private>', audioData: 'private', ready: true, message: 'user@test.com token=hidden https://secret.example/x' }) } });
   try {

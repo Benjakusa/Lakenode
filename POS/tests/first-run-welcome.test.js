@@ -101,7 +101,7 @@ test('an unloaded settings blob is not treated as a shop that has never been ask
        nothing until the next poll tick. */
     const empty = gate.slice(gate.indexOf('if (!Object.keys(blob).length)'),
         gate.indexOf('renderIntro') > -1 ? undefined : undefined);
-    assert.match(empty, /if \(!PosnicPro\.features\._fetchingGate\) \{/);
+    assert.match(empty, /if \(!LakenodePro\.features\._fetchingGate\) \{/);
     /* getOneStore, never the group resolver: the resolver's read-time
        defaults (absent = on) merged into the blob once, the welcome rendered
        all-on from them, and the owner's own Save persisted the poison. The
@@ -110,7 +110,7 @@ test('an unloaded settings blob is not treated as a shop that has never been ask
     assert.ok(!/settings\/group\/features/.test(empty),
         'the gate is merging resolver-defaulted values again');
     assert.match(empty, /!== false && d\[k\] !== 'false'/);
-    assert.match(empty, /PosnicPro\.features\.maybeShowIntro\(\);/);
+    assert.match(empty, /LakenodePro\.features\.maybeShowIntro\(\);/);
     assert.match(empty, /return false;/);
 });
 
@@ -220,11 +220,11 @@ test('an API that does not send the flag cannot erase a known one', () => {
     // Generalised to a key argument so first_run_decided rides the same rule.
     assert.match(keep, /d\[k\] === true \|\| d\[k\] === 'true'\) \{ return true; \}/);
     assert.match(keep, /d\[k\] === false \|\| d\[k\] === 'false'\) \{ return false; \}/);
-    assert.match(keep, /return PosnicPro\.features\._blob\(\)\[k\] === true;/);
+    assert.match(keep, /return LakenodePro\.features\._blob\(\)\[k\] === true;/);
 
     // And every blob rebuild carries BOTH flags - losing decided re-shows the
     // welcome to somebody who genuinely decided.
-    const carried = settingsCode.match(/first_run_decided: PosnicPro\.features\.keepFirstRunFlag\(/g) || [];
+    const carried = settingsCode.match(/first_run_decided: LakenodePro\.features\.keepFirstRunFlag\(/g) || [];
     assert.ok(carried.length >= 3, 'expected the decided flag in every blob rebuild, found ' + carried.length);
 });
 
@@ -327,7 +327,7 @@ test('sample data is selected by default and starts in the background on Next', 
     assert.match(modalCode, /id="fi_module_demo_data_enable"[\s\S]{0,90}checked/);
     assert.match(modalCode, /Use sample data/);
     assert.match(settingsCode, /beginIntroDemoInstall: function/);
-    assert.match(settingsCode, /if \(index === 0\) \{ PosnicPro\.features\.beginIntroDemoInstall\(\); \}/);
+    assert.match(settingsCode, /if \(index === 0\) \{ LakenodePro\.features\.beginIntroDemoInstall\(\); \}/);
     assert.match(settingsCode, /inlineTarget: '#feature_intro_demo_bg_status'/);
     assert.match(settingsCode, /installIntroSamples\(\{/);
 });
@@ -348,14 +348,14 @@ test('the first-run visual is not caught by the general greyscale artwork rule',
 test('the welcome shows saved starter settings before selling', () => {
     const render = block(settingsCode, 'renderIntro:', 'saveIntro:');
     const editor = block(settingsCode, 'initIntroLocaleEditor:', 'featureOn:');
-    assert.match(render, /PosnicPro\.features\.initIntroLocaleEditor\(\)/);
+    assert.match(render, /LakenodePro\.features\.initIntroLocaleEditor\(\)/);
     assert.match(editor, /feature_intro_country/);
     assert.match(editor, /feature_intro_currency/);
     assert.match(editor, /feature_intro_timezone/);
     assert.match(editor, /feature_intro_date/);
     assert.match(editor, /country_setting/);
     assert.match(editor, /currencySign/);
-    assert.match(editor, /PosnicPro\.timeZone\(\)/);
+    assert.match(editor, /LakenodePro\.timeZone\(\)/);
     assert.match(editor, /dateformatset/);
 });
 
@@ -439,7 +439,7 @@ test('the welcome is one dialog, not two', () => {
 });
 
 /*
- * The welcome now says what KIND of Posnic this is.
+ * The welcome now says what KIND of Lakenode this is.
  *
  * Owner: "when user logins first time we show features and ours is both web
  * and desktop those info shared or not ? how we can convey ?" - and earlier,
@@ -454,7 +454,7 @@ const accessCode = block(settingsCode, 'runningContext:', 'renderIntro:');
 test('the welcome carries the desktop-and-web strip', () => {
     assert.ok(modalCode.includes('id="feature_intro_access"'),
         'the welcome has nowhere to say what kind of till this is');
-    assert.match(settingsCode, /\$\('#feature_intro_access'\)\.html\(PosnicPro\.features\.accessNote\(\)\)/);
+    assert.match(settingsCode, /\$\('#feature_intro_access'\)\.html\(LakenodePro\.features\.accessNote\(\)\)/);
 });
 
 test('the sentence is picked from where this is actually running', () => {
@@ -551,11 +551,11 @@ test('the tour is not sent to the sale screen', () => {
      * page change would cut it off at the first step, so the two buttons have
      * to part company after the save they share.
      */
-    const success = block(settingsCode, "var wantedTour = PosnicPro.features._tourAfterSave;",
-                          'PosnicPro.alert(response.type');
-    assert.match(success, /var wantedTour = PosnicPro\.features\._tourAfterSave;/,
+    const success = block(settingsCode, "var wantedTour = LakenodePro.features._tourAfterSave;",
+                          'LakenodePro.alert(response.type');
+    assert.match(success, /var wantedTour = LakenodePro\.features\._tourAfterSave;/,
         'nothing remembers which button was pressed');
-    assert.match(success, /if \(!wantedTour\) \{ PosnicPro\.features\.startSelling\(\); \}/,
+    assert.match(success, /if \(!wantedTour\) \{ LakenodePro\.features\.startSelling\(\); \}/,
         'the tour and the sale screen are not told apart');
     /* The flag is cleared by the tour branch above, so reading it afterwards
        would always say "no tour" and the tour would be cut short every time. */

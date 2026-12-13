@@ -1,12 +1,12 @@
 /* The editor, tender preview and printed sale share this renderer. */
 (function () {
     'use strict';
-    var contract = window.PosnicReceiptDesign;
-    var esc = function (v) { return PosnicPro.escapeHtml(v == null ? '' : String(v)); };
+    var contract = window.LakenodeReceiptDesign;
+    var esc = function (v) { return LakenodePro.escapeHtml(v == null ? '' : String(v)); };
     var plain = function (v) { var inert = document.implementation.createHTMLDocument(''); inert.body.innerHTML = v || ''; return inert.body.textContent; };
     var on = function (v) { return v === true || v === 'true' || v === 'enable'; };
     var copy = function (v) { return JSON.parse(JSON.stringify(v)); };
-    function label(value) { return PosnicPro.receiptDesignLabel ? PosnicPro.receiptDesignLabel(value) : value; }
+    function label(value) { return LakenodePro.receiptDesignLabel ? LakenodePro.receiptDesignLabel(value) : value; }
     function block(type, extra) { return Object.assign({ id: 'b' + Math.random().toString(36).slice(2), type: type, align: 'left' }, extra || {}); }
     // A clean starting template, separate from migrating a shop's legacy settings.
     function standardLayout(format) {
@@ -61,9 +61,9 @@
         if (!data.receipt_designs) return requested;
         if (requested === 'a4' || requested === 'a5' || requested === 'letter') return requested;
         if (['58', '80', '112'].indexOf(requested) !== -1) return requested;
-        if (requested === 'standard') return PosnicPro.local.get('print_width') ? PosnicPro.resolvePaperWidth() : data.receipt_designs.defaultFormat;
-        if (PosnicPro.printSettings) {
-            var paper = PosnicPro.printSettings.saleFormat();
+        if (requested === 'standard') return LakenodePro.local.get('print_width') ? LakenodePro.resolvePaperWidth() : data.receipt_designs.defaultFormat;
+        if (LakenodePro.printSettings) {
+            var paper = LakenodePro.printSettings.saleFormat();
             if (contract.formats[paper]) return paper;
         }
         return data.receipt_designs.defaultFormat;
@@ -193,22 +193,22 @@
     }
     function render(data, format, preview) {
         var snapshot = !preview && data.wording_snapshot;
-        var locale = PosnicPro.i18n.code ? PosnicPro.i18n.code() : 'en';
+        var locale = LakenodePro.i18n.code ? LakenodePro.i18n.code() : 'en';
         var saved = snapshot && snapshot.schemaVersion === 1 && snapshot.locales && snapshot.locales[locale];
         var text = function (key, fallback) {
             return saved && saved.values && typeof saved.values[key] === 'string'
                 ? saved.values[key] : snapshot
-                    ? ((PosnicPro.i18n._dict || {})[key] || fallback)
-                    : PosnicPro.i18n.t(key, fallback);
+                    ? ((LakenodePro.i18n._dict || {})[key] || fallback)
+                    : LakenodePro.i18n.t(key, fallback);
         };
         var label = function (value) {
-            return PosnicPro.receiptDesignLabel ? PosnicPro.receiptDesignLabel(value, text) : value;
+            return LakenodePro.receiptDesignLabel ? LakenodePro.receiptDesignLabel(value, text) : value;
         };
         var designs = data.receipt_designs;
         format = formatFor(data, format);
         var layout = contract.layoutFor(designs, format);
         var sheet = !!contract.formats[format].height;
-        var currency = (typeof data.currency_type === 'string' ? data.currency_type : '') || PosnicPro.local.get('currencySign') || '';
+        var currency = (typeof data.currency_type === 'string' ? data.currency_type : '') || LakenodePro.local.get('currencySign') || '';
         var money = function (v) { return esc(currency) + ' ' + esc(Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })); };
         var pair = function (name, value, total) { return '<div class="rd-total-row' + (total ? ' rd-grand-total' : '') + '"><span>' + esc(label(name)) + '</span><span>' + value + '</span></div>'; };
         var items = data.items || [];
@@ -220,7 +220,7 @@
         var present = function (v) { return v !== undefined && v !== null && v !== false && String(v).trim() !== ''; };
         var gstNumber = [data.customer_gstin, data.customer_gstin_number, data.customer_gst_number].find(present);
         var taxNumber = present(gstNumber) ? gstNumber : data.customer_tax_number;
-        var registrationLabel = contract.taxRegistrationLabel(data, PosnicPro.local.get('country_setting'));
+        var registrationLabel = contract.taxRegistrationLabel(data, LakenodePro.local.get('country_setting'));
         var fieldLabel = function (field) { return label({ customer_name: 'Name', customer_phone: 'Phone', customer_email: 'Email', customer_address: 'Address', customer_tax_number: present(gstNumber) ? registrationLabel : text('lang_tax_id', 'Tax ID'), fssai: 'FSSAI' }[field] || contract.fields[field]); };
         var pendingGoods = data.pending_goods_receipt === true;
         var beforePayment = pendingGoods || preview || !data.sales_id;
@@ -229,9 +229,9 @@
         var values = {
             customer_name: data.customer_name, customer_phone: data.customer_phone, customer_email: data.customer_email,
             customer_tax_number: taxNumber,
-            customer_address: data.customer_address, sale_note: data.sales_description, brand_url: data.website || PosnicPro.BRAND_URL,
+            customer_address: data.customer_address, sale_note: data.sales_description, brand_url: data.website || LakenodePro.BRAND_URL,
             total_quantity: receiptItems.reduce(function (n, i) { return n + Number(i.item_quantity || 0); }, 0),
-            table: data.table_number, order_type: PosnicPro.wording ? PosnicPro.wording.orderType(data.dine_type) : data.dine_type, covers: data.covers || data.person_count,
+            table: data.table_number, order_type: LakenodePro.wording ? LakenodePro.wording.orderType(data.dine_type) : data.dine_type, covers: data.covers || data.person_count,
             steward: data.steward_name || data.steward || data.created_by || data.user_name, session: data.serving_session || data.session_name,
             fssai: (layout.blocks.find(function (block) { return block.type === 'store'; }) || {}).fssaiText || data.branch_fssai_number, source: data.order_source || data.source,
         };
@@ -244,7 +244,7 @@
             if (b.type === 'field' && !contract.fieldAvailable(b.field, data)) return '';
             if (b.type === 'store') {
                 function storeText(key, fallback) { return String(b[key] || '').trim() || fallback || ''; }
-                var storeName = storeText('nameText', data.branch_name || data.store_name || PosnicPro.local.get('branchname'));
+                var storeName = storeText('nameText', data.branch_name || data.store_name || LakenodePro.local.get('branchname'));
                 function addressText(value) {
                     var text = plain(value || '').trim();
                     return /^(not provided|not available|not set|n\/a|null|undefined)$/i.test(text) ? '' : text;
@@ -299,7 +299,7 @@
                 receiptItems.forEach(function (item, index) {
                     var qty = Number(item.item_quantity || 0);
                     var hsn = item.hsncode || item.hsn_code || item.hsn || (/^\d{4,8}$/.test(item.tax_name || '') ? item.tax_name : '');
-                    var name = PosnicPro.printItemName ? PosnicPro.printItemName(item, 'receipt') : item.item_name;
+                    var name = LakenodePro.printItemName ? LakenodePro.printItemName(item, 'receipt') : item.item_name;
                     if (columns) {
                         var chars = Array.from(String(name || ''));
                         var limit = b.nameMaxChars || 24;
@@ -323,20 +323,20 @@
                 var hasTaxAmount = function (amount) { return Number.isFinite(Number(amount)) && Number(Number(amount).toFixed(2)) !== 0; };
                 if (b.taxDisplay === 'hidden') { /* The saved tax remains in the payable total. */ }
                 else if (b.taxDisplay === 'total') {
-                    if (hasTaxAmount(data.tax)) content += pair(contract.taxLabel(data, PosnicPro.local.get('country_setting')), money(data.tax));
+                    if (hasTaxAmount(data.tax)) content += pair(contract.taxLabel(data, LakenodePro.local.get('country_setting')), money(data.tax));
                 }
                 else if (Array.isArray(data.receipt_tax_rows) && data.receipt_tax_rows.length) data.receipt_tax_rows.forEach(function (row) { if (hasTaxAmount(row.amount)) content += pair(row.label, money(row.amount)); });
-                else if ((!contract.countryCode(data, PosnicPro.local.get('country_setting')) || contract.countryCode(data, PosnicPro.local.get('country_setting')) === 'IN') && (igst || cgst || sgst)) {
+                else if ((!contract.countryCode(data, LakenodePro.local.get('country_setting')) || contract.countryCode(data, LakenodePro.local.get('country_setting')) === 'IN') && (igst || cgst || sgst)) {
                     if (hasTaxAmount(igst)) content += pair('IGST', money(igst));
                     if (hasTaxAmount(cgst)) content += pair('CGST', money(cgst));
                     if (hasTaxAmount(sgst)) content += pair('SGST', money(sgst));
                 }
-                else if (hasTaxAmount(data.tax)) content += pair(contract.taxLabel(data, PosnicPro.local.get('country_setting')), money(data.tax));
+                else if (hasTaxAmount(data.tax)) content += pair(contract.taxLabel(data, LakenodePro.local.get('country_setting')), money(data.tax));
                 (data.charges || []).forEach(function (c) { content += pair((c.name || 'Charge') + (c.source === 'room' && Number(c.percent) > 0 ? ' (' + Number(c.percent) + '%)' : ''), money(Number(c.amount || 0))); });
                 if (Number(data.round_off)) content += pair('Round Off', money(data.round_off));
                 content += pair('Total', money(data.items_total), true);
                 if (!beforePayment && data.sales_id) {
-                    var paymentRows = PosnicSalePayments.receiptRows(data);
+                    var paymentRows = LakenodeSalePayments.receiptRows(data);
                     if (b.showPaymentMethod !== false && paymentRows.length) paymentRows.forEach(function (row) { content += pair(row.method, money(row.amount)); });
                     else if (b.showPaymentMethod !== false && data.payment_mode) content += pair('Payment', esc(data.payment_mode));
                     if (data.partial_check === true || data.partial_check === 'true') content += pair('Payments / credits', money(data.partial_balance)) + pair('Balance due', money(data.payment_pending));
@@ -387,12 +387,12 @@
             html += '<section class="rd-block rd-quote" style="display:flex;align-items:center;justify-content:center;gap:2mm;max-width:110mm;margin:2mm auto;' + (format === '58' ? 'flex-direction:column;' : '') + 'text-align:center;font-size:' + quoteFont + 'px;font-family:Nirmala UI,Noto Sans Tamil,sans-serif"><div style="min-width:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.45">' + esc(data.receipt_quote.text) + '</div>' + (quoteQr ? '<img class="rd-quote-qr" src="' + esc(data.receipt_quote.qr) + '" alt="Scan for Tamil and English meaning" style="display:block;flex-shrink:0;width:' + qrSize + 'mm;height:' + qrSize + 'mm;image-rendering:pixelated">' : '') + '</section>';
         }
         if (designs.customHeading) html = '<div class="rd-custom-heading" style="text-align:center;font-weight:bold;overflow-wrap:anywhere">' + esc(designs.customHeading) + '</div>' + html;
-        if (designs.showBranding !== false) html += '<section class="rd-block rd-branding" style="text-align:center;font-size:10px;white-space:pre-line">' + esc(String(designs.brandingText || '').trim() || 'Made with Posnic · posnic.com') + '</section>';
+        if (designs.showBranding !== false) html += '<section class="rd-block rd-branding" style="text-align:center;font-size:10px;white-space:pre-line">' + esc(String(designs.brandingText || '').trim() || 'Made with Lakenode · posnic.com') + '</section>';
         if (pendingGoods) html += '<section class="rd-block rd-payment-status">' + esc(label('Payment pending')) + '</section>';
         if (sheet) {
             var notes = '';
-            if ((data.branch_gstin_number || on(data.gst)) && PosnicPro.sales && PosnicPro.sales.view && PosnicPro.sales.view._amountInWords) {
-                notes += '<div class="rd-terms"><strong>' + esc(text('lang_amount_in_words', 'Amount in words:')) + '</strong> ' + esc(PosnicPro.sales.view._amountInWords(data.items_total)) + '</div>';
+            if ((data.branch_gstin_number || on(data.gst)) && LakenodePro.sales && LakenodePro.sales.view && LakenodePro.sales.view._amountInWords) {
+                notes += '<div class="rd-terms"><strong>' + esc(text('lang_amount_in_words', 'Amount in words:')) + '</strong> ' + esc(LakenodePro.sales.view._amountInWords(data.items_total)) + '</div>';
             }
             if (data.invoice_terms) notes += '<div class="rd-terms"><strong>' + esc(text('lang_terms_conditions', 'Terms & conditions')) + '</strong><br>' + esc(data.invoice_terms) + '</div>';
             if (notes) html += '<div class="rd-invoice-end"><div class="rd-invoice-end-notes">' + notes + '</div></div>';
@@ -412,8 +412,8 @@
             });
             $('<span class="spinner-border spinner-border-sm" aria-hidden="true">').appendTo(status);
             var text = $('<div>').appendTo(status);
-            $('<strong>').text(PosnicPro.i18n.t('lang_printing', 'Printing')).appendTo(text);
-            $('<div>').text(PosnicPro.i18n.t('lang_preparing', 'Preparing...')).appendTo(text);
+            $('<strong>').text(LakenodePro.i18n.t('lang_printing', 'Printing')).appendTo(text);
+            $('<div>').text(LakenodePro.i18n.t('lang_preparing', 'Preparing...')).appendTo(text);
             status.appendTo('body');
         }
         return function () {
@@ -458,18 +458,18 @@
         var printer = window.electronAPI && window.electronAPI.printer;
         var failure = function (error) {
             if (options.sample) throw error;
-            PosnicPro.alert('error', error.message || label('Print failed'));
+            LakenodePro.alert('error', error.message || label('Print failed'));
         };
         if (printer && printer.print) {
-            return Promise.resolve(PosnicPro.syncPrinterPreferences ? PosnicPro.syncPrinterPreferences() : null)
+            return Promise.resolve(LakenodePro.syncPrinterPreferences ? LakenodePro.syncPrinterPreferences() : null)
                 .catch(function () {})
                 .then(function () {
-                    var chosen = options.target ? options.target.name : PosnicPro.resolveReceiptPrinter();
+                    var chosen = options.target ? options.target.name : LakenodePro.resolveReceiptPrinter();
                     if (chosen === 'default') chosen = '';
                     if (chosen) return chosen;
                     return Promise.resolve(printer.getDefault()).then(function (fallback) {
                         var name = fallback && typeof fallback === 'object' ? fallback.name : fallback;
-                        if (!name || (PosnicPro._kitchenPrinters || []).indexOf(String(name).trim().toLowerCase()) !== -1) {
+                        if (!name || (LakenodePro._kitchenPrinters || []).indexOf(String(name).trim().toLowerCase()) !== -1) {
                             throw new Error('Choose a receipt printer in Hardware Manager.');
                         }
                         return name;
@@ -484,7 +484,7 @@
                 silent: true, strictPrinter: true, forceHtml: true, printBackground: true, margins: { marginType: 'none' } }); })
                 .then(function (result) {
                     if (!result || !result.success) throw new Error(result && result.error || label('Print failed'));
-                    if (!options.sample && !options.batch) PosnicPro.afterPrint();
+                    if (!options.sample && !options.batch) LakenodePro.afterPrint();
                     return result;
                 }).catch(failure);
         }
@@ -494,11 +494,11 @@
             frame.on('load', function () {
                 clearTimeout(loadTimeout);
                 var win = frame[0].contentWindow;
-                Promise.resolve().then(function () { return PosnicPro.waitForPrintAssets(win.document); }).then(function () {
-                    window.PosnicReceiptPage.fitDocument(win.document, { usePrinterPaper: true });
+                Promise.resolve().then(function () { return LakenodePro.waitForPrintAssets(win.document); }).then(function () {
+                    window.LakenodeReceiptPage.fitDocument(win.document, { usePrinterPaper: true });
                     win.onafterprint = function () { frame.remove(); resolve({ success: true, dialog: true }); };
                     win.focus(); win.print();
-                    if (!options.sample) PosnicPro.afterPrint();
+                    if (!options.sample) LakenodePro.afterPrint();
                 }).catch(function (error) { frame.remove(); reject(error); });
             });
             frame.attr('srcdoc', doc).appendTo('body');
@@ -512,14 +512,14 @@
         var finish = printProgress();
         diagnostic({ stage: 'sale-print-start', format: requested || 'configured' });
         try {
-            if (PosnicPro.printSettings) await PosnicPro.printSettings.ready();
+            if (LakenodePro.printSettings) await LakenodePro.printSettings.ready();
             if (!data.receipt_designs) data = Object.assign({}, data, { receipt_designs: defaults(data) });
-            var targets = window.electronAPI && PosnicPro.printSettings ? PosnicPro.printSettings.get('sales') : [null];
-            if (window.electronAPI && PosnicPro.printSettings && ['a4', 'a5', 'letter'].indexOf(requested) !== -1) {
+            var targets = window.electronAPI && LakenodePro.printSettings ? LakenodePro.printSettings.get('sales') : [null];
+            if (window.electronAPI && LakenodePro.printSettings && ['a4', 'a5', 'letter'].indexOf(requested) !== -1) {
                 // An A4 override must not silently send a sheet to the counter roll.
                 targets = targets.filter(function (target) { return ['a4', 'a5', 'letter'].indexOf(target.pageSize) !== -1; });
                 if (!targets.length) {
-                    var invoice = PosnicPro.printSettings.get('invoice');
+                    var invoice = LakenodePro.printSettings.get('invoice');
                     if (invoice && invoice.printerName && invoice.printerName !== 'default') {
                         targets = [{ name: invoice.printerName, pageSize: requested, copies: invoice.copies }];
                     } else throw new Error('Choose a sheet printer in Printers & paper for A4 printing. Use Thermal for the receipt printer.');
@@ -532,10 +532,10 @@
                 // A format explicitly selected for this print takes precedence.
                 await print(render(data, chosen, kitchenBill), chosen, { target: target, batch: true, sample: true, receiptLog: { saleId: data.sales_id, total: data.items_total, title: kitchenBill ? label('Bill') : label('Receipt'), source: 'Till' } });
             }
-            if (!options.preserveWorkspace) PosnicPro.afterPrint();
+            if (!options.preserveWorkspace) LakenodePro.afterPrint();
             return { success: true };
-        } catch (error) { diagnostic({ stage: 'sale-print-failed', success: false, message: error.message }); if (options.propagateFailure) throw error; PosnicPro.alert('error', error.message || label('Print failed')); }
+        } catch (error) { diagnostic({ stage: 'sale-print-failed', success: false, message: error.message }); if (options.propagateFailure) throw error; LakenodePro.alert('error', error.message || label('Print failed')); }
         finally { activeSale = false; finish(); }
     }
-    PosnicPro.receiptDesigner = { contract: contract, defaults: defaults, standardLayout: standardLayout, render: render, css: css, print: print, printSale: printSale, block: block, fastLines: fastLines, label: label, copy: copy, formatFor: formatFor };
+    LakenodePro.receiptDesigner = { contract: contract, defaults: defaults, standardLayout: standardLayout, render: render, css: css, print: print, printSale: printSale, block: block, fastLines: fastLines, label: label, copy: copy, formatFor: formatFor };
 }());

@@ -90,6 +90,6 @@ test('PrestaShop shipping mapping documents the channel boundary', () => {
     'utf8',
   );
 
-  assert.match(documentation, /Posnic channel mapping/);
+  assert.match(documentation, /Lakenode channel mapping/);
   assert.match(documentation, /channel = PRESTASHOP/);
 });

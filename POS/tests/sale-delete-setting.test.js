@@ -13,7 +13,7 @@ for (const setting of [undefined, 'false', 'true']) {
     const win = dom.window;
     win.$ = require('jquery')(win);
     let confirmations = 0;
-    win.PosnicPro = {
+    win.LakenodePro = {
       local: { get: key => key === 'usertype' ? role : setting },
       i18n: { t: (_key, fallback) => fallback },
       sales: { buildSaleSheet: () => '' },
@@ -24,12 +24,12 @@ for (const setting of [undefined, 'false', 'true']) {
     for (const name of ['renderSaleDoc', 'showDelete']) {
       const start = source.indexOf('    ' + name + ': function');
       const end = source.indexOf('\n    },', start);
-      win.eval('PosnicPro.sales.' + name + ' = ' + source.slice(source.indexOf('function', start), end + 6) + ';');
+      win.eval('LakenodePro.sales.' + name + ' = ' + source.slice(source.indexOf('function', start), end + 6) + ';');
     }
-    win.PosnicPro.sales.renderSaleDoc({ _id: 'abc', sales_id: 'S1', payment_status: 'Paid' });
+    win.LakenodePro.sales.renderSaleDoc({ _id: 'abc', sales_id: 'S1', payment_status: 'Paid' });
     const allowed = role === 'super_admin' && setting === 'true';
     assert.equal(win.document.querySelectorAll('[data-access="delete"]').length, allowed ? 1 : 0);
-    win.PosnicPro.sales.showDelete('abc');
+    win.LakenodePro.sales.showDelete('abc');
     assert.equal(confirmations, allowed ? 1 : 0);
     if (allowed) assert.match(win.document.querySelector('.removeText').textContent, /Recycle Bin/);
     dom.window.close();

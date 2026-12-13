@@ -212,7 +212,7 @@ function resolve(stored) {
     /*
      * Any URL whose path is under /uploads/ is one of OUR images, wherever
      * its origin happens to point - a till wrote http://localhost, the cloud
-     * wrote https://<shop>.posnic.io or a custom domain like
+     * wrote https://<shop>.lakenode.io or a custom domain like
      * https://pos.gshcl-gov.net. Every one of those means "this shop's
      * uploads", and every one is wrong on a different machine than the one
      * that wrote it: on a till the cloud URL is blocked by the same-origin

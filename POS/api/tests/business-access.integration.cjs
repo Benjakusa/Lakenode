@@ -98,8 +98,8 @@ async function fixture() {
 }
 const is = (code) => (error) => error.code === code;
 test('device bridge HTTP accepts only an exact, single-use Gateway grant and never a phone credential', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     const f = await fixture();
     await db
@@ -152,8 +152,8 @@ test('device bridge HTTP accepts only an exact, single-use Gateway grant and nev
     assert.equal((await response.json()).state, 'pending');
     assert.equal((await call(token)).status, 401);
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });
 async function approve(f) {
@@ -171,14 +171,14 @@ test('Business wording exposes published labels only within current tenant and b
   const service = new WordingProfiles(db.collection('settings'), f.license);
   let state = await service.save({
     name: 'Published shop wording', locale: 'en',
-    overrides: { 'posnic.lang_product': 'Shop item' }, expectedRevision: 0,
+    overrides: { 'lakenode.lang_product': 'Shop item' }, expectedRevision: 0,
   }, String(f.user._id));
   state = await service.publish({
     id: state.profiles[0].id, expectedRevision: 1, branches: [String(f.branch._id)],
   }, String(f.user._id), [String(f.branch._id)]);
   await service.save({
     id: state.profiles[0].id, name: 'Private draft', locale: 'en',
-    overrides: { 'posnic.lang_product': 'Unpublished secret' }, expectedRevision: 2,
+    overrides: { 'lakenode.lang_product': 'Unpublished secret' }, expectedRevision: 2,
   }, String(f.user._id));
   const call = (query, token = session.token) => fetch(
     base + '/api/business/v1/wording?' + query,
@@ -320,8 +320,8 @@ test('exchanging and rotating tokens never refreshes the password-verification t
 });
 
 test('decision routes enforce branch scope, explicit remote permission, limits and verified recent authentication', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     const f = await fixture(),
       foreign = await fixture();
@@ -526,8 +526,8 @@ test('decision routes enforce branch scope, explicit remote permission, limits a
       }).includes('discounts.approve')
     );
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });
 test('browser approval requires HTTPS, same-origin and browser-bound consent before a password is checked', async () => {
@@ -538,7 +538,7 @@ test('browser approval requires HTTPS, same-origin and browser-bound consent bef
   const discovery = await (
     await fetch(base + '/api/business/v1/discovery', { headers: common })
   ).json();
-  assert.equal(discovery.audience, 'posnic-business');
+  assert.equal(discovery.audience, 'lakenode-business');
   assert.equal(discovery.issuer, origin);
   assert.equal(discovery.reporting, 'bounded-summary-v2');
   const page = await fetch(base + '/api/business/v1/authorize?request=' + f.request, {
@@ -579,7 +579,7 @@ test('browser approval requires HTTPS, same-origin and browser-bound consent bef
     );
     await sandbox.decide(decision);
     assert.equal(opened.length, expected);
-    if (expected) assert.equal(opened[0], 'com.posnic.business://authorized');
+    if (expected) assert.equal(opened[0], 'com.lakenode.business://authorized');
     assert.equal(form.password.value, '');
   }
   const csrf = html.match(/csrf:"([\w-]{43})"/)[1];
@@ -809,9 +809,9 @@ test('Business notification routes require their own session and enforce current
 });
 test('push registration is scoped to the authenticated Business session and returns no provider token', async () => {
   const names = [
-    'POSNIC_BUSINESS_PUSH_ENABLED',
-    'POSNIC_BUSINESS_EXPO_PROJECT_ID',
-    'POSNIC_BUSINESS_EXPO_ACCESS_TOKEN',
+    'LAKENODE_BUSINESS_PUSH_ENABLED',
+    'LAKENODE_BUSINESS_EXPO_PROJECT_ID',
+    'LAKENODE_BUSINESS_EXPO_ACCESS_TOKEN',
   ];
   const previous = names.map((name) => process.env[name]);
   const projectId = '11111111-1111-4111-8111-111111111111';
@@ -1001,8 +1001,8 @@ test('register-summary HTTP reads negotiate separately and enforce current sourc
     (await db.collection('business_reporting_requests').findOne({ _id: key })).summaryKind,
     'register-session'
   );
-  const previous = process.env.POSNIC_DESKTOP;
-  process.env.POSNIC_DESKTOP = '1';
+  const previous = process.env.LAKENODE_DESKTOP;
+  process.env.LAKENODE_DESKTOP = '1';
   let summary;
   try {
     summary =
@@ -1018,8 +1018,8 @@ test('register-summary HTTP reads negotiate separately and enforce current sourc
         String(close._id)
       );
   } finally {
-    if (previous === undefined) delete process.env.POSNIC_DESKTOP;
-    else process.env.POSNIC_DESKTOP = previous;
+    if (previous === undefined) delete process.env.LAKENODE_DESKTOP;
+    else process.env.LAKENODE_DESKTOP = previous;
   }
   const assignmentId = opaque();
   await db.collection('business_reporting_publishers').insertOne({
@@ -1121,8 +1121,8 @@ test('register-summary HTTP reads negotiate separately and enforce current sourc
 });
 
 test('approval-alert HTTP preferences and background Inbox delivery retain live ACL and legacy negotiation', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     const f = await fixture();
     await db.collection('users').updateOne(
@@ -1192,8 +1192,8 @@ test('approval-alert HTTP preferences and background Inbox delivery retain live 
       0
     );
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });
 
@@ -1318,8 +1318,8 @@ test('stock HTTP reads negotiate explicitly and enforce current item ACL without
 });
 
 test('stock-alert HTTP preferences require dedicated auth and current stock ACL without financial access', async () => {
-  const prior = process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   try {
     const f = await fixture();
     await db
@@ -1392,7 +1392,7 @@ test('stock-alert HTTP preferences require dedicated auth and current stock ACL 
     await db
       .collection('users')
       .updateOne({ _id: f.user._id }, { $set: { 'access.item.read': true } });
-    process.env.POSNIC_BUSINESS_STOCK_ALERTS = '0';
+    process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '0';
     assert.equal((await fetch(url, { headers })).status, 404);
     assert.equal(
       (
@@ -1403,14 +1403,14 @@ test('stock-alert HTTP preferences require dedicated auth and current stock ACL 
       undefined
     );
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-    else process.env.POSNIC_BUSINESS_STOCK_ALERTS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+    else process.env.LAKENODE_BUSINESS_STOCK_ALERTS = prior;
   }
 });
 
 test('stock Inbox HTTP negotiates historical entries and enforces dedicated auth and live stock scope', async () => {
-  const prior = process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   try {
     const f = await fixture();
     await db
@@ -1524,19 +1524,19 @@ test('stock Inbox HTTP negotiates historical entries and enforces dedicated auth
       0
     );
     assert.equal((await fetch(readUrl, { method: 'POST', headers })).status, 403);
-    process.env.POSNIC_BUSINESS_STOCK_ALERTS = '0';
+    process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '0';
     assert.equal(
       (await (await fetch(discoveryUrl + '?stockAlerts=1', { headers })).json()).stockAlerts,
       undefined
     );
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-    else process.env.POSNIC_BUSINESS_STOCK_ALERTS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+    else process.env.LAKENODE_BUSINESS_STOCK_ALERTS = prior;
   }
 });
 test('approval reads recheck revocation, branch scope and discount policy after requester-name resolution', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     for (const mode of ['list', 'detail']) {
       for (const change of ['revoke', 'branch', 'policy']) {
@@ -1640,13 +1640,13 @@ test('approval reads recheck revocation, branch scope and discount policy after 
       }
     }
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });
 test('approval writes recheck primary authority after the ledger lookup and leave rejected requests pending', async () => {
-  const prior = process.env.POSNIC_BUSINESS_DECISIONS;
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   try {
     for (const change of ['revoke', 'branch', 'policy', 'confirmation', 'unchanged']) {
       const f = await fixture();
@@ -1766,7 +1766,7 @@ test('approval writes recheck primary authority after the ledger lookup and leav
       assert.equal(saved.revision, change === 'unchanged' ? 1 : 0);
     }
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-    else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+    if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+    else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
   }
 });

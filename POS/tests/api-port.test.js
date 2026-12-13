@@ -1,7 +1,7 @@
 /*
  * The API must serve on the port the app derived, not on 5555.
  *
- * Posnic picks its ports from the application name so two brands can be
+ * Lakenode picks its ports from the application name so two brands can be
  * installed on one machine without colliding, and so a stock install does not
  * fight whatever else is already on a common port. resolveLocalPorts does that
  * correctly, writes the answer to .ports.json and prints it at startup.
@@ -9,7 +9,7 @@
  * main.js then threw it away. `const API_PORT = process.env.PORT || 5555` runs
  * when the module is first required - before app.whenReady, so PORT is unset
  * and the constant freezes at 5555 - and startServer() assigned that constant
- * back over process.env.PORT before handing control to server.js. Stock Posnic
+ * back over process.env.PORT before handing control to server.js. Stock Lakenode
  * advertised 42590 in .ports.json, in the log and through the get-api-port IPC
  * channel, and served 5555. Two branded installs would have collided on the one
  * port derived ports exist to avoid.
@@ -104,16 +104,16 @@ test('the derived port really is not 5555, so this matters', () => {
   /* If the derivation happened to return 5555 the bug would have been
      invisible. It does not: it is a hash of the application name. */
   const { derive, API_BASE, MONGO_BASE } = require('../src/local-ports');
-  const stockApi = derive('posnic', API_BASE);
+  const stockApi = derive('lakenode', API_BASE);
 
   assert.notStrictEqual(
     stockApi,
     5555,
-    'stock Posnic now derives 5555, which would hide this class of bug',
+    'stock Lakenode now derives 5555, which would hide this class of bug',
   );
   assert.notStrictEqual(
     stockApi,
-    derive('posnic', MONGO_BASE),
+    derive('lakenode', MONGO_BASE),
     'the API and MongoDB derive the same port',
   );
 

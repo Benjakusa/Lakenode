@@ -2,7 +2,7 @@
 
 Which versions get fixes, for how long, and what to expect from whom.
 
-Posnic is free software published under AGPL-3.0-only. Nobody is obliged to
+Lakenode is free software published under AGPL-3.0-only. Nobody is obliged to
 answer a question, and this document does not create an obligation. It says what
 we intend to do, so a shop deciding whether to run this can decide with the real
 picture rather than an optimistic one.
@@ -40,7 +40,7 @@ working days, with an assessment of severity and an intended fix date.
 
 **A data-loss bug** — anything that loses, corrupts or miscounts sales, stock or
 money — is the highest non-security priority. Report it with the log
-(`%APPDATA%\posnic\app.log`) and, if you can, a backup taken before it happened.
+(`%APPDATA%\lakenode\app.log`) and, if you can, a backup taken before it happened.
 
 **Everything else** goes in [issues](https://github.com/Posnic/POS/issues) and
 is worked on in whatever order makes sense. No timescale is promised.
@@ -56,13 +56,13 @@ is worked on in whatever order makes sense. No timescale is promised.
 | Windows 8.1 and earlier, 32-bit | Not supported |
 
 Electron and the bundled MongoDB set the floor. When either drops a platform,
-so does Posnic, and that lands in a major release.
+so does Lakenode, and that lands in a major release.
 
 ---
 
 ## Ending support for a version
 
-When a release stops being supported, it does not stop working. Posnic runs on
+When a release stops being supported, it does not stop working. Lakenode runs on
 the shop's own machine, the database is on that machine, and nothing we do
 switches it off. An unsupported version simply stops receiving fixes.
 
@@ -73,7 +73,7 @@ is the reason some shops choose it.
 
 ---
 
-## Posnic Cloud
+## Lakenode Cloud
 
 The paid service is separate, and its terms are separate. Sync, off-site
 backups and remote dashboards depend on our servers being up; the till does not.

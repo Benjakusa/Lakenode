@@ -1,7 +1,7 @@
 /* Price Settings: bounded pages, recoverable drafts and resumable price-sheet jobs. */
 (function () {
   "use strict";
-  var p = PosnicPro.pricesettings;
+  var p = LakenodePro.pricesettings;
   var priceBranches = [],
     selectedBranches = [],
     branchScopeKey = "",
@@ -24,7 +24,7 @@
     var preference = await api({ action: "pricePreference" });
     if (key() !== capturedKey) return;
     if (!selectedBranches.length)
-      selectedBranches = preference.allBranches ? priceBranches.map(function (b) { return b.id; }) : [String(PosnicPro.local.get("branch_id_set"))];
+      selectedBranches = preference.allBranches ? priceBranches.map(function (b) { return b.id; }) : [String(LakenodePro.local.get("branch_id_set"))];
     selectedBranches = selectedBranches.filter(function (id) {
       return priceBranches.some(function (b) {
         return b.id === id;
@@ -106,7 +106,7 @@
     });
   }
   function t(key, fallback) {
-    return PosnicPro.i18n ? PosnicPro.i18n.t(key, fallback) : fallback;
+    return LakenodePro.i18n ? LakenodePro.i18n.t(key, fallback) : fallback;
   }
   function categories(id) {
     return $("#" + id + " input:checked")
@@ -241,15 +241,15 @@
     return (
       location.origin +
       ":" +
-      PosnicPro.local.get("branch_id_set") +
+      LakenodePro.local.get("branch_id_set") +
       ":" +
-      PosnicPro.local.get("userid")
+      LakenodePro.local.get("userid")
     );
   }
   function db() {
     if (!dbPromise)
       dbPromise = new Promise(function (resolve, reject) {
-        var request = indexedDB.open("posnic-price-drafts", 1);
+        var request = indexedDB.open("lakenode-price-drafts", 1);
         request.onupgradeneeded = function () {
           request.result.createObjectStore("drafts");
         };
@@ -299,7 +299,7 @@
   }
   function api(data) {
     return new Promise(function (resolve, reject) {
-      PosnicPro.post(
+      LakenodePro.post(
         { url: "items/priceSheet", data: JSON.stringify(data) },
         function (r) {
           if (r.type === "success") resolve(r.data);
@@ -314,7 +314,7 @@
   function error(e) {
     $("#ps-sheet-status").text(e.message);
     $("#ps-file-status").text(e.message);
-    PosnicPro.alert("warning", e.message);
+    LakenodePro.alert("warning", e.message);
   }
   function id() {
     var bytes = new Uint8Array(12);
@@ -488,7 +488,7 @@
     if (request !== sequence || key() !== scope) return;
     columns();
     var size = Number($("#ps-grid-size").val()) || 50;
-    PosnicPro.get(
+    LakenodePro.get(
       {
         url: "items/priceGrid",
         data: $.param({
@@ -660,7 +660,7 @@
     }
     $("#ps-sheet-clear").prop("hidden", true);
     countTimer = setTimeout(function () {
-      PosnicPro.get(
+      LakenodePro.get(
         {
           url: "items/priceGrid",
           data: $.param({
@@ -763,7 +763,7 @@
     $("#ps-file-status").text(
       "Uploading and validating. Prices have not been applied.",
     );
-    PosnicPro.request(
+    LakenodePro.request(
       {
         url: "items/priceSheetImport",
         method: "POST",
@@ -860,7 +860,7 @@
         )
         .append($("<strong>").html(message))
         .appendTo(box);
-      if (PosnicPro.i18n && PosnicPro.i18n.apply) PosnicPro.i18n.apply(box[0]);
+      if (LakenodePro.i18n && LakenodePro.i18n.apply) LakenodePro.i18n.apply(box[0]);
     }
     if (data.job.status !== "scheduled") $("<p>")
       .text(

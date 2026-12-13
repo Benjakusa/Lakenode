@@ -9,8 +9,8 @@ const { prepareDesktopStockSummary } = require('../src/services/business-stock-s
 const { reportingJobKind } = require('../src/services/business-reporting-job');
 let mongo, client, gatewayClient;
 const previous = {
-  desktop: process.env.POSNIC_DESKTOP,
-  local: process.env.POSNIC_BUSINESS_LOCAL_REPORTING,
+  desktop: process.env.LAKENODE_DESKTOP,
+  local: process.env.LAKENODE_BUSINESS_LOCAL_REPORTING,
 };
 before(async () => {
   mongo = await MongoMemoryServer.create({
@@ -19,16 +19,16 @@ before(async () => {
       : {},
   });
   client = await MongoClient.connect(mongo.getUri());
-  process.env.POSNIC_DESKTOP = '1';
-  process.env.POSNIC_BUSINESS_LOCAL_REPORTING = '1';
+  process.env.LAKENODE_DESKTOP = '1';
+  process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = '1';
 });
 after(async () => {
   await gatewayClient?.close();
   await client?.close();
   await mongo?.stop();
   for (const [name, value] of [
-    ['POSNIC_DESKTOP', previous.desktop],
-    ['POSNIC_BUSINESS_LOCAL_REPORTING', previous.local],
+    ['LAKENODE_DESKTOP', previous.desktop],
+    ['LAKENODE_BUSINESS_LOCAL_REPORTING', previous.local],
   ]) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
@@ -200,11 +200,11 @@ test('Community reserved recovery discards a corrupt stock observation', async (
 test(
   'actual desktop stock snapshot traverses the Cloud agent and Gateway without a Cloud catalogue scan',
   {
-    skip: !process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT,
+    skip: !process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT,
   },
   async () => {
     const path = require('node:path');
-    const root = process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT;
+    const root = process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT;
     const { createBusinessPublisher } = require(
       path.join(root, 'apps/sync-agent/src/business-reporting')
     );
@@ -239,8 +239,8 @@ test(
         : endpoint.endsWith('/claim')
           ? gateway.claim(device, body.branchId)
           : gateway.publish(device, body);
-    const previousLocal = process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
-    delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
+    const previousLocal = process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
+    delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
     try {
       const worker = createDesktopReportingWorker(f.db);
       const agent = createBusinessPublisher({ db: f.db, send });
@@ -260,8 +260,8 @@ test(
         undefined
       );
     } finally {
-      if (previousLocal === undefined) delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
-      else process.env.POSNIC_BUSINESS_LOCAL_REPORTING = previousLocal;
+      if (previousLocal === undefined) delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
+      else process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = previousLocal;
     }
   }
 );
@@ -382,7 +382,7 @@ const {
   createCommunityStockAlertTransport,
 } = require('../src/services/business-stock-alert-community-transport');
 async function communityAlertFixture() {
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   const f = await fixture();
   await createDesktopReportingWorker(f.db).tick();
   await journalStockObservation(
@@ -509,17 +509,17 @@ test('Community alert transport refuses Cloud mode and disabled activation befor
       throw new Error('unexpected_io');
     },
   });
-  process.env.POSNIC_BUSINESS_LOCAL_REPORTING = '0';
+  process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = '0';
   try {
     await assert.rejects(transport({}), { code: 'desktop_required' });
   } finally {
-    process.env.POSNIC_BUSINESS_LOCAL_REPORTING = '1';
+    process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = '1';
   }
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '0';
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '0';
   try {
     await assert.rejects(transport({}), { code: 'stock_alerts_disabled' });
   } finally {
-    process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+    process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   }
 });
 
@@ -548,13 +548,13 @@ test('Community alert transport cannot accept an unbacked batch or switch an exi
 });
 
 async function withStockRuntime(work) {
-  const previousFlag = process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-  process.env.POSNIC_BUSINESS_STOCK_ALERTS = '1';
+  const previousFlag = process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+  process.env.LAKENODE_BUSINESS_STOCK_ALERTS = '1';
   try {
     await work();
   } finally {
-    if (previousFlag === undefined) delete process.env.POSNIC_BUSINESS_STOCK_ALERTS;
-    else process.env.POSNIC_BUSINESS_STOCK_ALERTS = previousFlag;
+    if (previousFlag === undefined) delete process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
+    else process.env.LAKENODE_BUSINESS_STOCK_ALERTS = previousFlag;
   }
 }
 
@@ -638,8 +638,8 @@ test('Cloud desktop runtime advertises snapshot support and stages the agent mai
     await f.db
       .collection('business_reporting_local')
       .updateOne({ _id: f.key }, { $set: { publisherMode: 'cloud' } });
-    const previousLocal = process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
-    delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
+    const previousLocal = process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
+    delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
     const worker = createDesktopReportingWorker(f.db);
     try {
       await worker.tick();
@@ -658,7 +658,7 @@ test('Cloud desktop runtime advertises snapshot support and stages the agent mai
       assert.ok(
         (await f.db.collection('business_reporting_local').findOne({ _id: f.key })).pendingSummary
       );
-      delete process.env.POSNIC_BUSINESS_STOCK_ALERTS;
+      delete process.env.LAKENODE_BUSINESS_STOCK_ALERTS;
       await worker.tick();
       const disabled = await f.db
         .collection('business_reporting_local')
@@ -667,8 +667,8 @@ test('Cloud desktop runtime advertises snapshot support and stages the agent mai
       assert.equal(disabled.stockSnapshotExpiresAt, undefined);
     } finally {
       worker.stop();
-      if (previousLocal === undefined) delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
-      else process.env.POSNIC_BUSINESS_LOCAL_REPORTING = previousLocal;
+      if (previousLocal === undefined) delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
+      else process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = previousLocal;
     }
   }));
 
@@ -784,10 +784,10 @@ test('opted-in Community recipient triggers desktop preparation and Inbox withou
 
 test(
   'automatic Cloud stock demand crosses desktop, agent and Gateway and recovers a lost receipt',
-  { skip: !process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT },
+  { skip: !process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT },
   async () =>
     withStockRuntime(async () => {
-      const root = process.env.POSNIC_BUSINESS_TEST_GATEWAY_ROOT;
+      const root = process.env.LAKENODE_BUSINESS_TEST_GATEWAY_ROOT;
       const path = require('node:path');
       const { MongoClient: GatewayClient } = require(
         path.join(root, 'apps/sync-gateway/node_modules/mongodb')
@@ -858,8 +858,8 @@ test(
         assert.ok(endpoint.endsWith('/summaries'));
         return reporting.publish(device, body);
       };
-      const previousLocal = process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
-      delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
+      const previousLocal = process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
+      delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
       const desktop = createDesktopReportingWorker(f.db, { now });
       const recipient =
         require('../src/services/business-stock-notification-worker').createStockNotificationWorker(
@@ -901,8 +901,8 @@ test(
         desktop.stop();
         recipient.stop();
         await connection.close();
-        if (previousLocal === undefined) delete process.env.POSNIC_BUSINESS_LOCAL_REPORTING;
-        else process.env.POSNIC_BUSINESS_LOCAL_REPORTING = previousLocal;
+        if (previousLocal === undefined) delete process.env.LAKENODE_BUSINESS_LOCAL_REPORTING;
+        else process.env.LAKENODE_BUSINESS_LOCAL_REPORTING = previousLocal;
       }
     })
 );

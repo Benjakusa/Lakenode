@@ -30,7 +30,7 @@ const html = read('frontend', 'modules', 'sales_write.html');
 const css = read('frontend', 'static', 'style', 'css', 'custom.css');
 const cssRule = cssReader(css);
 
-const timer = () => blockAt(salesJs, 'PosnicPro.sales.saleDoneTimer = {');
+const timer = () => blockAt(salesJs, 'LakenodePro.sales.saleDoneTimer = {');
 
 test('intent stops the countdown - a click, a key, a tap. Nothing less.', () => {
   /*

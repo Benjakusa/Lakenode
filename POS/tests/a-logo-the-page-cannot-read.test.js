@@ -256,7 +256,7 @@ test('THE TWO RASTERISERS AGREE ON THE SAME PICTURE', () => {
     runScripts: 'outside-only',
   });
   const win = dom.window;
-  win.PosnicPro = { BRAND_URL: '', local: { get: () => '' } };
+  win.LakenodePro = { BRAND_URL: '', local: { get: () => '' } };
   const jq = require('jquery')(win);
   win.$ = jq;
   win.jQuery = jq;
@@ -305,7 +305,7 @@ test('THE TWO RASTERISERS AGREE ON THE SAME PICTURE', () => {
     }),
   });
 
-  const fromPage = win.PosnicPro.receiptLogo('80');
+  const fromPage = win.LakenodePro.receiptLogo('80');
   assert.ok(fromPage && fromPage.data, 'the page produced nothing to compare');
 
   const fromMain = pack(asBgra, w, h, dots).toString('base64');

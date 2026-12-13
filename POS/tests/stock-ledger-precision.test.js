@@ -8,9 +8,9 @@ test('stock ledger rows and CSV show three-decimal quantities without floating-p
   try {
     w.eval(fs.readFileSync('frontend/static/script/js/jquery.min.js', 'utf8'));
     const row = { _id: 'test', item_name: 'Onion', count: 98 - 98.395, opening_balance: 98.395, closing_balance: 98, string_date: 'now' };
-    w.PosnicPro = { i18n: { t: (k, v) => v }, convertDate: v => v, listDoc: { activeId: () => null }, listFilter: { legacyFilters: () => ({}), request: (k, p, cb) => cb({ data: { list: [row], total: 1 } }) } };
+    w.LakenodePro = { i18n: { t: (k, v) => v }, convertDate: v => v, listDoc: { activeId: () => null }, listFilter: { legacyFilters: () => ({}), request: (k, p, cb) => cb({ data: { list: [row], total: 1 } }) } };
     w.eval(fs.readFileSync('frontend/static/script/js/modules/js/stocklog.js', 'utf8'));
-    const logs = w.PosnicPro.stocklogs;
+    const logs = w.LakenodePro.stocklogs;
     logs.mountFilters = () => {};
     logs.loadList(1);
     const cells = w.$('#stocklogs_list_rows tbody td');

@@ -16,7 +16,7 @@ Before the first provider request, core `processSale` validates the reserved all
 
 ## Work required before checkout release
 
-1. Add a dedicated payment-provider settings page with manager authorization, encrypted per-shop credentials and terminal selection. Posnic's assigned software-house ID is deployment configuration, not a merchant-editable field. Configuration identity must stay stable for old operations; do not reconcile against a different merchant account after a key change.
+1. Add a dedicated payment-provider settings page with manager authorization, encrypted per-shop credentials and terminal selection. Lakenode's assigned software-house ID is deployment configuration, not a merchant-editable field. Configuration identity must stay stable for old operations; do not reconcile against a different merchant account after a key change.
 2. Complete checkout exposure of the tested reserved-payment and frozen-document binding. Preserve exclusion of competing manual confirmation/cancellation and replay without repricing or another charge.
 3. Add checkout status, signature accept/reject, cancellation and recovery UI to normal sales and Basket Review through shared host capabilities. Poll once per second while active; stop UI polling on navigation without cancelling the payment. Manual external Card recording must remain visibly distinct from Dojo authorization.
 4. Add reconciliation for lost intent/session creation responses using verified provider identities/history. Never assume an undocumented idempotency header or that zero search results proves a timed-out request was not accepted.

@@ -38,7 +38,7 @@ describe('the shadow page stores what a normal sign-in stores', () => {
 
 describe('owner shadow sign-in counts as opening the shop', () => {
   test('the owner path is classified separately from support shadow access', () => {
-    expect(src).toMatch(/owner sign-in from posnic\.com/);
+    expect(src).toMatch(/owner sign-in from lakenode\.com/);
     expect(src).toMatch(/actor: shadowActor/);
     expect(src).toMatch(/shadowActor === 'owner'/);
   });

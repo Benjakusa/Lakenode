@@ -56,7 +56,7 @@ function saveRecovery({ userData, recoveryRoot, names }) {
 const businessFiles = [
   'uploads',
   'mongodb', '.mongodb-credentials.json', '.mongodb-setup-done', '.credential-key.json', '.local-secrets.json',
-  'posnic-cloud.json', 'cloud-shop-identity.json', '.startup-ready',
+  'lakenode-cloud.json', 'cloud-shop-identity.json', '.startup-ready',
   'connector-runtime', '.install-credentials.json',
   'kot-state.json', 'kot-logs', 'windows-print-queue', 'print-ledger.json',
 ];

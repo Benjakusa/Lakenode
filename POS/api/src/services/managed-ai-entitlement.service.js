@@ -5,7 +5,7 @@ const cache = new Map();
 const TTL_MS = 30000;
 
 function configured() {
-  return !!process.env.ASK_POSNIC_BILLING_URL;
+  return !!process.env.ASK_LAKENODE_BILLING_URL;
 }
 
 function validate(value) {
@@ -32,10 +32,10 @@ function validate(value) {
 }
 
 async function get({ fetcher = fetch, force = false } = {}) {
-  const url = new URL(process.env.ASK_POSNIC_BILLING_URL);
+  const url = new URL(process.env.ASK_LAKENODE_BILLING_URL);
   if (url.protocol !== 'https:' || url.username || url.password)
     throw new Error('Managed AI billing requires HTTPS.');
-  const token = process.env.ASK_POSNIC_BILLING_TOKEN;
+  const token = process.env.ASK_LAKENODE_BILLING_TOKEN;
   if (!token) throw new Error('Managed AI billing is not configured.');
   const db = await BaseModel.getDb();
   const tenantDb = db.databaseName;

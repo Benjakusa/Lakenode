@@ -1,6 +1,6 @@
-owner: Posnic
+owner: Lakenode
 repo: POS
 provider: github
 releaseType: release
 private: true
-updaterCacheDirName: posnic-updater
+updaterCacheDirName: lakenode-updater

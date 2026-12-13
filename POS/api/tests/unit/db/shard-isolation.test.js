@@ -28,13 +28,13 @@ const assert = require('node:assert');
 const ctx = require('../../../src/db/tenant-context');
 
 const shopA = {
-  tenantDb: 'posnic_t_alpha',
-  db: { name: 'posnic_t_alpha' },
+  tenantDb: 'lakenode_t_alpha',
+  db: { name: 'lakenode_t_alpha' },
   secrets: { JWT_SECRET: 'alpha-secret', ENCRYPTION_KEY: 'alpha-key' },
 };
 const shopB = {
-  tenantDb: 'posnic_t_beta',
-  db: { name: 'posnic_t_beta' },
+  tenantDb: 'lakenode_t_beta',
+  db: { name: 'lakenode_t_beta' },
   secrets: { JWT_SECRET: 'beta-secret', ENCRYPTION_KEY: 'beta-key' },
 };
 
@@ -42,10 +42,10 @@ test('the database follows the request', () => {
   ctx.enableMultiTenant(true);
   try {
     ctx.runWithTenant(shopA, () => {
-      assert.strictEqual(ctx.currentDb().name, 'posnic_t_alpha');
+      assert.strictEqual(ctx.currentDb().name, 'lakenode_t_alpha');
     });
     ctx.runWithTenant(shopB, () => {
-      assert.strictEqual(ctx.currentDb().name, 'posnic_t_beta');
+      assert.strictEqual(ctx.currentDb().name, 'lakenode_t_beta');
     });
   } finally {
     ctx.enableMultiTenant(false);
@@ -96,11 +96,11 @@ test('concurrent requests do not bleed across awaits', async () => {
     const [a, b] = await Promise.all([work(shopA, [5, 1, 8, 1]), work(shopB, [1, 7, 1, 4])]);
 
     assert.ok(
-      a.every((v) => v === 'posnic_t_alpha' || v === 'alpha-secret'),
+      a.every((v) => v === 'lakenode_t_alpha' || v === 'alpha-secret'),
       'a request saw another shop: ' + a.join(', ')
     );
     assert.ok(
-      b.every((v) => v === 'posnic_t_beta' || v === 'beta-secret'),
+      b.every((v) => v === 'lakenode_t_beta' || v === 'beta-secret'),
       'a request saw another shop: ' + b.join(', ')
     );
   } finally {

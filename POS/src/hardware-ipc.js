@@ -22,7 +22,7 @@ async function readLocalBranches() {
   let client = null;
   try {
     const { MongoClient } = require('mongodb');
-    let uri = `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}`;
+    let uri = `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}`;
     const credFile = path.join(app.getPath('userData'), '.mongodb-credentials.json');
     if (fs.existsSync(credFile)) {
       try {
@@ -35,7 +35,7 @@ async function readLocalBranches() {
     /* module_captain_enable rides along because the handset reachability check
        needs it and has no database of its own. It is a settings field on the
        branch document, and the branch document is already open. */
-    const rows = await client.db('PosnicPro').collection('branches')
+    const rows = await client.db('LakenodePro').collection('branches')
       .find({}, { projection: { branch_name: 1, module_captain_enable: 1 } }).toArray();
     return rows.map((b) => ({
       id: String(b._id),
@@ -399,7 +399,7 @@ function setupHardwareIPC(hardwareManager, kotManager, billManager) {
         });
 
         for (let copy = 0; copy < target.copies; copy += 1) {
-          const label = (options.docName || 'Posnic Receipt')
+          const label = (options.docName || 'Lakenode Receipt')
             + (target.copies > 1 ? ` (${copy + 1}/${target.copies})` : '');
           /* eslint-disable-next-line no-await-in-loop -- printers are serial
              devices; two jobs sent at once interleave on the same roll. */
@@ -499,7 +499,7 @@ function setupHardwareIPC(hardwareManager, kotManager, billManager) {
         cut: options.cut !== false,
       });
       return await hardwareManager.sendRawToPrinter(
-        options.printerName, bytes, options.docName || 'Posnic Report', { jobId: options.jobId });
+        options.printerName, bytes, options.docName || 'Lakenode Report', { jobId: options.jobId });
     } catch (err) {
       console.error('[Print] report render failed:', err.message);
       return { success: false, error: err.message };
@@ -686,7 +686,7 @@ function setupHardwareIPC(hardwareManager, kotManager, billManager) {
   /*
    * The Table Order APK handlers stood here.
    *
-   * They served builds/mobile/POSNICPRO-TO.apk, an 8.3MB Capacitor build of the
+   * They served builds/mobile/LAKENODEPRO-TO.apk, an 8.3MB Capacitor build of the
    * table-ordering app - marked variant "debug" and versionName "unknown" in its
    * own manifest. A debug APK is signed with a keystore that is public by
    * design, so it was never something to hand to a shop, and the feature is not

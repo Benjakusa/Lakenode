@@ -13,12 +13,12 @@ const fail = (code, status = 409) => {
 };
 const localOnly = () => {
   if (
-    process.env.POSNIC_DESKTOP !== '1' ||
-    process.env.POSNIC_BUSINESS_LOCAL_REPORTING !== '1' ||
+    process.env.LAKENODE_DESKTOP !== '1' ||
+    process.env.LAKENODE_BUSINESS_LOCAL_REPORTING !== '1' ||
     isMultiTenant()
   )
     fail('desktop_required', 403);
-  if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') fail('stock_alerts_disabled', 404);
+  if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') fail('stock_alerts_disabled', 404);
 };
 const samePublisher = (value, owner) =>
   value &&

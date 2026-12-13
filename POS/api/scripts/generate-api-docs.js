@@ -218,20 +218,20 @@ function buildSpec(groups, validators) {
     spec: {
       openapi: '3.0.3',
       info: {
-        title: 'Posnic API',
+        title: 'Lakenode API',
         version: pkg.version || '0.0.0',
         description:
-          'REST API for the Posnic point of sale.\n\n' +
+          'REST API for the Lakenode point of sale.\n\n' +
           'Generated from the route table and express-validator chains by ' +
           '`npm run docs:api`. Do not edit by hand.\n\n' +
           'Request schemas are present for endpoints that carry validation ' +
           'middleware. The rest are listed with their path, method and handler ' +
           'but no body schema, because inventing one would be worse than the gap.',
         license: { name: 'AGPL-3.0-only', url: 'https://www.gnu.org/licenses/agpl-3.0.html' },
-        contact: { name: 'Posnic', url: 'https://www.posnic.com', email: 'info@posnic.com' },
+        contact: { name: 'Lakenode', url: 'https://www.posnic.com', email: 'info@posnic.com' },
       },
       servers: [
-        { url: 'http://127.0.0.1:42590', description: 'Local desktop install (stock Posnic)' },
+        { url: 'http://127.0.0.1:42590', description: 'Local desktop install (stock Lakenode)' },
       ],
       tags: groups.map((g) => ({ name: g.tag, description: `Mounted at ${g.primary}` })),
       components: {
@@ -270,7 +270,7 @@ function main() {
     const aliases = mountList.slice(1);
 
     const title = file.replace(/\.routes\.js$/, '').replace(/-/g, ' ');
-    const tag = file === 'ask-posnic.routes.js' ? 'AI Assist' : title.charAt(0).toUpperCase() + title.slice(1);
+    const tag = file === 'ask-lakenode.routes.js' ? 'AI Assist' : title.charAt(0).toUpperCase() + title.slice(1);
     groups.push({ tag, primary, routes, file });
 
     let s = `\n### ${tag}\n\n`;

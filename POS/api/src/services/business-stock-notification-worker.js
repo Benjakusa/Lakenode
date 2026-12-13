@@ -27,7 +27,7 @@ function createStockNotificationWorker(
       scanner.stop();
     },
     async tick() {
-      if (stopped || running || process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') return;
+      if (stopped || running || process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') return;
       running = true;
       controller = new AbortController();
       let job, lease;

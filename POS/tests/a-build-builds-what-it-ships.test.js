@@ -18,7 +18,7 @@
  * WHAT THAT COST, on 2026-09-17. The exe on a customer machine carried a
  * current main process - the kitchen announcement, the tone, the preload
  * bridge, all correct - and a `dashboard.*.js` built before the renderer half
- * of that feature existed. So the main process sent `posnic:kitchen-call` to a
+ * of that feature existed. So the main process sent `lakenode:kitchen-call` to a
  * page where nothing was listening, and the kitchen stayed silent. Every file
  * was present on disk; one of them was simply older than the code that needed
  * it. Nothing failed, nothing logged, and the feature looked shipped.

@@ -64,9 +64,9 @@ describe('representative provider builders', () => {
 
   test('Vonage Messages API uses Basic auth and requires an accepted message ID', () => {
     const spec = getProvider('vonage_messages').build(
-      { api_key: 'key', api_secret: 'secret', sender: 'Posnic' },
+      { api_key: 'key', api_secret: 'secret', sender: 'Lakenode' },
       '+91 94941 11161',
-      'POSNIC TEST'
+      'LAKENODE TEST'
     );
     expect(spec.url).toBe('https://api.nexmo.com/v1/messages');
     expect(spec.headers.Authorization).toBe(
@@ -75,10 +75,10 @@ describe('representative provider builders', () => {
     expect(spec.bodyType).toBe('json');
     expect(spec.body).toEqual({
       to: '919494111161',
-      from: 'Posnic',
+      from: 'Lakenode',
       channel: 'sms',
       message_type: 'text',
-      text: 'POSNIC TEST',
+      text: 'LAKENODE TEST',
     });
     expect(secretKeys('vonage_messages')).toEqual(['api_secret']);
     expect(spec.success({ message_uuid: 'test-id' }, 202)).toBe(true);
@@ -117,15 +117,15 @@ describe('representative provider builders', () => {
 
 test('MSG91 receipt variables stay separate from general message templates', () => {
   const p = getProvider('msg91');
-  const config = { authkey: 'test', sender: 'POSNIC', receipt_template_id: 'receipt' };
+  const config = { authkey: 'test', sender: 'LAKENODE', receipt_template_id: 'receipt' };
   const spec = p.build(config, '+919008427482', 'unused', {
     purpose: 'receipt',
-    name: 'Posnic TEST',
+    name: 'Lakenode TEST',
     url: 'https://www.posnic.com/',
   });
   expect(spec.body.template_id).toBe('receipt');
   expect(spec.body.recipients).toEqual([
-    { mobiles: '919008427482', name: 'Posnic TEST', url: 'https://www.posnic.com/' },
+    { mobiles: '919008427482', name: 'Lakenode TEST', url: 'https://www.posnic.com/' },
   ]);
   expect(() => p.build(config, '+919008427482', 'campaign')).toThrow('approved message template');
   expect(() => p.build(config, '+919008427482', 'receipt', { purpose: 'receipt' })).toThrow(

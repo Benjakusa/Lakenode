@@ -1,12 +1,12 @@
-PosnicPro.customermail = {
+LakenodePro.customermail = {
 
     customerMailPrint: function () {
-        let id = PosnicPro.getAllUrlParams().id;
+        let id = LakenodePro.getAllUrlParams().id;
         let params = {
             url: 'sales/getCustomerPrint',
             data: {customer_id: id}
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
 
                 let data = response.data;
@@ -26,7 +26,7 @@ PosnicPro.customermail = {
                 $('.customer_email_view').html(data.customer_email);
                 $('.customer_address_view').html(data.customer_address);
                 $('#barcodeValue').val(data.sales_id);
-                PosnicPro.printBarcode();
+                LakenodePro.printBarcode();
 
                 let discount = '--';
                 if (data.discount > 0) {
@@ -114,7 +114,7 @@ PosnicPro.customermail = {
                     }
                 }
 
-                var taxPrintItemData = PosnicPro.nestedTaxCalculation(itemPrintTaxDetails);
+                var taxPrintItemData = LakenodePro.nestedTaxCalculation(itemPrintTaxDetails);
                 $(taxPrintItemData).each(function (key, val) {
                     if (val.amount > 0) {
                         var rowHTMLTaxLine = '<p>' +
@@ -139,12 +139,12 @@ PosnicPro.customermail = {
                     if (parseFloat(igst) > 0) {
                         $('.customer_hide-show-igst').show();
                         $('.customer_hide-show-scgst').hide();
-                        $('.customer_gst-text-value').html(PosnicPro.removeDuplicates(taxText));
+                        $('.customer_gst-text-value').html(LakenodePro.removeDuplicates(taxText));
                         $('.print_igst_tax_view').html(data.branch_currency + '&nbsp;<span class="number">' + igst.toFixed(2) + '</span>');
                     } else if (parseFloat(cgst) > 0) {
                         $('.customer_hide-show-scgst').show();
                         $('.customer_hide-show-igst').hide();
-                        $('.customer_cgst-text-value').html(PosnicPro.removeDuplicates(taxCgstText));
+                        $('.customer_cgst-text-value').html(LakenodePro.removeDuplicates(taxCgstText));
                         $('.print_csgst_tax_view').html(data.branch_currency + '&nbsp;<span class="number">' + cgst.toFixed(2) + '</span>');
                     } else {
                         $('.customer_indian-gstr').hide();
@@ -171,18 +171,18 @@ PosnicPro.customermail = {
                 }
 
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
         return false;
     }
 };
 
 $(document).ready(function () {
-    PosnicPro.customermail.customerMailPrint();
+    LakenodePro.customermail.customerMailPrint();
 });
 
 $("#downloadPDF").click(function () {

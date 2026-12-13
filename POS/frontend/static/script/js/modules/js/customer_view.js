@@ -1,4 +1,4 @@
-PosnicPro.customerview = {
+LakenodePro.customerview = {
 
     // Track previous items to detect changes
     previousItemsHash: null,
@@ -65,11 +65,11 @@ PosnicPro.customerview = {
             });
         }).catch(function () {
             // Only render empty state once to prevent blink
-            if (!PosnicPro.customerview.isEmptyStateShown) {
+            if (!LakenodePro.customerview.isEmptyStateShown) {
                 $('#list_linelitem').html('<tr class="sales_new_tablerow_content_area" id="sales_new_tablerow_content_area"><td colspan="8"><div class="text-center text-dark"> <p class="table_cart_content"><lang class="lang_sale_empty">Sale Order Empty</lang></p></div><img loading="lazy" decoding="async" src="static/images/general/wallet.svg" class="img-fluid sales-cart-image" style="opacity: 0.4;width: 100%;" alt="wallet"></td></tr>');
                 var imgHeight = $(window).height() - 200;
                 $('.sales-cart-image').height(imgHeight);
-                PosnicPro.customerview.isEmptyStateShown = true;
+                LakenodePro.customerview.isEmptyStateShown = true;
             }
             $(".sales_subtotal").number(0.00);
             $(".sales_total").number(0.00);
@@ -90,26 +90,26 @@ PosnicPro.customerview = {
             }
             
             // Check if items actually changed
-            var currentHash = PosnicPro.customerview.generateItemsHash(allItems);
-            if (currentHash === PosnicPro.customerview.previousItemsHash) {
+            var currentHash = LakenodePro.customerview.generateItemsHash(allItems);
+            if (currentHash === LakenodePro.customerview.previousItemsHash) {
                 // No changes - skip update to prevent blink
                 return;
             }
-            PosnicPro.customerview.previousItemsHash = currentHash;
+            LakenodePro.customerview.previousItemsHash = currentHash;
             
             // Show empty state if no items
             if (allItems.length === 0) {
-                if (!PosnicPro.customerview.isEmptyStateShown) {
+                if (!LakenodePro.customerview.isEmptyStateShown) {
                     var container = document.getElementById('list_linelitem');
                     if (container) {
                         container.innerHTML = '<div class="text-center text-dark" style="padding: 40px;"><p style="font-size: 18px; margin-bottom: 20px;"><strong><lang class="lang_sale_empty">Sale Order Empty</lang></strong></p><img loading="lazy" decoding="async" src="static/images/general/wallet.svg" class="img-fluid" style="opacity: 0.4; max-width: 300px;" alt="wallet"></div>';
-                        PosnicPro.customerview.isEmptyStateShown = true;
+                        LakenodePro.customerview.isEmptyStateShown = true;
                     }
                 }
                 return;
             }
             
-            PosnicPro.customerview.isEmptyStateShown = false; // Reset empty state flag
+            LakenodePro.customerview.isEmptyStateShown = false; // Reset empty state flag
             
             // Only update if data changed
             var container = document.getElementById('list_linelitem');
@@ -129,7 +129,7 @@ PosnicPro.customerview = {
                 var fragment = document.createDocumentFragment();
                 $(data[i].items).each(function (key, val) {
                     itemIndex++;
-                    var currency = PosnicPro.local.get('currencySign');
+                    var currency = LakenodePro.local.get('currencySign');
                     $('.current-currency').text(currency);
                     var name = String(val.name || '');
                     var matches = name.match(/\b(\w)/g);
@@ -174,7 +174,7 @@ $(document).ready(function () {
     db.customerPlan.get('1').then(function (data) {
         if(data.read ===  false) {
             swal({
-                title: PosnicPro.i18n.t('lang_you_are_unauthorized', 'You are Unauthorized'),
+                title: LakenodePro.i18n.t('lang_you_are_unauthorized', 'You are Unauthorized'),
                 showCancelButton: true,
                 confirmButtonClass: 'btn btn-outline-primary',
                 cancelButtonClass: 'btn btn-outline-danger m-l-10',
@@ -186,27 +186,27 @@ $(document).ready(function () {
     }).catch(function () {
     });
     $('.branch_hide').hide();
-    if (typeof PosnicPro.themeManager !== 'undefined') {
-        PosnicPro.themeManager.init();
+    if (typeof LakenodePro.themeManager !== 'undefined') {
+        LakenodePro.themeManager.init();
         window.addEventListener('storage', function (e) {
-            if (e.key === 'posnic_theme_settings') {
-                PosnicPro.themeManager.init();
+            if (e.key === 'lakenode_theme_settings') {
+                LakenodePro.themeManager.init();
             }
         });
     }
     qrCodeUpdate();
-    PosnicPro.customerview.customer_display_update();
+    LakenodePro.customerview.customer_display_update();
 
     // The clock is the only thing that needs a timer.
     setInterval(function () {
-        var timeZone = PosnicPro.timeZone();
+        var timeZone = LakenodePro.timeZone();
         var currentDateTimeCentralTimeZone = moment(new Date()).tz(timeZone).format('YYYY/MM/DD hh:mm:ss A');
         $('.custom_view_date').html(currentDateTimeCentralTimeZone);
     }, 1000);
 
     /*
      * Pushed, not polled (S4 v2). The till's writes to the customerDisplay
-     * store broadcast on this channel (see the wrapper in PosnicPro.js), so
+     * store broadcast on this channel (see the wrapper in LakenodePro.js), so
      * the display re-renders when something changed instead of re-reading
      * IndexedDB every 500ms forever. The debounce coalesces a burst of cart
      * writes into one paint; the slow interval is a safety net for a missed
@@ -216,14 +216,14 @@ $(document).ready(function () {
     function renderSoon() {
         clearTimeout(renderQueued);
         renderQueued = setTimeout(function () {
-            PosnicPro.customerview.customer_display_update();
+            LakenodePro.customerview.customer_display_update();
             qrCodeUpdate();
         }, 120);
     }
     var hasChannel = false;
     if (typeof BroadcastChannel !== 'undefined') {
         try {
-            new BroadcastChannel('posnic-customer-display').onmessage = renderSoon;
+            new BroadcastChannel('lakenode-customer-display').onmessage = renderSoon;
             hasChannel = true;
         } catch (e) { /* poll fallback below */ }
     }
@@ -246,7 +246,7 @@ function qrCodeUpdate() {
                 $("<div class='loadingSpinner'></div>").appendTo(loader);
                 $('#QR_image_previewing').attr('src', val.image_url);
                 $('.amount-customer').html(val.amount);
-                PosnicPro.customerview.customer_display_update();
+                LakenodePro.customerview.customer_display_update();
                 var qrRecord = [];
                 qrRecord.push({ amount: val.amount, image_url: val.image_url, status: 'no' });
                 db.customerDisplay.put({ id: '4', 'clear': 'yes', 'get': 'no', qrdata: qrRecord });

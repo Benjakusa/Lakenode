@@ -358,7 +358,7 @@
     },
     {
       "app": "POS",
-      "file": "frontend/static/script/js/core/PosnicPro.js",
+      "file": "frontend/static/script/js/core/LakenodePro.js",
       "kind": "screen",
       "registeredKeys": [
         "lang_a4_sheet",
@@ -1041,7 +1041,7 @@
     },
     {
       "app": "POS",
-      "file": "frontend/static/script/js/modules/js/ask_posnic.js",
+      "file": "frontend/static/script/js/modules/js/ask_lakenode.js",
       "kind": "screen",
       "registeredKeys": [
         "lang_ask_access_disabled",
@@ -3570,11 +3570,11 @@
         "lang_adding_sample_data",
         "lang_adding_the_sample_data",
         "lang_addvariant_title",
-        "lang_ai_feature_ask_posnic_document_embedding",
-        "lang_ai_feature_ask_posnic_grounding_check",
-        "lang_ai_feature_ask_posnic_help",
-        "lang_ai_feature_ask_posnic_own_key_embedding",
-        "lang_ai_feature_ask_posnic_query_embedding",
+        "lang_ai_feature_ask_lakenode_document_embedding",
+        "lang_ai_feature_ask_lakenode_grounding_check",
+        "lang_ai_feature_ask_lakenode_help",
+        "lang_ai_feature_ask_lakenode_own_key_embedding",
+        "lang_ai_feature_ask_lakenode_query_embedding",
         "lang_ai_feature_item_description",
         "lang_ai_feature_ordering_assistant",
         "lang_ai_feature_voice_order",

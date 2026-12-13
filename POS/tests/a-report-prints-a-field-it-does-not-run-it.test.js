@@ -31,7 +31,7 @@
  *                   library is how the next upgrade silently loses the fix.
  *   main.js:289     `URL.createObjectURL(file)` is a blob URL from a file the
  *                   user chose. Not a sink.
- *   sales_view.js   `PosnicPro.record_id = $(id).data('id')` writes a variable.
+ *   sales_view.js   `LakenodePro.record_id = $(id).data('id')` writes a variable.
  *                   Not a sink either.
  *
  * The test below proves the IDIOM, because that is the substantive claim: the

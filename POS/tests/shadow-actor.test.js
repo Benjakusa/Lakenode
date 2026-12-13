@@ -43,7 +43,7 @@ test('a token from an older web-api is still honoured', () => {
    * flight for sixty seconds, and an older web-api may run for longer than
    * that, so the sentence stays accepted as a fallback.
    */
-  assert.match(controller, /claims\.reason === 'owner sign-in from posnic\.com'/,
+  assert.match(controller, /claims\.reason === 'owner sign-in from lakenode\.com'/,
     'dropping the old check strands tokens minted by a web-api that has not deployed yet');
 });
 

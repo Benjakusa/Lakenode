@@ -5,7 +5,7 @@ const config = {
     env,
     port: process.env.PORT || 5000,
     mongo: {
-      uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/PosnicPro',
+      uri: process.env.MONGODB_URI || 'mongodb://localhost:27017/LakenodePro',
       options: {
         // Removed deprecated options
       },
@@ -21,7 +21,7 @@ const config = {
     env: 'test',
     port: process.env.TEST_PORT || 5001,
     mongo: {
-      uri: process.env.MONGODB_URI_TEST || 'mongodb://localhost:27017/posnicpro_test',
+      uri: process.env.MONGODB_URI_TEST || 'mongodb://localhost:27017/lakenodepro_test',
       options: {
         // Removed deprecated options
       },

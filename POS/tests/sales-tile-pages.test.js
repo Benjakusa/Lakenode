@@ -6,11 +6,11 @@ const source = fs.readFileSync(require.resolve('../frontend/static/script/js/mod
 function setup() {
     const dom = new JSDOM('<div id="sales_new_productList"><div id="tiles"></div></div>');
     const $ = require('jquery')(dom.window);
-    const PosnicPro = { sales: { itemsMenu: { variantPop: { close() {} }, clickEffect() {} } } };
-    const start = source.indexOf('PosnicPro.sales.renderTilePages =');
-    const end = source.indexOf('PosnicPro.sales.itemsMenu =', start);
-    new Function('$', 'PosnicPro', source.slice(start, end))($, PosnicPro);
-    return { $, sales: PosnicPro.sales };
+    const LakenodePro = { sales: { itemsMenu: { variantPop: { close() {} }, clickEffect() {} } } };
+    const start = source.indexOf('LakenodePro.sales.renderTilePages =');
+    const end = source.indexOf('LakenodePro.sales.itemsMenu =', start);
+    new Function('$', 'LakenodePro', source.slice(start, end))($, LakenodePro);
+    return { $, sales: LakenodePro.sales };
 }
 test('2,053 products remain reachable with at most 48 live tiles, including last page and back', () => {
     const { $, sales } = setup();

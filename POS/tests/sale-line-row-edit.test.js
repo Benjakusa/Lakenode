@@ -7,7 +7,7 @@ test('cart row opens editor once and leaves embedded actions alone', () => {
  const w = new JSDOM('<table><tr data-sale-edit="item1" tabindex="0"><td>Tea</td><td><button>+</button><input value="1"><a class="sale-line-edit" data-id="item1"><i>Edit</i></a><a class="sale-line-del"><i>Delete</i></a><span onclick="void(0)">Note</span></td></tr></table>', {runScripts:'outside-only'}).window;
  try {
  w.$ = require('jquery')(w); const opened=[]; let disabled=false;
- w.PosnicPro={local:{get:()=>disabled?'disable':'enable'},sales:{lineEdit:{open:id=>opened.push(id)}}};
+ w.LakenodePro={local:{get:()=>disabled?'disable':'enable'},sales:{lineEdit:{open:id=>opened.push(id)}}};
  const source=fs.readFileSync('frontend/static/script/js/modules/js/sales.js','utf8');
  const start=source.indexOf("$(document).on('click', '.sale-line-edit'");
  const end=source.indexOf('\n/*',start);

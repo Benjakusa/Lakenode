@@ -25,7 +25,7 @@ class CronsController extends BaseController {
    */
   async cronCreateFile(req, res) {
     try {
-      const filePath = path.join(this.cronDirectory, 'test_cron_posnic.txt');
+      const filePath = path.join(this.cronDirectory, 'test_cron_lakenode.txt');
       const content = `Cron Node.js Testing - ${new Date().toISOString()}`;
 
       await fs.writeFile(filePath, content, 'utf8');

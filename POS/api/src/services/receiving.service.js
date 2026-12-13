@@ -191,7 +191,7 @@ class ReceivingService {
       const receiving = await this.repository.create(dataToCreate);
 
       // Stock log integration (mirrors PHP line 411-415)
-      // PHP: if ($_SESSION['PosnicPro']['settings']['stock_management'] === true && $documents['track_inventory'] === true && $data['status'] === 'Received')
+      // PHP: if ($_SESSION['LakenodePro']['settings']['stock_management'] === true && $documents['track_inventory'] === true && $data['status'] === 'Received')
       if (receivingData.status === 'Received' && receivingData.items) {
         // Get branch to check stock_management setting
         const branchDoc = await BaseModel.database.collection('branches').findOne({
@@ -318,7 +318,7 @@ class ReceivingService {
       const receiving = await this.repository.update(id, updateData);
 
       // Stock log integration (mirrors PHP line 438-443)
-      // PHP: if ($_SESSION['PosnicPro']['settings']['stock_management'] === true && $documents['track_inventory'] === true && $data['status'] === 'Received')
+      // PHP: if ($_SESSION['LakenodePro']['settings']['stock_management'] === true && $documents['track_inventory'] === true && $data['status'] === 'Received')
       if (updateData.status === 'Received' && updateData.items) {
         // Get branch to check stock_management setting
         const branchDoc = await BaseModel.database.collection('branches').findOne({
@@ -413,7 +413,7 @@ class ReceivingService {
   async returnReceiving(receivingId, returnData) {
     try {
       // Stock log integration (mirrors PHP line 561-566)
-      // PHP: if ($_SESSION['PosnicPro']['settings']['stock_management'] === true && $documents['track_inventory'] === true)
+      // PHP: if ($_SESSION['LakenodePro']['settings']['stock_management'] === true && $documents['track_inventory'] === true)
 
       // Get branch to check stock_management setting
       const branchDoc = await BaseModel.database.collection('branches').findOne({

@@ -2,7 +2,7 @@
 const crypto = require('node:crypto');
 const { currentSecret } = require('../db/tenant-context');
 const Base = require('../models/base.model');
-const { scope } = require('./ask-posnic-platform.service');
+const { scope } = require('./ask-lakenode-platform.service');
 
 function fail(statusCode, message) {
   throw Object.assign(new Error(message), { statusCode });

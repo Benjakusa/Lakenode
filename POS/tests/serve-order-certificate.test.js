@@ -10,12 +10,12 @@ const server = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'dev', 'ser
 test('the development certificate has a private unique temp directory', () => {
   assert.match(
     server,
-    /fs\.mkdtempSync\(path\.join\(os\.tmpdir\(\), 'posnic-dev-cert-'\)\)/,
+    /fs\.mkdtempSync\(path\.join\(os\.tmpdir\(\), 'lakenode-dev-cert-'\)\)/,
     'certificate files must not use a predictable shared temporary path'
   );
   assert.doesNotMatch(
     server,
-    /path\.join\(os\.tmpdir\(\), 'posnic-dev-cert'\);/,
+    /path\.join\(os\.tmpdir\(\), 'lakenode-dev-cert'\);/,
     'the old predictable certificate directory must not return'
   );
 });

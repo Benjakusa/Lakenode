@@ -27,9 +27,9 @@ Two minutes here saves a round trip:
 
    | System | Log |
    |---|---|
-   | Windows | `%APPDATA%\posnic\app.log` |
-   | macOS | `~/Library/Application Support/posnic/app.log` |
-   | Linux | `~/.config/posnic/app.log` |
+   | Windows | `%APPDATA%\lakenode\app.log` |
+   | macOS | `~/Library/Application Support/lakenode/app.log` |
+   | Linux | `~/.config/lakenode/app.log` |
 
 ## What makes a report we can act on
 
@@ -39,7 +39,7 @@ almost always whether we can reproduce it.
 - **What you did**, step by step, from opening the app
 - **What you expected**
 - **What happened instead** — the exact message, or a screenshot
-- **Posnic version** (*Help → About*) and your operating system
+- **Lakenode version** (*Help → About*) and your operating system
 - **The log**, attached
 - For hardware: the **make and model**, and how it is connected
 
@@ -76,7 +76,7 @@ to is an honest ordering:
 5. **Broken feature with a workaround.**
 6. **Everything else.**
 
-**Paid Posnic Cloud customers get a guaranteed response time**; that is part of
+**Paid Lakenode Cloud customers get a guaranteed response time**; that is part of
 what the subscription buys. Everyone else gets the same queue, ordered by the
 list above. A clear report with a log jumps ahead of a vague one every time,
 because it can actually be worked on.

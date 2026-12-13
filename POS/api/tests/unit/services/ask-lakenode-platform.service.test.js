@@ -1,10 +1,10 @@
 'use strict';
 
 jest.mock('../../../src/models/base.model', () => function MockBaseModel() {});
-jest.mock('../../../src/services/ask-posnic-metrics.service', () => ({
+jest.mock('../../../src/services/ask-lakenode-metrics.service', () => ({
   record: jest.fn().mockResolvedValue(),
 }));
-const platform = require('../../../src/services/ask-posnic-platform.service');
+const platform = require('../../../src/services/ask-lakenode-platform.service');
 
 describe('follow-up history scope and retention', () => {
   const BaseModel = require('../../../src/models/base.model');
@@ -73,7 +73,7 @@ describe('AI Assist capability policy', () => {
     const crypto = require('node:crypto');
     const ctx = require('../../../src/db/tenant-context');
     const BaseModel = require('../../../src/models/base.model');
-    const names = ['ASK_POSNIC_ACTION_SECRET', 'SESSION_SECRET'];
+    const names = ['ASK_LAKENODE_ACTION_SECRET', 'SESSION_SECRET'];
     const previous = names.map((name) => process.env[name]);
     const previousMode = ctx.isMultiTenant();
     const insertOne = jest.fn().mockResolvedValue({ insertedId: 'draft' });
@@ -87,8 +87,8 @@ describe('AI Assist capability policy', () => {
       ctx.enableMultiTenant(false);
       process.env.SESSION_SECRET = 'synthetic-standalone-session';
       for (const value of [undefined, '', 'synthetic-standalone-action']) {
-        if (value === undefined) delete process.env.ASK_POSNIC_ACTION_SECRET;
-        else process.env.ASK_POSNIC_ACTION_SECRET = value;
+        if (value === undefined) delete process.env.ASK_LAKENODE_ACTION_SECRET;
+        else process.env.ASK_LAKENODE_ACTION_SECRET = value;
         await verify(value || process.env.SESSION_SECRET);
       }
       ctx.enableMultiTenant(true);
@@ -130,8 +130,8 @@ describe('AI Assist capability policy', () => {
 
   test('even signed malformed claims cannot supply Mongo operators or bypass expiry validation', async () => {
     const crypto = require('node:crypto');
-    const oldSecret = process.env.ASK_POSNIC_ACTION_SECRET;
-    process.env.ASK_POSNIC_ACTION_SECRET = 'synthetic-action-validation-secret';
+    const oldSecret = process.env.ASK_LAKENODE_ACTION_SECRET;
+    process.env.ASK_LAKENODE_ACTION_SECRET = 'synthetic-action-validation-secret';
     const BaseModel = require('../../../src/models/base.model');
     const getCollection = jest.fn();
     BaseModel.prototype.getCollection = getCollection;
@@ -148,7 +148,7 @@ describe('AI Assist capability policy', () => {
         body +
         '.' +
         crypto
-          .createHmac('sha256', process.env.ASK_POSNIC_ACTION_SECRET)
+          .createHmac('sha256', process.env.ASK_LAKENODE_ACTION_SECRET)
           .update(body)
           .digest('base64url')
       );
@@ -193,15 +193,15 @@ describe('AI Assist capability policy', () => {
         status: 'pending',
       });
     } finally {
-      if (oldSecret === undefined) delete process.env.ASK_POSNIC_ACTION_SECRET;
-      else process.env.ASK_POSNIC_ACTION_SECRET = oldSecret;
+      if (oldSecret === undefined) delete process.env.ASK_LAKENODE_ACTION_SECRET;
+      else process.env.ASK_LAKENODE_ACTION_SECRET = oldSecret;
       delete BaseModel.prototype.getCollection;
     }
   });
 
   test('confirmed-action telemetry counts only the first audit projection, including recovery replays', async () => {
     const BaseModel = require('../../../src/models/base.model');
-    const metrics = require('../../../src/services/ask-posnic-metrics.service');
+    const metrics = require('../../../src/services/ask-lakenode-metrics.service');
     const updateOne = jest
       .fn()
       .mockResolvedValueOnce({ upsertedCount: 1 })
@@ -213,11 +213,11 @@ describe('AI Assist capability policy', () => {
       output: { private: 'business output' },
     };
     BaseModel.prototype.getCollection = jest.fn(async (name) =>
-      name === 'ask_posnic_audit'
+      name === 'ask_lakenode_audit'
         ? { updateOne }
         : {
             findOne: async () =>
-              name === 'ask_posnic_action_drafts' ? draft : { _id: 'saved-count' },
+              name === 'ask_lakenode_action_drafts' ? draft : { _id: 'saved-count' },
           }
     );
     const actor = {
@@ -254,12 +254,12 @@ describe('AI Assist capability policy', () => {
     };
     await expect(
       platform.importBundle(req, {
-        schema: 'posnic.ask-knowledge.v1',
+        schema: 'lakenode.ask-knowledge.v1',
         documents: [valid, { ...valid, content: 'x'.repeat(200001) }],
       })
     ).rejects.toThrow(/200,000/);
     await expect(
-      platform.importBundle(req, { schema: 'posnic.ask-knowledge.v1', documents: [valid, null] })
+      platform.importBundle(req, { schema: 'lakenode.ask-knowledge.v1', documents: [valid, null] })
     ).rejects.toThrow(/invalid source/);
   });
 

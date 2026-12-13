@@ -73,7 +73,7 @@
   const t = (text) =>
     window.I18N
       ? I18N.t(text)
-      : window.PosnicPro?.i18n?.t(
+      : window.LakenodePro?.i18n?.t(
           messages.find((m) => m.label === text)?.t || text,
           text,
         ) || text;
@@ -90,7 +90,7 @@
         })[c],
     );
   function referencePreferenceKey(paymentMethod) {
-    return 'posnic.printPaymentReference:' + JSON.stringify([base(), branchId, paymentMethod]);
+    return 'lakenode.printPaymentReference:' + JSON.stringify([base(), branchId, paymentMethod]);
   }
   function printReference(paymentMethod) {
     try { return localStorage.getItem(referencePreferenceKey(paymentMethod)) === 'true'; }
@@ -99,17 +99,17 @@
   function referenceCheckbox(paymentMethod) {
     return '<label class="cp-confirm"><input type="checkbox" data-print-reference="' + esc(paymentMethod) + '" ' + (printReference(paymentMethod) ? 'checked' : '') + '><span>' + esc(t('Print reference on receipt')) + '</span></label>';
   }
-  const mobile = () => !!window.POSNIC;
+  const mobile = () => !!window.LAKENODE;
   const base = () =>
-    mobile() ? POSNIC.session?.base || POSNIC.server.baseUrl : location.origin;
+    mobile() ? LAKENODE.session?.base || LAKENODE.server.baseUrl : location.origin;
   const branch = () =>
     mobile()
       ? localStorage.getItem("branch_id")
-      : String(PosnicPro.local.get("branch_id_set") || "");
+      : String(LakenodePro.local.get("branch_id_set") || "");
   function request(method, path, body) {
-    if (mobile()) return POSNIC.api[method](path, body);
+    if (mobile()) return LAKENODE.api[method](path, body);
     return new Promise((resolve, reject) =>
-      PosnicPro[method](
+      LakenodePro[method](
         {
           url: path.replace(/^\//, ""),
           data: method === "get" ? body : JSON.stringify(body),
@@ -349,10 +349,10 @@
       // Payment is already confirmed. A print failure must never retry the collection.
       if (!mobile() && result.browserReceipt) {
         Promise.resolve().then(() => {
-          if (!PosnicPro.receiptDesigner?.printSale) throw new Error(t("Print failed"));
-          return PosnicPro.receiptDesigner.printSale(result.browserReceipt, undefined, false,
+          if (!LakenodePro.receiptDesigner?.printSale) throw new Error(t("Print failed"));
+          return LakenodePro.receiptDesigner.printSale(result.browserReceipt, undefined, false,
             { preserveWorkspace: true, propagateFailure: true });
-        }).catch(printError => PosnicPro.alert("error", printError.message || t("Print failed")));
+        }).catch(printError => LakenodePro.alert("error", printError.message || t("Print failed")));
       }
     } catch (e) {
       if ([400, 403, 409, 422].includes(e.status)) {
@@ -467,7 +467,7 @@
     splitDraft = draft || null;
     table = String(value);
     branchId = String(branchValue || branch());
-    key = "posnic.payment:" + base() + ":" + branchId + ":" + table;
+    key = "lakenode.payment:" + base() + ":" + branchId + ":" + table;
     plan = null;
     pending = null;
     error = "";
@@ -479,7 +479,7 @@
       for (let i = 0; i < localStorage.length; i++) {
         const candidate = localStorage.key(i);
         if (
-          candidate.startsWith("posnic.payment:") &&
+          candidate.startsWith("lakenode.payment:") &&
           candidate.endsWith(":" + branchId + ":" + table)
         ) {
           const prior = JSON.parse(localStorage.getItem(candidate) || "null");
@@ -505,7 +505,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const storedKey = localStorage.key(i);
-        if (storedKey.startsWith("posnic.payment:")) {
+        if (storedKey.startsWith("lakenode.payment:")) {
           const saved = JSON.parse(localStorage.getItem(storedKey) || "null");
           if (saved?.pending?.body?.branchId === String(branch())) return true;
         }

@@ -78,7 +78,7 @@ class SettingController extends BaseController {
   createModelWithContext(req) {
     const model = new SettingModel();
 
-    // Extract branchId - PHP uses $_SESSION['PosnicPro']['settings']['_id']
+    // Extract branchId - PHP uses $_SESSION['LakenodePro']['settings']['_id']
     // In Node.js, user may have branch_access array (primary) or direct branch_id
     const branchId =
       req.tenantContext?.branchId ||
@@ -1995,7 +1995,7 @@ class SettingController extends BaseController {
    * Owner: "there should be way to communicate the till via localhos or via
    * cloude. thats the whole point."
    *
-   * The queue made that possible and then could not be used. Every Posnic
+   * The queue made that possible and then could not be used. Every Lakenode
    * installation generates its own kiosk key the first time it starts, and a
    * cloud tenant IS an installation with a random one of its own - so a till
    * asking its shop's cloud address is refused every time, for every shop, and

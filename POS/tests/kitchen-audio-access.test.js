@@ -33,7 +33,7 @@ test('desktop speaker rejects Captain from another branch and disabled talk',asy
  }});
  const app=new EventEmitter();app.getPath=()=>dir;
  module.exports.install({app,BrowserWindow:Window,ipcMain:{handle(){}}});
- const send=request=>new Promise(resolve=>bus.emit('posnic:kitchen-audio',request,(error,result)=>resolve({error,result})));
+ const send=request=>new Promise(resolve=>bus.emit('lakenode:kitchen-audio',request,(error,result)=>resolve({error,result})));
  const denied=await send({action:'start',branchId:'other',owner:'staff'});assert.match(denied.error.message,/branch/);
  const good=await send({action:'start',branchId:'kitchen-branch',owner:'staff'});assert.ok(good.result.id);
  settings.talkEnabled=false;assert.match((await send({action:'start',branchId:'kitchen-branch',owner:'staff'})).error.message,/disabled/);

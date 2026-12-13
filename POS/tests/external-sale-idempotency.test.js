@@ -26,7 +26,7 @@ test('STATE 1: first import produces stable operation identity', () => {
 
   assert.strictEqual(
     envelope.idempotencyKey,
-    'posnic:extsale:shopify:store_blr_central:SYNTH-ORD-8801:v1',
+    'lakenode:extsale:shopify:store_blr_central:SYNTH-ORD-8801:v1',
     'Generated key must follow the canonical format'
   );
   assert.ok(typeof envelope.payloadHash === 'string' && envelope.payloadHash.length === 64);
@@ -132,8 +132,8 @@ test('STATE 4b: deliberate order revision with advanced version produces distinc
   const envelope1 = buildSaleImportEnvelope(firstImport);
   const envelope2 = buildSaleImportEnvelope(revisedOrder);
 
-  assert.strictEqual(envelope1.idempotencyKey, 'posnic:extsale:shopify:store_blr_central:SYNTH-ORD-8801:v1');
-  assert.strictEqual(envelope2.idempotencyKey, 'posnic:extsale:shopify:store_blr_central:SYNTH-ORD-8801:v2');
+  assert.strictEqual(envelope1.idempotencyKey, 'lakenode:extsale:shopify:store_blr_central:SYNTH-ORD-8801:v1');
+  assert.strictEqual(envelope2.idempotencyKey, 'lakenode:extsale:shopify:store_blr_central:SYNTH-ORD-8801:v2');
   assert.notStrictEqual(envelope1.idempotencyKey, envelope2.idempotencyKey);
 });
 
@@ -207,7 +207,7 @@ test('STATE 6: different provider or store isolates identity and avoids collisio
 
   assert.notStrictEqual(keyShopify, keyWoocommerce);
   assert.notStrictEqual(keyShopify, keyDifferentStore);
-  assert.strictEqual(keyWoocommerce, 'posnic:extsale:woocommerce:store_blr_central:SYNTH-ORD-8801:v1');
+  assert.strictEqual(keyWoocommerce, 'lakenode:extsale:woocommerce:store_blr_central:SYNTH-ORD-8801:v1');
 });
 
 test('deterministic hashing: object key order does not alter payload hash', () => {

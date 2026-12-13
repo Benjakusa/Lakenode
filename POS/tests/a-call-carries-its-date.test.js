@@ -9,7 +9,7 @@
  * dock, and neither was visible from the feature's own tests:
  *
  *   NO LANE. The sync agent had no entry for waitercalls and the gateway
- *   accepted none. Built in Posnic/Gateway ("A call reaches the till"); the
+ *   accepted none. Built in Lakenode/Gateway ("A call reaches the till"); the
  *   packaging guard in scripts/prepare-sync-agent.js is what noticed, by
  *   refusing a build on 2026-09-17.
  *

@@ -1,4 +1,4 @@
-PosnicPro.gstrTwob = {
+LakenodePro.gstrTwob = {
     showDataTablePage: function () {
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
@@ -7,7 +7,7 @@ PosnicPro.gstrTwob = {
         $('.page-title-box,#gstr_twob').show();
         $('#v-pills-report-tab,#gstrtwob_report_page').addClass('active');
         $('#v-pills-report').addClass('show active');
-        var timeZone = PosnicPro.timeZone();
+        var timeZone = LakenodePro.timeZone();
         var dateTime = new Date();
         var currentDateTimeCentralTimeZone = new Date(dateTime.toLocaleString('en-US', {timeZone: timeZone}));
 
@@ -29,7 +29,7 @@ PosnicPro.gstrTwob = {
         $("#gst_form_twob_daterange_one,#gst_form_twob_daterange_twob").val(date_string);
 
         //call get receiving details
-        PosnicPro.gstrTwob.gsttworeportTable();
+        LakenodePro.gstrTwob.gsttworeportTable();
 
     },
     gsttworeportTable: function () {
@@ -47,7 +47,7 @@ PosnicPro.gstrTwob = {
             url: 'receivings/gstTwoReportTable',
             data: data
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 loader.find(".loadingSpinner:first").remove();
                 var data = response.data;
@@ -57,10 +57,10 @@ PosnicPro.gstrTwob = {
                 var two = dateTwo.split('-');
                 $('.to-month').text(two[0]);
                 $('.to-year').text(two[1]);
-                $(".legal-name").html(PosnicPro.local.get('branchname'));
+                $(".legal-name").html(LakenodePro.local.get('branchname'));
                 var gstn_number = $('#branch_gstin_number').val();
                 $(".company_gstin").text(gstn_number);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
 
                 //3 form table
                 $('#gstrtwob_receiving_item').html('');
@@ -183,7 +183,7 @@ PosnicPro.gstrTwob = {
 
             } else {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert(response.message, 'error');
+                LakenodePro.alert(response.message, 'error');
             }
         });
     },

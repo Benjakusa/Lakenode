@@ -1,18 +1,18 @@
-PosnicPro.registers = {
+LakenodePro.registers = {
     addLineTable: [],
     // Cash Register lives under Config > Modules now (user call): the old
     // #/registers route lands on Config with the Cash Register pane active.
     showDataTablePage: function () {
-        PosnicPro.settings.showDataTablePage();
+        LakenodePro.settings.showDataTablePage();
         $('#v-pills-cashregister-tab').click();
-        PosnicPro.registers.paneInit();
+        LakenodePro.registers.paneInit();
     },
     paneInit: function () {
         $('#hide_show_cashbutton').hide();
         $('#cash_button_amount').hide();
-        PosnicPro.users.registerMenuDetails();
-        PosnicPro.registers.renderOverview();
-        $('#user_name').html(PosnicPro.local.get('username'));
+        LakenodePro.users.registerMenuDetails();
+        LakenodePro.registers.renderOverview();
+        $('#user_name').html(LakenodePro.local.get('username'));
         $('#cash_outbutton_amount').hide();
         if ($("#denomTotal").is(":empty")) {
             $('#delete_denomination_modal').modal('hide');
@@ -29,9 +29,9 @@ PosnicPro.registers = {
     renderOverview: function (data) {
         var paint = function (d) {
             var rows = (d && d.register_data) || [];
-            PosnicPro.registers._overviewRows = rows;
+            LakenodePro.registers._overviewRows = rows;
             $('#register_overview_branch').text(
-                PosnicPro.local.get('branchname') ? ' — ' + PosnicPro.local.get('branchname') : '');
+                LakenodePro.local.get('branchname') ? ' — ' + LakenodePro.local.get('branchname') : '');
             var html = '';
             for (var i = 0; i < rows.length; i++) {
                 var r = rows[i];
@@ -41,7 +41,7 @@ PosnicPro.registers = {
                     // Resume covers the browser that lost its local session
                     // record; when the session is already live here the
                     // details below the table are the whole story.
-                    if (r.resume_required !== false || PosnicPro.local.get('userRegisterStatus') !== 'Open') {
+                    if (r.resume_required !== false || LakenodePro.local.get('userRegisterStatus') !== 'Open') {
                         action = '<button type="button" class="btn btn-primary btn-sm register-open-btn" data-idx="' + i + '"><i class="feather icon-unlock"></i> Resume</button>';
                     }
                 } else if (r.in_use) {
@@ -61,9 +61,9 @@ PosnicPro.registers = {
             $('#register_overview_body').html(html);
         };
         if (data && data.register_data) { paint(data); return; }
-        PosnicPro.get({
+        LakenodePro.get({
             url: 'branches/userRegisterBranchSelect',
-            data: { id: PosnicPro.local.get('branch_id_set') }
+            data: { id: LakenodePro.local.get('branch_id_set') }
         }, function (response) {
             if (response.type === 'success') paint(response.data);
         }, function () { /* the page's other cards still render */ });
@@ -71,15 +71,15 @@ PosnicPro.registers = {
 
     /* Row's Open/Resume button -> ask for the float -> open. */
     promptOpen: function (idx) {
-        var r = (PosnicPro.registers._overviewRows || [])[idx];
+        var r = (LakenodePro.registers._overviewRows || [])[idx];
         if (!r) return;
-        PosnicPro.registers._openTarget = r;
+        LakenodePro.registers._openTarget = r;
         $('#register_open_name').text(r.register_name);
         $('#register_open_float').val('0.00');
         $('#register_open_modal').modal('show');
     },
     confirmOpen: function () {
-        var r = PosnicPro.registers._openTarget;
+        var r = LakenodePro.registers._openTarget;
         if (!r) return false;
         var params = {
             method: 'POST',
@@ -90,7 +90,7 @@ PosnicPro.registers = {
                 opening_float: $('#register_open_float').val()
             })
         };
-        PosnicPro.request(params, function (response) {
+        LakenodePro.request(params, function (response) {
             if (response.type === 'success') {
                 $('#register_open_modal').modal('hide');
                 db.currentregister.put({id: '1', register_id: r.register_id,
@@ -98,58 +98,58 @@ PosnicPro.registers = {
                 // Session locking: the server only accepts sales from the
                 // session THIS open created - set every local the sale
                 // payload reads, exactly like the login-path open does.
-                PosnicPro.local.set('cash_register_id', response.data);
-                PosnicPro.local.set('register_id', r.register_id);
-                PosnicPro.local.set('register_name', r.register_name);
-                PosnicPro.local.set('userRegisterStatus', 'Open');
-                PosnicPro.local.set('hourAlertregister', 'false');
-                PosnicPro.users.registerMenuDetails();
-                PosnicPro.registers.renderOverview();
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.local.set('cash_register_id', response.data);
+                LakenodePro.local.set('register_id', r.register_id);
+                LakenodePro.local.set('register_name', r.register_name);
+                LakenodePro.local.set('userRegisterStatus', 'Open');
+                LakenodePro.local.set('hourAlertregister', 'false');
+                LakenodePro.users.registerMenuDetails();
+                LakenodePro.registers.renderOverview();
+                LakenodePro.alert(response.type, response.message);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
         return false;
     },
 
     showDelete: function (id) {
-        PosnicPro.deleteTableRowData(id, 'registers');
+        LakenodePro.deleteTableRowData(id, 'registers');
     },
     showDetails: function (id) {
         var loader = $(".loader-view-register");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.showViewModal('registers');
-        PosnicPro.registers.viewRegister(id);
+        LakenodePro.showViewModal('registers');
+        LakenodePro.registers.viewRegister(id);
     },
     /*To display the registers details form*/
     viewRegister: function (id) {
         var loader = $(".loader-view-register");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
         $('#registers_view').modal('show');
-        PosnicPro.get('registers/' + id, function (response) {
+        LakenodePro.get('registers/' + id, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
-                PosnicPro.record_id = id;
+                LakenodePro.record_id = id;
                 $('#register_view_name').text(data.register_name);
                 $('#register_view_amount').text(data.register_amount.toFixed(2));
                 $('#register_view_branch_name').text(data.branch_name);
                 $('#register_view_sale_id').text(data.sales_id);
-                var updateDate = PosnicPro.convertDate(data.date);
+                var updateDate = LakenodePro.convertDate(data.date);
                 $('#register_view_date').text(updateDate);
                 $('#register_view_created_by').text(data.created_by);
                 loader.find(".loadingSpinner:first").remove();
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         });
 
     },
     deleteSelectedRegisters: function () {
-        PosnicPro.deleteTableData(PosnicPro.registers_checkbox, 'registers');
+        LakenodePro.deleteTableData(LakenodePro.registers_checkbox, 'registers');
     },
 
     //  Get cash register data and display function on whole
@@ -162,33 +162,33 @@ PosnicPro.registers = {
                 id: id
             }
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             $('#open_date').html($('#registeropen_date').html());
             if (response.type === 'success') {
                 var data = response.data;
-                PosnicPro.record_id = data._id;
+                LakenodePro.record_id = data._id;
                 // Initialize denomination buttons
-                PosnicPro.registers.initRegisterDenominationButtons();
+                LakenodePro.registers.initRegisterDenominationButtons();
                 
                 if (data.cashDenomDetail && Array.isArray(data.cashDenomDetail)) {
-                    PosnicPro.registers.viewDenomination(data.cashDenomDetail['0']);
+                    LakenodePro.registers.viewDenomination(data.cashDenomDetail['0']);
                     $('#updateDenominationBtn').show();
                     $('#saveDenominationBtn').hide();
-                    PosnicPro.registers.hasDenominationData = true;
+                    LakenodePro.registers.hasDenominationData = true;
                 } else {
                     // $('#addCashcalculation').show(); // Hidden by user request
                     $('#editCashcalculation').hide();
                     $('#saveDenominationBtn').show();
                     $('#updateDenominationBtn').hide();
-                    PosnicPro.registers.hasDenominationData = false;
+                    LakenodePro.registers.hasDenominationData = false;
                     // Disable delete button when no denomination data
                     $("#delete").attr('disabled', true).css({"cursor": 'not-allowed', "color": '#d8d3d3', "border-color": '#d8d3d3'});
                     // Disable Update Denomination button when no denomination data
                     $("#updateDenominationBtn").attr('disabled', true).css({"cursor": 'not-allowed', "opacity": '0.5'});
                 }
-                PosnicPro.local.set('openDate', data.register_opendate);
+                LakenodePro.local.set('openDate', data.register_opendate);
                 $('#reg_upd_id').val(data._id);
-                PosnicPro.local.set('cash_register_id', data._id);
+                LakenodePro.local.set('cash_register_id', data._id);
                 
                 // Get register_id - handle both ObjectId format and string
                 console.log('Raw data.register_id:', data.register_id, 'Type:', typeof data.register_id);
@@ -203,8 +203,8 @@ PosnicPro.registers = {
                     console.log('registerId is undefined or invalid, using data._id as fallback');
                 }
                 
-                PosnicPro.local.set('register_id', registerId || data._id);
-                PosnicPro.local.set('register_name', data.register_name);
+                LakenodePro.local.set('register_id', registerId || data._id);
+                LakenodePro.local.set('register_name', data.register_name);
                 
                 // Store register_id in hidden field for reliable access
                 $('#register_id_hidden').val(registerId || data._id);
@@ -230,7 +230,7 @@ PosnicPro.registers = {
                 $('#register_opening_amount').number(data.opening_float, 2);
                 $('#open_date').html(data.register_opendate);
                 $('#register_user,.register_user_fields,.currentUser').html(data.current_user);
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
                 var total_sum = 0;
                 var return_sum = 0;
                 var total_cash_sum = 0;
@@ -272,7 +272,7 @@ PosnicPro.registers = {
 
                 // Build Payment Tally dynamically from API data
                 if (data.paymentTally) {
-                    var currency = PosnicPro.local.get('currencySign');
+                    var currency = LakenodePro.local.get('currencySign');
                     $('#payment_tally_tbody').empty();
                     
                     // Calculate denomination total for cash
@@ -324,7 +324,7 @@ PosnicPro.registers = {
                             type: 'text',
                             pk: 1,
                             emptytext: '..',
-                            title: PosnicPro.i18n.t('lang_enter', 'Enter ') + method + ' Amount',
+                            title: LakenodePro.i18n.t('lang_enter', 'Enter ') + method + ' Amount',
                             inputclass: 'form-control form-control-sm',
                             validate: function (value) {
                                 if ($.trim(value) == '') {
@@ -345,7 +345,7 @@ PosnicPro.registers = {
                                     url: 'registers/registerCountedAmount',
                                     data: JSON.stringify(countedData)
                                 };
-                                PosnicPro.request(params, function (response) {
+                                LakenodePro.request(params, function (response) {
                                     if (response.type === 'success') {
                                         // Update difference
                                         var expected = parseFloat($('#expected_' + methodId + '_amount').text()) || 0;
@@ -355,7 +355,7 @@ PosnicPro.registers = {
                                     }
                                 }, function (xhr) {
                                     var response = jQuery.parseJSON(xhr.responseText);
-                                    PosnicPro.alert(response.type, response.message);
+                                    LakenodePro.alert(response.type, response.message);
                                 });
                             }
                         });
@@ -406,18 +406,18 @@ PosnicPro.registers = {
                 $('#net_receipt').html(net_amount.toFixed(2));
                 
                 // Disable denomination buttons if total sales is 0
-                PosnicPro.registers.checkDenominationAccess(total_saleAmount);
+                LakenodePro.registers.checkDenominationAccess(total_saleAmount);
                 (data.payment_note !== '') ? $('#register_add_payment_description').editable('setValue', data.payment_note) :
                         $('#register_add_payment_description').editable('setValue', '');
                 loader.find(".loadingSpinner:first").remove();
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
 
-        var register_Name = PosnicPro.local.get('RegisterName');
-        var register_Id = PosnicPro.local.get('RegisterId');
+        var register_Name = LakenodePro.local.get('RegisterName');
+        var register_Id = LakenodePro.local.get('RegisterId');
         var payment_description = $("#register_add_payment_description").val();
         let counted_cash_amount = $('#counted_cash_amount').text();
         let counted_card_amount = $('#counted_card_amount').text();
@@ -429,18 +429,18 @@ PosnicPro.registers = {
             payment_note: payment_description,
             counted_amount: counted_amount
         };
-        PosnicPro.registers.addLineTable = registerNameClose
+        LakenodePro.registers.addLineTable = registerNameClose
     },
     viewDenomination: function (data) {
         $("#denomination_table tbody tr").remove();
         $('#addCashcalculation').hide();
         $('#editCashcalculation').hide();
-        var currency = PosnicPro.local.get('currencySign');
+        var currency = LakenodePro.local.get('currencySign');
         
         // Reset denomination counts
-        if (PosnicPro.registers.registerDenominationCounts) {
-            for (let denom in PosnicPro.registers.registerDenominationCounts) {
-                PosnicPro.registers.registerDenominationCounts[denom] = 0;
+        if (LakenodePro.registers.registerDenominationCounts) {
+            for (let denom in LakenodePro.registers.registerDenominationCounts) {
+                LakenodePro.registers.registerDenominationCounts[denom] = 0;
             }
         }
         
@@ -452,8 +452,8 @@ PosnicPro.registers = {
                 // Update denomination button counts
                 let denomValue = parseFloat(val[i].cash);
                 let count = parseInt(val[i].value);
-                if (PosnicPro.registers.registerDenominationCounts && PosnicPro.registers.registerDenominationCounts.hasOwnProperty(denomValue)) {
-                    PosnicPro.registers.registerDenominationCounts[denomValue] = count;
+                if (LakenodePro.registers.registerDenominationCounts && LakenodePro.registers.registerDenominationCounts.hasOwnProperty(denomValue)) {
+                    LakenodePro.registers.registerDenominationCounts[denomValue] = count;
                     
                     // Update UI
                     let $countBadge = $('#register-count-' + denomValue);
@@ -498,10 +498,10 @@ PosnicPro.registers = {
         var params = {
             url: 'registers/deleteCashDenomination',
             data: JSON.stringify({
-                id: PosnicPro.record_id
+                id: LakenodePro.record_id
             })
         };
-        PosnicPro.delete(params, function (response) {
+        LakenodePro.delete(params, function (response) {
             if (response.type === 'success') {
                 // Reset displayed total but keep the Total row structure so it can be updated again
                 $("#denomTotal").html('');
@@ -509,12 +509,12 @@ PosnicPro.registers = {
                 $('#editCashcalculation').hide();
                 $('#delete_denomination_modal').modal('hide');
                 // Reset in-memory denomination state
-                if (PosnicPro.registers.registerDenominationCounts) {
-                    for (let denom in PosnicPro.registers.registerDenominationCounts) {
-                        PosnicPro.registers.registerDenominationCounts[denom] = 0;
+                if (LakenodePro.registers.registerDenominationCounts) {
+                    for (let denom in LakenodePro.registers.registerDenominationCounts) {
+                        LakenodePro.registers.registerDenominationCounts[denom] = 0;
                     }
                 }
-                PosnicPro.registers.hasDenominationData = false;
+                LakenodePro.registers.hasDenominationData = false;
 
                 // Reset denomination buttons/badges UI
                 $('#register_render_amount').find('[id^="register-count-"]').each(function () {
@@ -531,30 +531,30 @@ PosnicPro.registers = {
                 $('#saveDenominationBtn').show();
                 $('#updateDenominationBtn').hide().attr('disabled', true).css({"cursor": 'not-allowed', "opacity": '0.5'});
 
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
                 $("#delete").attr('disabled', true).css({"cursor": 'not-allowed', "color": '#d8d3d3', "border-color": '#d8d3d3'});
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     //register closing form when click close button on cash register
     registercloseFormSubmit: function () {
         let registerCloseData = {
-            cash_register_id: PosnicPro.local.get('cash_register_id')
+            cash_register_id: LakenodePro.local.get('cash_register_id')
         };
         let params = {
             method: 'POST',
             url: 'registers/registerClose',
             data: JSON.stringify(Object.assign(registerCloseData))
         };
-        PosnicPro.request(params, function (response) {
+        LakenodePro.request(params, function (response) {
             if (response.type === 'success') {
-                db.currentregister.put({id: '1', register_id: PosnicPro.local.get('register_id'),
-                    register_name: PosnicPro.local.get('register_name'), register_status: 'close'});
+                db.currentregister.put({id: '1', register_id: LakenodePro.local.get('register_id'),
+                    register_name: LakenodePro.local.get('register_name'), register_status: 'close'});
                 $(".cash_Intable").empty('');
                 $(".cash_Outtable").empty('');
                 $("#register_open_float").val('0.00');
@@ -563,47 +563,47 @@ PosnicPro.registers = {
                 $("#denomTotal").html('');
                 // $('#addCashcalculation').show(); // Hidden by user request
                 $('#editCashcalculation').hide();
-                PosnicPro.local.set('Registerstatus', 'Closed');
-                PosnicPro.local.set('userRegisterStatus', 'Closed');
-                PosnicPro.registers.printRegisterscreen(PosnicPro.local.get('cash_register_id'));
+                LakenodePro.local.set('Registerstatus', 'Closed');
+                LakenodePro.local.set('userRegisterStatus', 'Closed');
+                LakenodePro.registers.printRegisterscreen(LakenodePro.local.get('cash_register_id'));
                 $('.register_details_data').hide();
-                PosnicPro.registers.renderOverview();
+                LakenodePro.registers.renderOverview();
                 $(".register_details_visibledata").hide();
-                PosnicPro.commonDate();
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.commonDate();
+                LakenodePro.alert(response.type, response.message);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
         return false;
     },
 
     branchChangeCloseRegisterFormSubmit: function () {
         let registerCloseData = {
-            cash_register_id: PosnicPro.local.get('cash_register_id')
+            cash_register_id: LakenodePro.local.get('cash_register_id')
         };
         let params = {
             method: 'POST',
             url: 'registers/registerClose',
             data: JSON.stringify(Object.assign(registerCloseData))
         };
-        PosnicPro.request(params, function (response) {
+        LakenodePro.request(params, function (response) {
             if (response.type === 'success') {
-                db.currentregister.put({id: '1', register_id: PosnicPro.local.get('register_id'),
-                    register_name: PosnicPro.local.get('register_name'), register_status: 'close'});
-                let branch_id = PosnicPro.local.get('changebranchid');
-                PosnicPro.local.set('cash_register_id', '');
-                PosnicPro.settings.listBranchName(branch_id);
-                PosnicPro.alert(response.type, response.message);
+                db.currentregister.put({id: '1', register_id: LakenodePro.local.get('register_id'),
+                    register_name: LakenodePro.local.get('register_name'), register_status: 'close'});
+                let branch_id = LakenodePro.local.get('changebranchid');
+                LakenodePro.local.set('cash_register_id', '');
+                LakenodePro.settings.listBranchName(branch_id);
+                LakenodePro.alert(response.type, response.message);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
         return false;
     },
@@ -616,8 +616,8 @@ PosnicPro.registers = {
                 id: id
             }
         };
-        PosnicPro.get(params, function (response) {
-            PosnicPro.local.set('cash_register_id', '');
+        LakenodePro.get(params, function (response) {
+            LakenodePro.local.set('cash_register_id', '');
             var data = response.data;
             var cash_inData = 0;
             var cash_outData = 0;
@@ -672,8 +672,8 @@ PosnicPro.registers = {
                 "position": "absolute",
                 "top": "-1000000px"
             });
-            let printUrl = PosnicPro.local.get('print_url');
-            let url = ((printUrl === 'true') ? '<div class="col-md-12 col-sm-12 col-xs-12 text-center" style="margin-top: -30px;">' + PosnicPro.BRAND_URL + '</div>' : '');
+            let printUrl = LakenodePro.local.get('print_url');
+            let url = ((printUrl === 'true') ? '<div class="col-md-12 col-sm-12 col-xs-12 text-center" style="margin-top: -30px;">' + LakenodePro.BRAND_URL + '</div>' : '');
             $("body").append(frame1);
             var frameDoc = frame1[0].contentWindow ? frame1[0].contentWindow : frame1[0].contentDocument.document ? frame1[0].contentDocument.document : frame1[0].contentDocument;
             frameDoc.document.open();
@@ -694,7 +694,7 @@ PosnicPro.registers = {
 
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
         return false;
     },
@@ -713,7 +713,7 @@ PosnicPro.registers = {
             $('#cash_button_note').val('');
         });
         if (outAmount > parseInt($('#expected_cash_amount').html())) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_the_cash_till_does_not_have_enough_funds', 'The cash till does not have enough funds.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_the_cash_till_does_not_have_enough_funds', 'The cash till does not have enough funds.'));
             return false;
         } else {
             var inOutAmountType = {
@@ -730,12 +730,12 @@ PosnicPro.registers = {
                 url: url,
                 data: JSON.stringify(Object.assign(inOutAmountType))
             };
-            PosnicPro.request(params, function (response) {
+            LakenodePro.request(params, function (response) {
                 if (response.type === 'success') {
                     var savedInAmount = parseFloat(inAmount) || 0;
                     var savedOutAmount = parseFloat(outAmount) || 0;
-                    var currency = PosnicPro.local.get('currencySign');
-                    var currentUser = PosnicPro.local.get('userName') || 'User';
+                    var currency = LakenodePro.local.get('currencySign');
+                    var currentUser = LakenodePro.local.get('userName') || 'User';
                     
                     // Get current number of Cash In/Out entries to determine index
                     var currentIndex = $('.cashinout-row').length;
@@ -788,19 +788,19 @@ PosnicPro.registers = {
                     $('#hide_show_cashbutton').hide();
                     
                     // Show success message
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                     
                     // Reload register data to get updated Expected amounts from backend
                     var register_id = $('#register_id_hidden').val();
                     if (register_id) {
                         setTimeout(function() {
-                            PosnicPro.registers.cashReportRegister(register_id);
+                            LakenodePro.registers.cashReportRegister(register_id);
                         }, 500);
                     }
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
             return false;
         }
@@ -844,9 +844,9 @@ PosnicPro.registers = {
     },
 
     registerCheckTime: function () {
-        if (PosnicPro.local.get('Registerstatus') !== 'Closed' && PosnicPro.local.get('RegisterId') !== null) {
-            var register_Name = PosnicPro.local.get('RegisterName');
-            var register_Id = PosnicPro.local.get('RegisterId');
+        if (LakenodePro.local.get('Registerstatus') !== 'Closed' && LakenodePro.local.get('RegisterId') !== null) {
+            var register_Name = LakenodePro.local.get('RegisterName');
+            var register_Id = LakenodePro.local.get('RegisterId');
             var url = 'registers/registeropendateFilter';
             var params = {
                 url: url,
@@ -855,7 +855,7 @@ PosnicPro.registers = {
                     register_Id: register_Id
                 }
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 if (response.type === 'success') {
                     var data = response.data;
                     var register_opendate = data.register_opendate;
@@ -869,14 +869,14 @@ PosnicPro.registers = {
                         var regsiterName = data.register_name;
                         $('.cash_register_name').html(regsiterName);
                         $('.register_day_differ').html(dayDiff);
-                        $('.cash_register_date').html(PosnicPro.local.get('openDate'));
+                        $('.cash_register_date').html(LakenodePro.local.get('openDate'));
                     } else {
                         $('#register_time_track').modal('hide');
                     }
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         }
     },
@@ -894,12 +894,12 @@ PosnicPro.registers = {
     addCashcalculation: function () {
         $(".infobar-settings-sidebar-overlay").css({"background": "rgba(0,0,0,0.4)", "position": "fixed"});
         $("#infobar-settings-sidebar-denom").addClass("sidebarshow");
-        $(".denomination_title_name").html(PosnicPro.i18n.t('lang_nav_add', 'Add'));
-        $('.denomination_submit_button').html(PosnicPro.i18n.t('lang_save_title', 'Save'));
+        $(".denomination_title_name").html(LakenodePro.i18n.t('lang_nav_add', 'Add'));
+        $('.denomination_submit_button').html(LakenodePro.i18n.t('lang_save_title', 'Save'));
         var params = {
             url: 'registers/getcashField'
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
                 if (data !== null) {
@@ -908,7 +908,7 @@ PosnicPro.registers = {
                     $('#denom_addnewfield').css("visibility", "hidden");
                     $('#denom_append tbody').children("tr").remove();
                     $("#TotalCashValue").html('0');
-                    var currency = PosnicPro.local.get('currencySign');
+                    var currency = LakenodePro.local.get('currencySign');
                     for (var i = 0; i < data.length; i++) {
                         var row = data[i];
                         var data_item = row.cashfield;
@@ -918,7 +918,7 @@ PosnicPro.registers = {
                                 '<td id="denomLineItemId_' + (i + 1) + '" style="display:none;">' + (row.cashfiled_id.$oid) + '</td>' +
                                 '<td id="denom_cash_' + row.cashfiled_id.$oid + '" class="col-sm-2">' + row.cashfield + '</td>' +
                                 '<td class="col-sm-1"><span>x</span></td>' +
-                                '<td id="denom_value_' + row.cashfiled_id.$oid + '" class="col-sm-4"><input class="form-control border-control" id="inputdenom_value_' + row.cashfiled_id.$oid + '" type="number" name="countcash_value[]" value="" onkeypress="return PosnicPro.isNumber(event)" onchange="PosnicPro.registers.cashdenomValueCheck(this.value,' + data_item + ',\'' + id + '\');"  min="0" step="1" minlength="1" maxlength="20" placeholder="0" style=" width: 70px; height: 40px;"></td>' +
+                                '<td id="denom_value_' + row.cashfiled_id.$oid + '" class="col-sm-4"><input class="form-control border-control" id="inputdenom_value_' + row.cashfiled_id.$oid + '" type="number" name="countcash_value[]" value="" onkeypress="return LakenodePro.isNumber(event)" onchange="LakenodePro.registers.cashdenomValueCheck(this.value,' + data_item + ',\'' + id + '\');"  min="0" step="1" minlength="1" maxlength="20" placeholder="0" style=" width: 70px; height: 40px;"></td>' +
                                 '<td class="col-sm-1"><span>=</span></td>' +
                                 '<td class="text-right">' + currency + '</td><td id="denom_amount_' + row.cashfiled_id.$oid + '" class="col-sm-3"><div class="totaldenom_value" name="totalDenomAmonut[]" id="total_' + row.cashfiled_id.$oid + '">0</td></tr>';
                         $('#denom_append tbody').append(trow);
@@ -929,32 +929,32 @@ PosnicPro.registers = {
                     $('.hide_null_denomination').hide();
                 }
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     editCashcalculation: function () {
         $(".infobar-settings-sidebar-overlay").css({"background": "rgba(0,0,0,0.4)", "position": "fixed"});
         $("#infobar-settings-sidebar-denom").addClass("sidebarshow");
-        $(".denomination_title_name").html(PosnicPro.i18n.t('lang_edit_title', 'Edit'));
-        $('.denomination_submit_button').show().html(PosnicPro.i18n.t('lang_refresh_title', 'Update'));
+        $(".denomination_title_name").html(LakenodePro.i18n.t('lang_edit_title', 'Edit'));
+        $('.denomination_submit_button').show().html(LakenodePro.i18n.t('lang_refresh_title', 'Update'));
         $('#denom_datastore').css("visibility", "visible");
         var url = 'registers/editCashDenomination';
         var params = {
             url: url,
             data: {
-                id: PosnicPro.record_id
+                id: LakenodePro.record_id
             }
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 var data = response.data.cashfield['0'];
                 $('#denom_append tbody').children("tr").remove();
                 var total = 0;
-                var currency = PosnicPro.local.get('currencySign');
+                var currency = LakenodePro.local.get('currencySign');
                 for (var i = 0; i < data.length; i++) {
                     var row = data[i];
                     var data_item = parseFloat(row.cash);
@@ -966,7 +966,7 @@ PosnicPro.registers = {
                             '<td id="denomLineItemId_' + (i + 1) + '" style="display:none;">' + id + '</td>' +
                             '<td id="denom_cash_' + id + '" class="col-sm-2">' + data_item + '</td>' +
                             '<td class="col-sm-1"><span>x</span></td>' +
-                            '<td id="denom_value_' + id + '" class="col-sm-4"><input class="form-control border-control" id="inputdenom_value_' + id + '" type="number" name="countcash_value[]" value=' + value + ' onkeypress="return PosnicPro.isNumber(event)" onchange="PosnicPro.registers.cashdenomValueCheck(this.value,' + data_item + ',\'' + id + '\');"  min="0" step="1" minlength="1" maxlength="20" placeholder="0"></td>' +
+                            '<td id="denom_value_' + id + '" class="col-sm-4"><input class="form-control border-control" id="inputdenom_value_' + id + '" type="number" name="countcash_value[]" value=' + value + ' onkeypress="return LakenodePro.isNumber(event)" onchange="LakenodePro.registers.cashdenomValueCheck(this.value,' + data_item + ',\'' + id + '\');"  min="0" step="1" minlength="1" maxlength="20" placeholder="0"></td>' +
                             '<td class="col-sm-1"><span>=</span></td>' +
                             '<td class="text-right">' + currency + '</td><td id="denom_amount_' + id + '" class="col-sm-3"><div class="totaldenom_value" name="totalDenomAmonut[]" id="total_' + id + '">' + parseFloat(row.amount).toFixed(2) + '</td></tr>';
                     $('#denom_append tbody').append(trow);
@@ -975,11 +975,11 @@ PosnicPro.registers = {
                 $('#TotalCashValue').number(total, 2);
                 $('span.number').number(true, 2);
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
     //cash denom value saved collection
@@ -994,7 +994,7 @@ PosnicPro.registers = {
             };
         }).get(denom_detail);
         var register_data = {
-            register_id: PosnicPro.record_id
+            register_id: LakenodePro.record_id
         };
         var denom_data = {
             denomination_values: denom_detail
@@ -1006,19 +1006,19 @@ PosnicPro.registers = {
             url: url,
             data: JSON.stringify(Object.assign(denom_data, register_data))
         };
-        PosnicPro.request(params, function (response) {
+        LakenodePro.request(params, function (response) {
             if (response.type === 'success') {
-                PosnicPro.registers.viewDenomination(response.data.cashfield);
+                LakenodePro.registers.viewDenomination(response.data.cashfield);
                 $(".infobar-settings-sidebar-overlay").css({"background": "transparent", "position": "initial"});
                 $("#infobar-settings-sidebar-denom").removeClass("sidebarshow");
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
                 $("#delete").removeAttr('disabled', false).css({"cursor": 'pointer', "color": '#f9616d', "border-color": '#f9616d'});
             } else {
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
         return false;
     }
@@ -1063,7 +1063,7 @@ jQuery('.close_cashinOutbutton').click(function () {
 });
 
 // Check if denomination should be accessible based on total sales
-PosnicPro.registers.checkDenominationAccess = function(totalSales) {
+LakenodePro.registers.checkDenominationAccess = function(totalSales) {
     if (totalSales <= 0) {
         // Disable all denomination buttons
         $('[id^="register-denom-btn-"]').prop('disabled', true).css({
@@ -1090,35 +1090,35 @@ PosnicPro.registers.checkDenominationAccess = function(totalSales) {
 };
 
 // Initialize denomination buttons for Cash Register
-PosnicPro.registers.initRegisterDenominationButtons = function() {
+LakenodePro.registers.initRegisterDenominationButtons = function() {
     $('#register_render_amount').html('');
-    PosnicPro.registers.registerDenominationCounts = {};
+    LakenodePro.registers.registerDenominationCounts = {};
     
-    var currency = PosnicPro.local.get('currencySign');
+    var currency = LakenodePro.local.get('currencySign');
     
     // Get denominations from database or use default
     let denominations = [];
-    if (PosnicPro.sales.SaleDenomination && PosnicPro.sales.SaleDenomination.length > 0) {
-        denominations = PosnicPro.sales.SaleDenomination.map(d => parseFloat(d.amount)).sort((a, b) => a - b);
+    if (LakenodePro.sales.SaleDenomination && LakenodePro.sales.SaleDenomination.length > 0) {
+        denominations = LakenodePro.sales.SaleDenomination.map(d => parseFloat(d.amount)).sort((a, b) => a - b);
     } else {
-        denominations = PosnicPro.sales.defaultDenominations();
+        denominations = LakenodePro.sales.defaultDenominations();
     }
     
     // Build denomination HTML
     let renderAmount = '';
     denominations.forEach((denom) => {
-        PosnicPro.registers.registerDenominationCounts[denom] = 0;
+        LakenodePro.registers.registerDenominationCounts[denom] = 0;
         
         renderAmount += 
             '<div class="col-3 mb-2" style="padding: 3px;">' +
                 '<div class="register-denom-card-' + denom + '" style="border: 1px solid #ddd; border-radius: 6px; padding: 6px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">' +
                     '<div id="register-controls-' + denom + '" style="display: none; align-items: center; gap: 4px; margin-bottom: 4px;">' +
-                        '<button onclick="PosnicPro.registers.decreaseRegisterDenom(' + denom + '); return false;" style="flex: 1; height: 28px; padding: 0; font-size: 20px; line-height: 28px; font-weight: 600; border-radius: 4px; background: #f8b4b4; color: #fff; border: none; cursor: pointer;">−</button>' +
-                        '<button onclick="PosnicPro.registers.increaseRegisterDenom(' + denom + '); return false;" style="flex: 1; height: 28px; padding: 0; font-size: 20px; line-height: 28px; font-weight: 600; border-radius: 4px; background: #90ee90; color: #fff; border: none; cursor: pointer;">+</button>' +
+                        '<button onclick="LakenodePro.registers.decreaseRegisterDenom(' + denom + '); return false;" style="flex: 1; height: 28px; padding: 0; font-size: 20px; line-height: 28px; font-weight: 600; border-radius: 4px; background: #f8b4b4; color: #fff; border: none; cursor: pointer;">−</button>' +
+                        '<button onclick="LakenodePro.registers.increaseRegisterDenom(' + denom + '); return false;" style="flex: 1; height: 28px; padding: 0; font-size: 20px; line-height: 28px; font-weight: 600; border-radius: 4px; background: #90ee90; color: #fff; border: none; cursor: pointer;">+</button>' +
                     '</div>' +
                     '<div style="position: relative;">' +
                         '<span id="register-count-' + denom + '" style="position: absolute; top: -4px; left: -4px; display: none; font-size: 11px; min-width: 20px; padding: 2px 5px; background: #34495e; color: #fff; border-radius: 10px; font-weight: 700; text-align: center; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.3);">0</span>' +
-                        '<button id="register-denom-btn-' + denom + '" onclick="PosnicPro.registers.increaseRegisterDenom(' + denom + '); return false;" style="width: 100%; font-weight: 600; font-size: 13px; padding: 6px 4px; background: #fff; color: #3498db; border: 1.5px solid #3498db; border-radius: 4px; cursor: pointer; transition: all 0.2s;">' + 
+                        '<button id="register-denom-btn-' + denom + '" onclick="LakenodePro.registers.increaseRegisterDenom(' + denom + '); return false;" style="width: 100%; font-weight: 600; font-size: 13px; padding: 6px 4px; background: #fff; color: #3498db; border: 1.5px solid #3498db; border-radius: 4px; cursor: pointer; transition: all 0.2s;">' + 
                             currency + ' ' + denom.toFixed(2) +
                         '</button>' +
                     '</div>' +
@@ -1132,19 +1132,19 @@ PosnicPro.registers.initRegisterDenominationButtons = function() {
     $('#denomTotal').text('0.00');
 };
 
-PosnicPro.registers.increaseRegisterDenom = function(denom) {
-    if (!PosnicPro.registers.registerDenominationCounts[denom]) {
-        PosnicPro.registers.registerDenominationCounts[denom] = 0;
+LakenodePro.registers.increaseRegisterDenom = function(denom) {
+    if (!LakenodePro.registers.registerDenominationCounts[denom]) {
+        LakenodePro.registers.registerDenominationCounts[denom] = 0;
     }
-    PosnicPro.registers.registerDenominationCounts[denom]++;
+    LakenodePro.registers.registerDenominationCounts[denom]++;
     
     let $countBadge = $('#register-count-' + denom);
     let $denomBtn = $('#register-denom-btn-' + denom);
     let $controls = $('#register-controls-' + denom);
     
-    $countBadge.text(PosnicPro.registers.registerDenominationCounts[denom]);
+    $countBadge.text(LakenodePro.registers.registerDenominationCounts[denom]);
     
-    if (PosnicPro.registers.registerDenominationCounts[denom] > 0) {
+    if (LakenodePro.registers.registerDenominationCounts[denom] > 0) {
         $countBadge.css('display', 'inline-block');
         $controls.css('display', 'flex');
         $denomBtn.css({
@@ -1154,23 +1154,23 @@ PosnicPro.registers.increaseRegisterDenom = function(denom) {
         });
     }
     
-    PosnicPro.registers.updateRegisterDenomTotal();
+    LakenodePro.registers.updateRegisterDenomTotal();
 };
 
-PosnicPro.registers.decreaseRegisterDenom = function(denom) {
-    if (!PosnicPro.registers.registerDenominationCounts[denom]) {
-        PosnicPro.registers.registerDenominationCounts[denom] = 0;
+LakenodePro.registers.decreaseRegisterDenom = function(denom) {
+    if (!LakenodePro.registers.registerDenominationCounts[denom]) {
+        LakenodePro.registers.registerDenominationCounts[denom] = 0;
     }
-    if (PosnicPro.registers.registerDenominationCounts[denom] > 0) {
-        PosnicPro.registers.registerDenominationCounts[denom]--;
+    if (LakenodePro.registers.registerDenominationCounts[denom] > 0) {
+        LakenodePro.registers.registerDenominationCounts[denom]--;
         
         let $countBadge = $('#register-count-' + denom);
         let $denomBtn = $('#register-denom-btn-' + denom);
         let $controls = $('#register-controls-' + denom);
         
-        $countBadge.text(PosnicPro.registers.registerDenominationCounts[denom]);
+        $countBadge.text(LakenodePro.registers.registerDenominationCounts[denom]);
         
-        if (PosnicPro.registers.registerDenominationCounts[denom] === 0) {
+        if (LakenodePro.registers.registerDenominationCounts[denom] === 0) {
             $countBadge.css('display', 'none');
             $controls.css('display', 'none');
             $denomBtn.css({
@@ -1180,16 +1180,16 @@ PosnicPro.registers.decreaseRegisterDenom = function(denom) {
             });
         }
         
-        PosnicPro.registers.updateRegisterDenomTotal();
+        LakenodePro.registers.updateRegisterDenomTotal();
     }
 };
 
-PosnicPro.registers.updateRegisterDenomTotal = function() {
+LakenodePro.registers.updateRegisterDenomTotal = function() {
     let total = 0;
     let hasAnyCount = false;
     
-    for (let denom in PosnicPro.registers.registerDenominationCounts) {
-        let count = PosnicPro.registers.registerDenominationCounts[denom] || 0;
+    for (let denom in LakenodePro.registers.registerDenominationCounts) {
+        let count = LakenodePro.registers.registerDenominationCounts[denom] || 0;
         total += (parseFloat(denom) * count);
         if (count > 0) {
             hasAnyCount = true;
@@ -1208,11 +1208,11 @@ PosnicPro.registers.updateRegisterDenomTotal = function() {
     }
 };
 
-PosnicPro.registers.saveDenominationData = function() {
+LakenodePro.registers.saveDenominationData = function() {
     // Prepare denomination data in API format
     let denomData = [];
-    for (let denom in PosnicPro.registers.registerDenominationCounts) {
-        let count = PosnicPro.registers.registerDenominationCounts[denom] || 0;
+    for (let denom in LakenodePro.registers.registerDenominationCounts) {
+        let count = LakenodePro.registers.registerDenominationCounts[denom] || 0;
         if (count > 0) {
             denomData.push({
                 cash: denom.toString(),
@@ -1226,28 +1226,28 @@ PosnicPro.registers.saveDenominationData = function() {
         method: 'POST',
         url: 'registers/registerDenomsubmit',
         data: JSON.stringify({
-            register_id: PosnicPro.record_id,
+            register_id: LakenodePro.record_id,
             denomination_values: denomData
         })
     };
     
-    PosnicPro.request(params, function(response) {
+    LakenodePro.request(params, function(response) {
         if (response.type === 'success') {
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
             $('#saveDenominationBtn').hide();
             $('#updateDenominationBtn').show();
-            PosnicPro.registers.hasDenominationData = true;
+            LakenodePro.registers.hasDenominationData = true;
         } else {
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         }
     });
 };
 
-PosnicPro.registers.updateDenominationData = function() {
+LakenodePro.registers.updateDenominationData = function() {
     // Prepare denomination data in API format
     let denomData = [];
-    for (let denom in PosnicPro.registers.registerDenominationCounts) {
-        let count = PosnicPro.registers.registerDenominationCounts[denom] || 0;
+    for (let denom in LakenodePro.registers.registerDenominationCounts) {
+        let count = LakenodePro.registers.registerDenominationCounts[denom] || 0;
         if (count > 0) {
             denomData.push({
                 cash: denom.toString(),
@@ -1261,23 +1261,23 @@ PosnicPro.registers.updateDenominationData = function() {
         method: 'POST',
         url: 'registers/registerDenomsubmit',
         data: JSON.stringify({
-            register_id: PosnicPro.record_id,
+            register_id: LakenodePro.record_id,
             denomination_values: denomData
         })
     };
     
-    PosnicPro.request(params, function(response) {
+    LakenodePro.request(params, function(response) {
         if (response.type === 'success') {
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         } else {
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         }
     });
 };
 
 // Overview table row action -> open flow (delegated: rows repaint)
 $(document).on('click', '.register-open-btn', function () {
-    PosnicPro.registers.promptOpen(parseInt($(this).data('idx'), 10));
+    LakenodePro.registers.promptOpen(parseInt($(this).data('idx'), 10));
 });
 
 // Delete Cash In/Out functionality - API based
@@ -1287,7 +1287,7 @@ $(document).on('click', '.delete-cashinout-btn', function() {
     var index = $row.data('index');
     
     // Set the type text in modal
-    $('#cashinout_type_text').text(type === 'in' ? PosnicPro.i18n.t('lang_cash_in_title', 'Cash In') : PosnicPro.i18n.t('lang_cash_out_title', 'Cash Out'));
+    $('#cashinout_type_text').text(type === 'in' ? LakenodePro.i18n.t('lang_cash_in_title', 'Cash In') : LakenodePro.i18n.t('lang_cash_out_title', 'Cash Out'));
     
     // Store index and type for confirmation
     $('#confirm_delete_cashinout').data('index', index);
@@ -1309,7 +1309,7 @@ $('#confirm_delete_cashinout').off('click').on('click', function() {
     console.log('Delete Cash In/Out - Index:', index, 'Type:', type, 'Register ID (_id):', register_id, 'From reg_upd_id:', $('#reg_upd_id').val());
     
     if (!register_id || register_id === 'undefined' || register_id === '') {
-        PosnicPro.alert('error', PosnicPro.i18n.t('lang_register_not_found_please_reload_the_page', 'Register not found. Please reload the page.'));
+        LakenodePro.alert('error', LakenodePro.i18n.t('lang_register_not_found_please_reload_the_page', 'Register not found. Please reload the page.'));
         $('#delete_cashinout_modal').modal('hide');
         return;
     }
@@ -1324,25 +1324,25 @@ $('#confirm_delete_cashinout').off('click').on('click', function() {
         })
     };
     
-    PosnicPro.request(params, function(response) {
+    LakenodePro.request(params, function(response) {
         if (response.type === 'success') {
             $('#delete_cashinout_modal').modal('hide');
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
             
             // Reload register data to refresh all calculations
-            let reload_register_id = PosnicPro.local.get('register_id');
+            let reload_register_id = LakenodePro.local.get('register_id');
             if (reload_register_id) {
                 setTimeout(function() {
-                    PosnicPro.registers.cashReportRegister(reload_register_id);
+                    LakenodePro.registers.cashReportRegister(reload_register_id);
                 }, 500);
             }
         } else {
             $('#delete_cashinout_modal').modal('hide');
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         }
     }, function(xhr) {
         $('#delete_cashinout_modal').modal('hide');
         var response = jQuery.parseJSON(xhr.responseText);
-        PosnicPro.alert(response.type, response.message);
+        LakenodePro.alert(response.type, response.message);
     });
 });

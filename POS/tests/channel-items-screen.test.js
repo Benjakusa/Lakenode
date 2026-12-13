@@ -119,7 +119,7 @@ function screen({ items = [] } = {}) {
   window.eval(fs.readFileSync(path.join(ROOT, 'static/script/js/jquery.min.js'), 'utf8'));
 
   const calls = { get: [], post: [], alerts: [] };
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (key, fallback) => fallback || key },
     alert: (kind, text) => calls.alerts.push({ kind, text }),
     get: (params, ok) => {
@@ -135,8 +135,8 @@ function screen({ items = [] } = {}) {
   // Scope the fixture to this module before stripping comments: unrelated
   // regular expressions earlier in settings.js can contain quote characters.
   const source = fs.readFileSync(SETTINGS, 'utf8');
-  const src = stripComments(source.slice(source.indexOf('PosnicPro.channelItems = {')));
-  window.eval('PosnicPro.channelItems = ' + objectLiteral(src, 'PosnicPro.channelItems') + ';');
+  const src = stripComments(source.slice(source.indexOf('LakenodePro.channelItems = {')));
+  window.eval('LakenodePro.channelItems = ' + objectLiteral(src, 'LakenodePro.channelItems') + ';');
 
   /* The real delegated handlers, lifted from the real file. */
   const handlers = [...src.matchAll(/\$\(document\)\.on\((['"][^'"]+['"]),\s*(['"][^'"]+['"])[\s\S]*?\}\);/g)]

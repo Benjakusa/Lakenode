@@ -639,7 +639,7 @@ describe('UsersRepository', () => {
       });
       const r = await repository.getUserByKey('k');
       expect(r.status).toBe(false);
-      expect(r.message).toBe('Your key deactivated, please contact posnic admin !');
+      expect(r.message).toBe('Your key deactivated, please contact lakenode admin !');
     });
   });
 

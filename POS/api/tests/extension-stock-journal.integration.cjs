@@ -29,7 +29,7 @@ async function fixture(amounts = [3, 3]) {
   }));
   await db.collection('items').insertMany(rows);
   const command = {
-    extensionId: 'posnic.example',
+    extensionId: 'lakenode.example',
     operationId: 'basket-command-0001',
     lines: rows.map((row) => ({ itemId: String(row._id), quantityMilli: 1000 })),
   };

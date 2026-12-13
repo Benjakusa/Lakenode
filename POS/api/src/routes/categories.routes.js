@@ -196,7 +196,7 @@ router.get('/sharing-options', async (req, res) => {
       data: {
         currentBranch: c.branchId,
         branches: c.branches,
-        localOnly: process.env.POSNIC_DESKTOP === '1',
+        localOnly: process.env.LAKENODE_DESKTOP === '1',
       },
     });
   } catch (e) {

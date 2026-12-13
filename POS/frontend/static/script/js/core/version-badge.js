@@ -33,7 +33,7 @@
 (function () {
     'use strict';
 
-    if (typeof PosnicPro === 'undefined') { return; }
+    if (typeof LakenodePro === 'undefined') { return; }
 
     var UNKNOWN = '';
 
@@ -86,8 +86,8 @@
     function serverVersion() {
         return new Promise(function (resolve) {
             try {
-                if (!PosnicPro.get) { resolve(UNKNOWN); return; }
-                PosnicPro.get('base/health', function (response) {
+                if (!LakenodePro.get) { resolve(UNKNOWN); return; }
+                LakenodePro.get('base/health', function (response) {
                     var d = (response && response.data) || {};
                     resolve(d.version || UNKNOWN);
                 }, function () { resolve(UNKNOWN); });
@@ -97,7 +97,7 @@
 
     var pending = null;
 
-    PosnicPro.versionBadge = {
+    LakenodePro.versionBadge = {
 
         /*
          * Resolved once per page load. The three answers do not change
@@ -125,15 +125,15 @@
 
         /* What the shop reads out, shortest useful form first. */
         headline: function (v) {
-            if (v.app) { return 'Posnic ' + v.app; }
-            if (v.server) { return 'Posnic ' + v.server; }
-            return 'Posnic';
+            if (v.app) { return 'Lakenode ' + v.app; }
+            if (v.server) { return 'Lakenode ' + v.server; }
+            return 'Lakenode';
         },
 
         /* What lands in the clipboard: one line, every number, labelled. */
         line: function (v) {
             var bits = [];
-            bits.push('Posnic ' + (v.app || v.server || '?'));
+            bits.push('Lakenode ' + (v.app || v.server || '?'));
             bits.push(v.app ? 'desktop' : 'browser');
             if (v.page) { bits.push('page ' + v.page); }
             if (v.server) { bits.push('server ' + v.server); }
@@ -145,7 +145,7 @@
                 var ta = document.createElement('textarea');
                 var focused = document.activeElement;
                 // Keep the fallback inside the modal's focus trap.
-                var parent = document.getElementById('posnic_about_dialog') || document.body;
+                var parent = document.getElementById('lakenode_about_dialog') || document.body;
                 var copied = false;
                 try {
                     ta.value = text;
@@ -172,20 +172,20 @@
         },
 
         show: function () {
-            window.jQuery('#posnic_about_dialog').modal('show');
+            window.jQuery('#lakenode_about_dialog').modal('show');
         },
 
         paint: function () {
-            var host = document.getElementById('posnic_version_line');
-            var lite = document.getElementById('posnic_version_login');
+            var host = document.getElementById('lakenode_version_line');
+            var lite = document.getElementById('lakenode_version_login');
             if (!host && !lite) { return; }
 
-            PosnicPro.versionBadge.read(!!host).then(function (v) {
+            LakenodePro.versionBadge.read(!!host).then(function (v) {
                 if (!v.app && !v.server && !v.page) { return; }
-                var headline = PosnicPro.versionBadge.headline(v);
+                var headline = LakenodePro.versionBadge.headline(v);
                 if (lite) {
                     lite.textContent = v.page ? (headline + ' · ' + v.page) : headline;
-                    lite.setAttribute('title', PosnicPro.versionBadge.line(v));
+                    lite.setAttribute('title', LakenodePro.versionBadge.line(v));
                 }
                 if (host) {
                     host.textContent = headline;
@@ -193,31 +193,31 @@
                 }
             });
 
-            var dialog = document.getElementById('posnic_about_dialog');
+            var dialog = document.getElementById('lakenode_about_dialog');
             if (!dialog || !window.jQuery) { return; }
-            var copyButton = document.getElementById('posnic_about_copy');
-            var status = document.getElementById('posnic_about_copy_status');
+            var copyButton = document.getElementById('lakenode_about_copy');
+            var status = document.getElementById('lakenode_about_copy_status');
             function fill(id, value) { document.getElementById(id).textContent = value; }
 
-            window.jQuery(dialog).off('show.bs.modal.posnicAbout').on('show.bs.modal.posnicAbout', function () {
+            window.jQuery(dialog).off('show.bs.modal.lakenodeAbout').on('show.bs.modal.lakenodeAbout', function () {
                 status.textContent = '';
                 copyButton.disabled = true;
-                PosnicPro.versionBadge.read(true).then(function (v) {
-                    var unavailable = PosnicPro.i18n.t('lang_about_unavailable', 'Unavailable');
-                    fill('posnic_about_version', PosnicPro.versionBadge.headline(v));
-                    fill('posnic_about_mode', v.app ? PosnicPro.i18n.t('lang_desktop', 'Desktop') : PosnicPro.i18n.t('lang_browser', 'Browser'));
-                    fill('posnic_about_app', v.app);
-                    document.getElementById('posnic_about_app_label').hidden = !v.app;
-                    document.getElementById('posnic_about_app').hidden = !v.app;
-                    fill('posnic_about_server', v.server || unavailable);
-                    fill('posnic_about_page', v.page || unavailable);
+                LakenodePro.versionBadge.read(true).then(function (v) {
+                    var unavailable = LakenodePro.i18n.t('lang_about_unavailable', 'Unavailable');
+                    fill('lakenode_about_version', LakenodePro.versionBadge.headline(v));
+                    fill('lakenode_about_mode', v.app ? LakenodePro.i18n.t('lang_desktop', 'Desktop') : LakenodePro.i18n.t('lang_browser', 'Browser'));
+                    fill('lakenode_about_app', v.app);
+                    document.getElementById('lakenode_about_app_label').hidden = !v.app;
+                    document.getElementById('lakenode_about_app').hidden = !v.app;
+                    fill('lakenode_about_server', v.server || unavailable);
+                    fill('lakenode_about_page', v.page || unavailable);
                     copyButton.disabled = !v.app && !v.server && !v.page;
                     copyButton.onclick = function () {
                         status.textContent = '';
-                        PosnicPro.versionBadge.copy(PosnicPro.versionBadge.line(v), function () {
-                            status.textContent = PosnicPro.i18n.t('lang_about_details_copied', 'Details copied to clipboard.');
+                        LakenodePro.versionBadge.copy(LakenodePro.versionBadge.line(v), function () {
+                            status.textContent = LakenodePro.i18n.t('lang_about_details_copied', 'Details copied to clipboard.');
                         }, function () {
-                            status.textContent = PosnicPro.i18n.t('lang_about_copy_failed', 'Could not copy. Select the details above to copy them manually.');
+                            status.textContent = LakenodePro.i18n.t('lang_about_copy_failed', 'Could not copy. Select the details above to copy them manually.');
                         });
                     };
                 });
@@ -226,8 +226,8 @@
     };
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', PosnicPro.versionBadge.paint);
+        document.addEventListener('DOMContentLoaded', LakenodePro.versionBadge.paint);
     } else {
-        PosnicPro.versionBadge.paint();
+        LakenodePro.versionBadge.paint();
     }
 }());

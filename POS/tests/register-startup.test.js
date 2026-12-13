@@ -16,7 +16,7 @@ const registers = read('modules/js/registers.js');
 function loadClient(storage = new Map(), userAgent = 'Electron/40') {
   const requests = [];
   const context = {
-    PosnicPro: {}, API_URL: '/api/', navigator: { userAgent },
+    LakenodePro: {}, API_URL: '/api/', navigator: { userAgent },
     window: { crypto: webcrypto, addEventListener() {}, location: { hash: '#/sales/new' } },
     localStorage: {
       getItem: (key) => storage.get(key), setItem: (key, value) => storage.set(key, value),
@@ -26,7 +26,7 @@ function loadClient(storage = new Map(), userAgent = 'Electron/40') {
   };
   vm.runInNewContext(ajax, context);
   const request = () => {
-    context.PosnicPro.request({ url: 'sales/sale' }, () => {});
+    context.LakenodePro.request({ url: 'sales/sale' }, () => {});
     const header = requests.at(-1).headers['X-Device-Id'];
     return getRequestDeviceId({ headers: { 'x-device-id': header, 'user-agent': userAgent }, ip: 'new-network' });
   };
@@ -42,7 +42,7 @@ test('register identity survives an app update and restart', () => {
 });
 
 test('a malformed saved device ID is replaced once', () => {
-  const client = loadClient(new Map([['posnic_request_device_id', '[object Object]']]));
+  const client = loadClient(new Map([['lakenode_request_device_id', '[object Object]']]));
   const first = client.request();
   assert.equal(client.request(), first);
   assert.match(client.requests[0].headers['X-Device-Id'], /^[a-f0-9]{32}$/);
@@ -63,7 +63,7 @@ function registerScreen({ moduleOn = true, branchHasNoRegisters = 'false' } = {}
   const shown = [];
   const requests = [];
   const context = {
-    PosnicPro: {
+    LakenodePro: {
       users: {}, sales: { _loadPriceLists() {} },
       local: { get: (key) => state.get(key), set: (key, value) => state.set(key, value) },
       shiftWidget: { _setting: (key) => key === 'cash_register_enable' ? moduleOn : false },
@@ -76,9 +76,9 @@ function registerScreen({ moduleOn = true, branchHasNoRegisters = 'false' } = {}
       find() { return { remove() {} }; }, modal(action) { shown.push([selector, action]); } }),
   };
   const restore = users.slice(users.indexOf('    restoreRegisterSession: function'), users.indexOf('    selectedRegisterActiveBranchUser: function'));
-  vm.runInNewContext('PosnicPro.users = {' + restore + '};', context);
-  context.PosnicPro.users.fillRegisterSelect = (_, list) => { context.offered = list; };
-  const defaults = sales.slice(sales.indexOf('PosnicPro.sales.setSaleDefaults = function'), sales.indexOf('    // For normal new sales'));
+  vm.runInNewContext('LakenodePro.users = {' + restore + '};', context);
+  context.LakenodePro.users.fillRegisterSelect = (_, list) => { context.offered = list; };
+  const defaults = sales.slice(sales.indexOf('LakenodePro.sales.setSaleDefaults = function'), sales.indexOf('    // For normal new sales'));
   vm.runInNewContext(defaults + '};', context);
   return { context, state, indexed, shown, requests };
 }
@@ -91,7 +91,7 @@ const openRegister = (resumeRequired) => ({
 
 test('cached Open state is rechecked; a stale lock opens register selection before checkout', () => {
   const screen = registerScreen();
-  screen.context.PosnicPro.sales.setSaleDefaults();
+  screen.context.LakenodePro.sales.setSaleDefaults();
   assert.equal(screen.requests.length, 1);
   screen.requests[0].callback({ type: 'success', data: openRegister(true) });
   assert.equal(screen.state.get('userRegisterStatus'), 'Closed');
@@ -102,7 +102,7 @@ test('cached Open state is rechecked; a stale lock opens register selection befo
 
 test('a verified same-device session restores without another opening float or register prompt', () => {
   const screen = registerScreen();
-  screen.context.PosnicPro.sales.setSaleDefaults();
+  screen.context.LakenodePro.sales.setSaleDefaults();
   screen.requests[0].callback({ type: 'success', data: openRegister(false) });
   assert.equal(screen.state.get('userRegisterStatus'), 'Open');
   assert.equal(screen.state.get('cash_register_id'), 'server-session');
@@ -112,12 +112,12 @@ test('a verified same-device session restores without another opening float or r
 
 test('unverified legacy responses never mark a register ready', () => {
   const screen = registerScreen();
-  assert.equal(screen.context.PosnicPro.users.restoreRegisterSession(openRegister(undefined)), false);
+  assert.equal(screen.context.LakenodePro.users.restoreRegisterSession(openRegister(undefined)), false);
 });
 
 test('a register response from the previous branch cannot restore its session', () => {
   const screen = registerScreen();
-  screen.context.PosnicPro.sales.setSaleDefaults();
+  screen.context.LakenodePro.sales.setSaleDefaults();
   screen.state.set('branch_id_set', 'branch-2');
   screen.requests[0].callback({ type: 'success', data: openRegister(false) });
   assert.equal(screen.indexed.length, 0);
@@ -125,7 +125,7 @@ test('a register response from the previous branch cannot restore its session', 
 
 test('shops with Cash Register off still go straight to selling', () => {
   const screen = registerScreen({ moduleOn: false });
-  screen.context.PosnicPro.sales.setSaleDefaults();
+  screen.context.LakenodePro.sales.setSaleDefaults();
   assert.equal(screen.requests.length, 0);
   assert.equal(screen.shown.length, 0);
 });
@@ -134,9 +134,9 @@ test('login restores only a verified lock and offers selection for a stale one',
   for (const required of [false, true]) {
     const screen = registerScreen();
     const source = users.slice(users.indexOf('    selectedRegisterActiveBranchUser: function'), users.indexOf('    loginregisterSelectFormSubmit: function'));
-    vm.runInNewContext('Object.assign(PosnicPro.users, {' + source + '});', screen.context);
-    screen.context.PosnicPro.users.createCookie = () => {};
-    screen.context.PosnicPro.users.selectedRegisterActiveBranchUser('branch-1');
+    vm.runInNewContext('Object.assign(LakenodePro.users, {' + source + '});', screen.context);
+    screen.context.LakenodePro.users.createCookie = () => {};
+    screen.context.LakenodePro.users.selectedRegisterActiveBranchUser('branch-1');
     screen.requests[0].callback({ type: 'success', data: openRegister(required) });
     assert.equal(screen.context.window.location, required ? '' : 'dashboard.html#/dashboard');
     assert.equal(screen.state.get('userRegisterStatus'), required ? 'Closed' : 'Open');
@@ -147,16 +147,16 @@ test('login restores only a verified lock and offers selection for a stale one',
 test('Cash Register offers Resume even when the browser still remembers Open', () => {
   let rendered = '';
   const context = {
-    PosnicPro: { registers: {}, local: { get: () => 'Open' } },
+    LakenodePro: { registers: {}, local: { get: () => 'Open' } },
     $: (selector) => ({ text: (value) => ({ html: () => value }), html: (value) => {
       if (selector === '#register_overview_body') rendered = value;
     } }),
   };
   const source = registers.slice(registers.indexOf('    renderOverview: function'), registers.indexOf('    /* Row\'s Open/Resume'));
-  vm.runInNewContext('PosnicPro.registers = {' + source + '};', context);
+  vm.runInNewContext('LakenodePro.registers = {' + source + '};', context);
   const row = { register_id: 'r1', register_name: 'Main', in_use: true, in_use_by_me: true };
-  context.PosnicPro.registers.renderOverview({ register_data: [{ ...row, resume_required: true }] });
+  context.LakenodePro.registers.renderOverview({ register_data: [{ ...row, resume_required: true }] });
   assert.match(rendered, /Resume/);
-  context.PosnicPro.registers.renderOverview({ register_data: [{ ...row, resume_required: false }] });
+  context.LakenodePro.registers.renderOverview({ register_data: [{ ...row, resume_required: false }] });
   assert.doesNotMatch(rendered, /Resume/);
 });

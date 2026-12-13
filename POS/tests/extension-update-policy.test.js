@@ -11,10 +11,10 @@ const { getExtensionUpdateHold } = require('../src/extension-update-policy');
 const { AssetUpdater } = require('../src/asset-updater');
 
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-extension-update-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-extension-update-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const extensions = path.join(root, 'extensions');
-  return { root, extensions, install: () => fs.mkdirSync(path.join(extensions, 'posnic.example'), { recursive: true }) };
+  return { root, extensions, install: () => fs.mkdirSync(path.join(extensions, 'lakenode.example'), { recursive: true }) };
 }
 
 function service(root) {

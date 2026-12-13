@@ -4,7 +4,7 @@
  * Two things were broken at once, and each hid the other.
  *
  * The table-ordering app finds the till by asking every address on the network
- * whether it is a Posnic server. The only endpoint that can answer honestly is
+ * whether it is a Lakenode server. The only endpoint that can answer honestly is
  * /api/runtime-info, and it - along with /api/healthz and /api/readyz - was
  * registered near the top of app.js, several hundred lines ABOVE the CORS
  * middleware. So the answer came back without Access-Control-Allow-Origin and
@@ -53,7 +53,7 @@ test('the CORS headers are mounted before every discovery endpoint', () => {
 test('a Capacitor app shell is an allowed origin', () => {
   /* Which string a packaged app sends is decided by the packager. Android with
      androidScheme "http" sends http://localhost; iOS sends capacitor://. */
-  const req = { headers: { host: 'shop.posnic.io' } };
+  const req = { headers: { host: 'shop.lakenode.io' } };
   for (const origin of ['http://localhost', 'https://localhost', 'capacitor://localhost']) {
     assert.ok(cors.isAllowedOrigin(origin, req), `${origin} is refused`);
   }
@@ -63,7 +63,7 @@ test('an opaque origin is still refused', () => {
   /* "null" is what a file:// page sends - and also what a sandboxed iframe and
      any other opaque origin sends. Allowing it to support one packaging mode
      would open the API to any page that framed itself. */
-  const req = { headers: { host: 'shop.posnic.io' } };
+  const req = { headers: { host: 'shop.lakenode.io' } };
   assert.equal(cors.isAllowedOrigin('null', req), false);
   assert.equal(cors.isAllowedOrigin('https://evil.example', req), false);
 });

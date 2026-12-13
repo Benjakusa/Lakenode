@@ -8,7 +8,7 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
 let mockDb;
 // These workflow fixtures represent an opted-in shop; feature denial is tested separately.
-require.cache[require.resolve('../../src/services/ask-posnic-feature')] = { exports: { enabled: async () => true } };
+require.cache[require.resolve('../../src/services/ask-lakenode-feature')] = { exports: { enabled: async () => true } };
 require.cache[require.resolve('../../src/models/base.model')] = { exports: class {
   async getCollection(name) { return mockDb.collection(name); }
   static async getDb() { return mockDb; }
@@ -19,34 +19,34 @@ require.cache[require.resolve('../../src/services/ai-budget')] = { exports: {
   costMinor: ({ tokensOut }) => Math.ceil(Number(tokensOut || 0) / 100),
   costMicrominor: ({ tokensOut }) => Math.ceil(Number(tokensOut || 0) / 100) * 1e6,
 } };
-const platform = require('../../src/services/ask-posnic-platform.service');
+const platform = require('../../src/services/ask-lakenode-platform.service');
 const credits = require('../../src/services/managed-ai-credits.service');
-const schedules = require('../../src/services/ask-posnic-schedule.service');
-const retention = require('../../src/services/ask-posnic-retention.service');
-const trends = require('../../src/services/ask-posnic-trends.service');
-const commerceInsights = require('../../src/services/ask-posnic-commerce-insights.service');
-const saleDrafts = require('../../src/services/ask-posnic-sale-draft.service');
-const outletInsights = require('../../src/services/ask-posnic-outlet-insights.service');
-const promotionInsights = require('../../src/services/ask-posnic-promotion-insights.service');
-const supplierMessages = require('../../src/services/ask-posnic-supplier-message.service');
-const reorders = require('../../src/services/ask-posnic-reorder.service');
-const inventoryDrafts = require('../../src/services/ask-posnic-inventory-drafts.service');
-const { validateInventory } = require('../../src/services/ask-posnic-action-validation.service');
-const semantic = require('../../src/services/ask-posnic-semantic.service');
+const schedules = require('../../src/services/ask-lakenode-schedule.service');
+const retention = require('../../src/services/ask-lakenode-retention.service');
+const trends = require('../../src/services/ask-lakenode-trends.service');
+const commerceInsights = require('../../src/services/ask-lakenode-commerce-insights.service');
+const saleDrafts = require('../../src/services/ask-lakenode-sale-draft.service');
+const outletInsights = require('../../src/services/ask-lakenode-outlet-insights.service');
+const promotionInsights = require('../../src/services/ask-lakenode-promotion-insights.service');
+const supplierMessages = require('../../src/services/ask-lakenode-supplier-message.service');
+const reorders = require('../../src/services/ask-lakenode-reorder.service');
+const inventoryDrafts = require('../../src/services/ask-lakenode-inventory-drafts.service');
+const { validateInventory } = require('../../src/services/ask-lakenode-action-validation.service');
+const semantic = require('../../src/services/ask-lakenode-semantic.service');
 const insightModel = () => ({ branchId: 'outlet-a', licenseId: 'shop-a', getCollection: (name) => mockDb.collection(name), getContextMatch: (filter) => ({ ...filter, branch_id: 'outlet-a', license: 'shop-a' }) });
 const insightPeriod = { start_date: new Date('2026-09-01T00:00:00Z'), end_date: new Date('2026-09-30T23:59:59.999Z') };
 const saleForInsights = () => ({ branch_id: 'outlet-a', license: 'shop-a', date: new Date('2026-09-15T10:00:00Z'), sale_process: 'Add' });
 const req = (license = 'shop-a', branch = 'outlet-a', user = 'owner-a') => ({ tenantContext: { licenseId: license, branchId: branch }, user: { _id: user, role: 'admin' } });
 let server;
 let client;
-const savedEnv = { cap: process.env.POSNIC_MANAGED_AI_MONTHLY_CAP, secret: process.env.ASK_POSNIC_ACTION_SECRET, billingUrl: process.env.ASK_POSNIC_BILLING_URL, billingToken: process.env.ASK_POSNIC_BILLING_TOKEN };
+const savedEnv = { cap: process.env.LAKENODE_MANAGED_AI_MONTHLY_CAP, secret: process.env.ASK_LAKENODE_ACTION_SECRET, billingUrl: process.env.ASK_LAKENODE_BILLING_URL, billingToken: process.env.ASK_LAKENODE_BILLING_TOKEN };
 beforeAll(async () => {
   server = await MongoMemoryServer.create();
   client = await MongoClient.connect(server.getUri());
-  mockDb = client.db('ask_posnic_isolated_tests');
-  process.env.ASK_POSNIC_ACTION_SECRET = 'isolated-test-secret-do-not-use-in-production';
+  mockDb = client.db('ask_lakenode_isolated_tests');
+  process.env.ASK_LAKENODE_ACTION_SECRET = 'isolated-test-secret-do-not-use-in-production';
 });
-beforeEach(async () => { await mockDb.dropDatabase(); process.env.POSNIC_MANAGED_AI_MONTHLY_CAP = '1'; delete process.env.ASK_POSNIC_BILLING_URL; delete process.env.ASK_POSNIC_BILLING_TOKEN; });
+beforeEach(async () => { await mockDb.dropDatabase(); process.env.LAKENODE_MANAGED_AI_MONTHLY_CAP = '1'; delete process.env.ASK_LAKENODE_BILLING_URL; delete process.env.ASK_LAKENODE_BILLING_TOKEN; });
 
 test('PDF pages survive publication and bundle import, with revision and tenant checks at citation opening', async () => {
   const mapped = require('../../src/services/knowledge-page-map').fromPages([{ num: 1, text: 'Receipt printer setup: choose Print settings.' }, { num: 2, text: '' }, { num: 3, text: 'Review printer connections before checkout.' }], 3);
@@ -58,13 +58,13 @@ test('PDF pages survive publication and bundle import, with revision and tenant 
   expect(opened.sections[1].text).toBe('Review printer connections before checkout.');
   expect(await platform.getDocument(req('shop-b'), String(doc._id), { revision: 'r1', chunk: '0' })).toBeNull();
   expect(await platform.getDocument(req(), String(doc._id), { revision: 'r0', chunk: '0' })).toBeNull();
-  const bundle = { schema: 'posnic.ask-knowledge.v1', source: 'posnic-intranet', snapshot: true, documents: [{ seriesId: 'pdf-source', version: 1, title: 'Published PDF', kind: 'pdf', status: 'published', visibility: 'customer', ...mapped }] };
+  const bundle = { schema: 'lakenode.ask-knowledge.v1', source: 'lakenode-intranet', snapshot: true, documents: [{ seriesId: 'pdf-source', version: 1, title: 'Published PDF', kind: 'pdf', status: 'published', visibility: 'customer', ...mapped }] };
   await platform.importBundle(req(), bundle);
-  const imported = await mockDb.collection('ask_posnic_documents').findOne({ central_id: 'pdf-source' });
+  const imported = await mockDb.collection('ask_lakenode_documents').findOne({ central_id: 'pdf-source' });
   expect(imported.page_map).toEqual(mapped.page_map);
   const invalid = { ...bundle, documents: [{ ...bundle.documents[0], content: 'Changed without fresh page mapping' }] };
   await expect(platform.importBundle(req(), invalid)).rejects.toThrow(/no longer matches/);
-  expect((await mockDb.collection('ask_posnic_documents').findOne({ _id: imported._id })).status).toBe('published');
+  expect((await mockDb.collection('ask_lakenode_documents').findOne({ _id: imported._id })).status).toBe('published');
   await platform.setDocumentStatus(req(), String(doc._id), 'retired');
   expect(await platform.getDocument(req(), String(doc._id), { revision: 'r1', chunk: '0' })).toBeNull();
 });
@@ -72,7 +72,7 @@ test('PDF pages survive publication and bundle import, with revision and tenant 
 test('retention trims individual old messages without extending them when a conversation continues', async () => {
   const at = new Date(), recent = new Date(at.getTime() - 1000), old = new Date(at.getTime() - 31 * 86400000);
   const scope = { license: 'shop-a', branch_id: 'outlet-a', user_id: 'owner-a' };
-  await mockDb.collection('ask_posnic_conversations').insertMany([
+  await mockDb.collection('ask_lakenode_conversations').insertMany([
     { ...scope, updated_at: recent, messages: [{ role: 'user', payload: 'Expired private question', at: old }, { role: 'assistant', payload: 'Current answer', at: recent }, { role: 'user', payload: 'Undated legacy data' }] },
     { ...scope, updated_at: recent, messages: [{ role: 'user', at: old }] },
     { ...scope, license: 'shop-b', messages: [{ role: 'user', at: old }] },
@@ -82,24 +82,24 @@ test('retention trims individual old messages without extending them when a conv
   expect(visible[0].messages.map(row => row.payload)).toEqual(['Current answer']);
   const result = await retention.sweep(mockDb, { licenseId: 'shop-a', at });
   expect(result).toMatchObject({ conversationsChanged: 2, conversationsDeleted: 1 });
-  expect(await mockDb.collection('ask_posnic_conversations').countDocuments({ license: 'shop-b' })).toBe(1);
-  expect((await mockDb.collection('ask_posnic_conversations').findOne({ license: 'shop-a' })).messages).toHaveLength(1);
+  expect(await mockDb.collection('ask_lakenode_conversations').countDocuments({ license: 'shop-b' })).toBe(1);
+  expect((await mockDb.collection('ask_lakenode_conversations').findOne({ license: 'shop-a' })).messages).toHaveLength(1);
   expect(await retention.sweep(mockDb, { licenseId: 'shop-a', at })).toEqual({ conversationsChanged: 0, conversationsDeleted: 0, feedbackDeleted: 0 });
 });
 
 test('retention respects each shop policy, bounds a sweep and leaves accounting and action records intact', async () => {
   const at = new Date(), old = new Date(at.getTime() - 31 * 86400000), scope = { license: 'shop-a', branch_id: 'outlet-a', user_id: 'owner-a' };
-  await mockDb.collection('ask_posnic_preferences').insertOne({ license: 'shop-b', retention_days: 90 });
-  await mockDb.collection('ask_posnic_feedback').insertMany([
+  await mockDb.collection('ask_lakenode_preferences').insertOne({ license: 'shop-b', retention_days: 90 });
+  await mockDb.collection('ask_lakenode_feedback').insertMany([
     ...Array.from({ length: 3 }, () => ({ ...scope, at: old, note: 'Expired feedback' })),
     { ...scope, license: 'shop-b', at: old }, { ...scope, at: new Date(at.getTime() - 1000) },
   ]);
-  for (const name of ['ask_posnic_audit', 'ask_posnic_action_drafts', 'managed_ai_credits', 'managed_ai_reservations']) await mockDb.collection(name).insertOne({ ...scope, at: old, sentinel: true });
+  for (const name of ['ask_lakenode_audit', 'ask_lakenode_action_drafts', 'managed_ai_credits', 'managed_ai_reservations']) await mockDb.collection(name).insertOne({ ...scope, at: old, sentinel: true });
   expect((await platform.usage(req())).feedback).toBe(1);
   expect((await retention.sweep(mockDb, { at, limit: 2 })).feedbackDeleted).toBe(2);
   expect((await retention.sweep(mockDb, { at, limit: 2 })).feedbackDeleted).toBe(1);
-  expect(await mockDb.collection('ask_posnic_feedback').countDocuments()).toBe(2);
-  for (const name of ['ask_posnic_audit', 'ask_posnic_action_drafts', 'managed_ai_credits', 'managed_ai_reservations']) expect(await mockDb.collection(name).countDocuments({ sentinel: true })).toBe(1);
+  expect(await mockDb.collection('ask_lakenode_feedback').countDocuments()).toBe(2);
+  for (const name of ['ask_lakenode_audit', 'ask_lakenode_action_drafts', 'managed_ai_credits', 'managed_ai_reservations']) expect(await mockDb.collection(name).countDocuments({ sentinel: true })).toBe(1);
 });
 
 test('retention settings reject malformed values and older clients preserve the current policy', async () => {
@@ -109,29 +109,29 @@ test('retention settings reject malformed values and older clients preserve the 
   await platform.savePreferences(req(), { store_conversations: false });
   expect((await platform.getPreferences(req())).retention_days).toBe(90);
   await platform.saveMessage(req(), '', 'user', 'Storage disabled');
-  expect(await mockDb.collection('ask_posnic_conversations').countDocuments()).toBe(0);
+  expect(await mockDb.collection('ask_lakenode_conversations').countDocuments()).toBe(0);
   await platform.savePreferences(req(), { retention_days: 7 });
   expect((await platform.getPreferences(req())).retention_days).toBe(7);
 });
 
 test('history deletion removes only the requesting user and outlet feedback, preserving other data', async () => {
   const scope = { license: 'shop-a', branch_id: 'outlet-a', user_id: 'owner-a' }, at = new Date();
-  for (const name of ['ask_posnic_conversations', 'ask_posnic_feedback']) await mockDb.collection(name).insertMany([
+  for (const name of ['ask_lakenode_conversations', 'ask_lakenode_feedback']) await mockDb.collection(name).insertMany([
     { ...scope, at }, { ...scope, user_id: 'owner-b', at }, { ...scope, branch_id: 'outlet-b', at }, { ...scope, license: 'shop-b', at },
   ]);
-  await mockDb.collection('ask_posnic_audit').insertOne({ ...scope, at, event: 'action_confirmed' });
+  await mockDb.collection('ask_lakenode_audit').insertOne({ ...scope, at, event: 'action_confirmed' });
   expect(await platform.deleteHistory(req())).toEqual({ deletedCount: 1, feedbackDeletedCount: 1 });
-  for (const name of ['ask_posnic_conversations', 'ask_posnic_feedback']) expect(await mockDb.collection(name).countDocuments()).toBe(3);
-  expect(await mockDb.collection('ask_posnic_audit').countDocuments()).toBe(1);
+  for (const name of ['ask_lakenode_conversations', 'ask_lakenode_feedback']) expect(await mockDb.collection(name).countDocuments()).toBe(3);
+  expect(await mockDb.collection('ask_lakenode_audit').countDocuments()).toBe(1);
 });
 
 test('cleanup preserves a message appended between selection and pruning', async () => {
-  const at = new Date(), old = new Date(at.getTime() - 366 * 86400000), col = mockDb.collection('ask_posnic_conversations');
+  const at = new Date(), old = new Date(at.getTime() - 366 * 86400000), col = mockDb.collection('ask_lakenode_conversations');
   const { insertedId } = await col.insertOne({ license: 'shop-a', messages: [{ at: old, payload: 'expired' }] });
   const { Collection } = require('mongodb');
   const original = Collection.prototype.updateMany;
   const hooked = jest.spyOn(Collection.prototype, 'updateMany').mockImplementation(async function (...args) {
-    if (this.collectionName === 'ask_posnic_conversations') await col.updateOne({ _id: insertedId }, { $push: { messages: { at, payload: 'concurrent' } } });
+    if (this.collectionName === 'ask_lakenode_conversations') await col.updateOne({ _id: insertedId }, { $push: { messages: { at, payload: 'concurrent' } } });
     return original.apply(this, args);
   });
   try { await retention.sweep(mockDb, { licenseId: 'shop-a', at }); } finally { hooked.mockRestore(); }
@@ -260,7 +260,7 @@ test('supplier-message drafts derive remaining PO quantities and require unchang
 
 test('supplier messages persist once and saved text is restricted to the initiating user, shop and outlet', async () => {
   const licenseId = new ObjectId(), branchId = new ObjectId(), userId = new ObjectId();
-  const context = { licenseId, branchId, userId, askPosnicAction: { id: String(new ObjectId()), step: 0 } };
+  const context = { licenseId, branchId, userId, askLakenodeAction: { id: String(new ObjectId()), step: 0 } };
   const payload = { subject: 'Delivery follow-up: PO-000001', body: 'Private message', po_id: 'PO-000001', supplier_name: 'Test' };
   const first = await supplierMessages.save(payload, context);
   const replay = await supplierMessages.save(payload, context);
@@ -471,7 +471,7 @@ test('sales trends use outlet calendar boundaries, recorded totals and strict te
 });
 afterAll(async () => {
   await client?.close(); await server?.stop();
-  for (const [key, value] of Object.entries({ POSNIC_MANAGED_AI_MONTHLY_CAP: savedEnv.cap, ASK_POSNIC_ACTION_SECRET: savedEnv.secret, ASK_POSNIC_BILLING_URL: savedEnv.billingUrl, ASK_POSNIC_BILLING_TOKEN: savedEnv.billingToken })) {
+  for (const [key, value] of Object.entries({ LAKENODE_MANAGED_AI_MONTHLY_CAP: savedEnv.cap, ASK_LAKENODE_ACTION_SECRET: savedEnv.secret, ASK_LAKENODE_BILLING_URL: savedEnv.billingUrl, ASK_LAKENODE_BILLING_TOKEN: savedEnv.billingToken })) {
     if (value === undefined) delete process.env[key]; else process.env[key] = value;
   }
 });
@@ -499,8 +499,8 @@ test('a reservation reconciles the account it was created in across month rollov
 });
 
 test('managed semantic retrieval restores page references from the current permitted source', async () => {
-  const saved = [process.env.ASK_POSNIC_VECTOR_BUCKET, process.env.ASK_POSNIC_VECTOR_INDEX, process.env.ASK_POSNIC_VECTOR_NAMESPACE];
-  process.env.ASK_POSNIC_VECTOR_BUCKET = 'synthetic-bucket'; process.env.ASK_POSNIC_VECTOR_INDEX = 'synthetic-index'; process.env.ASK_POSNIC_VECTOR_NAMESPACE = 'synthetic-installation';
+  const saved = [process.env.ASK_LAKENODE_VECTOR_BUCKET, process.env.ASK_LAKENODE_VECTOR_INDEX, process.env.ASK_LAKENODE_VECTOR_NAMESPACE];
+  process.env.ASK_LAKENODE_VECTOR_BUCKET = 'synthetic-bucket'; process.env.ASK_LAKENODE_VECTOR_INDEX = 'synthetic-index'; process.env.ASK_LAKENODE_VECTOR_NAMESPACE = 'synthetic-installation';
   const data = new Map();
   const vectors = { exists: async keys => keys.map(key => data.get(key)).filter(Boolean), put: async (key, vector, metadata) => data.set(key, { key, metadata, data: { float32: vector }, distance: 0.2 }), remove: async keys => keys.forEach(key => data.delete(key)), query: async () => [...data.values()] };
   const embed = async () => ({ status: true, data: { vector: Array(256).fill(0.0625) } });
@@ -510,18 +510,18 @@ test('managed semantic retrieval restores page references from the current permi
     expect((await semantic.indexBatch(mockDb, { store: vectors, embed })).state).toBe('ready');
     const matches = await semantic.retrieve(mockDb, 'shop-a', 'A paraphrase', { licenseId: 'shop-a' }, { store: vectors, embed });
     expect(matches[0].pages).toEqual([4]);
-  } finally { ['ASK_POSNIC_VECTOR_BUCKET', 'ASK_POSNIC_VECTOR_INDEX', 'ASK_POSNIC_VECTOR_NAMESPACE'].forEach((key, index) => { if (saved[index] === undefined) delete process.env[key]; else process.env[key] = saved[index]; }); }
+  } finally { ['ASK_LAKENODE_VECTOR_BUCKET', 'ASK_LAKENODE_VECTOR_INDEX', 'ASK_LAKENODE_VECTOR_NAMESPACE'].forEach((key, index) => { if (saved[index] === undefined) delete process.env[key]; else process.env[key] = saved[index]; }); }
 });
 
 test('semantic indexing checkpoints bounded work and retrieval rechecks tenant, revision and publication', async () => {
-  const saved = [process.env.ASK_POSNIC_VECTOR_BUCKET, process.env.ASK_POSNIC_VECTOR_INDEX, process.env.ASK_POSNIC_VECTOR_NAMESPACE];
-  process.env.ASK_POSNIC_VECTOR_BUCKET = 'synthetic-bucket'; process.env.ASK_POSNIC_VECTOR_INDEX = 'synthetic-index'; process.env.ASK_POSNIC_VECTOR_NAMESPACE = 'synthetic-installation';
+  const saved = [process.env.ASK_LAKENODE_VECTOR_BUCKET, process.env.ASK_LAKENODE_VECTOR_INDEX, process.env.ASK_LAKENODE_VECTOR_NAMESPACE];
+  process.env.ASK_LAKENODE_VECTOR_BUCKET = 'synthetic-bucket'; process.env.ASK_LAKENODE_VECTOR_INDEX = 'synthetic-index'; process.env.ASK_LAKENODE_VECTOR_NAMESPACE = 'synthetic-installation';
   const data = new Map();
   const vectors = { exists: async (keys) => keys.map((key) => data.get(key)).filter(Boolean), put: async (key, vector, metadata) => data.set(key, { key, metadata, data: { float32: vector }, distance: 0.2 }), remove: async (keys) => keys.forEach((key) => data.delete(key)), query: async () => [...data.values()] };
   const embed = jest.fn(async () => ({ status: true, data: { vector: Array(256).fill(0.0625) } }));
   try {
     const source = { license: 'shop-a', branch_id: 'outlet-a', central_id: 'export-series', title: 'Approved export', revision: '1', content: 'Approved passage.', chunks: Array(10).fill('Approved passage.'), visibility: 'customer', status: 'published' };
-    let id = (await mockDb.collection('ask_posnic_documents').insertOne({ ...source })).insertedId;
+    let id = (await mockDb.collection('ask_lakenode_documents').insertOne({ ...source })).insertedId;
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'pending', chunks: 8 });
     expect(embed).toHaveBeenCalledTimes(8);
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'ready', chunks: 10 });
@@ -530,8 +530,8 @@ test('semantic indexing checkpoints bounded work and retrieval rechecks tenant, 
     expect(matches).toHaveLength(10);
     expect(matches[0]).toMatchObject({ document_id: String(id), text: 'Approved passage.' });
     const changed = { ...source, revision: '2', chunks: ['Changed first passage', ...source.chunks.slice(1)] };
-    await mockDb.collection('ask_posnic_documents').updateOne({ _id: id }, { $set: { status: 'retired' } });
-    id = (await mockDb.collection('ask_posnic_documents').insertOne({ ...changed, semantic_source_hash: semantic.sourceHash(changed) })).insertedId;
+    await mockDb.collection('ask_lakenode_documents').updateOne({ _id: id }, { $set: { status: 'retired' } });
+    id = (await mockDb.collection('ask_lakenode_documents').insertOne({ ...changed, semantic_source_hash: semantic.sourceHash(changed) })).insertedId;
     const beforeRevision = embed.mock.calls.length;
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'pending' });
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'ready' });
@@ -539,31 +539,31 @@ test('semantic indexing checkpoints bounded work and retrieval rechecks tenant, 
     expect(data.size).toBe(10);
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'retired' });
     expect(await semantic.retrieve(mockDb, 'shop-b', 'A paraphrase', { licenseId: 'shop-b' }, { store: vectors, embed })).toHaveLength(0);
-    await mockDb.collection('ask_posnic_documents').updateOne({ _id: id }, { $set: { visibility: 'internal' } });
+    await mockDb.collection('ask_lakenode_documents').updateOne({ _id: id }, { $set: { visibility: 'internal' } });
     expect(await semantic.retrieve(mockDb, 'shop-a', 'A paraphrase', { licenseId: 'shop-a' }, { store: vectors, embed })).toHaveLength(0);
-    await mockDb.collection('ask_posnic_documents').updateOne({ _id: id }, { $set: { visibility: 'customer', content: 'Changed', chunks: ['Changed'] } });
+    await mockDb.collection('ask_lakenode_documents').updateOne({ _id: id }, { $set: { visibility: 'customer', content: 'Changed', chunks: ['Changed'] } });
     expect(await semantic.retrieve(mockDb, 'shop-a', 'A paraphrase', { licenseId: 'shop-a' }, { store: vectors, embed })).toHaveLength(0);
-    await mockDb.collection('ask_posnic_documents').updateOne({ _id: id }, { $set: { status: 'retired' } });
+    await mockDb.collection('ask_lakenode_documents').updateOne({ _id: id }, { $set: { status: 'retired' } });
     expect(await semantic.retrieve(mockDb, 'shop-a', 'A paraphrase', { licenseId: 'shop-a' }, { store: vectors, embed })).toHaveLength(0);
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'retired' });
     expect(data.size).toBe(0);
   } finally {
-    ['ASK_POSNIC_VECTOR_BUCKET', 'ASK_POSNIC_VECTOR_INDEX', 'ASK_POSNIC_VECTOR_NAMESPACE'].forEach((key, i) => { if (saved[i] == null) delete process.env[key]; else process.env[key] = saved[i]; });
+    ['ASK_LAKENODE_VECTOR_BUCKET', 'ASK_LAKENODE_VECTOR_INDEX', 'ASK_LAKENODE_VECTOR_NAMESPACE'].forEach((key, i) => { if (saved[i] == null) delete process.env[key]; else process.env[key] = saved[i]; });
   }
 });
 
 test('uncertain indexing pauses without replay and old processing claims are never automatically reclaimed', async () => {
-  const names = ['ASK_POSNIC_VECTOR_BUCKET', 'ASK_POSNIC_VECTOR_INDEX', 'ASK_POSNIC_VECTOR_NAMESPACE'];
+  const names = ['ASK_LAKENODE_VECTOR_BUCKET', 'ASK_LAKENODE_VECTOR_INDEX', 'ASK_LAKENODE_VECTOR_NAMESPACE'];
   const saved = names.map((name) => process.env[name]);
   names.forEach((name) => { process.env[name] = 'synthetic-test'; });
   const vectors = { exists: async () => [], remove: async () => {}, put: async () => {} };
   const embed = jest.fn(async () => ({ status: false, uncertain: true, message: 'No acknowledgement' }));
   try {
-    const id = (await mockDb.collection('ask_posnic_documents').insertOne({ license: 'shop-a', branch_id: 'outlet-a', title: 'Approved', content: 'Approved passage', revision: '1', visibility: 'customer', status: 'published' })).insertedId;
+    const id = (await mockDb.collection('ask_lakenode_documents').insertOne({ license: 'shop-a', branch_id: 'outlet-a', title: 'Approved', content: 'Approved passage', revision: '1', visibility: 'customer', status: 'published' })).insertedId;
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'needs_review' });
-    await mockDb.collection('ask_posnic_documents').updateOne({ _id: id }, { $set: { 'semantic.retry_at': new Date(0) } });
+    await mockDb.collection('ask_lakenode_documents').updateOne({ _id: id }, { $set: { 'semantic.retry_at': new Date(0) } });
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'idle' });
-    await mockDb.collection('ask_posnic_documents').updateOne({ _id: id }, { $set: { 'semantic.state': 'processing', 'semantic.started_at': new Date(0) } });
+    await mockDb.collection('ask_lakenode_documents').updateOne({ _id: id }, { $set: { 'semantic.state': 'processing', 'semantic.started_at': new Date(0) } });
     expect(await semantic.indexBatch(mockDb, { store: vectors, embed })).toMatchObject({ state: 'idle' });
     expect(embed).toHaveBeenCalledTimes(1);
   } finally { names.forEach((name, i) => { if (saved[i] == null) delete process.env[name]; else process.env[name] = saved[i]; }); }
@@ -571,11 +571,11 @@ test('uncertain indexing pauses without replay and old processing claims are nev
 
 test('changing adjacent evidence while a model runs invalidates an otherwise unchanged cited chunk', async () => {
   const source = await platform.saveDocument(req(), { title: 'Discount permission', content: 'x'.repeat(1170) + 'Discount change | Approval only if the operator lacks direct authority.', status: 'published' });
-  const { contextForChunk } = require('../../src/services/ask-posnic-retrieval');
+  const { contextForChunk } = require('../../src/services/ask-lakenode-retrieval');
   const match = { document_id: String(source._id), title: source.title, revision: source.revision, chunk: 0, text: source.chunks[0], context: contextForChunk(source, 0) };
   expect(await platform.currentMatches(req(), [match])).toHaveLength(1);
   const changed = source.chunks.slice(); changed[1] += ' Updated approval condition.';
-  await mockDb.collection('ask_posnic_documents').updateOne({ _id: source._id }, { $set: { chunks: changed } });
+  await mockDb.collection('ask_lakenode_documents').updateOne({ _id: source._id }, { $set: { chunks: changed } });
   expect(await platform.currentMatches(req(), [match])).toHaveLength(0);
 });
 
@@ -602,10 +602,10 @@ test('Tamil exact FAQ retains its identity and full approved answer', async () =
 });
 
 test('authoritative imports retire removed central sources and preserve shop documents', async () => {
-  const snapshot = { schema: 'posnic.ask-knowledge.v1', source: 'posnic-intranet', snapshot: true, documents: [{ seriesId: 'central-a', version: 1, title: 'Export catalog', content: 'Export CSV.', kind: 'faq', status: 'published', visibility: 'customer' }] };
+  const snapshot = { schema: 'lakenode.ask-knowledge.v1', source: 'lakenode-intranet', snapshot: true, documents: [{ seriesId: 'central-a', version: 1, title: 'Export catalog', content: 'Export CSV.', kind: 'faq', status: 'published', visibility: 'customer' }] };
   await platform.importBundle(req(), snapshot);
   await platform.importBundle(req(), snapshot);
-  expect(await mockDb.collection('ask_posnic_documents').countDocuments()).toBe(1);
+  expect(await mockDb.collection('ask_lakenode_documents').countDocuments()).toBe(1);
   await platform.saveDocument(req(), { title: 'Shop guide', content: 'Local approved content.', status: 'published' });
   await platform.importBundle(req(), { ...snapshot, documents: [] });
   expect((await platform.listDocuments(req())).map((row) => row.title)).toEqual(['Shop guide']);
@@ -668,7 +668,7 @@ test('ambiguous delivery is paused and never resent automatically', async () => 
 });
 
 test('background runner revalidates persisted owner and outlet access', async () => {
-  const runner = require('../../src/services/ask-posnic-runner.service');
+  const runner = require('../../src/services/ask-lakenode-runner.service');
   const context = { licenseId: 'shop-a', branchId: 'outlet-a', userId: 'owner-a' };
   await mockDb.collection('users').insertOne({ _id: 'owner-a', license: 'shop-a', role: 'admin', branch_access: [{ branch_id: 'outlet-a' }] });
   await mockDb.collection('branches').insertOne({ _id: 'outlet-a', license: 'shop-a', branch_name: 'Test shop' });
@@ -812,8 +812,8 @@ test('uncertain calls retain their full reservation until actual usage is known'
 
 test('paid allowances preserve spend across top-ups, enforce refunds and isolate new billing periods', async () => {
   const entitlements = require('../../src/services/managed-ai-entitlement.service');
-  process.env.ASK_POSNIC_BILLING_URL = 'https://billing.example.test/api/managed-ai/entitlement';
-  process.env.ASK_POSNIC_BILLING_TOKEN = 'fixture-only';
+  process.env.ASK_LAKENODE_BILLING_URL = 'https://billing.example.test/api/managed-ai/entitlement';
+  process.env.ASK_LAKENODE_BILLING_TOKEN = 'fixture-only';
   const context = { licenseId: 'shop-a' };
   let grant = { active: true, allowance_minor: 100, currency: 'USD', period_id: 'a'.repeat(64), valid_until: new Date(Date.now() + 86400000).toISOString() };
   const originalFetch = global.fetch;
@@ -844,8 +844,8 @@ test('paid allowances preserve spend across top-ups, enforce refunds and isolate
 
 test('a lost insert acknowledgement never duplicates a confirmed action record', async () => {
   const { ObjectId, Collection } = require('mongodb');
-  const identity = require('../../src/services/ask-posnic-action-identity');
-  const context = { askPosnicAction: { id: String(new ObjectId()), step: 0 } };
+  const identity = require('../../src/services/ask-lakenode-action-identity');
+  const context = { askLakenodeAction: { id: String(new ObjectId()), step: 0 } };
   const collection = mockDb.collection('purchase_orders');
   const doc = { license: new ObjectId(), branch_id: new ObjectId(), po_id: 'PO-000001', status: 'draft' };
   const insert = Collection.prototype.insertOne;
@@ -865,12 +865,12 @@ test('a lost insert acknowledgement never duplicates a confirmed action record',
 
 test('interrupted action batches report persisted drafts and remain isolated and non-replayable', async () => {
   const { ObjectId } = require('mongodb');
-  const identity = require('../../src/services/ask-posnic-action-identity');
+  const identity = require('../../src/services/ask-lakenode-action-identity');
   const license = new ObjectId(), branch = new ObjectId(), user = new ObjectId();
   const request = req(String(license), String(branch), String(user));
   const draft = await platform.createDraft(request, 'purchase_order', { orders: [{ supplier_name: 'A' }, { supplier_name: 'B' }] });
   await expect(platform.confirmDraft(request, draft.token, async (_type, _payload, row) => {
-    await identity.insertOnce(mockDb.collection('purchase_orders'), { license, branch_id: branch, po_id: 'PO-000001', status: 'draft' }, { askPosnicAction: { id: String(row._id), step: 0 } });
+    await identity.insertOnce(mockDb.collection('purchase_orders'), { license, branch_id: branch, po_id: 'PO-000001', status: 'draft' }, { askLakenodeAction: { id: String(row._id), step: 0 } });
     throw new Error('Interrupted before second supplier');
   })).rejects.toThrow('Interrupted');
   const result = await platform.actionOutcome(request, draft.id);
@@ -899,7 +899,7 @@ test('interrupted action batches report persisted drafts and remain isolated and
     calls++;
     expect(payload.orders).toEqual([{ supplier_name: 'B' }]);
     expect(row.resume_steps).toEqual([1]);
-    await identity.insertOnce(mockDb.collection('purchase_orders'), { license, branch_id: branch, po_id: 'PO-000002', status: 'draft' }, { askPosnicAction: { id: String(row._id), step: row.resume_steps[0] } });
+    await identity.insertOnce(mockDb.collection('purchase_orders'), { license, branch_id: branch, po_id: 'PO-000002', status: 'draft' }, { askLakenodeAction: { id: String(row._id), step: row.resume_steps[0] } });
     return {};
   };
   const confirmations = await Promise.allSettled([1, 2].map(() => platform.confirmDraft(request, recovery.token, execute)));
@@ -910,19 +910,19 @@ test('interrupted action batches report persisted drafts and remain isolated and
 });
 
 test('recovery refuses live workers, failed inventory validation and changed saved records', async () => {
-  const identity = require('../../src/services/ask-posnic-action-identity');
+  const identity = require('../../src/services/ask-lakenode-action-identity');
   const license = new ObjectId(), branch = new ObjectId(), user = new ObjectId();
   const request = req(String(license), String(branch), String(user));
   const draft = await platform.createDraft(request, 'purchase_order', { orders: [{ supplier_name: 'A' }, { supplier_name: 'B' }] });
-  await mockDb.collection('ask_posnic_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'executing', confirmed_at: new Date(0) } });
-  await identity.insertOnce(mockDb.collection('purchase_orders'), { license, branch_id: branch, po_id: 'PO-000001' }, { askPosnicAction: { id: draft.id, step: 0 } });
+  await mockDb.collection('ask_lakenode_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'executing', confirmed_at: new Date(0) } });
+  await identity.insertOnce(mockDb.collection('purchase_orders'), { license, branch_id: branch, po_id: 'PO-000001' }, { askLakenodeAction: { id: draft.id, step: 0 } });
   expect((await platform.actionOutcome(request, draft.id)).resumable).toBe(false);
   await expect(platform.resumeDraft(request, draft.id, async () => {})).rejects.toThrow('not available');
-  await mockDb.collection('ask_posnic_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'needs_review' } });
+  await mockDb.collection('ask_lakenode_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'needs_review' } });
   await expect(platform.resumeDraft(request, draft.id, async () => { throw new Error('Inventory changed'); })).rejects.toThrow('Inventory changed');
-  expect((await mockDb.collection('ask_posnic_action_drafts').findOne({ _id: new ObjectId(draft.id) })).status).toBe('needs_review');
+  expect((await mockDb.collection('ask_lakenode_action_drafts').findOne({ _id: new ObjectId(draft.id) })).status).toBe('needs_review');
   const recovery = await platform.resumeDraft(request, draft.id, async () => {});
-  await mockDb.collection('purchase_orders').deleteOne({ ask_posnic_action_id: draft.id });
+  await mockDb.collection('purchase_orders').deleteOne({ ask_lakenode_action_id: draft.id });
   const execute = jest.fn();
   await expect(platform.confirmDraft(request, recovery.token, execute)).rejects.toThrow('Saved orders changed');
   expect(execute).not.toHaveBeenCalled();
@@ -930,24 +930,24 @@ test('recovery refuses live workers, failed inventory validation and changed sav
 
 test('stored business records recover a failed action settlement without replaying execution', async () => {
   const { ObjectId, Collection } = require('mongodb');
-  const identity = require('../../src/services/ask-posnic-action-identity');
+  const identity = require('../../src/services/ask-lakenode-action-identity');
   const license = new ObjectId(), branch = new ObjectId(), user = new ObjectId();
   const request = req(String(license), String(branch), String(user));
   const draft = await platform.createDraft(request, 'stock_count', { items: [] });
   const update = Collection.prototype.updateOne;
   const failure = jest.spyOn(Collection.prototype, 'updateOne').mockImplementation(function (...args) {
-    if (this.collectionName === 'ask_posnic_action_drafts' && args[1].$set?.status === 'completed') throw new Error('Lost settlement write');
+    if (this.collectionName === 'ask_lakenode_action_drafts' && args[1].$set?.status === 'completed') throw new Error('Lost settlement write');
     return update.apply(this, args);
   });
   try {
     await expect(platform.confirmDraft(request, draft.token, async (_type, _payload, row) => {
-      const saved = await identity.insertOnce(mockDb.collection('inventory_counts'), { license, branch_id: branch, status: 'draft', items: [] }, { askPosnicAction: { id: String(row._id), step: 0 } });
+      const saved = await identity.insertOnce(mockDb.collection('inventory_counts'), { license, branch_id: branch, status: 'draft', items: [] }, { askLakenodeAction: { id: String(row._id), step: 0 } });
       return { stock_count: { id: String(saved.insertedId) } };
     })).rejects.toThrow('Lost settlement');
   } finally { failure.mockRestore(); }
   expect(await platform.actionOutcome(request, draft.id)).toMatchObject({ status: 'completed', remaining: 0 });
   await platform.actionOutcome(request, draft.id);
-  expect(await mockDb.collection('ask_posnic_audit').countDocuments({ event: 'action_confirmed', 'detail.draft_id': draft.id })).toBe(1);
+  expect(await mockDb.collection('ask_lakenode_audit').countDocuments({ event: 'action_confirmed', 'detail.draft_id': draft.id })).toBe(1);
   expect(await mockDb.collection('inventory_counts').countDocuments()).toBe(1);
-  expect((await mockDb.collection('ask_posnic_action_drafts').findOne({ _id: new ObjectId(draft.id) })).status).toBe('completed');
+  expect((await mockDb.collection('ask_lakenode_action_drafts').findOne({ _id: new ObjectId(draft.id) })).status).toBe('completed');
 });

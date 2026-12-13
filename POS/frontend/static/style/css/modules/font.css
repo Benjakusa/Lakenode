@@ -85,7 +85,7 @@
  *
  * The build used to strip these tags and write a whole second copy of every
  * page per language. It now leaves them in place carrying their key, so
- * PosnicPro.i18n can swap the words in at load - which means 94 pages that
+ * LakenodePro.i18n can swap the words in at load - which means 94 pages that
  * previously contained bare text now contain an inline element around it.
  *
  * display:contents removes the element's own box entirely: its text lays out

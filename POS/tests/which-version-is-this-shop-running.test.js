@@ -15,7 +15,7 @@ const DASH = ['script/jquery.min.js', 'script/dashboard.2eca0dab.js'];
 const settled = () => new Promise((resolve) => setImmediate(resolve));
 
 async function run(t, opts = {}) {
-  const markup = opts.login ? '<small id="posnic_version_login"></small>' : ABOUT;
+  const markup = opts.login ? '<small id="lakenode_version_login"></small>' : ABOUT;
   const dom = new JSDOM(markup.replace('modal fade', 'modal') +
     (opts.scripts || DASH).map(src => '<script src="' + src + '"></script>').join(''),
     { url: 'https://shop.example/dashboard.html', runScripts: 'outside-only' });
@@ -26,7 +26,7 @@ async function run(t, opts = {}) {
   window.eval(BOOTSTRAP);
   const asked = [];
   const copied = [];
-  window.PosnicPro = {
+  window.LakenodePro = {
     i18n: { t: (key, fallback) => fallback },
     get(url, ok, fail) {
       asked.push(url);
@@ -49,14 +49,14 @@ async function run(t, opts = {}) {
   const fallbackCopies = [];
   window.document.execCommand = (command) => {
     assert.equal(command, 'copy');
-      fallbackCopies.push(window.document.querySelector('#posnic_about_dialog textarea').value);
+      fallbackCopies.push(window.document.querySelector('#lakenode_about_dialog textarea').value);
     return opts.fallbackWorks === true;
   };
   window.eval(SRC);
   await settled();
   const node = (id) => window.document.getElementById(id);
   const open = async () => {
-    window.document.querySelector('.posnic-about-link').click();
+    window.document.querySelector('.lakenode-about-link').click();
     await settled();
   };
   return { window, $, node, open, asked, copied, fallbackCopies };
@@ -64,42 +64,42 @@ async function run(t, opts = {}) {
 
 test('desktop details distinguish the installed app, page and server versions', async (t) => {
   const { node, open } = await run(t, { appVersion: '1.6.1', serverVersion: '1.7.0' });
-  assert.equal(node('posnic_version_line').textContent, 'Posnic 1.6.1');
-  assert.equal(node('posnic_version_line').hidden, false);
+  assert.equal(node('lakenode_version_line').textContent, 'Lakenode 1.6.1');
+  assert.equal(node('lakenode_version_line').hidden, false);
   await open();
-  assert.equal(node('posnic_about_dialog').getAttribute('aria-modal'), 'true');
-  assert.equal(node('posnic_about_mode').textContent, 'Desktop');
-  assert.equal(node('posnic_about_app').textContent, '1.6.1');
-  assert.equal(node('posnic_about_app').hidden, false);
-  assert.equal(node('posnic_about_server').textContent, '1.7.0');
-  assert.equal(node('posnic_about_page').textContent, '2eca0dab');
+  assert.equal(node('lakenode_about_dialog').getAttribute('aria-modal'), 'true');
+  assert.equal(node('lakenode_about_mode').textContent, 'Desktop');
+  assert.equal(node('lakenode_about_app').textContent, '1.6.1');
+  assert.equal(node('lakenode_about_app').hidden, false);
+  assert.equal(node('lakenode_about_server').textContent, '1.7.0');
+  assert.equal(node('lakenode_about_page').textContent, '2eca0dab');
 });
 
 test('browser details omit the desktop version without losing the server or page', async (t) => {
   const { node, open } = await run(t);
   await open();
-  assert.equal(node('posnic_about_mode').textContent, 'Browser');
-  assert.equal(node('posnic_about_app').hidden, true);
-  assert.equal(node('posnic_about_app_label').hidden, true);
-  assert.equal(node('posnic_about_server').textContent, '1.6.1');
-  assert.equal(node('posnic_about_page').textContent, '2eca0dab');
+  assert.equal(node('lakenode_about_mode').textContent, 'Browser');
+  assert.equal(node('lakenode_about_app').hidden, true);
+  assert.equal(node('lakenode_about_app_label').hidden, true);
+  assert.equal(node('lakenode_about_server').textContent, '1.6.1');
+  assert.equal(node('lakenode_about_page').textContent, '2eca0dab');
 });
 
 test('viewing details never copies; only Copy details does, with written confirmation', async (t) => {
   const { node, open, copied, $ } = await run(t, { appVersion: '1.6.1', serverVersion: '1.7.0' });
-  node('posnic_version_line').click();
+  node('lakenode_version_line').click();
   await open();
   assert.deepEqual(copied, []);
-  assert.equal(node('posnic_about_copy_status').textContent, '');
-  node('posnic_about_copy').click();
+  assert.equal(node('lakenode_about_copy_status').textContent, '');
+  node('lakenode_about_copy').click();
   await settled();
-  assert.deepEqual(copied, ['Posnic 1.6.1 | desktop | page 2eca0dab | server 1.7.0']);
-  assert.equal(node('posnic_about_copy_status').textContent, 'Details copied to clipboard.');
-  assert.equal(node('posnic_about_copy_status').getAttribute('role'), 'status');
-  $('#posnic_about_dialog').modal('hide');
+  assert.deepEqual(copied, ['Lakenode 1.6.1 | desktop | page 2eca0dab | server 1.7.0']);
+  assert.equal(node('lakenode_about_copy_status').textContent, 'Details copied to clipboard.');
+  assert.equal(node('lakenode_about_copy_status').getAttribute('role'), 'status');
+  $('#lakenode_about_dialog').modal('hide');
   await open();
-  assert.equal(node('posnic_about_copy_status').textContent, '');
-  node('posnic_about_copy').click();
+  assert.equal(node('lakenode_about_copy_status').textContent, '');
+  node('lakenode_about_copy').click();
   await settled();
   assert.equal(copied.length, 2, 'reopening must not accumulate click handlers');
 });
@@ -107,50 +107,50 @@ test('viewing details never copies; only Copy details does, with written confirm
 test('a denied clipboard falls back inside the dialog and restores button focus', async (t) => {
   const { node, open, fallbackCopies, window } = await run(t, { clipboardDenied: true, fallbackWorks: true });
   await open();
-  node('posnic_about_copy').focus();
-  node('posnic_about_copy').click();
+  node('lakenode_about_copy').focus();
+  node('lakenode_about_copy').click();
   await settled();
   assert.equal(fallbackCopies.length, 1);
-  assert.match(node('posnic_about_copy_status').textContent, /Details copied/);
-  assert.equal(window.document.activeElement, node('posnic_about_copy'));
-  assert.equal(window.document.querySelector('#posnic_about_dialog textarea'), null);
+  assert.match(node('lakenode_about_copy_status').textContent, /Details copied/);
+  assert.equal(window.document.activeElement, node('lakenode_about_copy'));
+  assert.equal(window.document.querySelector('#lakenode_about_dialog textarea'), null);
 });
 
 test('clipboard failure explains how to copy manually and never claims success', async (t) => {
   const { node, open } = await run(t, { clipboardDenied: true });
   await open();
-  node('posnic_about_copy').click();
+  node('lakenode_about_copy').click();
   await settled();
-  assert.equal(node('posnic_about_copy_status').textContent,
+  assert.equal(node('lakenode_about_copy_status').textContent,
     'Could not copy. Select the details above to copy them manually.');
 });
 
 test('an unavailable server still leaves the known page build available', async (t) => {
   const { node, open } = await run(t, { serverVersion: null });
   await open();
-  assert.equal(node('posnic_about_server').textContent, 'Unavailable');
-  assert.equal(node('posnic_about_copy').disabled, false);
+  assert.equal(node('lakenode_about_server').textContent, 'Unavailable');
+  assert.equal(node('lakenode_about_copy').disabled, false);
 });
 
 test('unavailable versions do not show a misleading footer version or enable copying', async (t) => {
   const { node, open } = await run(t, { scripts: ['script/dashboard.js'], serverVersion: null });
-  assert.equal(node('posnic_version_line').hidden, true);
+  assert.equal(node('lakenode_version_line').hidden, true);
   await open();
-  assert.equal(node('posnic_about_server').textContent, 'Unavailable');
-  assert.equal(node('posnic_about_page').textContent, 'Unavailable');
-  assert.equal(node('posnic_about_copy').disabled, true);
+  assert.equal(node('lakenode_about_server').textContent, 'Unavailable');
+  assert.equal(node('lakenode_about_page').textContent, 'Unavailable');
+  assert.equal(node('lakenode_about_copy').disabled, true);
 });
 
 test('the sign-in screen shows its known versions without asking the protected API', async (t) => {
   const { node, asked } = await run(t, { login: true, scripts: ['script/login.91f31103.js'], appVersion: '1.6.1' });
   assert.deepEqual(asked, []);
-  assert.equal(node('posnic_version_login').textContent, 'Posnic 1.6.1 · 91f31103');
+  assert.equal(node('lakenode_version_login').textContent, 'Lakenode 1.6.1 · 91f31103');
 });
 
 test('browser sign-in can identify the page without a desktop shell or session', async (t) => {
   const { node, asked } = await run(t, { login: true, scripts: ['script/login.91f31103.js'] });
   assert.deepEqual(asked, []);
-  assert.equal(node('posnic_version_login').textContent, 'Posnic · 91f31103');
+  assert.equal(node('lakenode_version_login').textContent, 'Lakenode · 91f31103');
 });
 
 /* --------------------------------------------- the numbers have sources --- */
@@ -194,7 +194,7 @@ test('the About window can be opened without knowing about the Alt key', async (
 
   const about = new JSDOM(ABOUT);
   t.after(() => about.window.close());
-  assert.ok(about.window.document.querySelector('[data-target="#posnic_about_dialog"]'),
+  assert.ok(about.window.document.querySelector('[data-target="#lakenode_about_dialog"]'),
     'About must remain reachable from the app footer');
 });
 
@@ -210,10 +210,10 @@ test('version details are reachable from the footer, outside the account menu', 
   const header = fs.readFileSync(path.join(ROOT, 'frontend/layouts/header.html'), 'utf8');
   const dash = fs.readFileSync(path.join(ROOT, 'frontend/dashboard.html'), 'utf8');
   const login = fs.readFileSync(path.join(ROOT, 'frontend/login.html'), 'utf8');
-  assert.doesNotMatch(header, /posnic_version_line|posnic-version-copied/);
+  assert.doesNotMatch(header, /lakenode_version_line|lakenode-version-copied/);
   assert.match(dash, /layouts\/about\.html/);
-  assert.match(ABOUT, /data-target="#posnic_about_dialog"/);
-  assert.match(login, /id="posnic_version_login"/);
+  assert.match(ABOUT, /data-target="#lakenode_about_dialog"/);
+  assert.match(login, /id="lakenode_version_login"/);
 });
 
 // The production HTML assembler only includes files registered in this map.
@@ -223,7 +223,7 @@ test('the About dialog ships inside the built dashboard', (t) => {
   const built = path.join(ROOT, 'frontend/public/dashboard.html');
   if (!fs.existsSync(built)) { t.skip('Run the frontend build to verify its output'); return; }
   const html = fs.readFileSync(built, 'utf8');
-  assert.match(html, /id="posnic_about_dialog"/);
-  assert.match(html, /id="posnic_about_copy"/);
-  assert.doesNotMatch(html, /posnic-version-copied/);
+  assert.match(html, /id="lakenode_about_dialog"/);
+  assert.match(html, /id="lakenode_about_copy"/);
+  assert.doesNotMatch(html, /lakenode-version-copied/);
 });

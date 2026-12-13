@@ -118,7 +118,7 @@ describe('nodemailer transport contract', () => {
 
     const transport = makeEmail().newTransport();
     const info = await transport.sendMail({
-      from: 'Posnic <no-reply@example.com>',
+      from: 'Lakenode <no-reply@example.com>',
       to: 'shopkeeper@example.com',
       subject: 'Transport contract',
       text: 'If this serialises, the library still works end to end.',

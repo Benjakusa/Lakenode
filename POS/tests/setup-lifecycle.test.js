@@ -15,7 +15,7 @@ test('fresh setup waits for every writer and owned database before snapshot and 
       syncAgentManager: {}, connectorSupervisor: { stopAll: async () => calls.push('connectors') },
       closeApiServer: async () => calls.push('api'), global: {},
       clearRendererStorage: async () => calls.push('sessions'), process: { env: { MONGODB_URI: 'local' } },
-      app: { getPath: x => x, getName: () => 'Posnic' }, path,
+      app: { getPath: x => x, getName: () => 'Lakenode' }, path,
       fs: { rmSync: () => calls.push('marker') }, console: { log() {} },
       require(name) {
         if (name === './cloud-local-reset') return { verifyLocalDatabase: async () => calls.push('verify'), stopSync: async () => calls.push('sync') };

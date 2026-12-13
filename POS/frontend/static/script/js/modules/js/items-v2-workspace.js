@@ -1,9 +1,9 @@
 /* Navigation and recovery for the item editor. Business validation stays in items_v2. */
 (function () {
     'use strict';
-    var P = window.PosnicPro, active = 'basics', bound = false, callbacks, timer, key, restoring = false, pending = [], pendingVariants = null, locked = false;
+    var P = window.LakenodePro, active = 'basics', bound = false, callbacks, timer, key, restoring = false, pending = [], pendingVariants = null, locked = false;
     function el(id) { return document.getElementById('iv2-' + id); }
-    function scope() { var user = P.local.get('username'), branch = P.local.get('branch_id_set'); return user && branch ? 'posnic.item-v2.draft:' + JSON.stringify([user, branch]) : null; }
+    function scope() { var user = P.local.get('username'), branch = P.local.get('branch_id_set'); return user && branch ? 'lakenode.item-v2.draft:' + JSON.stringify([user, branch]) : null; }
     function tabs() { return Array.from(document.querySelectorAll('#items_v2 [role="tab"]')); }
     function select(id, focus) {
         var tab = el('tab-' + id); if (!tab || tab.hidden) return;

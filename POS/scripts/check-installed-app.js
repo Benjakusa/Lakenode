@@ -23,7 +23,7 @@
  * a bundle built before the code it is supposed to contain.
  *
  *     node scripts/check-installed-app.js
- *     node scripts/check-installed-app.js "C:/Users/x/AppData/Local/Programs/Posnic"
+ *     node scripts/check-installed-app.js "C:/Users/x/AppData/Local/Programs/Lakenode"
  *
  * Read-only. It opens files and asks the running app for one page.
  */
@@ -34,8 +34,8 @@ const http = require('http');
 
 const WHERE = [
   process.argv[2],
-  path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Posnic'),
-  path.join(process.env.PROGRAMFILES || '', 'Posnic Desktop'),
+  path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Lakenode'),
+  path.join(process.env.PROGRAMFILES || '', 'Lakenode Desktop'),
 ].filter(Boolean);
 
 const found = [];
@@ -105,7 +105,7 @@ async function main() {
   say(!!call, 'the announcement is composed', call ? '' : 'src/kitchen-call.js is not packaged');
   say(!!announce, 'the switches are readable');
   say(!!alert && /struck/.test(alert), 'the bells are struck notes, not a beep');
-  say(!!preload && /posnic:kitchen-call/.test(preload), 'the bridge carries it to a page');
+  say(!!preload && /lakenode:kitchen-call/.test(preload), 'the bridge carries it to a page');
   say(
     !!main && /autoplay-policy/.test(main),
     'audio is allowed without a user gesture',
@@ -144,7 +144,7 @@ async function main() {
   }
 
   /* 5: somebody turned it on. Not a fault, but the commonest reason for silence. */
-  const settings = path.join(process.env.APPDATA || '', 'posnic', 'kitchen-announce.json');
+  const settings = path.join(process.env.APPDATA || '', 'lakenode', 'kitchen-announce.json');
   if (fs.existsSync(settings)) {
     try {
       const said = JSON.parse(fs.readFileSync(settings, 'utf8'));

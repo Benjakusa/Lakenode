@@ -86,6 +86,6 @@ test('the guard that never guarded anything is gone', () => {
      always true, so it protected nothing and hid the fact that nothing here
      checked the list at all. */
   assert.ok(!/\.leght\b/.test(SALES), 'the misspelled length check is still in sales.js');
-  assert.match(single, /let SalePaymentType = PosnicPro\.configPaymentType \|\| \[\];/,
+  assert.match(single, /let SalePaymentType = LakenodePro\.configPaymentType \|\| \[\];/,
     'an absent list would now throw where the typo used to swallow it');
 });

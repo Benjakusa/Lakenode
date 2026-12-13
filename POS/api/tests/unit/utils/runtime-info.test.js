@@ -16,7 +16,7 @@ const {
 } = require('../../../src/utils/runtime-info');
 
 test('discovery metadata exposes only a clean configured HTTPS address', () => {
-  expect(publicConnections({ POSNIC_CAPTAIN_CLOUD_URL: 'https://shop.example/api/' })).toEqual({
+  expect(publicConnections({ LAKENODE_CAPTAIN_CLOUD_URL: 'https://shop.example/api/' })).toEqual({
     cloud: 'https://shop.example/api',
   });
   for (const value of [
@@ -26,7 +26,7 @@ test('discovery metadata exposes only a clean configured HTTPS address', () => {
     'https://shop.example/api?token=secret',
     'not a url',
   ]) {
-    expect(publicConnections({ POSNIC_CAPTAIN_CLOUD_URL: value })).toEqual({});
+    expect(publicConnections({ LAKENODE_CAPTAIN_CLOUD_URL: value })).toEqual({});
   }
 });
 const {
@@ -36,24 +36,24 @@ const {
 
 describe('resolveMode', () => {
   test('desktop when the Electron shell says so', () => {
-    expect(resolveMode({ POSNIC_DESKTOP: '1' })).toBe('desktop');
+    expect(resolveMode({ LAKENODE_DESKTOP: '1' })).toBe('desktop');
   });
-  test('cloud on the provisioner env (POSNIC_KEY) or explicit override', () => {
-    expect(resolveMode({ POSNIC_KEY: 'k' })).toBe('cloud');
-    expect(resolveMode({ POSNIC_CLOUD: '1' })).toBe('cloud');
+  test('cloud on the provisioner env (LAKENODE_KEY) or explicit override', () => {
+    expect(resolveMode({ LAKENODE_KEY: 'k' })).toBe('cloud');
+    expect(resolveMode({ LAKENODE_CLOUD: '1' })).toBe('cloud');
   });
   test('local otherwise (community self-hosted server)', () => {
     expect(resolveMode({})).toBe('local');
   });
   test('desktop wins over cloud signals (a till with cloud sync is a till)', () => {
-    expect(resolveMode({ POSNIC_DESKTOP: '1', POSNIC_KEY: 'k' })).toBe('desktop');
+    expect(resolveMode({ LAKENODE_DESKTOP: '1', LAKENODE_KEY: 'k' })).toBe('desktop');
   });
 });
 
 describe('resolveAppVersion', () => {
   test('env wins and must look like a semver', () => {
-    expect(resolveAppVersion({ POSNIC_APP_VERSION: '1.4.0' }, '/nowhere')).toBe('1.4.0');
-    expect(resolveAppVersion({ POSNIC_APP_VERSION: 'not-a-version' }, '/nowhere')).toBeNull();
+    expect(resolveAppVersion({ LAKENODE_APP_VERSION: '1.4.0' }, '/nowhere')).toBe('1.4.0');
+    expect(resolveAppVersion({ LAKENODE_APP_VERSION: 'not-a-version' }, '/nowhere')).toBeNull();
   });
   test('falls back to the package.json ABOVE the api directory', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtinfo-'));
@@ -61,7 +61,7 @@ describe('resolveAppVersion', () => {
     fs.mkdirSync(apiRoot);
     fs.writeFileSync(
       path.join(root, 'package.json'),
-      JSON.stringify({ name: 'posnic', version: '9.9.9' })
+      JSON.stringify({ name: 'lakenode', version: '9.9.9' })
     );
     expect(resolveAppVersion({}, apiRoot)).toBe('9.9.9');
   });
@@ -71,7 +71,7 @@ describe('resolveAppVersion', () => {
     fs.mkdirSync(apiRoot);
     fs.writeFileSync(
       path.join(root, 'package.json'),
-      JSON.stringify({ name: 'posnic-api', version: '2.0.0' })
+      JSON.stringify({ name: 'lakenode-api', version: '2.0.0' })
     );
     expect(resolveAppVersion({}, apiRoot)).toBeNull();
   });
@@ -82,8 +82,8 @@ describe('resolveAppVersion', () => {
 
 describe('buildRuntimeInfo', () => {
   test('cloud mode is the branded edition; everything else is community', () => {
-    expect(buildRuntimeInfo({ POSNIC_KEY: 'k' }, '/nowhere').edition).toBe('cloud');
-    expect(buildRuntimeInfo({ POSNIC_DESKTOP: '1' }, '/nowhere').edition).toBe('community');
+    expect(buildRuntimeInfo({ LAKENODE_KEY: 'k' }, '/nowhere').edition).toBe('cloud');
+    expect(buildRuntimeInfo({ LAKENODE_DESKTOP: '1' }, '/nowhere').edition).toBe('community');
     expect(buildRuntimeInfo({}, '/nowhere').edition).toBe('community');
   });
   test('carries the schema and sync-protocol coordination numbers', () => {
@@ -93,7 +93,7 @@ describe('buildRuntimeInfo', () => {
   });
   test('channel is null unless configured; features is always an object', () => {
     expect(buildRuntimeInfo({}, '/nowhere').channel).toBeNull();
-    expect(buildRuntimeInfo({ POSNIC_UPDATE_CHANNEL: 'beta' }, '/nowhere').channel).toBe('beta');
+    expect(buildRuntimeInfo({ LAKENODE_UPDATE_CHANNEL: 'beta' }, '/nowhere').channel).toBe('beta');
     /*
      * features carries flags now, so this asserts the CONTRACT rather than
      * emptiness: it is always an object clients can read unconditionally.

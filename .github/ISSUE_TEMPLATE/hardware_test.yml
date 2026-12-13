@@ -1,5 +1,5 @@
 name: Hardware test report
-description: Report one exact checkout device tested with an official Posnic release
+description: Report one exact checkout device tested with an official Lakenode release
 title: "[Hardware test]: "
 labels: ["hardware", "documentation"]
 body:
@@ -22,7 +22,7 @@ body:
     attributes:
       label: Test and privacy checks
       options:
-        - label: I tested an official Posnic release from the public releases page.
+        - label: I tested an official Lakenode release from the public releases page.
           required: true
         - label: I used synthetic data and removed private or business-sensitive information from every attachment.
           required: true
@@ -32,9 +32,9 @@ body:
   - type: input
     id: release
     attributes:
-      label: Posnic release and package
+      label: Lakenode release and package
       description: Give the version and exact installer or package filename.
-      placeholder: "Example: v1.3.0, Posnic-Setup-1.3.0.exe"
+      placeholder: "Example: v1.3.0, Lakenode-Setup-1.3.0.exe"
     validations:
       required: true
 
@@ -79,12 +79,12 @@ body:
     id: connection
     attributes:
       label: Connection and driver
-      description: Include the connection method, cable or adapter, driver name and version, and relevant Posnic configuration.
+      description: Include the connection method, cable or adapter, driver name and version, and relevant Lakenode configuration.
       placeholder: |
         Connection:
         Cable or adapter:
         Driver and version:
-        Posnic configuration:
+        Lakenode configuration:
     validations:
       required: true
 
@@ -92,9 +92,9 @@ body:
     id: procedure
     attributes:
       label: Repeatable test procedure
-      description: Start from launching Posnic and number every action needed to reproduce the test.
+      description: Start from launching Lakenode and number every action needed to reproduce the test.
       placeholder: |
-        1. Launch Posnic.
+        1. Launch Lakenode.
         2. ...
         3. Repeat the complete test ... times.
     validations:
@@ -116,7 +116,7 @@ body:
     id: recovery
     attributes:
       label: Restart, reconnect, and fallback
-      description: Record the result after restarting Posnic, disconnecting and reconnecting the device, and using the documented fallback.
+      description: Record the result after restarting Lakenode, disconnecting and reconnecting the device, and using the documented fallback.
       placeholder: |
         Application restart:
         Disconnect and reconnect:

@@ -15,10 +15,10 @@
  * runtime-info, which the application already publishes and which already
  * knows the answer:
  *
- *   demo: true      the public demo          -> posnic_demo
- *   mode: desktop   the Electron till        -> posnic_desktop
- *   mode: cloud     a real shop, signed in   -> posnic_app
- *   mode: local     community self-hosted    -> posnic_selfhosted
+ *   demo: true      the public demo          -> lakenode_demo
+ *   mode: desktop   the Electron till        -> lakenode_desktop
+ *   mode: cloud     a real shop, signed in   -> lakenode_app
+ *   mode: local     community self-hosted    -> lakenode_selfhosted
  *
  * Derived rather than hardcoded per page, because a build flag or a user-agent
  * sniff is a second answer to a question the runtime already answers - and the
@@ -57,10 +57,10 @@
     function signupUrl(info, surface) {
         info = info || {};
         var source;
-        if (info.demo) source = 'posnic_demo';
-        else if (info.mode === 'desktop') source = 'posnic_desktop';
-        else if (info.mode === 'cloud') source = 'posnic_app';
-        else source = 'posnic_selfhosted';
+        if (info.demo) source = 'lakenode_demo';
+        else if (info.mode === 'desktop') source = 'lakenode_desktop';
+        else if (info.mode === 'cloud') source = 'lakenode_app';
+        else source = 'lakenode_selfhosted';
 
         var params = [];
         var add = function (k, v) {
@@ -82,7 +82,7 @@
         if (info.demo) {
             /* Which country's demo. The cookie is set by the demo routing; on
                the shared default there is none, and the absence is honest. */
-            var cc = cookie('posnic_demo_cc');
+            var cc = cookie('lakenode_demo_cc');
             if (cc) add('utm_content', 'demo_' + cc);
         }
 
@@ -92,16 +92,16 @@
     /* Anything marked up as a signup link gets the attribution, so a new one
        added on a page nobody remembers still carries it. */
     function applyTo(root, info) {
-        var links = (root || document).querySelectorAll('a[data-posnic-signup]');
+        var links = (root || document).querySelectorAll('a[data-lakenode-signup]');
         for (var i = 0; i < links.length; i++) {
-            links[i].href = signupUrl(info, links[i].getAttribute('data-posnic-signup') || 'link');
+            links[i].href = signupUrl(info, links[i].getAttribute('data-lakenode-signup') || 'link');
         }
     }
 
     var api = { signupUrl: signupUrl, applyTo: applyTo, SIGNUP_URL: SIGNUP_URL };
 
     if (typeof window !== 'undefined') {
-        window.PosnicSignupLink = api;
+        window.LakenodeSignupLink = api;
         /* Applied once the runtime is known. Failing to reach runtime-info
            leaves the links exactly as authored - unattributed, but working. */
         try {
@@ -110,7 +110,7 @@
             x.onload = function () {
                 try {
                     var info = JSON.parse(x.responseText || '{}');
-                    window.PosnicSignupLink.info = info;
+                    window.LakenodeSignupLink.info = info;
                     applyTo(document, info);
                 } catch (e) { /* links stay as authored */ }
             };

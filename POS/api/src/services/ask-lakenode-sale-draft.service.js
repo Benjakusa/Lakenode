@@ -1,7 +1,7 @@
 'use strict';
 const { ObjectId } = require('mongodb');
 const math = require('./document-math');
-const { activeCatalog } = require('./ask-posnic-catalog');
+const { activeCatalog } = require('./ask-lakenode-catalog');
 
 function parse(text) {
   if (typeof text !== 'string' || text.length > 10000)

@@ -2,8 +2,8 @@
 
 const BaseModel = require('../models/base.model');
 const receivings = require('../controllers/receivings.controller');
-const platform = require('./ask-posnic-platform.service');
-const { periodFrom } = require('./ask-posnic.service');
+const platform = require('./ask-lakenode-platform.service');
+const { periodFrom } = require('./ask-lakenode.service');
 const { reportWindow } = require('./ai-assist-largest-bill');
 const { branchTimezone } = require('../utils/date-preference');
 

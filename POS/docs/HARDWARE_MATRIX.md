@@ -1,6 +1,6 @@
 # Hardware support
 
-What Posnic works with, and — as importantly — how far each claim has actually
+What Lakenode works with, and — as importantly — how far each claim has actually
 been checked.
 
 **Read the "Verified" column before buying anything.** Most retail hardware
@@ -12,7 +12,7 @@ differently here.
 |---|---|
 | **Tested** | Exercised on real hardware, and covered by automated tests |
 | **Code-tested** | The protocol is covered by automated tests; no device on a desk yet |
-| **By standard** | Follows a standard Posnic implements, but this model has not been tried |
+| **By standard** | Follows a standard Lakenode implements, but this model has not been tried |
 
 ---
 
@@ -54,11 +54,11 @@ identical on different printers and why they are fast. Column widths, wrapping
 and totals alignment are covered by `escpos-receipt.test.js`,
 `escpos-columns.test.js` and `escpos-report.test.js`.
 
-If a printer will not take ESC/POS, Posnic falls back to rendering a page and
+If a printer will not take ESC/POS, Lakenode falls back to rendering a page and
 printing it through the Windows driver. That path works with anything Windows
 can print to, and is slower.
 
-**Any printer Windows can see should work.** If Notepad can print to it, Posnic
+**Any printer Windows can see should work.** If Notepad can print to it, Lakenode
 can.
 
 ---
@@ -71,7 +71,7 @@ can.
 | Bluetooth keyboard-wedge | **By standard** | Pair in Windows; behaves as a keyboard |
 | 2D / QR imagers | **By standard** | Work if set to keyboard-wedge mode |
 
-A keyboard-wedge scanner types the barcode and presses Enter. Posnic needs no
+A keyboard-wedge scanner types the barcode and presses Enter. Lakenode needs no
 driver and no setting for it — put the cursor in the search box and scan.
 
 Scanners set to **serial (COM port) mode** are not supported. Switch the device
@@ -133,7 +133,7 @@ Stated so nobody buys one expecting it to work.
 - **Serial-mode barcode scanners** — switch to keyboard-wedge
 - **Serial pole/VFD displays** — no driver
 - **Integrated card terminals** — payments go through Razorpay or PhonePe, or
-  are recorded as taken on a separate machine. Posnic does not drive a PIN pad
+  are recorded as taken on a separate machine. Lakenode does not drive a PIN pad
 - **RFID and NFC readers**
 - **Scales in print-on-demand mode**
 - **Label printers** — item labels are not implemented

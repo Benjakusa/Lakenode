@@ -84,7 +84,7 @@
                                         <label for="supplier_gst_type">
                                             <lang class="lang_supplier_gsttype_title"> GST  Type </lang>
                                         </label>
-                                        <select class="custom-select border-control" id="supplier_gst_type" name="gst_type" onchange="PosnicPro.suppliers.gstFields();">
+                                        <select class="custom-select border-control" id="supplier_gst_type" name="gst_type" onchange="LakenodePro.suppliers.gstFields();">
                                             <option value="consumer" selected>
                                                 <lang class="lang_unregisterd_consumer">Unregisterd - consumer</lang>
                                             </option>
@@ -113,8 +113,8 @@
                 <div class="form-row">
                     <div class="form-group col-md-12">
                         <div class="pull-right">
-                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset" id="supplier_reset" onclick="PosnicPro.suppliers.supplierClearForm();"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang></button>
-                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset supplier_edit_reset" id="supplier_edit_reset" onclick="PosnicPro.suppliers.resetEditButton(this.id);"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_reset_title"> Reset</lang></button>
+                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset" id="supplier_reset" onclick="LakenodePro.suppliers.supplierClearForm();"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang></button>
+                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset supplier_edit_reset" id="supplier_edit_reset" onclick="LakenodePro.suppliers.resetEditButton(this.id);"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_reset_title"> Reset</lang></button>
                             <button type="button" class="btn btn-outline-danger infobar-settings-close" data-id="supplier">
                                 <i class="feather icon-x-circle mr-2"></i>
                                 <lang class="lang_close_title"> Close</lang>
@@ -153,7 +153,7 @@
             <li class="nav-item">
                 <a class="nav-link active" id="supplier-detail-tab" data-toggle="tab" href="#supplier_detail" role="tab" aria-controls="supplier_detail" aria-selected="true"><lang class="lang_item_details_title"> Details</lang></a>
             </li>
-            <li class="nav-item" onclick="return PosnicPro.supplierdetails.supplierdetailsTable();">
+            <li class="nav-item" onclick="return LakenodePro.supplierdetails.supplierdetailsTable();">
                 <a class="nav-link" id="supplier-receiving-tab" data-toggle="tab" href="#supplier_receiving" role="tab" aria-controls="supplier_receiving" aria-selected="false"><lang class="lang_activity"> Activities</lang></a>
             </li>
         </ul>
@@ -298,7 +298,7 @@
                                     <div class="portlet-body padding-top-0 loader-supplieractivity">
                                         <div class="row supplieractivity_content">
                                             <div class="col-lg-2 col-md-2 form-group mb-0 amount-spent-select selecct-align">
-                                                <select class="form-control select_page" id="view_supplierdetails_per_page" data-id="supplierdetails" onChange="PosnicPro.setPerPage(this, 'Table');">
+                                                <select class="form-control select_page" id="view_supplierdetails_per_page" data-id="supplierdetails" onChange="LakenodePro.setPerPage(this, 'Table');">
                                                     <option value="5" selected>5</option>
                                                     <option value="10">10</option>
                                                     <option value="25">25</option>
@@ -308,7 +308,7 @@
                                             </div>
                                             <div class="col-lg-10 col-md-10">                                                                                       
                                                 <button data-module="supplier" data-access="write" data-id="supplierreportexport" 
-                                                        onclick="PosnicPro.supplierdetails.supplierdetailsreportexport(this);"
+                                                        onclick="LakenodePro.supplierdetails.supplierdetailsreportexport(this);"
                                                         class="btn btn-primary-rgba pull-right"><lang class="lang_exportcsv_title">Export All To CSV</lang>
                                                 </button>
                                             </div>
@@ -349,8 +349,8 @@
                                                     <div class="col-4">
                                                         <nav aria-label="Page navigation example" data-t-aria-label="lang_page_navigation_example">
                                                             <ul class="pagination mb-0">
-                                                                <button class="btn previous page-item text-dark-gradient f-w-7" data-id="supplierdetails" onclick="PosnicPro.previousPage(this, 'Table')"> <i class="fa fa-angle-left font-20"></i> </button>
-                                                                <button class="btn next page-item text-dark-gradient f-w-7" data-id="supplierdetails" onclick="PosnicPro.nextPage(this, 'Table')"> <i class="fa fa-angle-right font-20"></i> </button>
+                                                                <button class="btn previous page-item text-dark-gradient f-w-7" data-id="supplierdetails" onclick="LakenodePro.previousPage(this, 'Table')"> <i class="fa fa-angle-left font-20"></i> </button>
+                                                                <button class="btn next page-item text-dark-gradient f-w-7" data-id="supplierdetails" onclick="LakenodePro.nextPage(this, 'Table')"> <i class="fa fa-angle-right font-20"></i> </button>
                                                             </ul>
                                                         </nav>
                                                     </div>

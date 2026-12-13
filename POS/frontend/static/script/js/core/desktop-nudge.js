@@ -13,7 +13,7 @@
  *
  *   inside the desktop app   they already have it. The one audience guaranteed
  *                            to be insulted by the offer.
- *   on the public demo       the owner's standing rule for demo.posnic.io is no
+ *   on the public demo       the owner's standing rule for demo.lakenode.io is no
  *                            blocking notifications. A visitor evaluating the
  *                            product must never meet a veil.
  *   on a self-hosted server  mode 'local' is a shop running its own server, and
@@ -34,12 +34,12 @@
 
     var DOWNLOAD_URL = 'https://web.posnic.com/download.html';
 
-    var DONE = 'posnic_desktop_nudge_done';
-    var SHOWN = 'posnic_desktop_nudge_variant';
-    var FIRST_SEEN = 'posnic_desktop_first_seen';
+    var DONE = 'lakenode_desktop_nudge_done';
+    var SHOWN = 'lakenode_desktop_nudge_variant';
+    var FIRST_SEEN = 'lakenode_desktop_first_seen';
     /* Set when the card under the login form was dismissed. Somebody who has
        already said no to this once should not be asked again in a veil. */
-    var LOGIN_CARD_DISMISSED = 'posnic_web_ok';
+    var LOGIN_CARD_DISMISSED = 'lakenode_web_ok';
 
     var USE_BEFORE_ASKING = 240000;  /* four minutes of real use, across pages */
     var SETTLE = 45000;              /* let the page just opened breathe first */
@@ -69,7 +69,7 @@
         for (var i = 0; i < rows.length; i++) {
             if (rows[i].id !== 'sales_new_tablerow_content_area') { return true; }
         }
-        if (document.getElementById('posnic-lock')) { return true; }
+        if (document.getElementById('lakenode-lock')) { return true; }
         if (document.querySelector('.modal.show, .modal.in, .swal2-container')) { return true; }
         var el = document.activeElement;
         if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) { return true; }
@@ -87,10 +87,10 @@
             : 'background:#fff;color:#1B2352;';
         var quiet = tone === 'light' ? 'color:#8B93A8;' : 'color:#AEB6DC;';
         return '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px;">'
-            + '<a href="' + DOWNLOAD_URL + '" target="_blank" rel="noopener" id="posnic_dn_get" '
+            + '<a href="' + DOWNLOAD_URL + '" target="_blank" rel="noopener" id="lakenode_dn_get" '
             + 'style="' + primary + 'text-decoration:none;font-weight:700;font-size:13.5px;'
             + 'padding:10px 18px;border-radius:8px;">Download free</a>'
-            + '<button type="button" id="posnic_dn_later" style="background:none;border:none;cursor:pointer;'
+            + '<button type="button" id="lakenode_dn_later" style="background:none;border:none;cursor:pointer;'
             + 'font:inherit;font-size:13px;' + quiet + 'padding:6px 2px;">Keep working</button></div>';
     }
 
@@ -161,7 +161,7 @@
             };
             return '<div style="background:#fff;color:#141A2E;padding:28px 26px 26px;">'
                 + '<div style="font-size:22px;font-weight:800;letter-spacing:-.018em;line-height:1.2;">'
-                + 'Posnic runs better on the shop computer</div>'
+                + 'Lakenode runs better on the shop computer</div>'
                 + '<div style="font-size:13.5px;color:#6B7390;margin-top:5px;">'
                 + 'Free, no trial clock. Same shop, same data, same login.</div>'
                 + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;">'
@@ -190,10 +190,10 @@
      */
     function show(variant) {
         var veil = document.createElement('div');
-        veil.id = 'posnic_desktop_nudge';
+        veil.id = 'lakenode_desktop_nudge';
         veil.setAttribute('role', 'dialog');
         veil.setAttribute('aria-modal', 'true');
-        veil.setAttribute('aria-label', 'The Posnic desktop app');
+        veil.setAttribute('aria-label', 'The Lakenode desktop app');
         veil.setAttribute('style',
             'position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,25,.55);'
             + 'display:flex;align-items:center;justify-content:center;padding:20px;');
@@ -204,7 +204,7 @@
             + 'font:14px/1.55 system-ui,Segoe UI,Arial,sans-serif;'
             + 'box-shadow:0 22px 60px rgba(0,0,0,.4);');
         card.innerHTML = POSTERS[variant]()
-            + '<button type="button" id="posnic_dn_x" aria-label="Close" data-t-aria-label="lang_close_title" style="position:absolute;'
+            + '<button type="button" id="lakenode_dn_x" aria-label="Close" data-t-aria-label="lang_close_title" style="position:absolute;'
             + 'top:10px;right:12px;background:none;border:none;cursor:pointer;font-size:22px;line-height:1;'
             + 'color:' + (variant === 'reasons' ? '#B4BACB' : 'rgba(255,255,255,.6)') + ';padding:4px 6px;">'
             + '×</button>';
@@ -224,13 +224,13 @@
         document.addEventListener('keydown', onKey);
 
         document.body.appendChild(veil);
-        card.querySelector('#posnic_dn_x').onclick = close;
-        card.querySelector('#posnic_dn_later').onclick = close;
+        card.querySelector('#lakenode_dn_x').onclick = close;
+        card.querySelector('#lakenode_dn_later').onclick = close;
         /* The download opens in its own tab; the veil has done its job either
            way, so it goes rather than waiting behind the new tab. */
-        card.querySelector('#posnic_dn_get').onclick = function () { close(); };
+        card.querySelector('#lakenode_dn_get').onclick = function () { close(); };
 
-        var x = card.querySelector('#posnic_dn_x');
+        var x = card.querySelector('#lakenode_dn_x');
         try { if (x) { x.focus(); } } catch (e) { /* focus is a courtesy */ }
 
         /* Done at render, not at close: navigating away mid-poster must not

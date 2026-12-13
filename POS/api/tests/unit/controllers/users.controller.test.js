@@ -1312,8 +1312,8 @@ describe('userImageDelete', () => {
     process.env.AWS_S3_BUCKET = 'bucket';
     process.env.AWS_REGION = 'ap-south-1';
 
-    // Use realistic S3 URL with Posnic user-image filename
-    const filename = '2025-12-25T14-30-45-posnic_user-old123xyz.jpg';
+    // Use realistic S3 URL with Lakenode user-image filename
+    const filename = '2025-12-25T14-30-45-lakenode_user-old123xyz.jpg';
     const storedUrl = `https://bucket.s3.ap-south-1.amazonaws.com/${filename}`;
     const userChain = chainable({ image: storedUrl });
     mockUserModel.findOne.mockReturnValue(userChain);
@@ -1451,8 +1451,8 @@ describe('userImageDelete', () => {
     process.env.AWS_REGION = 'ap-south-1';
     process.env.AWS_S3_PUBLIC_URL = 'https://cdn.example.com';
 
-    // Use realistic S3 URL with Posnic user-image filename through CDN host
-    const filename = '2025-09-02T15-22-08-posnic_user-cdn123xyz.jpg';
+    // Use realistic S3 URL with Lakenode user-image filename through CDN host
+    const filename = '2025-09-02T15-22-08-lakenode_user-cdn123xyz.jpg';
     const storedUrl = `https://cdn.example.com/${filename}`;
     const userChain = chainable({ image: storedUrl });
     mockUserModel.findOne.mockReturnValue(userChain);
@@ -1514,8 +1514,8 @@ describe('userImageDelete', () => {
     process.env.AWS_S3_BUCKET = 'bucket';
     process.env.AWS_REGION = 'ap-south-1';
 
-    // Use realistic S3 URL with Posnic user-image filename
-    const filename = '2025-09-02T12-34-56-posnic_user-fail123xyz.jpg';
+    // Use realistic S3 URL with Lakenode user-image filename
+    const filename = '2025-09-02T12-34-56-lakenode_user-fail123xyz.jpg';
     const storedUrl = `https://bucket.s3.ap-south-1.amazonaws.com/${filename}`;
     const userChain = chainable({ image: storedUrl });
     mockUserModel.findOne.mockReturnValue(userChain);
@@ -1625,8 +1625,8 @@ describe('userImageDelete', () => {
     process.env.AWS_REGION = 'ap-south-1';
 
     // Real filename format from uploadUserImage() line 1665-1668
-    // Format: YYYY-MM-DDTHH-mm-ss-posnic_user-{randomId}.{extension}
-    const generatedFilename = '2025-12-25T14-30-45-posnic_user-abc123xyz.jpg';
+    // Format: YYYY-MM-DDTHH-mm-ss-lakenode_user-{randomId}.{extension}
+    const generatedFilename = '2025-12-25T14-30-45-lakenode_user-abc123xyz.jpg';
     const s3Url = `https://bucket.s3.ap-south-1.amazonaws.com/${generatedFilename}`;
 
     const userChain = chainable({ image: s3Url });
@@ -1665,7 +1665,7 @@ describe('userImageDelete', () => {
     // Various keys that must never be deleted
     const testCases = [
       {
-        name: 'path with posnic_user marker (should fail - has slash)',
+        name: 'path with lakenode_user marker (should fail - has slash)',
         url: 'https://bucket.s3.ap-south-1.amazonaws.com/backups/2025-12-25T14-30-45-posnic_user-abc123.jpg',
       },
       {
@@ -1696,7 +1696,7 @@ describe('userImageDelete', () => {
       await ctrl.userImageDelete(req, res);
 
       // The point of the whole exercise: nothing that is not positively a
-      // Posnic user image is ever removed from the bucket.
+      // Lakenode user image is ever removed from the bucket.
       expect(deleteSpy).not.toHaveBeenCalled();
       // The record is still cleared, so the person is not stuck.
       expect(res.status).toHaveBeenCalledWith(200);
@@ -1708,7 +1708,7 @@ describe('userImageDelete', () => {
     delete process.env.AWS_REGION;
   });
 
-  test('200 accepts legacy uploads/user_images/ Posnic user-image path', async () => {
+  test('200 accepts legacy uploads/user_images/ Lakenode user-image path', async () => {
     const s3 = require('../../../src/utils/s3');
     const deleteSpy = jest.spyOn(s3, 'deleteObject').mockResolvedValue();
     process.env.STORAGE_TYPE = 's3';
@@ -1716,7 +1716,7 @@ describe('userImageDelete', () => {
     process.env.AWS_REGION = 'ap-south-1';
 
     // Legacy local storage path format preserved for backward compatibility
-    // The implementation accepts this path with valid Posnic user-image filename
+    // The implementation accepts this path with valid Lakenode user-image filename
     // S3 deletion succeeds silently (no such object in S3), DB is properly updated
     const storedUrl =
       'https://bucket.s3.ap-south-1.amazonaws.com/uploads/user_images/2025-12-25T14-30-45-posnic_user-abc123.jpg';
@@ -1733,7 +1733,7 @@ describe('userImageDelete', () => {
       expect.objectContaining({ _id: 'u1', license: expect.anything() })
     );
     expect(deleteSpy).toHaveBeenCalledWith(
-      'uploads/user_images/2025-12-25T14-30-45-posnic_user-abc123.jpg'
+      'uploads/user_images/2025-12-25T14-30-45-lakenode_user-abc123.jpg'
     );
     expect(mockUserModel.findOneAndUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ _id: 'u1', license: expect.anything() }),
@@ -2188,17 +2188,17 @@ describe('ssoAuth', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 describe('ssoToken', () => {
   beforeEach(() => {
-    process.env.POSNIC_KEY = 'mykey';
-    process.env.POSNIC_SECRET = 'mysecret';
+    process.env.LAKENODE_KEY = 'mykey';
+    process.env.LAKENODE_SECRET = 'mysecret';
   });
 
   afterAll(() => {
-    delete process.env.POSNIC_KEY;
-    delete process.env.POSNIC_SECRET;
+    delete process.env.LAKENODE_KEY;
+    delete process.env.LAKENODE_SECRET;
   });
 
-  test('401 when posnickey/posnicsecret invalid', async () => {
-    const req = mockReq({ headers: { posnickey: 'wrong', posnicsecret: 'wrong' } });
+  test('401 when lakenodekey/lakenodesecret invalid', async () => {
+    const req = mockReq({ headers: { lakenodekey: 'wrong', lakenodesecret: 'wrong' } });
     const res = mockRes();
     await ctrl.ssoToken(req, res);
     expect(res.status).toHaveBeenCalledWith(401);
@@ -2206,7 +2206,7 @@ describe('ssoToken', () => {
 
   test('400 when email missing', async () => {
     const req = mockReq({
-      headers: { posnickey: 'mykey', posnicsecret: 'mysecret' },
+      headers: { lakenodekey: 'mykey', lakenodesecret: 'mysecret' },
       body: {},
     });
     const res = mockRes();
@@ -2222,7 +2222,7 @@ describe('ssoToken', () => {
     userQuery.select.mockReturnValue(userQuery);
     mockUserModel.findOne.mockReturnValue(userQuery);
     const req = mockReq({
-      headers: { posnickey: 'mykey', posnicsecret: 'mysecret' },
+      headers: { lakenodekey: 'mykey', lakenodesecret: 'mysecret' },
       body: { email: 'notfound@test.com' },
     });
     const res = mockRes();
@@ -2239,7 +2239,7 @@ describe('ssoToken', () => {
     mockUserModel.findOne.mockReturnValue(userQuery);
     mockSsoColl.insertOne.mockResolvedValue({});
     const req = mockReq({
-      headers: { posnickey: 'mykey', posnicsecret: 'mysecret' },
+      headers: { lakenodekey: 'mykey', lakenodesecret: 'mysecret' },
       body: { email: 'user@test.com', id: 'u1' },
     });
     const res = mockRes();
@@ -2309,19 +2309,19 @@ describe('ssoClientLogin', () => {
 // ═══════════════════════════════════════════════════════════════════════════════
 describe('planUpdate', () => {
   beforeEach(() => {
-    process.env.POSNIC_KEY = 'mykey';
-    process.env.POSNIC_SECRET = 'mysecret';
+    process.env.LAKENODE_KEY = 'mykey';
+    process.env.LAKENODE_SECRET = 'mysecret';
   });
 
-  test('401 when posnic keys invalid', async () => {
-    const req = mockReq({ headers: { posnickey: 'bad', posnicsecret: 'bad' }, body: {} });
+  test('401 when lakenode keys invalid', async () => {
+    const req = mockReq({ headers: { lakenodekey: 'bad', lakenodesecret: 'bad' }, body: {} });
     const res = mockRes();
     await ctrl.planUpdate(req, res);
     expect(res.status).toHaveBeenCalledWith(401);
   });
 
   test('400 when license or email missing', async () => {
-    const req = mockReq({ headers: { posnickey: 'mykey', posnicsecret: 'mysecret' }, body: {} });
+    const req = mockReq({ headers: { lakenodekey: 'mykey', lakenodesecret: 'mysecret' }, body: {} });
     const res = mockRes();
     await ctrl.planUpdate(req, res);
     expect(res.status).toHaveBeenCalledWith(400);
@@ -2330,7 +2330,7 @@ describe('planUpdate', () => {
   test('200 on successful plan update', async () => {
     mockUserModel.updateOne.mockResolvedValue({ modifiedCount: 1 });
     const req = mockReq({
-      headers: { posnickey: 'mykey', posnicsecret: 'mysecret' },
+      headers: { lakenodekey: 'mykey', lakenodesecret: 'mysecret' },
       body: {
         license: 'lic1',
         email: 'user@test.com',
@@ -2352,7 +2352,7 @@ describe('planUpdate', () => {
   test('500 on exception', async () => {
     mockUserModel.updateOne.mockRejectedValue(new Error('DB'));
     const req = mockReq({
-      headers: { posnickey: 'mykey', posnicsecret: 'mysecret' },
+      headers: { lakenodekey: 'mykey', lakenodesecret: 'mysecret' },
       body: { license: 'l1', email: 'a@b.com', plan_access: '{}', plan_expire: '2025-01-01' },
     });
     const res = mockRes();

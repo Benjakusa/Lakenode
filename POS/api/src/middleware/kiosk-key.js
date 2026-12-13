@@ -28,7 +28,7 @@ const { currentSecret } = require('../db/tenant-context');
  * main.js sets this while starting up, so a const evaluated at require time
  * would capture nothing - the mistake that has already caused three outages
  * here. It is generated per installation; it was once a constant in the source,
- * which meant every Posnic in the world accepted the same one.
+ * which meant every Lakenode in the world accepted the same one.
  */
 function kioskApiKey() {
   /* Per shop. One process serving several shops must not accept a kiosk key

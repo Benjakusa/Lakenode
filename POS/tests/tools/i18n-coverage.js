@@ -76,7 +76,7 @@ function jsFiles(dir, found = []) {
  * The key list the product actually needs.
  *
  * Two sources, and both matter. The HTML carries <lang class="key">, and the
- * JavaScript now carries PosnicPro.i18n.t('key', 'English') for the words it
+ * JavaScript now carries LakenodePro.i18n.t('key', 'English') for the words it
  * writes after the page is built. Counting only the HTML would report every
  * key the JS uses as dead - and a cleanup acting on that would delete exactly
  * the translations the sale screen depends on.

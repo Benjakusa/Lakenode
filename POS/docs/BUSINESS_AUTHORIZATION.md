@@ -1,4 +1,4 @@
-# Posnic Business authorization
+# Lakenode Business authorization
 
 The Business companion has a separate browser-authorized session namespace. It does not enroll a till, mint a normal POS JWT, or grant sales/sync authority.
 
@@ -6,7 +6,7 @@ Routes mount at `/api/business/v1` and `/business/v1` for the existing proxy pat
 
 ## Protocol
 
-1. `GET /discovery` advertises `posnic-business`, API version 1, the origin as issuer, `business-pkce-v1`, audience `posnic-business`, and reporting availability. This version reports `unavailable`: prepared reporting has not shipped.
+1. `GET /discovery` advertises `lakenode-business`, API version 1, the origin as issuer, `business-pkce-v1`, audience `lakenode-business`, and reporting availability. This version reports `unavailable`: prepared reporting has not shipped.
 2. `POST /requests` accepts a 43-character S256 `codeChallenge` and a device name up to 80 characters. It creates a ten-minute request, storing its hash, and returns the request, consent URL and five-second polling interval.
 3. `GET /authorize?request=...` opens a browser-only consent page with a matching code. Password entry happens on this page, never in the Business app. A browser session nonce, same-origin check and existing ambient-credential CSRF protection bind approval to the page. No reusable desktop login is created.
 4. `POST /approve` verifies active user credentials using the existing current/legacy password matcher and current permissions. Denial needs the same browser binding but no password. Approval is atomic and one-use.

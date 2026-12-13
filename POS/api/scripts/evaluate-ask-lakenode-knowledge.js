@@ -3,9 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const retrieval = require('../src/services/ask-posnic-retrieval');
-const corpus = require('../tests/fixtures/ask-posnic-knowledge-sources.json');
-const cases = require('../tests/fixtures/ask-posnic-knowledge-cases.json');
+const retrieval = require('../src/services/ask-lakenode-retrieval');
+const corpus = require('../tests/fixtures/ask-lakenode-knowledge-sources.json');
+const cases = require('../tests/fixtures/ask-lakenode-knowledge-cases.json');
 const normalize = (value) => String(value).replace(/\s+/g, ' ').toLowerCase();
 
 function evaluate() {
@@ -49,7 +49,7 @@ function evaluate() {
 
 if (require.main === module) {
   const report = evaluate();
-  const output = path.resolve(__dirname, '../../output/ask-posnic-knowledge-evaluation.json');
+  const output = path.resolve(__dirname, '../../output/ask-lakenode-knowledge-evaluation.json');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
   const { results, ...summary } = report;

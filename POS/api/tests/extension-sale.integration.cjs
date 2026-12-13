@@ -61,12 +61,12 @@ test('real core sale records payment and retains movement without deducting adju
   };
   await db.collection('items').insertOne(item);
   const result = await runStockBatch(db, scope, {
-    extensionId: 'posnic.example',
+    extensionId: 'lakenode.example',
     operationId: 'sale-stock-operation-001',
     lines: [{ itemId: String(item._id), quantityMilli: 3000 }],
   });
   const stockGrant = await allocateForSale(db, scope, {
-    extensionId: 'posnic.example',
+    extensionId: 'lakenode.example',
     stockOperationId: result.operationId,
     saleId: new ObjectId(),
     lines: [{ itemId: String(item._id), quantityMilli: 1000 }],
@@ -142,7 +142,7 @@ test('real core sale records payment and retains movement without deducting adju
   assert.equal((await db.collection('items').findOne({ _id: item._id })).available_quantity, 1);
   const { returnStock, clearStockBasket } = require('../src/services/extension-stock-lifecycle');
   const remainingReturn = {
-    extensionId: 'posnic.example', stockOperationId: result.operationId,
+    extensionId: 'lakenode.example', stockOperationId: result.operationId,
     operationId: 'return-unsold-after-refund-001',
     lines: [{ itemId: String(item._id), quantityMilli: 2000 }],
   };
@@ -154,7 +154,7 @@ test('real core sale records payment and retains movement without deducting adju
     lines: [{ itemId: String(item._id), quantityMilli: 1000 }],
   }), { code: 'stock_return_exhausted' });
   await clearStockBasket(db, scope, {
-    extensionId: 'posnic.example', stockOperationId: result.operationId,
+    extensionId: 'lakenode.example', stockOperationId: result.operationId,
     operationId: 'clear-refunded-basket-operation-001',
   });
   const afterRefund = await db.collection('sales').findOne({ _id: sale._id });

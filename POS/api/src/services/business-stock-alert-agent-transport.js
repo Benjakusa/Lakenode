@@ -7,7 +7,7 @@ const { validateBatch, validReceipt, digestOf } = require('./business-stock-aler
  * handoff batch; a queued request is not reported as accepted. */
 function createStockAlertAgentTransport(db, { now = Date.now } = {}) {
   return async (batch) => {
-    if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant())
+    if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant())
       throw new MetricError('desktop_required');
     const branch = { id: batch?.branchId, license: batch?.license };
     if (

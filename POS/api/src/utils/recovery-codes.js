@@ -5,7 +5,7 @@ const { resolveMode } = require('./runtime-info');
 const { isMultiTenant } = require('../db/tenant-context');
 
 function enabled(env = process.env) {
-  return !isMultiTenant() && resolveMode(env) !== 'cloud' && env.POSNIC_SYNC_PAIRED !== '1';
+  return !isMultiTenant() && resolveMode(env) !== 'cloud' && env.LAKENODE_SYNC_PAIRED !== '1';
 }
 
 function normalize(code) {
@@ -19,7 +19,7 @@ function digest(code) {
   return value
     ? crypto
         .createHash('sha256')
-        .update('posnic:recovery:v1:' + value)
+        .update('lakenode:recovery:v1:' + value)
         .digest('hex')
     : null;
 }

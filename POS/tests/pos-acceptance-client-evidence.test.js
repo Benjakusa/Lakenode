@@ -16,7 +16,7 @@ const { blockAt } = require('./helpers/source-lookup');
  * printer, or a payment provider. It exercises two smaller boundaries that
  * can be reproduced without those systems:
  *
- *   - fixture-shaped receipt markup through Posnic's shipped HTML extractor
+ *   - fixture-shaped receipt markup through Lakenode's shipped HTML extractor
  *     and ESC/POS byte renderer;
  *   - the shipped pre-completion cart-clear handler in a DOM, with every
  *     network method instrumented to fail if it is called.
@@ -78,9 +78,9 @@ const SALE_001_HTML = `
 function extractReceipt(html) {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
   const $ = require('jquery')(dom.window);
-  const PosnicPro = {};
-  new dom.window.Function('PosnicPro', '$', RECEIPT_DATA_SOURCE)(PosnicPro, $);
-  return PosnicPro.receiptData(html);
+  const LakenodePro = {};
+  new dom.window.Function('LakenodePro', '$', RECEIPT_DATA_SOURCE)(LakenodePro, $);
+  return LakenodePro.receiptData(html);
 }
 
 function decodeEscPos(buffer) {
@@ -196,7 +196,7 @@ function bootPreCompletionVoid() {
     calls.network.push({ method, args });
     throw new Error(`pre-completion void attempted ${method}`);
   };
-  const PosnicPro = {
+  const LakenodePro = {
     get: failOnNetwork('GET'),
     post: failOnNetwork('POST'),
     put: failOnNetwork('PUT'),
@@ -216,26 +216,26 @@ function bootPreCompletionVoid() {
     },
   };
 
-  PosnicPro.sales._orderRequestId = 'cancelled-basket-request';
+  LakenodePro.sales._orderRequestId = 'cancelled-basket-request';
   const reset = blockAt(SALES_SOURCE, 'resetOrderRequest: function () {');
-  new dom.window.Function('PosnicPro', `PosnicPro.sales.${reset.replace(': function', ' = function')};`)(PosnicPro);
+  new dom.window.Function('LakenodePro', `LakenodePro.sales.${reset.replace(': function', ' = function')};`)(LakenodePro);
   const source = blockAt(
     SALES_SOURCE,
-    'PosnicPro.sales.clear.cartItems = function (isFalse) {',
+    'LakenodePro.sales.clear.cartItems = function (isFalse) {',
   );
-  new dom.window.Function('PosnicPro', '$', 'window', `${source};`)(PosnicPro, $, dom.window);
+  new dom.window.Function('LakenodePro', '$', 'window', `${source};`)(LakenodePro, $, dom.window);
 
-  return { dom, $, PosnicPro, calls };
+  return { dom, $, LakenodePro, calls };
 }
 
 test('VOID-001 client handler clears an unsaved basket without a network posting', () => {
-  const { dom, $, PosnicPro, calls } = bootPreCompletionVoid();
+  const { dom, $, LakenodePro, calls } = bootPreCompletionVoid();
 
-  PosnicPro.sales.clear.cartItems();
+  LakenodePro.sales.clear.cartItems();
 
-  assert.deepStrictEqual(PosnicPro.sales.charges, []);
-  assert.deepStrictEqual(PosnicPro.sales.SaleTableLineItems, []);
-  assert.strictEqual(PosnicPro.sales._orderRequestId, null, 'the next basket needs a fresh request identity');
+  assert.deepStrictEqual(LakenodePro.sales.charges, []);
+  assert.deepStrictEqual(LakenodePro.sales.SaleTableLineItems, []);
+  assert.strictEqual(LakenodePro.sales._orderRequestId, null, 'the next basket needs a fresh request identity');
   assert.strictEqual($('#sales_new_item_name').val(), '');
   assert.strictEqual($('.tax-sales-line-total').html(), '0.00');
   assert.strictEqual($('#reset_modal').attr('data-modal-action'), 'hide');
@@ -248,12 +248,12 @@ test('VOID-001 client handler clears an unsaved basket without a network posting
 });
 
 test('VOID-001 client handler can clear silently without changing posting behavior', () => {
-  const { PosnicPro, calls } = bootPreCompletionVoid();
+  const { LakenodePro, calls } = bootPreCompletionVoid();
 
-  PosnicPro.sales.clear.cartItems(false);
+  LakenodePro.sales.clear.cartItems(false);
 
-  assert.deepStrictEqual(PosnicPro.sales.SaleTableLineItems, []);
-  assert.strictEqual(PosnicPro.sales._orderRequestId, null, 'the next basket needs a fresh request identity');
+  assert.deepStrictEqual(LakenodePro.sales.SaleTableLineItems, []);
+  assert.strictEqual(LakenodePro.sales._orderRequestId, null, 'the next basket needs a fresh request identity');
   assert.deepStrictEqual(calls.alerts, []);
   assert.deepStrictEqual(calls.network, []);
 });

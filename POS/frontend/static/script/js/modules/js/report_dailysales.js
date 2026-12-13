@@ -1,7 +1,7 @@
-PosnicPro.quickreport = {
+LakenodePro.quickreport = {
   meal: 'full',
   chooseRange: function (preset) {
-    var zone = PosnicPro.timeZone();
+    var zone = LakenodePro.timeZone();
     var start = moment.tz ? moment.tz(zone) : moment();
     if (preset === 'yesterday') start.subtract(1, 'day');
     if (preset === 'last-month') start.subtract(1, 'month');
@@ -12,7 +12,7 @@ PosnicPro.quickreport = {
     if (picker) { picker.setStartDate(start); picker.setEndDate(end); }
     var text = start.format('YYYY/MM/DD h:mm A') + ' - ' + end.format('YYYY/MM/DD h:mm A');
     field.val(text).find('span').first().text(text);
-    this.salereportTable(monthly ? PosnicPro.i18n.t('lang_monthly', 'Monthly') : PosnicPro.i18n.t('lang_daily', 'Daily'));
+    this.salereportTable(monthly ? LakenodePro.i18n.t('lang_monthly', 'Monthly') : LakenodePro.i18n.t('lang_daily', 'Daily'));
   },
   periodParams: function () {
     var meal = this.meal || 'full';
@@ -21,17 +21,17 @@ PosnicPro.quickreport = {
     if (meal !== 'custom') return { serving_period: meal.replace(/^period:/, '') };
     var times = [$('#daily-meal-from').val(), $('#daily-meal-to').val()];
     if (!times || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(times[0] || '') || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(times[1] || '') || times[0] === times[1]) {
-      PosnicPro.alert('warning', PosnicPro.i18n.t('lang_choose_different_valid_start_and_end_times', 'Choose different valid start and end times.'));
+      LakenodePro.alert('warning', LakenodePro.i18n.t('lang_choose_different_valid_start_and_end_times', 'Choose different valid start and end times.'));
       return null;
     }
     return { start_time: times[0], end_time: times[1] };
   },
   loadPeriods: function (ready) {
-    PosnicPro.mountServingPeriodFilter({ host: '#daily-meal-filter', select: '#daily-serving-period', hint: '#daily-period-hint',
+    LakenodePro.mountServingPeriodFilter({ host: '#daily-meal-filter', select: '#daily-serving-period', hint: '#daily-period-hint',
       branch: $('#dailysale_branch_value').val(), custom: true,
-      change: function (value) { PosnicPro.quickreport.chooseMeal(value === '__custom' ? 'custom' : value ? 'period:' + value : 'full'); },
+      change: function (value) { LakenodePro.quickreport.chooseMeal(value === '__custom' ? 'custom' : value ? 'period:' + value : 'full'); },
       ready: function (value) {
-        PosnicPro.quickreport.meal = value === '__custom' ? 'custom' : value ? 'period:' + value : 'full';
+        LakenodePro.quickreport.meal = value === '__custom' ? 'custom' : value ? 'period:' + value : 'full';
         $('#daily-meal-custom').toggle(value === '__custom');
         if (ready) ready();
       }
@@ -45,13 +45,13 @@ PosnicPro.quickreport = {
     this.meal = meal;
     $('#daily-serving-period').val(meal === 'full' ? '' : meal === 'custom' ? '__custom' : meal.replace(/^period:/, ''));
     $('#daily-meal-custom').toggle(meal === 'custom');
-    if (meal === 'custom') { $('#daily-meal-from').trigger('focus'); $('#daily-meal-status').text(PosnicPro.i18n.t('lang_choose_your_hours_then_apply_the_report_be', 'Choose your hours, then apply. The report below keeps its last applied period.')); }
+    if (meal === 'custom') { $('#daily-meal-from').trigger('focus'); $('#daily-meal-status').text(LakenodePro.i18n.t('lang_choose_your_hours_then_apply_the_report_be', 'Choose your hours, then apply. The report below keeps its last applied period.')); }
     else this.salereportTable('VIEW');
   },
   showDataTablePage: function () {
     var loader = $(".loader-dailysale-report");
     loader.find(".loadingSpinner:first").remove();
-    PosnicPro.HideSideBarModal();
+    LakenodePro.HideSideBarModal();
     $(".vertical-layout").removeClass("toggle-menu");
     $(".vertical-menu li a").removeClass("active");
     $("#dailysale-view-tab-line,.dropdown-item").removeClass("active");
@@ -60,8 +60,8 @@ PosnicPro.quickreport = {
     $("#v-pills-report-tab,#viewdailyreport_page").addClass("active");
     $(".custom-daily-sale-nav-menu").addClass("active");
     $("#v-pills-report").addClass("show active");
-    PosnicPro.quickreport.loadPeriods(function () { PosnicPro.quickreport.salereportTable("Daily"); });
-    if (PosnicPro.local.get("userplan") === "free") {
+    LakenodePro.quickreport.loadPeriods(function () { LakenodePro.quickreport.salereportTable("Daily"); });
+    if (LakenodePro.local.get("userplan") === "free") {
       $("#dailysale-view-line").css("filter", "blur(2px)");
       $("#export_daily_report, .blur_val").attr("disabled", true).css({
         "pointer-events": "none",
@@ -108,11 +108,11 @@ PosnicPro.quickreport = {
       return;
     }
 
-    var periodParams = PosnicPro.quickreport.periodParams();
+    var periodParams = LakenodePro.quickreport.periodParams();
     if (!periodParams) return;
-    var requestId = (PosnicPro.quickreport.requestId || 0) + 1;
-    PosnicPro.quickreport.requestId = requestId;
-    PosnicPro.quickreport.lastReport = null;
+    var requestId = (LakenodePro.quickreport.requestId || 0) + 1;
+    LakenodePro.quickreport.requestId = requestId;
+    LakenodePro.quickreport.lastReport = null;
     $('#daily-meal-status').text('Updating report…');
     var loader = $(".loader-dailysale-report");
     loader.find(".loadingSpinner").remove();
@@ -128,7 +128,7 @@ PosnicPro.quickreport = {
 
     if (!startDate || !endDate) {
       loader.find(".loadingSpinner:first").remove();
-      PosnicPro.alert("error", "Select a valid date range");
+      LakenodePro.alert("error", "Select a valid date range");
       return;
     }
 
@@ -145,18 +145,18 @@ PosnicPro.quickreport = {
       },
     };
 
-    PosnicPro.get(
+    LakenodePro.get(
       params,
       function (response) {
-        if (requestId !== PosnicPro.quickreport.requestId) return;
+        if (requestId !== LakenodePro.quickreport.requestId) return;
         loader.find(".loadingSpinner:first").remove();
         if (response.type !== "success") {
           $("#daily-meal-status").text("Could not update the report.");
-          PosnicPro.alert(response.type, response.message);
+          LakenodePro.alert(response.type, response.message);
           return;
         }
 
-        var currency = PosnicPro.local.get("currencySign") || "₹";
+        var currency = LakenodePro.local.get("currencySign") || "₹";
 
         // ---- Branch ----
         var branchData =
@@ -164,9 +164,9 @@ PosnicPro.quickreport = {
             ? response.data.branch_details
             : {};
         $("#daily_report_date").html(
-          PosnicPro.convertDate(branchData.date || "")
+          LakenodePro.convertDate(branchData.date || "")
         );
-        PosnicPro.quickreport.renderPeriods(branchData);
+        LakenodePro.quickreport.renderPeriods(branchData);
         $('#daily-report-period, #daily-meal-status').text(branchData.period_label || 'Full day');
         $("#daily_report_fromdate").text(startDate);
         $("#daily_report_todate").text(endDate);
@@ -208,7 +208,7 @@ PosnicPro.quickreport = {
         }); });
         $('#daily_spoilage_section').remove();
         if (spoilageRows.length) {
-          var spoilageSection = $('<section id="daily_spoilage_section" class="mt-3">').append($('<h5>').text(PosnicPro.i18n.t('lang_spoilage_damage', 'Spoilage / damage')));
+          var spoilageSection = $('<section id="daily_spoilage_section" class="mt-3">').append($('<h5>').text(LakenodePro.i18n.t('lang_spoilage_damage', 'Spoilage / damage')));
           $('<p class="text-muted">').text('Saved entries deduct stock; negative quantities and values undo a loss. Values use cost at entry. Stock columns are totals for the selected period, repeated for the same product. Missing or incomplete stock history is shown as Unavailable.').appendTo(spoilageSection);
           var spoilageTable = $('<table class="table table-bordered table-sm">').appendTo($('<div class="table-responsive">').appendTo(spoilageSection));
           var spoilageHead = $('<tr>').appendTo($('<thead>').appendTo(spoilageTable)); spoilageHeader.forEach(function (v) { $('<th>').text(v).appendTo(spoilageHead); });
@@ -407,7 +407,7 @@ PosnicPro.quickreport = {
          * detail. Recomputing any of that separately is how a printed report
          * and the screen it came from end up disagreeing with each other.
          */
-        PosnicPro.quickreport.lastReport = {
+        LakenodePro.quickreport.lastReport = {
           branch: branchData,
           period: branchData.period_label || 'Full day',
           from: startDate,
@@ -424,9 +424,9 @@ PosnicPro.quickreport = {
           }),
         };
 
-        actions.prop("disabled", PosnicPro.local.get("userplan") === "free" || !(productData.length || spoilageRows.length));
+        actions.prop("disabled", LakenodePro.local.get("userplan") === "free" || !(productData.length || spoilageRows.length));
         var summaryCash = 0, summaryCard = 0;
-        PosnicPro.quickreport.lastReport.payments.forEach(function (payment) {
+        LakenodePro.quickreport.lastReport.payments.forEach(function (payment) {
           if (/^cash$/i.test(payment.label)) summaryCash += payment.amount;
           if (/^card$/i.test(payment.label)) summaryCard += payment.amount;
         });
@@ -435,7 +435,7 @@ PosnicPro.quickreport = {
         [['Cash received', summaryCash], ['Card received', summaryCard], ['Total payments received', tenderTotal]].forEach(function (entry) {
           var card = $('<div class="card p-3 mb-1">');
           $('<span>').text(entry[0]).appendTo(card);
-          $('<strong class="h4 mb-0">').text((PosnicPro.local.get('currencySign') || '') + safeNum(entry[1]).toFixed(2)).appendTo(card);
+          $('<strong class="h4 mb-0">').text((LakenodePro.local.get('currencySign') || '') + safeNum(entry[1]).toFixed(2)).appendTo(card);
           summary.append(card);
         });
 
@@ -443,10 +443,10 @@ PosnicPro.quickreport = {
         // exporter cannot gather, so the numbers ride this hidden table.
         (function () {
           var money = function (n) { return Number(n || 0).toFixed(2); };
-          var rows = '<tr><td><lang class="lang_total_sales">Total sales</lang></td><td class="text-right">' + money(PosnicPro.quickreport.lastReport.total) + '</td></tr>'
-            + '<tr><td><lang class="lang_items_sold">Items sold</lang></td><td class="text-right">' + PosnicPro.quickreport.lastReport.qty + '</td></tr>'
-            + '<tr><td><lang class="lang_payments_received">Payments received</lang></td><td class="text-right">' + money(PosnicPro.quickreport.lastReport.tenderTotal) + '</td></tr>';
-          PosnicPro.quickreport.lastReport.payments.forEach(function (p) {
+          var rows = '<tr><td><lang class="lang_total_sales">Total sales</lang></td><td class="text-right">' + money(LakenodePro.quickreport.lastReport.total) + '</td></tr>'
+            + '<tr><td><lang class="lang_items_sold">Items sold</lang></td><td class="text-right">' + LakenodePro.quickreport.lastReport.qty + '</td></tr>'
+            + '<tr><td><lang class="lang_payments_received">Payments received</lang></td><td class="text-right">' + money(LakenodePro.quickreport.lastReport.tenderTotal) + '</td></tr>';
+          LakenodePro.quickreport.lastReport.payments.forEach(function (p) {
             rows += '<tr><td>' + $('<i>').text(p.label).html() + '</td><td class="text-right">' + money(p.amount) + '</td></tr>';
           });
           $('#dayend_export_summary_body').html(rows);
@@ -465,7 +465,7 @@ PosnicPro.quickreport = {
 
           // Add rows for each discount type
           if (extraDiscountByType.length > 0) {
-            let currency = PosnicPro.local.get('currencySign') || '₹';
+            let currency = LakenodePro.local.get('currencySign') || '₹';
 
             extraDiscountByType.forEach(function(item) {
               let discountType = item.type || 'amount';
@@ -501,7 +501,7 @@ PosnicPro.quickreport = {
             ? response.data.table_summary
             : [];
 
-        if (PosnicPro.local.get("table_options") !== "enable") {
+        if (LakenodePro.local.get("table_options") !== "enable") {
           $("#daily_report_table_summary tbody").children("tr").remove();
           $(".daily_report_table_total").text("0.00");
           $(".daily_report_table_pax").text("");
@@ -618,7 +618,7 @@ PosnicPro.quickreport = {
 
         $(".daily_report_product_tax_total").number(safeNum(taxTotal), 2);
 
-        if (PosnicPro.local.get("table_options") === "enable") {
+        if (LakenodePro.local.get("table_options") === "enable") {
           $("#daily_report_dine_details").show();
         } else {
           $("#daily_report_dine_details").hide();
@@ -743,11 +743,11 @@ PosnicPro.quickreport = {
           }
 
           if (spoilageRows.length) { csv.push(['Spoilage / damage']); csv.push(spoilageHeader); spoilageRows.forEach(function(row){csv.push(row);}); }
-          PosnicPro.JSONToCSVConvertor(csv, "Daily", true);
+          LakenodePro.JSONToCSVConvertor(csv, "Daily", true);
         }
       },
       function (xhr) {
-        if (requestId !== PosnicPro.quickreport.requestId) return;
+        if (requestId !== LakenodePro.quickreport.requestId) return;
         $("#daily-meal-status").text("Could not update the report. Please try again.");
         loader.find(".loadingSpinner:first").remove();
         var response;
@@ -756,7 +756,7 @@ PosnicPro.quickreport = {
         } catch (e) {
           response = { type: "error", message: "Request failed" };
         }
-        PosnicPro.alert(
+        LakenodePro.alert(
           response.type || "error",
           response.message || "Request failed"
         );
@@ -766,14 +766,14 @@ PosnicPro.quickreport = {
 
   viewReportSaleExport: function (index) {
     var type = $(index).data("id");
-    PosnicPro.quickreport.salereportTable(type);
+    LakenodePro.quickreport.salereportTable(type);
   },
   saleTableTabClick: function () {
     $("#change_sale_view").data("id", "tableView");
     $(".hide-sale-details").prop("disabled", false);
   },
   dailyReportCsv: function () {
-    PosnicPro.quickreport.salereportTable("CSV");
+    LakenodePro.quickreport.salereportTable("CSV");
   },
 
   /*
@@ -794,13 +794,13 @@ PosnicPro.quickreport = {
    * On A4 nothing changes: the page prints as a page, because it is one.
    */
   printDailyReport: function () {
-    var report = PosnicPro.quickreport.lastReport;
+    var report = LakenodePro.quickreport.lastReport;
     if (!report) {
-      PosnicPro.alert('warning', PosnicPro.i18n.t('lang_run_the_report_first_then_print_it', 'Run the report first, then print it.'));
+      LakenodePro.alert('warning', LakenodePro.i18n.t('lang_run_the_report_first_then_print_it', 'Run the report first, then print it.'));
       return false;
     }
 
-    var width = PosnicPro.resolvePaperWidth();
+    var width = LakenodePro.resolvePaperWidth();
 
     // A4 is a sheet, and the browser has no raw printer to send bytes to
     // either. Both go through the page path that already exists.
@@ -808,37 +808,37 @@ PosnicPro.quickreport = {
         || !window.electronAPI.printer.printReport) {
       // Web / A4: a real vector PDF on its own white palette - never a
       // themed screenshot (owner: professional A4 layout, theme-free).
-      PosnicPro.reportExport.printPdf('export_daily_report', PosnicPro.quickreport._exportMeta());
+      LakenodePro.reportExport.printPdf('export_daily_report', LakenodePro.quickreport._exportMeta());
       return false;
     }
 
-    PosnicPro.quickreport._printSlipElectron(report, width);
+    LakenodePro.quickreport._printSlipElectron(report, width);
     return false;
   },
 
   /* Export identity shared by PDF / CSV / Excel. */
   _exportMeta: function () {
-    var report = PosnicPro.quickreport.lastReport || {};
+    var report = LakenodePro.quickreport.lastReport || {};
     var b = report.branch || {};
     return {
       shop: b.branch_name || '',
       address: b.branch_address || b.address || '',
       phone: b.branch_telephone || b.phone || '',
-      title: PosnicPro.i18n.t('lang_day_end_summary', 'Day-End Summary'),
+      title: LakenodePro.i18n.t('lang_day_end_summary', 'Day-End Summary'),
       range: (report.from && report.to) ? report.from + ' - ' + report.to + ' · ' + (report.period || 'Full day') : '',
       filename: 'day-end-summary'
     };
   },
 
   exportCsv: function () {
-    if (!PosnicPro.quickreport.lastReport) { PosnicPro.alert('warning', PosnicPro.i18n.t('lang_run_the_report_first_then_export_it', 'Run the report first, then export it.')); return false; }
-    PosnicPro.reportExport.csv('export_daily_report', PosnicPro.quickreport._exportMeta());
+    if (!LakenodePro.quickreport.lastReport) { LakenodePro.alert('warning', LakenodePro.i18n.t('lang_run_the_report_first_then_export_it', 'Run the report first, then export it.')); return false; }
+    LakenodePro.reportExport.csv('export_daily_report', LakenodePro.quickreport._exportMeta());
     return false;
   },
 
   exportXls: function () {
-    if (!PosnicPro.quickreport.lastReport) { PosnicPro.alert('warning', PosnicPro.i18n.t('lang_run_the_report_first_then_export_it', 'Run the report first, then export it.')); return false; }
-    PosnicPro.reportExport.xls('export_daily_report', PosnicPro.quickreport._exportMeta());
+    if (!LakenodePro.quickreport.lastReport) { LakenodePro.alert('warning', LakenodePro.i18n.t('lang_run_the_report_first_then_export_it', 'Run the report first, then export it.')); return false; }
+    LakenodePro.reportExport.xls('export_daily_report', LakenodePro.quickreport._exportMeta());
     return false;
   },
 
@@ -849,15 +849,15 @@ PosnicPro.quickreport = {
    * a driver-connected thermal printer works there too.
    */
   printDaySlip: function () {
-    var report = PosnicPro.quickreport.lastReport;
-    if (!report) { PosnicPro.alert('warning', PosnicPro.i18n.t('lang_run_the_report_first_then_print_the_slip', 'Run the report first, then print the slip.')); return false; }
-    var width = PosnicPro.resolvePaperWidth();
+    var report = LakenodePro.quickreport.lastReport;
+    if (!report) { LakenodePro.alert('warning', LakenodePro.i18n.t('lang_run_the_report_first_then_print_the_slip', 'Run the report first, then print the slip.')); return false; }
+    var width = LakenodePro.resolvePaperWidth();
     if (window.electronAPI && window.electronAPI.printer && window.electronAPI.printer.printReport
         && width !== 'a4') {
-      PosnicPro.quickreport._printSlipElectron(report, width);
+      LakenodePro.quickreport._printSlipElectron(report, width);
       return false;
     }
-    var doc = PosnicPro.quickreport._slipDoc(report);
+    var doc = LakenodePro.quickreport._slipDoc(report);
     var esc = function (v) { return $('<i>').text(v == null ? '' : v).html(); };
     var h = '<div class="slip">';
     h += '<div class="c b big">' + esc(doc.shop) + '</div>';
@@ -884,7 +884,7 @@ PosnicPro.quickreport = {
     });
     h += '</div>';
     var w = window.open('', '_blank');
-    if (!w) { PosnicPro.alert('warning', PosnicPro.i18n.t('lang_allow_pop_ups_so_the_slip_can_print', 'Allow pop-ups so the slip can print.')); return false; }
+    if (!w) { LakenodePro.alert('warning', LakenodePro.i18n.t('lang_allow_pop_ups_so_the_slip_can_print', 'Allow pop-ups so the slip can print.')); return false; }
     w.document.write('<html><head><title>Day-Close Slip</title><style>'
       + '@page{margin:4mm;}body{margin:0;font-family:Consolas,Menlo,monospace;font-size:12px;color:#000;background:#fff;}'
       + '.slip{width:72mm;}.c{text-align:center;}.b{font-weight:700;}.big{font-size:15px;}'
@@ -914,25 +914,25 @@ PosnicPro.quickreport = {
 
     var doc = {
       shop: report.branch.branch_name || '',
-      title: PosnicPro.i18n.t('lang_daily_sales', 'DAILY SALES'),
+      title: LakenodePro.i18n.t('lang_daily_sales', 'DAILY SALES'),
       meta: [
-        { label: PosnicPro.i18n.t('lang_from', 'From'), value: report.from },
-        { label: PosnicPro.i18n.t('lang_to_2', 'To'), value: report.to },
-        { label: PosnicPro.i18n.t('lang_sales_period', 'Sales period'), value: report.period || 'Full day' },
-        { label: PosnicPro.i18n.t('lang_printed_2', 'Printed'), value: new Date().toLocaleString('en-IN') },
-        { label: PosnicPro.i18n.t('lang_by', 'By'), value: PosnicPro.local.get('loginuser_name') || '' }
+        { label: LakenodePro.i18n.t('lang_from', 'From'), value: report.from },
+        { label: LakenodePro.i18n.t('lang_to_2', 'To'), value: report.to },
+        { label: LakenodePro.i18n.t('lang_sales_period', 'Sales period'), value: report.period || 'Full day' },
+        { label: LakenodePro.i18n.t('lang_printed_2', 'Printed'), value: new Date().toLocaleString('en-IN') },
+        { label: LakenodePro.i18n.t('lang_by', 'By'), value: LakenodePro.local.get('loginuser_name') || '' }
       ],
       sections: [
         { type: 'pairs', name: 'SALES', rows: [
-          { label: PosnicPro.i18n.t('lang_items_sold', 'Items sold'), value: String(report.qty) },
-          { label: PosnicPro.i18n.t('lang_subtotal', 'Subtotal'), value: money(report.subtotal) }
+          { label: LakenodePro.i18n.t('lang_items_sold', 'Items sold'), value: String(report.qty) },
+          { label: LakenodePro.i18n.t('lang_subtotal', 'Subtotal'), value: money(report.subtotal) }
         ] },
-        { type: 'total', label: PosnicPro.i18n.t('lang_total_sales_2', 'TOTAL SALES'), value: money(report.total) },
+        { type: 'total', label: LakenodePro.i18n.t('lang_total_sales_2', 'TOTAL SALES'), value: money(report.total) },
         { type: 'pairs', name: 'PAYMENTS',
           rows: report.payments.map(function (p) {
             return { label: p.label, value: money(p.amount) };
           }),
-          total: { label: PosnicPro.i18n.t('lang_total_received', 'Total received'), value: money(report.tenderTotal) } },
+          total: { label: LakenodePro.i18n.t('lang_total_received', 'Total received'), value: money(report.tenderTotal) } },
         /*
          * The cash figure sits at the head of the handover block, directly
          * above the line the count goes on, because that is the comparison
@@ -949,7 +949,7 @@ PosnicPro.quickreport = {
           return { label: p.name, value: p.closingStock == null || p.closingStock === 'Unavailable' ? 'Unavailable' : Number(p.closingStock).toFixed(3) };
         }) },
         { type: 'blanks', name: 'HANDOVER', rows: [
-          { label: PosnicPro.i18n.t('lang_cash_sales', 'Cash sales'), value: money(cash) },
+          { label: LakenodePro.i18n.t('lang_cash_sales', 'Cash sales'), value: money(cash) },
           'Opening float', 'Cash counted', 'Difference', 'Handed to', 'Signature'
         ] },
         { type: 'items', name: 'TOP ITEMS BY VALUE',
@@ -963,8 +963,8 @@ PosnicPro.quickreport = {
   },
 
   _printSlipElectron: function (report, width) {
-    var doc = PosnicPro.quickreport._slipDoc(report);
-    Promise.resolve(PosnicPro.resolveReceiptPrinter())
+    var doc = LakenodePro.quickreport._slipDoc(report);
+    Promise.resolve(LakenodePro.resolveReceiptPrinter())
     .then(function (chosen) {
       return chosen || window.electronAPI.printer.getDefault();
     })
@@ -981,11 +981,11 @@ PosnicPro.quickreport = {
     })
     .then(function (result) {
       if (!result || !result.success) {
-        PosnicPro.alert('error', (result && result.error) || 'Print failed');
+        LakenodePro.alert('error', (result && result.error) || 'Print failed');
       }
     })
     .catch(function (err) {
-      PosnicPro.alert('error', (err && err.message) ? err.message : PosnicPro.i18n.t('lang_print_failed', 'Print failed'));
+      LakenodePro.alert('error', (err && err.message) ? err.message : LakenodePro.i18n.t('lang_print_failed', 'Print failed'));
     });
 
     return false;
@@ -997,11 +997,11 @@ PosnicPro.quickreport = {
   // any theme (dark themes included).
   _captureReport: function (onCanvas) {
     var el = document.getElementById('export_daily_report');
-    if (!el) { PosnicPro.alert('warning', PosnicPro.i18n.t('lang_run_the_report_first_then_try_again', 'Run the report first, then try again.')); return; }
+    if (!el) { LakenodePro.alert('warning', LakenodePro.i18n.t('lang_run_the_report_first_then_try_again', 'Run the report first, then try again.')); return; }
     /* html2canvas loads on first use. This also FIXES the dashboard: the
        library was only ever bundled into the mail-print page, so this check
        used to fail on every till with "Report tools not loaded". */
-    PosnicPro.lazy.load('html2canvas').then(function () {
+    LakenodePro.lazy.load('html2canvas').then(function () {
       var scale = Math.min(3, Math.max(2, (window.devicePixelRatio || 1) * 1.5));
       window.html2canvas(el, {
         scale: scale,
@@ -1014,22 +1014,22 @@ PosnicPro.quickreport = {
       }).then(function (canvas) {
         onCanvas(canvas);
       }).catch(function (err) {
-        PosnicPro.alert('error', 'Could not render the report: ' + (err && err.message ? err.message : err));
+        LakenodePro.alert('error', 'Could not render the report: ' + (err && err.message ? err.message : err));
       });
     });
   },
 
   dailyReportPdf: function () {
-    var report = PosnicPro.quickreport.lastReport;
-    if (!report) { PosnicPro.alert('warning', PosnicPro.i18n.t('lang_run_the_report_first_then_download_it', 'Run the report first, then download it.')); return false; }
-    PosnicPro.lazy.load('jspdf').then(function () {
-      PosnicPro.quickreport._buildPdf();
+    var report = LakenodePro.quickreport.lastReport;
+    if (!report) { LakenodePro.alert('warning', LakenodePro.i18n.t('lang_run_the_report_first_then_download_it', 'Run the report first, then download it.')); return false; }
+    LakenodePro.lazy.load('jspdf').then(function () {
+      LakenodePro.quickreport._buildPdf();
     });
     return false;
   },
 
   _buildPdf: function () {
-    PosnicPro.reportExport.pdf('export_daily_report', PosnicPro.quickreport._exportMeta());
+    LakenodePro.reportExport.pdf('export_daily_report', LakenodePro.quickreport._exportMeta());
     return false;
   },
 
@@ -1043,8 +1043,8 @@ PosnicPro.quickreport = {
                   : (typeof window.jsPDF === 'function') ? window.jsPDF
                   : (typeof window.jspdf === 'function') ? window.jspdf
                   : null;
-    if (!jsPDFCtor) { PosnicPro.alert('error', PosnicPro.i18n.t('lang_pdf_tools_not_loaded_refresh_and_retry', 'PDF tools not loaded - refresh and retry.')); return false; }
-    PosnicPro.quickreport._captureReport(function (canvas) {
+    if (!jsPDFCtor) { LakenodePro.alert('error', LakenodePro.i18n.t('lang_pdf_tools_not_loaded_refresh_and_retry', 'PDF tools not loaded - refresh and retry.')); return false; }
+    LakenodePro.quickreport._captureReport(function (canvas) {
       var imgData = canvas.toDataURL('image/png');
       var pageW = 210, pageH = 297, margin = 8;         // A4 portrait, mm
       var contentW = pageW - margin * 2;
@@ -1080,16 +1080,16 @@ PosnicPro.quickreport = {
 
     // basic guards
     if (!branchId) {
-      PosnicPro.alert("error", "Choose a shop");
+      LakenodePro.alert("error", "Choose a shop");
       return;
     }
     if (!daterange) {
-      PosnicPro.alert("error", "Choose a date range");
+      LakenodePro.alert("error", "Choose a date range");
       return;
     }
     // quick email check (client-side only; server still validates)
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      PosnicPro.alert("error", "Enter a valid email address");
+      LakenodePro.alert("error", "Enter a valid email address");
       return;
     }
 
@@ -1099,11 +1099,11 @@ PosnicPro.quickreport = {
     const startDate = (fields[0] || "").trim();
     const endDate = (fields[1] || "").trim();
     if (!startDate || !endDate) {
-      PosnicPro.alert("error", "Select a valid date range");
+      LakenodePro.alert("error", "Select a valid date range");
       return;
     }
 
-    const periodParams = PosnicPro.quickreport.periodParams();
+    const periodParams = LakenodePro.quickreport.periodParams();
     if (!periodParams) return;
     // fetch report data (use a stable type; do NOT read from date label)
     const getParams = {
@@ -1119,11 +1119,11 @@ PosnicPro.quickreport = {
       },
     };
 
-    PosnicPro.get(
+    LakenodePro.get(
       getParams,
       function (resp1) {
         if (resp1.type !== "success") {
-          PosnicPro.alert(resp1.type, resp1.message);
+          LakenodePro.alert(resp1.type, resp1.message);
           return;
         }
 
@@ -1136,19 +1136,19 @@ PosnicPro.quickreport = {
           }),
         };
 
-        PosnicPro.post(
+        LakenodePro.post(
           postParams,
           function (resp2) {
             $("#to_email_value").val("");
             $("#to_email_modal").modal("hide");
-            PosnicPro.alert(resp2.type, resp2.message);
+            LakenodePro.alert(resp2.type, resp2.message);
           },
           function (xhr2) {
             let r = {};
             try {
               r = jQuery.parseJSON(xhr2.responseText || "{}");
             } catch (e) {}
-            PosnicPro.alert(
+            LakenodePro.alert(
               r.type || "error",
               r.message || "Email request failed"
             );
@@ -1160,7 +1160,7 @@ PosnicPro.quickreport = {
         try {
           r = jQuery.parseJSON(xhr1.responseText || "{}");
         } catch (e) {}
-        PosnicPro.alert(
+        LakenodePro.alert(
           r.type || "error",
           r.message || "Report request failed"
         );
@@ -1195,7 +1195,7 @@ $(document).ready(function () {
           moment().endOf("day").format("YYYY/MM/DD h:mm A")
       );
 
-      PosnicPro.quickreport.salereportTable();
+      LakenodePro.quickreport.salereportTable();
     }
   }, 3000);
 });
@@ -1232,15 +1232,15 @@ $(".to_email_form").submit(function (event) {
   event.preventDefault();
   if ($(".to_email_form").valid()) {
     // checks form for validity
-    PosnicPro.quickreport.emailFormSubmit();
+    LakenodePro.quickreport.emailFormSubmit();
   }
 });
 
-$(document).on('click', '#daily-meal-apply', function () { PosnicPro.quickreport.salereportTable('VIEW'); });
+$(document).on('click', '#daily-meal-apply', function () { LakenodePro.quickreport.salereportTable('VIEW'); });
 
 $(document).on('change', '#dailysale_branch_value', function () {
-  PosnicPro.quickreport.meal = 'full';
+  LakenodePro.quickreport.meal = 'full';
   $('#daily-meal-custom').hide();
-  PosnicPro.quickreport.loadPeriods();
+  LakenodePro.quickreport.loadPeriods();
   $('#daily-serving-period').val('');
 });

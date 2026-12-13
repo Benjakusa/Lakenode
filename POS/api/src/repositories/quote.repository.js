@@ -233,11 +233,11 @@ class QuoteRepository extends BaseModel {
       }
 
       doc.quote_id = await this._nextQuoteId(collection, wall);
-      doc.status = context.askPosnicAction ? 'draft' : 'open';
+      doc.status = context.askLakenodeAction ? 'draft' : 'open';
       doc.converted_sale_id = null;
       doc.created_date = now;
       doc.created_by = String(context.userName || '');
-      const inserted = await require('../services/ask-posnic-action-identity').insertOnce(
+      const inserted = await require('../services/ask-lakenode-action-identity').insertOnce(
         collection,
         doc,
         context

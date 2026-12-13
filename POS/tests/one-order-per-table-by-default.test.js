@@ -69,9 +69,9 @@ function screen(initial = {}) {
   };
 
   const settings = {};
-  const PosnicPro = { settings };
+  const LakenodePro = { settings };
   for (const name of ['showTableOrderLimit', 'tableOrderLimitMode', 'tableOrderLimitValue']) {
-    settings[name] = new Function('$', 'PosnicPro', 'return ' + grab(name) + ';')($, PosnicPro);
+    settings[name] = new Function('$', 'LakenodePro', 'return ' + grab(name) + ';')($, LakenodePro);
   }
   return { settings, values, maxShownNow: () => maxShown };
 }
@@ -229,7 +229,7 @@ test('switching to "at most this many" offers a number that means something', ()
 });
 
 test('the screen saves the number, and keeps no dead control to do it', () => {
-  assert.match(SETTINGS_JS, /table_order_limit: PosnicPro\.settings\.tableOrderLimitValue\(\),/,
+  assert.match(SETTINGS_JS, /table_order_limit: LakenodePro\.settings\.tableOrderLimitValue\(\),/,
     'the setting is not in the save payload');
   /* An input nothing reads is a control that looks like it works. */
   assert.ok(!/id="table_order_limit"[^_]/.test(SETTINGS_HTML),

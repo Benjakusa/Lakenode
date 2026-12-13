@@ -1,4 +1,4 @@
-PosnicPro.kot = {
+LakenodePro.kot = {
     currentTableNumber: null,
     currentTableId: null,
 
@@ -18,16 +18,16 @@ PosnicPro.kot = {
     },
 
     showDataTablePage: function (module, table_number) {
-        if (!table_number && PosnicPro.kot_v2) return PosnicPro.kot_v2.showDataTablePage();
-        PosnicPro.sales.recentSaleAction = false;
+        if (!table_number && LakenodePro.kot_v2) return LakenodePro.kot_v2.showDataTablePage();
+        LakenodePro.sales.recentSaleAction = false;
         var loader = $(".loader-table-kot");
         loader.find(".loadingSpinner:first").remove();
 
-        if (PosnicPro.dashboard && typeof PosnicPro.dashboard.datePicker === 'function') {
-            PosnicPro.dashboard.datePicker();
+        if (LakenodePro.dashboard && typeof LakenodePro.dashboard.datePicker === 'function') {
+            LakenodePro.dashboard.datePicker();
         }
 
-        PosnicPro.HideSideBarModal();
+        LakenodePro.HideSideBarModal();
         $('.nav-link-active,.tab-pane-active,.dropdown-item').removeClass('active');
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
@@ -35,17 +35,17 @@ PosnicPro.kot = {
         $('#v-pills-dashboard').addClass('show active');
         $('.page_loader,#osk-container,#closeSaleButton,#closeEditButton').hide();
         $('.page-title-box,#kot').show();
-        if (PosnicPro.kotPrint) PosnicPro.kotPrint.restore();
+        if (LakenodePro.kotPrint) LakenodePro.kotPrint.restore();
 
         // Load tables first, then select the specified table if provided
         if (table_number) {
             console.log('Loading KOT page with table:', table_number);
-            PosnicPro.kot.loadTables(function () {
+            LakenodePro.kot.loadTables(function () {
                 // After tables are loaded, check if the table exists and has KOTs
-                PosnicPro.kot.selectTableFromURL(table_number);
+                LakenodePro.kot.selectTableFromURL(table_number);
             });
         } else {
-            PosnicPro.kot.loadTables();
+            LakenodePro.kot.loadTables();
             // Clear KOT details panel when no table is selected
             var detailsPanel = $('#kot_table_details');
             var emptyStateHtml = '<div class="text-center" style="padding: 100px 20px; color: #6c757d;"><i class="feather icon-arrow-left" style="font-size: 48px; margin-bottom: 20px; opacity: 0.3;"></i><p style="font-size: 16px; margin: 0;"><lang class="lang_select_a_table_from_the_left_to_view_kot_d">Select a table from the left to view KOT details</lang></p></div>';
@@ -66,25 +66,25 @@ PosnicPro.kot = {
         console.log('Going to sales with table:', table_number, 'PAX:', pax_count);
 
         // Set up sales context
-        PosnicPro.sales = PosnicPro.sales || {};
+        LakenodePro.sales = LakenodePro.sales || {};
         
         // ✅ Reset submission flag before navigating to sales
-        PosnicPro.sales.submissionInProgress = false;
+        LakenodePro.sales.submissionInProgress = false;
                 $("#save_btn").prop('disabled', false);
                 $("#save_submit").removeClass('disabled');
         
-        PosnicPro.sales.saleProcess = 'KOT';
-        PosnicPro.sales.selectedTable = {
+        LakenodePro.sales.saleProcess = 'KOT';
+        LakenodePro.sales.selectedTable = {
             id: table_number === 'TA' ? 'TA' : 'table_' + table_number,
             tableNumber: table_number
         };
 
         // Set up KOT order context
-        PosnicPro.kotorder = PosnicPro.kotorder || {};
-        PosnicPro.kotorder.kotTableNumber = table_number;
-        PosnicPro.kotorder.kotOrderType = table_number === 'TA' ? 'Take away' : 'Dine-in';
-        PosnicPro.kotorder.kotPersonCount = parseInt(pax_count) || 0;
-        PosnicPro.kotorder.selectedPerson = parseInt(pax_count) || 0;
+        LakenodePro.kotorder = LakenodePro.kotorder || {};
+        LakenodePro.kotorder.kotTableNumber = table_number;
+        LakenodePro.kotorder.kotOrderType = table_number === 'TA' ? 'Take away' : 'Dine-in';
+        LakenodePro.kotorder.kotPersonCount = parseInt(pax_count) || 0;
+        LakenodePro.kotorder.selectedPerson = parseInt(pax_count) || 0;
 
         // Set dine type
         $('#sale_dine_type').val(table_number === 'TA' ? 'Take away' : 'Dine-in');
@@ -116,8 +116,8 @@ PosnicPro.kot = {
             console.log('Table found in loaded list, selecting:', table_number);
 
             // Set current table
-            PosnicPro.kot.currentTableNumber = table_number;
-            PosnicPro.kot.currentTableId = tableId;
+            LakenodePro.kot.currentTableNumber = table_number;
+            LakenodePro.kot.currentTableId = tableId;
 
             // Highlight the table
             $('.kot-table-box').css({
@@ -132,7 +132,7 @@ PosnicPro.kot = {
             });
 
             // Load table details
-            PosnicPro.kot.loadTableDetails(table_number);
+            LakenodePro.kot.loadTableDetails(table_number);
         } else {
             // Table not in DOM = no active KOTs, redirect to #/kot
             console.log('Table not in loaded list (no active KOTs), redirecting to #/kot');
@@ -144,8 +144,8 @@ PosnicPro.kot = {
                 window.location.hash = '#/kot';
             }
             // Clear current table and show empty state
-            PosnicPro.kot.currentTableNumber = null;
-            PosnicPro.kot.currentTableId = null;
+            LakenodePro.kot.currentTableNumber = null;
+            LakenodePro.kot.currentTableId = null;
             var detailsPanel = $('#kot_table_details');
             var emptyStateHtml = '<div class="text-center" style="padding: 100px 20px; color: #6c757d;"><i class="feather icon-arrow-left" style="font-size: 48px; margin-bottom: 20px; opacity: 0.3;"></i><p style="font-size: 16px; margin: 0;"><lang class="lang_select_a_table_from_the_left_to_view_kot_d">Select a table from the left to view KOT details</lang></p></div>';
             detailsPanel.html(emptyStateHtml);
@@ -153,14 +153,14 @@ PosnicPro.kot = {
     },
 
     loadTables: function (callback, quiet) {
-        if (PosnicPro.kot._tablesLoading) return;
-        PosnicPro.kot._tablesLoading = true;
+        if (LakenodePro.kot._tablesLoading) return;
+        LakenodePro.kot._tablesLoading = true;
         var loader = $(".loader-table-kot");
         if (!quiet) $("<div class='loadingSpinner'></div>").appendTo(loader);
 
         // Use optimized API to get only tables with active orders
-        PosnicPro.get('sales/getTablesWithActiveOrders', function (response) {
-            PosnicPro.kot._tablesLoading = false;
+        LakenodePro.get('sales/getTablesWithActiveOrders', function (response) {
+            LakenodePro.kot._tablesLoading = false;
             loader.find(".loadingSpinner:first").remove();
 
             if (response.type === 'success' && response.data) {
@@ -180,7 +180,7 @@ PosnicPro.kot = {
                             tableorder_value: tableNumber,
                             isCustom: false
                         };
-                        PosnicPro.kot.renderTableBox(table);
+                        LakenodePro.kot.renderTableBox(table);
                     });
 
                     // Add Takeaway as TA table box if it has active orders
@@ -190,7 +190,7 @@ PosnicPro.kot = {
                             tableorder_value: 'TA',
                             isCustom: false
                         };
-                        PosnicPro.kot.renderTableBox(taTable);
+                        LakenodePro.kot.renderTableBox(taTable);
                     }
                 } else {
                     $('#kot_no_tables').show();
@@ -205,18 +205,18 @@ PosnicPro.kot = {
                 $('#kot_no_tables').show();
             }
         }, function (xhr) {
-            PosnicPro.kot._tablesLoading = false;
+            LakenodePro.kot._tablesLoading = false;
             loader.find(".loadingSpinner:first").remove();
             if (quiet) return;
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
 
 
     renderCustomTables: function () {
         // Load custom table numbers from localStorage
-        var customTables = PosnicPro.kot.getCustomTables();
+        var customTables = LakenodePro.kot.getCustomTables();
         if (customTables && customTables.length > 0) {
             customTables.forEach(function (tableNumber) {
                 var customTable = {
@@ -224,7 +224,7 @@ PosnicPro.kot = {
                     tableorder_value: tableNumber,
                     isCustom: true
                 };
-                PosnicPro.kot.renderTableBox(customTable);
+                LakenodePro.kot.renderTableBox(customTable);
             });
         }
     },
@@ -239,7 +239,7 @@ PosnicPro.kot = {
     },
 
     addCustomTable: function (tableNumber) {
-        var customTables = PosnicPro.kot.getCustomTables();
+        var customTables = LakenodePro.kot.getCustomTables();
         if (customTables.indexOf(tableNumber) === -1) {
             customTables.push(tableNumber);
             localStorage.setItem('kot_custom_tables', JSON.stringify(customTables));
@@ -247,7 +247,7 @@ PosnicPro.kot = {
     },
 
     removeCustomTable: function (tableNumber) {
-        var customTables = PosnicPro.kot.getCustomTables();
+        var customTables = LakenodePro.kot.getCustomTables();
         var index = customTables.indexOf(tableNumber);
         if (index > -1) {
             customTables.splice(index, 1);
@@ -293,7 +293,7 @@ PosnicPro.kot = {
                         background: #f8f9fa; min-height: 100px; padding: 10px; margin-bottom: 10px;">
                 <input type="text" class="form-control form-control-sm" id="custom_table_number_input" 
                        placeholder="Custom #" data-t-placeholder="lang_custom" style="text-align: center; font-size: 14px; margin-bottom: 8px; border: 1px solid #17a2b8;">
-                <button type="button" class="btn btn-sm btn-info" onclick="PosnicPro.kot.addCustomTableKOT()" style="padding: 4px 12px;" aria-label="Add" data-t-aria-label="lang_nav_add">
+                <button type="button" class="btn btn-sm btn-info" onclick="LakenodePro.kot.addCustomTableKOT()" style="padding: 4px 12px;" aria-label="Add" data-t-aria-label="lang_nav_add">
                     <i class="feather icon-plus" style="font-size: 14px;"></i>
                 </button>
             </div>
@@ -319,15 +319,15 @@ PosnicPro.kot = {
         // Force repaint to ensure highlight shows immediately
         element.offsetHeight;
 
-        PosnicPro.kot.selectedTable = { id: tableId, number: tableNumber };
+        LakenodePro.kot.selectedTable = { id: tableId, number: tableNumber };
 
         // Set currentTableNumber so it persists for refresh operations
-        PosnicPro.kot.currentTableNumber = tableNumber;
-        PosnicPro.kot.currentTableId = tableId;
+        LakenodePro.kot.currentTableNumber = tableNumber;
+        LakenodePro.kot.currentTableId = tableId;
         console.log('Table selected - currentTableNumber set to:', tableNumber);
 
         // Show loading spinner and load table details
-        PosnicPro.kot.loadTableDetails(tableNumber);
+        LakenodePro.kot.loadTableDetails(tableNumber);
     },
 
     /*
@@ -353,9 +353,9 @@ PosnicPro.kot = {
      * just been paid for and gone.
      */
     refreshKOTData: function () {
-        PosnicPro.kot.currentTableNumber = null;
-        PosnicPro.kot.currentTableId = null;
-        PosnicPro.kot.selectedTable = null;
+        LakenodePro.kot.currentTableNumber = null;
+        LakenodePro.kot.currentTableId = null;
+        LakenodePro.kot.selectedTable = null;
 
         /* One line, because the i18n scanner reads the <lang> element out of
            the source: splitting the tag from its words hides the phrase. */
@@ -389,7 +389,7 @@ PosnicPro.kot = {
            here (cancel, update) trigger work that finishes just after the
            response they were waiting on. */
         setTimeout(function () {
-            PosnicPro.kot.loadTables();
+            LakenodePro.kot.loadTables();
         }, 400);
     },
 
@@ -442,15 +442,15 @@ PosnicPro.kot = {
             }
         };
 
-        PosnicPro.get(params, function (response) {
-            if (PosnicPro.kot.currentTableNumber !== tableNumber) return;
+        LakenodePro.get(params, function (response) {
+            if (LakenodePro.kot.currentTableNumber !== tableNumber) return;
             if (quiet && ($('.modal.show:visible').length ||
                 (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))) return;
             if (quiet && (response.type !== 'success' || !response.data)) return;
             var signature = JSON.stringify(response.data);
-            if (quiet && PosnicPro.kot._detailsTable === tableNumber && PosnicPro.kot._detailsSignature === signature) return;
-            PosnicPro.kot._detailsTable = tableNumber;
-            PosnicPro.kot._detailsSignature = signature;
+            if (quiet && LakenodePro.kot._detailsTable === tableNumber && LakenodePro.kot._detailsSignature === signature) return;
+            LakenodePro.kot._detailsTable = tableNumber;
+            LakenodePro.kot._detailsSignature = signature;
             console.log('loadTableDetails API response:', response);
             var kotList = [];
             var kotCount = 0;
@@ -472,9 +472,9 @@ PosnicPro.kot = {
                 countBadge.hide();
 
                 // If this is a custom table with no KOTs, remove it
-                var customTables = PosnicPro.kot.getCustomTables();
+                var customTables = LakenodePro.kot.getCustomTables();
                 if (customTables.indexOf(tableNumber) > -1) {
-                    PosnicPro.kot.removeCustomTable(tableNumber);
+                    LakenodePro.kot.removeCustomTable(tableNumber);
                     tableBox.fadeOut(300, function () {
                         $(this).remove();
                     });
@@ -488,8 +488,8 @@ PosnicPro.kot = {
                 detailsPanel.html(emptyStateHtml);
 
                 // Clear current table selection
-                PosnicPro.kot.currentTableNumber = null;
-                PosnicPro.kot.currentTableId = null;
+                LakenodePro.kot.currentTableNumber = null;
+                LakenodePro.kot.currentTableId = null;
 
                 // Remove highlight from table boxes
                 $('.kot-table-box').css({
@@ -499,13 +499,13 @@ PosnicPro.kot = {
                 });
             } else {
                 // Render details panel with KOT list
-                var detailsHtml = PosnicPro.kot.buildTableDetailsPanel(tableNumber, kotList, kotCount);
+                var detailsHtml = LakenodePro.kot.buildTableDetailsPanel(tableNumber, kotList, kotCount);
                 console.log('Updating right panel HTML, length:', detailsHtml.length);
                 detailsPanel.html(detailsHtml);
                 console.log('Right panel updated successfully');
 
                 // Initialize tooltips
-                PosnicPro.kot.initTooltips();
+                LakenodePro.kot.initTooltips();
             }
         }, quiet ? function () {} : undefined);
     },
@@ -572,7 +572,7 @@ PosnicPro.kot = {
                     var discountText = discountType === 'percent'
                         ? discountValue + '%'
                         : '₹' + discountValue.toFixed(2);
-                    var discountDesc = PosnicPro.escapeHtml(kot.discount_description || '');
+                    var discountDesc = LakenodePro.escapeHtml(kot.discount_description || '');
                     discountHtml = `
                         <div style="font-size: 13px; color: #ffc107; margin-top: 4px; display: flex; align-items: center; gap: 6px;">
                             <span>
@@ -580,11 +580,11 @@ PosnicPro.kot = {
                                 <strong><lang class="lang_discount_4">Discount:</lang></strong> ${discountText}${discountDesc ? ' - ' + discountDesc : ''}
                             </span>
                             <i class="feather icon-edit" style="font-size: 14px; cursor: pointer; color: #6c757d;" 
-                            onclick="PosnicPro.kot.showDiscount('${kot._id}')" 
+                            onclick="LakenodePro.kot.showDiscount('${kot._id}')" 
                             title="Edit discount" data-t-title="lang_edit_discount_2"></i>
 
                             <i class="feather icon-trash" style="font-size: 14px; cursor: pointer; color: #dc3545;" 
-                            onclick="PosnicPro.kot.clearDiscountFromIcon('${kot._id}')"
+                            onclick="LakenodePro.kot.clearDiscountFromIcon('${kot._id}')"
                             title="Clear discount" data-t-title="lang_clear_discount"></i>
                         </div>
                     `;
@@ -597,14 +597,14 @@ PosnicPro.kot = {
                 if (kot.items && kot.items.length > 0) {
                     itemsListHtml = '<table style="width: 100%; font-size: 13px; margin-top: 10px;">';
                     kot.items.forEach(function (item, idx) {
-                        var itemName = PosnicPro.itemName ? PosnicPro.itemName(item) : (item.item_name || '');
+                        var itemName = LakenodePro.itemName ? LakenodePro.itemName(item) : (item.item_name || '');
                         var itemQty = item.item_quantity || 0;
                         var itemDesc = item.item_description || '';
 
                         // Add description in brackets if exists
-                        var displayName = PosnicPro.escapeHtml(itemName);
+                        var displayName = LakenodePro.escapeHtml(itemName);
                         if (itemDesc && itemDesc.trim() !== '') {
-                            displayName += ' <span style="color: #6c757d; font-style: italic;">(' + PosnicPro.escapeHtml(itemDesc) + ')</span>';
+                            displayName += ' <span style="color: #6c757d; font-style: italic;">(' + LakenodePro.escapeHtml(itemDesc) + ')</span>';
                         }
 
                         var itemId = item.item_id || '';
@@ -620,7 +620,7 @@ PosnicPro.kot = {
                                     <div class="kot-item-qty-display" data-sale-id="${kot._id}" data-item-id="${itemId}" style="display: inline-flex; align-items: center; justify-content: flex-end;">
                                         <span style="font-weight: 600; padding: 0 5px;">× ${itemQty}</span>
                                     </div>
-                                    <div class="kot-item-qty-controls" data-sale-id="${kot._id}" data-item-id="${itemId}" data-line-id="${PosnicPro.escapeHtml(item.line_id || '')}" data-item-price="${itemPrice}" style="display: none; align-items: center; justify-content: flex-end;">
+                                    <div class="kot-item-qty-controls" data-sale-id="${kot._id}" data-item-id="${itemId}" data-line-id="${LakenodePro.escapeHtml(item.line_id || '')}" data-item-price="${itemPrice}" style="display: none; align-items: center; justify-content: flex-end;">
                                         <div class="btn-group btn-group-sm" style="display: inline-flex; align-items: center; margin-right: 8px;">
                                             <button type="button" class="btn btn-light btn-sm qty-decrease" style="border: 1px solid #ced4da; padding: 2px 8px;" aria-label="Decrease quantity" data-t-aria-label="lang_decrease_quantity">
                                                 <i class="feather icon-minus" style="font-size: 10px;"></i>
@@ -630,7 +630,7 @@ PosnicPro.kot = {
                                                 <i class="feather icon-plus" style="font-size: 10px;"></i>
                                             </button>
                                         </div>
-                                        <button type="button" class="btn btn-outline-danger btn-sm" style="padding: 2px 6px; border-radius: 4px;" onclick="PosnicPro.kot.deleteItem('${kot._id}', '${itemId}', this)" title="Delete Item" data-t-title="lang_delete_item">
+                                        <button type="button" class="btn btn-outline-danger btn-sm" style="padding: 2px 6px; border-radius: 4px;" onclick="LakenodePro.kot.deleteItem('${kot._id}', '${itemId}', this)" title="Delete Item" data-t-title="lang_delete_item">
                                             <i class="feather icon-trash" style="font-size: 12px;"></i>
                                         </button>
                                     </div>
@@ -643,7 +643,7 @@ PosnicPro.kot = {
 
                 // Show Discount button only if no discount applied
                 var discountButtonHtml = hasDiscount ? '' : `
-                    <button type="button" class="btn btn-warning" onclick="PosnicPro.kot.showDiscount('${kot._id}')">
+                    <button type="button" class="btn btn-warning" onclick="LakenodePro.kot.showDiscount('${kot._id}')">
                         <i class="feather icon-tag"></i> Discount
                     </button>
                 `;
@@ -717,7 +717,7 @@ PosnicPro.kot = {
                                     <button type="button" class="btn btn-success kot-update-btn" data-sale-id="${kot._id}" style="display: none;">
                                         <i class="feather icon-check"></i> Update
                                     </button>
-                                    <button type="button" class="btn btn-outline-danger" onclick="PosnicPro.kot.cancelKOTFromList('${kot._id}')">
+                                    <button type="button" class="btn btn-outline-danger" onclick="LakenodePro.kot.cancelKOTFromList('${kot._id}')">
                                         <i class="feather icon-x"></i> Cancel
                                     </button>
                                 </div>
@@ -733,11 +733,11 @@ PosnicPro.kot = {
                                       does not; the button says Print Bill either way, because that
                                       is the word every floor already uses for it.
                                     -->
-                                    <button type="button" class="btn btn-sm btn-outline-success kot-serve-all" data-sale-id="${kot._id}" onclick="PosnicPro.kot.serveAll('${kot._id}')"><i class="feather icon-check-circle" aria-hidden="true"></i> <lang class="lang_serve_all">Serve all</lang></button>
-                                    <button type="button" class="btn btn-info" onclick="PosnicPro.kot.printKOTReceipt('${kot._id}')">
+                                    <button type="button" class="btn btn-sm btn-outline-success kot-serve-all" data-sale-id="${kot._id}" onclick="LakenodePro.kot.serveAll('${kot._id}')"><i class="feather icon-check-circle" aria-hidden="true"></i> <lang class="lang_serve_all">Serve all</lang></button>
+                                    <button type="button" class="btn btn-info" onclick="LakenodePro.kot.printKOTReceipt('${kot._id}')">
                                         <i class="feather icon-printer"></i> <lang class="lang_print_bill">Print Bill</lang>
                                     </button>
-                                    <button type="button" class="btn kot-print-btn" style="background:#6f42c1; color:#fff;" onclick="PosnicPro.kot.printKOTSlip('${kot._id}')">
+                                    <button type="button" class="btn kot-print-btn" style="background:#6f42c1; color:#fff;" onclick="LakenodePro.kot.printKOTSlip('${kot._id}')">
                                         <i class="feather icon-printer"></i> <lang class="lang_kot_print_button">Print KOT</lang>
                                     </button>
                                     <!--
@@ -745,7 +745,7 @@ PosnicPro.kot = {
                                       both in use for it, neither of which says whether it prints,
                                       pays, or closes the table.
                                     -->
-                                    <button type="button" class="btn btn-success" onclick="PosnicPro.kothistory.proceed('${kot._id}')">
+                                    <button type="button" class="btn btn-success" onclick="LakenodePro.kothistory.proceed('${kot._id}')">
                                         <i class="feather icon-credit-card"></i> <lang class="lang_settlement">Take Payment</lang>
                                     </button>
                                 </div>
@@ -765,12 +765,12 @@ PosnicPro.kot = {
 
         // ✅ Add event handlers after rendering
         setTimeout(function() {
-            PosnicPro.kot.initModifyUpdateHandlers();
+            LakenodePro.kot.initModifyUpdateHandlers();
             // Update prices on initial load for all KOTs
             if (kotList && kotList.length > 0) {
                 kotList.forEach(function(kot) {
                     console.log('Calling updateItemPricesOnLoad for KOT:', kot._id);
-                    PosnicPro.kot.updateItemPricesOnLoad(kot._id);
+                    LakenodePro.kot.updateItemPricesOnLoad(kot._id);
                 });
             }
         }, 500);
@@ -783,11 +783,11 @@ PosnicPro.kot = {
         console.log('Sale ID:', saleId);
 
         // Fetch the full order details which includes item information with tax/discounts
-        PosnicPro.get('sales/' + saleId, function(response) {
+        LakenodePro.get('sales/' + saleId, function(response) {
             console.log('Order API Response:', response);
             
             if (response.type === 'success' && response.data && response.data.items) {
-                if (PosnicPro.kotWorkspace) PosnicPro.kotWorkspace.mount(response.data);
+                if (LakenodePro.kotWorkspace) LakenodePro.kotWorkspace.mount(response.data);
                 var items = response.data.items;
                 console.log('Found', items.length, 'items in order');
                 
@@ -798,7 +798,7 @@ PosnicPro.kot = {
                        exclusive - see the note on _priceFrom. */
                     var sellingPrice = parseFloat(item.selling_price || item.item_price || 0);
                     var tax = parseFloat(item.tax || 0);
-                    var finalPrice = PosnicPro.kot._priceOfOrderLine(item);
+                    var finalPrice = LakenodePro.kot._priceOfOrderLine(item);
                     
                     console.log('Item:', item.item_name, '- Selling Price:', sellingPrice, '- Tax:', tax, '- Final Price:', finalPrice);
                     
@@ -836,7 +836,7 @@ PosnicPro.kot = {
             $('.kot-update-btn[data-sale-id="' + saleId + '"]').show();
             
             // ✅ Fetch and update current prices for all items
-            PosnicPro.kot.updateTotalDisplay(saleId);
+            LakenodePro.kot.updateTotalDisplay(saleId);
         });
 
         // Handle Update button click - save changes
@@ -846,7 +846,7 @@ PosnicPro.kot = {
             // ✅ Hide Add new item section
             $('.kot-add-item-section[data-sale-id="' + saleId + '"]').hide();
             
-            PosnicPro.kot.saveQuantityChanges(saleId);
+            LakenodePro.kot.saveQuantityChanges(saleId);
         });
 
         // Handle quantity increase
@@ -857,7 +857,7 @@ PosnicPro.kot = {
             
             // Update total display
             var saleId = $(this).closest('.kot-item-qty-controls').data('sale-id');
-            PosnicPro.kot.updateTotalDisplay(saleId);
+            LakenodePro.kot.updateTotalDisplay(saleId);
         });
 
         // Handle quantity decrease
@@ -869,7 +869,7 @@ PosnicPro.kot = {
                 
                 // Update total display
                 var saleId = $(this).closest('.kot-item-qty-controls').data('sale-id');
-                PosnicPro.kot.updateTotalDisplay(saleId);
+                LakenodePro.kot.updateTotalDisplay(saleId);
             }
         });
 
@@ -881,7 +881,7 @@ PosnicPro.kot = {
             
             // Check if this is the last item
             if (rowCount <= 1) {
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_you_cannot_remove_the_last_item_an_order_n', 'You cannot remove the last item. An order needs at least one product.'));
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_you_cannot_remove_the_last_item_an_order_n', 'You cannot remove the last item. An order needs at least one product.'));
                 return;
             }
             
@@ -889,14 +889,14 @@ PosnicPro.kot = {
             $(this).closest('tr').remove();
             
             // Update total display
-            PosnicPro.kot.updateTotalDisplay(saleId);
+            LakenodePro.kot.updateTotalDisplay(saleId);
         });
 
         $('.kot-product-search').each(function () {
             var $input = $(this);
-            PosnicPro.kot.bindProductSearch($input, function (data, quantity, done) {
-                var priced = PosnicPro.kot._priceOf(data);
-                var added = PosnicPro.kot.addProductToEditMode($input.data('sale-id'), String(data.item_id || data.id || (data._id && data._id.$oid) || ''),
+            LakenodePro.kot.bindProductSearch($input, function (data, quantity, done) {
+                var priced = LakenodePro.kot._priceOf(data);
+                var added = LakenodePro.kot.addProductToEditMode($input.data('sale-id'), String(data.item_id || data.id || (data._id && data._id.$oid) || ''),
                     data.item_name || data.name || '', priced.priceDisplay, priced.basePrice, quantity);
                 done(added !== false);
             });
@@ -907,18 +907,18 @@ PosnicPro.kot = {
          * search is: this panel is redrawn every time a table is opened.
          */
         $(document).off('click', '.kot-menu-toggle').on('click', '.kot-menu-toggle', function () {
-            PosnicPro.kot.menuPick($(this).data('sale-id'));
+            LakenodePro.kot.menuPick($(this).data('sale-id'));
         });
         $(document).off('click', '.kot-menu-category').on('click', '.kot-menu-category', function () {
             var $b = $(this);
-            PosnicPro.kot.menuCategory($b.data('sale-id'), $b.data('category-id'), $b.data('category-name'));
+            LakenodePro.kot.menuCategory($b.data('sale-id'), $b.data('category-id'), $b.data('category-name'));
         });
         $(document).off('click', '.kot-menu-back').on('click', '.kot-menu-back', function () {
-            PosnicPro.kot.menuPick($(this).data('sale-id'), true);
+            LakenodePro.kot.menuPick($(this).data('sale-id'), true);
         });
         $(document).off('click', '.kot-menu-item').on('click', '.kot-menu-item', function () {
             var $b = $(this);
-            PosnicPro.kot.addFromMenu($b.data('sale-id'), $b.data('item-id'));
+            LakenodePro.kot.addFromMenu($b.data('sale-id'), $b.data('item-id'));
         });
 
         // Handle clicking outside to close search results
@@ -1001,7 +1001,7 @@ PosnicPro.kot = {
      */
     _priceOf: function (data) {
         var sellingPrice = parseFloat(data.selling_price || 0);
-        var finalPrice = PosnicPro.kot._priceFrom(
+        var finalPrice = LakenodePro.kot._priceFrom(
             sellingPrice,
             parseFloat(data.tax || 0),
             data.tax_type || 'inclusive',
@@ -1017,7 +1017,7 @@ PosnicPro.kot = {
      * before a catalogue price existed, and an untyped tax is exclusive.
      */
     _priceOfOrderLine: function (item) {
-        return PosnicPro.kot._priceFrom(
+        return LakenodePro.kot._priceFrom(
             parseFloat(item.selling_price || item.item_price || 0),
             parseFloat(item.tax || 0),
             item.tax_type || 'exclusive',
@@ -1061,11 +1061,11 @@ PosnicPro.kot = {
         if (!$wrap.length) return;
         if ($wrap.is(':visible') && !keepOpen) { $wrap.slideUp(120); return; }
 
-        $wrap.html(PosnicPro.kot._menuNote('Loading the menu...')).slideDown(120);
-        PosnicPro.get('categories/getCategoriesWithValidItems', function (response) {
+        $wrap.html(LakenodePro.kot._menuNote('Loading the menu...')).slideDown(120);
+        LakenodePro.get('categories/getCategoriesWithValidItems', function (response) {
             var rows = (response && response.data) || [];
             if (!rows.length) {
-                $wrap.html(PosnicPro.kot._menuNote('No categories yet - use the box above.'));
+                $wrap.html(LakenodePro.kot._menuNote('No categories yet - use the box above.'));
                 return;
             }
             var html = '<div style="font-size:12px;color:#6c757d;margin:10px 2px 6px;"><lang class="lang_pick_a_category">Pick a category</lang></div>'
@@ -1075,14 +1075,14 @@ PosnicPro.kot = {
                 var name = String(c.category_name || c.name || '');
                 if (!id || !name) return;
                 html += '<button type="button" class="kot-menu-category kot-menu-tile"'
-                    + ' data-sale-id="' + saleId + '" data-category-id="' + PosnicPro.kot._escape(id) + '"'
-                    + ' data-category-name="' + PosnicPro.kot._escape(name) + '">'
-                    + '<span class="kot-menu-tile-name">' + PosnicPro.kot._escape(name) + '</span>'
+                    + ' data-sale-id="' + saleId + '" data-category-id="' + LakenodePro.kot._escape(id) + '"'
+                    + ' data-category-name="' + LakenodePro.kot._escape(name) + '">'
+                    + '<span class="kot-menu-tile-name">' + LakenodePro.kot._escape(name) + '</span>'
                     + '</button>';
             });
             $wrap.html(html + '</div>');
         }, function () {
-            $wrap.html(PosnicPro.kot._menuNote('Could not read the menu. The box above still works.'));
+            $wrap.html(LakenodePro.kot._menuNote('Could not read the menu. The box above still works.'));
         });
     },
 
@@ -1090,53 +1090,53 @@ PosnicPro.kot = {
     menuCategory: function (saleId, categoryId, categoryName) {
         var $wrap = $('.kot-menu-pick[data-sale-id="' + saleId + '"]');
         if (!$wrap.length) return;
-        $wrap.html(PosnicPro.kot._menuNote('Loading ' + categoryName + '...'));
+        $wrap.html(LakenodePro.kot._menuNote('Loading ' + categoryName + '...'));
 
-        PosnicPro.get('items/category/' + encodeURIComponent(categoryId), function (response) {
+        LakenodePro.get('items/category/' + encodeURIComponent(categoryId), function (response) {
             var rows = (response && response.data) || [];
             var head = '<div style="display:flex;align-items:center;gap:8px;margin:10px 2px 6px;">'
                 + '<button type="button" class="kot-menu-back btn btn-sm btn-outline-secondary"'
                 + ' data-sale-id="' + saleId + '" style="min-height:34px;padding:2px 10px;font-size:12px;">'
                 + '&larr; Categories</button>'
-                + '<span style="font-size:12px;color:#6c757d;">' + PosnicPro.kot._escape(categoryName) + '</span>'
+                + '<span style="font-size:12px;color:#6c757d;">' + LakenodePro.kot._escape(categoryName) + '</span>'
                 + '</div>';
             if (!rows.length) {
-                $wrap.html(head + PosnicPro.kot._menuNote('Nothing in this category.'));
+                $wrap.html(head + LakenodePro.kot._menuNote('Nothing in this category.'));
                 return;
             }
             /* Held for the tap: the tile carries an id, and the dish is priced
                from the row already read rather than fetched a second time. */
-            PosnicPro.kot._menuItems = PosnicPro.kot._menuItems || {};
+            LakenodePro.kot._menuItems = LakenodePro.kot._menuItems || {};
             var html = head + '<div class="kot-menu-grid">';
             rows.forEach(function (it) {
                 var id = String(it._id || it.item_id || it.id || '');
                 var name = String(it.item_name || it.name || '');
                 if (!id || !name) return;
-                PosnicPro.kot._menuItems[id] = it;
-                var priced = PosnicPro.kot._priceOf(it);
+                LakenodePro.kot._menuItems[id] = it;
+                var priced = LakenodePro.kot._priceOf(it);
                 html += '<button type="button" class="kot-menu-item kot-menu-tile"'
-                    + ' data-sale-id="' + saleId + '" data-item-id="' + PosnicPro.kot._escape(id) + '">'
-                    + '<span class="kot-menu-tile-name">' + PosnicPro.kot._escape(name) + '</span>'
+                    + ' data-sale-id="' + saleId + '" data-item-id="' + LakenodePro.kot._escape(id) + '">'
+                    + '<span class="kot-menu-tile-name">' + LakenodePro.kot._escape(name) + '</span>'
                     + '<span class="kot-menu-tile-price">\u20b9' + priced.priceDisplay + '</span>'
                     + '</button>';
             });
             $wrap.html(html + '</div>');
         }, function () {
-            $wrap.html(PosnicPro.kot._menuNote('Could not read that category.'));
+            $wrap.html(LakenodePro.kot._menuNote('Could not read that category.'));
         });
     },
 
     /** A tapped tile, priced from the row its grid was built from. */
     addFromMenu: function (saleId, itemId) {
-        var it = (PosnicPro.kot._menuItems || {})[String(itemId)];
+        var it = (LakenodePro.kot._menuItems || {})[String(itemId)];
         if (!it) {
-            PosnicPro.alert('error', PosnicPro.i18n.t(
+            LakenodePro.alert('error', LakenodePro.i18n.t(
                 'lang_that_dish_is_no_longer_on_the_menu',
                 'That dish is no longer on the menu. Search for it to check.'));
             return;
         }
-        var priced = PosnicPro.kot._priceOf(it);
-        PosnicPro.kot.addProductToEditMode(
+        var priced = LakenodePro.kot._priceOf(it);
+        LakenodePro.kot.addProductToEditMode(
             saleId, String(it._id || it.item_id || itemId),
             String(it.item_name || it.name || ''), priced.priceDisplay, priced.basePrice
         );
@@ -1145,7 +1145,7 @@ PosnicPro.kot = {
     /** A line of explanation inside the picker. */
     _menuNote: function (text) {
         return '<div style="padding:14px;color:#6c757d;font-size:14px;">'
-            + PosnicPro.kot._escape(text) + '</div>';
+            + LakenodePro.kot._escape(text) + '</div>';
     },
 
 
@@ -1157,7 +1157,7 @@ PosnicPro.kot = {
         var $itemsTable = $kotItem.find('table');
         
         if ($itemsTable.length === 0) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_could_not_find_items_table', 'Could not find items table'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_could_not_find_items_table', 'Could not find items table'));
             return false;
         }
 
@@ -1181,7 +1181,7 @@ PosnicPro.kot = {
             var newRow = `
                 <tr style="border-bottom: 1px solid #f0f0f0;">
                     <td style="padding: 6px 0; width: 30px;">${rowIndex}.</td>
-                    <td style="padding: 6px 0;">${PosnicPro.kot._escape(itemName)}</td>
+                    <td style="padding: 6px 0;">${LakenodePro.kot._escape(itemName)}</td>
                     <td style="padding: 6px 0; text-align: right; width: 80px;">
                         <span class="kot-item-price-display" data-sale-id="${saleId}" data-item-id="${itemId}" style="font-weight: 600; color: #28a745;">₹${parseFloat(itemPrice).toFixed(2)}</span>
                     </td>
@@ -1209,11 +1209,11 @@ PosnicPro.kot = {
             $itemsTable.append(newRow);
             
             // Re-initialize event handlers for new elements
-            PosnicPro.kot.initModifyUpdateHandlers();
+            LakenodePro.kot.initModifyUpdateHandlers();
         }
 
         // Update total display (optional - can calculate on Update)
-        PosnicPro.kot.updateTotalDisplay(saleId);
+        LakenodePro.kot.updateTotalDisplay(saleId);
         return true;
     },
 
@@ -1227,7 +1227,7 @@ PosnicPro.kot = {
         });
 
         // Fetch order details to get item prices with tax/discounts
-        PosnicPro.get('sales/' + saleId, function(response) {
+        LakenodePro.get('sales/' + saleId, function(response) {
             var total = 0;
             
             if (response.type === 'success' && response.data && response.data.items) {
@@ -1255,7 +1255,7 @@ PosnicPro.kot = {
                             /* One sum, in _priceFrom. This path keeps its own inputs:
                                item_price as a fallback and an untyped tax read as
                                exclusive - see the note on _priceFrom. */
-                            finalPrice = PosnicPro.kot._priceOfOrderLine(item);
+                            finalPrice = LakenodePro.kot._priceOfOrderLine(item);
                             
                             console.log('Existing Item - Final Price:', finalPrice, '- Qty:', qty);
                         } else {
@@ -1298,10 +1298,10 @@ PosnicPro.kot = {
         loader.append(spinner);
 
         // Get current order details
-        PosnicPro.get('sales/' + saleId, function(response) {
+        LakenodePro.get('sales/' + saleId, function(response) {
             if (response.type !== 'success') {
                 spinner.remove();
-                PosnicPro.alert('error', response.message || 'Failed to load order');
+                LakenodePro.alert('error', response.message || 'Failed to load order');
                 return;
             }
 
@@ -1324,7 +1324,7 @@ PosnicPro.kot = {
                         itemFound = true;
                     }
 
-                    items.push(PosnicPro.kot.editLine(item, currentQty));
+                    items.push(LakenodePro.kot.editLine(item, currentQty));
 
                     newTotal += (currentQty * price);
                 }
@@ -1337,7 +1337,7 @@ PosnicPro.kot = {
                     data: 'query=' + itemId
                 };
                 
-                PosnicPro.get(params, function(itemResponse) {
+                LakenodePro.get(params, function(itemResponse) {
                     var newItemData = null;
                     if (itemResponse && itemResponse.suggestions && itemResponse.suggestions.length > 0) {
                         newItemData = itemResponse.suggestions.find(function(s) { 
@@ -1360,18 +1360,18 @@ PosnicPro.kot = {
                         
                         newTotal += price;
                         
-                        PosnicPro.kot.finalizeAddProduct(saleId, data, items, newTotal, spinner);
+                        LakenodePro.kot.finalizeAddProduct(saleId, data, items, newTotal, spinner);
                     } else {
                         spinner.remove();
-                        PosnicPro.alert('error', PosnicPro.i18n.t('lang_item_details_not_found', 'Item details not found'));
+                        LakenodePro.alert('error', LakenodePro.i18n.t('lang_item_details_not_found', 'Item details not found'));
                     }
                 });
             } else {
-                PosnicPro.kot.finalizeAddProduct(saleId, data, items, newTotal, spinner);
+                LakenodePro.kot.finalizeAddProduct(saleId, data, items, newTotal, spinner);
             }
         }, function(xhr) {
             spinner.remove();
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_failed_to_load_order_details', 'Failed to load order details'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_failed_to_load_order_details', 'Failed to load order details'));
         });
     },
 
@@ -1406,26 +1406,26 @@ PosnicPro.kot = {
             })
         };
 
-        PosnicPro.put(params, function(res) {
+        LakenodePro.put(params, function(res) {
             spinner.remove();
             if (res.type === 'success') {
-                if (PosnicPro.kotPrint) PosnicPro.kotPrint.afterSave(saleId);
+                if (LakenodePro.kotPrint) LakenodePro.kotPrint.afterSave(saleId);
                 // Refresh KOT details
-                if (PosnicPro.kot.currentTableNumber) {
-                    PosnicPro.kot.loadTableDetails(PosnicPro.kot.currentTableNumber);
+                if (LakenodePro.kot.currentTableNumber) {
+                    LakenodePro.kot.loadTableDetails(LakenodePro.kot.currentTableNumber);
                 }
                 // Refresh tables list
-                if (typeof PosnicPro.kot.refreshTables === 'function') {
-                    PosnicPro.kot.refreshTables();
+                if (typeof LakenodePro.kot.refreshTables === 'function') {
+                    LakenodePro.kot.refreshTables();
                 }
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_item_added', 'Item added'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_item_added', 'Item added'));
             } else {
-                PosnicPro.alert(res.type, res.message);
+                LakenodePro.alert(res.type, res.message);
             }
         }, function(xhr) {
             spinner.remove();
             var err = JSON.parse(xhr.responseText || '{}');
-            PosnicPro.alert('error', err.message || 'Could not add the item. Please try again.');
+            LakenodePro.alert('error', err.message || 'Could not add the item. Please try again.');
         });
     },
 
@@ -1438,10 +1438,10 @@ PosnicPro.kot = {
         loader.append(spinner);
 
         // Get current order details
-        PosnicPro.get('sales/' + saleId, function(response) {
+        LakenodePro.get('sales/' + saleId, function(response) {
             if (response.type !== 'success') {
                 spinner.remove();
-                PosnicPro.alert('error', response.message || 'Failed to load order');
+                LakenodePro.alert('error', response.message || 'Failed to load order');
                 return;
             }
 
@@ -1478,7 +1478,7 @@ PosnicPro.kot = {
                     console.log('New item - Using base price:', price, '- Qty:', newQty);
                 }
                 
-                items.push(savedLine ? PosnicPro.kot.editLine(savedLine, newQty) : { product_id: itemId, quantity: newQty, price: price });
+                items.push(savedLine ? LakenodePro.kot.editLine(savedLine, newQty) : { product_id: itemId, quantity: newQty, price: price });
                 newTotal += (newQty * price);
             });
 
@@ -1512,51 +1512,51 @@ PosnicPro.kot = {
                 })
             };
 
-            PosnicPro.put(params, function(res) {
+            LakenodePro.put(params, function(res) {
                 spinner.remove();
                 if (res.type === 'success') {
-                    if (PosnicPro.kotPrint) PosnicPro.kotPrint.afterSave(saleId);
+                    if (LakenodePro.kotPrint) LakenodePro.kotPrint.afterSave(saleId);
                     // Refresh KOT details
-                    if (PosnicPro.kot.currentTableNumber) {
-                        PosnicPro.kot.loadTableDetails(PosnicPro.kot.currentTableNumber);
+                    if (LakenodePro.kot.currentTableNumber) {
+                        LakenodePro.kot.loadTableDetails(LakenodePro.kot.currentTableNumber);
                     }
                     // Refresh tables list
-                    if (typeof PosnicPro.kot.refreshTables === 'function') {
-                        PosnicPro.kot.refreshTables();
+                    if (typeof LakenodePro.kot.refreshTables === 'function') {
+                        LakenodePro.kot.refreshTables();
                     }
-                    PosnicPro.alert('success', PosnicPro.i18n.t('lang_quantities_updated', 'Quantities updated'));
+                    LakenodePro.alert('success', LakenodePro.i18n.t('lang_quantities_updated', 'Quantities updated'));
                 } else {
-                    PosnicPro.alert(res.type, res.message);
+                    LakenodePro.alert(res.type, res.message);
                 }
             }, function(xhr) {
                 spinner.remove();
                 var err = JSON.parse(xhr.responseText || '{}');
-                PosnicPro.alert('error', err.message || 'Could not update quantities. Please try again.');
+                LakenodePro.alert('error', err.message || 'Could not update quantities. Please try again.');
             });
         }, function(xhr) {
             spinner.remove();
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_failed_to_load_order_details', 'Failed to load order details'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_failed_to_load_order_details', 'Failed to load order details'));
         });
     },
 
     addCustomTableKOT: function () {
         var customTableNumber = $('#custom_table_number_input').val().trim();
         if (!customTableNumber) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_enter_a_table_or_room_number', 'Enter a table or room number.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_enter_a_table_or_room_number', 'Enter a table or room number.'));
             return;
         }
 
         // Prevent using TA as it's reserved for takeaway
         if (customTableNumber.toUpperCase() === 'TA') {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_ta_is_reserved_for_takeaway_orders_use_a_d', 'TA is reserved for takeaway orders. Use a different table number.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_ta_is_reserved_for_takeaway_orders_use_a_d', 'TA is reserved for takeaway orders. Use a different table number.'));
             return;
         }
 
         // Add to localStorage
-        PosnicPro.kot.addCustomTable(customTableNumber);
+        LakenodePro.kot.addCustomTable(customTableNumber);
 
-        PosnicPro.kotorder = PosnicPro.kotorder || {};
-        PosnicPro.kotorder.preSelectedTable = customTableNumber;
+        LakenodePro.kotorder = LakenodePro.kotorder || {};
+        LakenodePro.kotorder.preSelectedTable = customTableNumber;
 
         if (typeof hasher !== 'undefined') {
             hasher.setHash('kotorder/new');
@@ -1567,7 +1567,7 @@ PosnicPro.kot = {
 
     addTakeawayBox: function () {
         var takeawayHtml = `
-            <div onclick="PosnicPro.kot.addTakeawayKOT()" 
+            <div onclick="LakenodePro.kot.addTakeawayKOT()" 
                  style="grid-column: span 2; border: 2px solid #ffc107; border-radius: 8px; padding: 10px; 
                         background: #fff3cd; cursor: pointer; transition: all 0.3s; display: flex; 
                         align-items: center; justify-content: center;">
@@ -1581,16 +1581,16 @@ PosnicPro.kot = {
 
     addTakeawayKOT: function () {
         // Set up sales with TA table, Take away type, and 0 PAX
-        PosnicPro.sales = PosnicPro.sales || {};
-        PosnicPro.sales.saleProcess = 'KOT';
-        PosnicPro.sales.selectedTable = { id: 'TA', tableNumber: 'TA' };
+        LakenodePro.sales = LakenodePro.sales || {};
+        LakenodePro.sales.saleProcess = 'KOT';
+        LakenodePro.sales.selectedTable = { id: 'TA', tableNumber: 'TA' };
 
         // Set KOT-specific values
-        PosnicPro.kotorder = PosnicPro.kotorder || {};
-        PosnicPro.kotorder.kotTableNumber = 'TA';
-        PosnicPro.kotorder.kotOrderType = 'Take away';
-        PosnicPro.kotorder.kotPersonCount = 0;
-        PosnicPro.kotorder.selectedPerson = 0;
+        LakenodePro.kotorder = LakenodePro.kotorder || {};
+        LakenodePro.kotorder.kotTableNumber = 'TA';
+        LakenodePro.kotorder.kotOrderType = 'Take away';
+        LakenodePro.kotorder.kotPersonCount = 0;
+        LakenodePro.kotorder.selectedPerson = 0;
 
         // Set dine type in sale form
         $('#sale_dine_type').val('Take away');
@@ -1624,7 +1624,7 @@ PosnicPro.kot = {
             }
         };
 
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             var kotList = [];
             var kotCount = 0;
 
@@ -1640,7 +1640,7 @@ PosnicPro.kot = {
             // Only show custom tables if they have active KOTs
             if (isCustomTable && kotCount === 0) {
                 // Remove from localStorage if no KOTs
-                PosnicPro.kot.removeCustomTable(table.tableorder_value);
+                LakenodePro.kot.removeCustomTable(table.tableorder_value);
                 // Don't render the card
                 if (callback && typeof callback === 'function') {
                     callback();
@@ -1651,15 +1651,15 @@ PosnicPro.kot = {
             // Build appropriate card based on table type
             var tableCard;
             if (isTATable) {
-                tableCard = PosnicPro.kot.buildTakeawayCard(kotList, kotCount);
+                tableCard = LakenodePro.kot.buildTakeawayCard(kotList, kotCount);
             } else {
-                tableCard = PosnicPro.kot.buildTableCard(table, kotList, kotCount);
+                tableCard = LakenodePro.kot.buildTableCard(table, kotList, kotCount);
             }
 
             $('#kot_tables_grid').append(tableCard);
 
             // Initialize tooltips after adding cards
-            PosnicPro.kot.initTooltips();
+            LakenodePro.kot.initTooltips();
 
             if (callback && typeof callback === 'function') {
                 callback();
@@ -1668,8 +1668,8 @@ PosnicPro.kot = {
     },
 
     showTableKOTs: function (tableNumber, tableId) {
-        PosnicPro.kot.currentTableNumber = tableNumber;
-        PosnicPro.kot.currentTableId = tableId;
+        LakenodePro.kot.currentTableNumber = tableNumber;
+        LakenodePro.kot.currentTableId = tableId;
 
         var loader = $(".loader-table-kot-detail");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
@@ -1697,7 +1697,7 @@ PosnicPro.kot = {
             }
         };
 
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             loader.find(".loadingSpinner:first").remove();
 
             $('#table_kot_tbody').empty();
@@ -1707,7 +1707,7 @@ PosnicPro.kot = {
                 $('#table_kot_list').show();
 
                 response.data.list.forEach(function (kot, index) {
-                    var updateDate = PosnicPro.convertDate(kot.string_date);
+                    var updateDate = LakenodePro.convertDate(kot.string_date);
                     var dineType = kot.dine_type || 'Dine-in';
                     var pax = (typeof kot.person_count !== 'undefined' && kot.person_count !== null) ? kot.person_count : '-';
                     var status = kot.sale_status || 'Pending';
@@ -1717,22 +1717,22 @@ PosnicPro.kot = {
                     if (status === 'Cancelled') statusBadge = 'badge-danger';
 
                     var actions = `
-                        <a href="javascript:void(0);" class="btn btn-sm btn-primary-rgba mr-1" data-toggle="tooltip" title="View" data-t-title="lang_view" onclick="PosnicPro.kothistory.view('${kot._id}')">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-primary-rgba mr-1" data-toggle="tooltip" title="View" data-t-title="lang_view" onclick="LakenodePro.kothistory.view('${kot._id}')">
                             <i class="feather icon-eye"></i>
                         </a>
-                        <a href="javascript:void(0);" class="btn btn-sm btn-info-rgba mr-1" data-toggle="tooltip" title="Edit KOT" data-t-title="lang_edit_kot" onclick="PosnicPro.kothistory.edit('${kot._id}')">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-info-rgba mr-1" data-toggle="tooltip" title="Edit KOT" data-t-title="lang_edit_kot" onclick="LakenodePro.kothistory.edit('${kot._id}')">
                             <i class="feather icon-edit-1"></i>
                         </a>
-                        <a href="javascript:void(0);" class="btn btn-sm btn-warning-rgba mr-1" data-toggle="tooltip" title="Discount" data-t-title="lang_discount_title" onclick="PosnicPro.kot.showDiscount('${kot._id}')">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-warning-rgba mr-1" data-toggle="tooltip" title="Discount" data-t-title="lang_discount_title" onclick="LakenodePro.kot.showDiscount('${kot._id}')">
                             <i class="feather icon-percent"></i>
                         </a>
-                        <a href="javascript:void(0);" class="btn btn-sm btn-success-rgba mr-1" data-toggle="tooltip" title="Take Payment" data-t-title="lang_settlement" onclick="PosnicPro.kothistory.proceed('${kot._id}')">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-success-rgba mr-1" data-toggle="tooltip" title="Take Payment" data-t-title="lang_settlement" onclick="LakenodePro.kothistory.proceed('${kot._id}')">
                             <i class="feather icon-arrow-right-circle"></i>
                         </a>
-                        <a href="javascript:void(0);" class="btn btn-sm btn-secondary-rgba mr-1" data-toggle="tooltip" title="Print Bill" data-t-title="lang_print_bill" onclick="PosnicPro.kothistory.print('${kot._id}')">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-secondary-rgba mr-1" data-toggle="tooltip" title="Print Bill" data-t-title="lang_print_bill" onclick="LakenodePro.kothistory.print('${kot._id}')">
                             <i class="feather icon-printer"></i>
                         </a>
-                        <a href="javascript:void(0);" class="btn btn-sm btn-danger-rgba" data-toggle="tooltip" title="Cancel" data-t-title="lang_cancel_title" onclick="PosnicPro.kothistory.cancel('${kot._id}')">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-danger-rgba" data-toggle="tooltip" title="Cancel" data-t-title="lang_cancel_title" onclick="LakenodePro.kothistory.cancel('${kot._id}')">
                             <i class="feather icon-x-circle"></i>
                         </a>
                     `;
@@ -1760,7 +1760,7 @@ PosnicPro.kot = {
         }, function (xhr) {
             loader.find(".loadingSpinner:first").remove();
             var response = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(response.type, response.message);
+            LakenodePro.alert(response.type, response.message);
         });
     },
 
@@ -1795,17 +1795,17 @@ PosnicPro.kot = {
                                 <span class="text-primary" style="font-size: 15px; font-weight: 700; display: flex; align-items: center;">₹${total}${discountIcon}</span>
                             </div>
                             <div class="btn-group" role="group">
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="PosnicPro.kot.viewKOT('${kot._id}')" title="View KOT" data-t-title="lang_view_kot" data-toggle="tooltip">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="LakenodePro.kot.viewKOT('${kot._id}')" title="View KOT" data-t-title="lang_view_kot" data-toggle="tooltip">
                                     <i class="feather icon-eye"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-success" onclick="PosnicPro.kothistory.proceed('${kot._id}')" title="Take Payment" data-t-title="lang_settlement" data-toggle="tooltip">
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="LakenodePro.kothistory.proceed('${kot._id}')" title="Take Payment" data-t-title="lang_settlement" data-toggle="tooltip">
                                     <i class="feather icon-dollar-sign"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-success kot-serve-all" data-sale-id="${kot._id}" onclick="PosnicPro.kot.serveAll('${kot._id}')"><i class="feather icon-check-circle" aria-hidden="true"></i> <lang class="lang_serve_all">Serve all</lang></button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.kot.printKOTReceipt('${kot._id}')" title="Print Bill" data-t-title="lang_print_bill" data-toggle="tooltip">
+                                <button type="button" class="btn btn-sm btn-outline-success kot-serve-all" data-sale-id="${kot._id}" onclick="LakenodePro.kot.serveAll('${kot._id}')"><i class="feather icon-check-circle" aria-hidden="true"></i> <lang class="lang_serve_all">Serve all</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="LakenodePro.kot.printKOTReceipt('${kot._id}')" title="Print Bill" data-t-title="lang_print_bill" data-toggle="tooltip">
                                     <i class="feather icon-printer"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="PosnicPro.kot.printKOTSlip('${kot._id}')"><lang class="lang_kot_print_button">Print KOT</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="LakenodePro.kot.printKOTSlip('${kot._id}')"><lang class="lang_kot_print_button">Print KOT</lang></button>
                             </div>
                         </div>
                     </div>
@@ -1829,7 +1829,7 @@ PosnicPro.kot = {
                                     <span class="badge ${statusBadge}" style="font-size: 11px; padding: 4px 10px;">${statusText}</span>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-warning btn-sm" onclick="PosnicPro.kot.addTakeawayKOT()">
+                            <button type="button" class="btn btn-warning btn-sm" onclick="LakenodePro.kot.addTakeawayKOT()">
                                 <i class="feather icon-plus"></i> Add KOT
                             </button>
                         </div>
@@ -1873,17 +1873,17 @@ PosnicPro.kot = {
                                 <span class="text-primary" style="font-size: 15px; font-weight: 700; display: flex; align-items: center;">₹${total}${discountIcon}</span>
                             </div>
                             <div class="btn-group" role="group">
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="PosnicPro.kot.viewKOT('${kot._id}')" title="View KOT" data-t-title="lang_view_kot" data-toggle="tooltip">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="LakenodePro.kot.viewKOT('${kot._id}')" title="View KOT" data-t-title="lang_view_kot" data-toggle="tooltip">
                                     <i class="feather icon-eye"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-success" onclick="PosnicPro.kothistory.proceed('${kot._id}')" title="Take Payment" data-t-title="lang_settlement" data-toggle="tooltip">
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="LakenodePro.kothistory.proceed('${kot._id}')" title="Take Payment" data-t-title="lang_settlement" data-toggle="tooltip">
                                     <i class="feather icon-dollar-sign"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-success kot-serve-all" data-sale-id="${kot._id}" onclick="PosnicPro.kot.serveAll('${kot._id}')"><i class="feather icon-check-circle" aria-hidden="true"></i> <lang class="lang_serve_all">Serve all</lang></button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.kot.printKOTReceipt('${kot._id}')" title="Print Bill" data-t-title="lang_print_bill" data-toggle="tooltip">
+                                <button type="button" class="btn btn-sm btn-outline-success kot-serve-all" data-sale-id="${kot._id}" onclick="LakenodePro.kot.serveAll('${kot._id}')"><i class="feather icon-check-circle" aria-hidden="true"></i> <lang class="lang_serve_all">Serve all</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="LakenodePro.kot.printKOTReceipt('${kot._id}')" title="Print Bill" data-t-title="lang_print_bill" data-toggle="tooltip">
                                     <i class="feather icon-printer"></i>
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="PosnicPro.kot.printKOTSlip('${kot._id}')"><lang class="lang_kot_print_button">Print KOT</lang></button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="LakenodePro.kot.printKOTSlip('${kot._id}')"><lang class="lang_kot_print_button">Print KOT</lang></button>
                             </div>
                         </div>
                     </div>
@@ -1910,7 +1910,7 @@ PosnicPro.kot = {
                                     <span class="badge ${statusBadge}" style="font-size: 11px; padding: 4px 10px;">${statusText}</span>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-success btn-sm" onclick="PosnicPro.kot.addNewKOT('${table.tableorder_value}', '${table.tableorder_id}')">
+                            <button type="button" class="btn btn-success btn-sm" onclick="LakenodePro.kot.addNewKOT('${table.tableorder_value}', '${table.tableorder_id}')">
                                 <i class="feather icon-plus"></i> Add KOT
                             </button>
                         </div>
@@ -1929,19 +1929,19 @@ PosnicPro.kot = {
 
         if (tableNumber === 'TA') {
             console.log('TA detected - going to sales/new');
-            PosnicPro.sales = PosnicPro.sales || {};
-            PosnicPro.sales.saleProcess = 'KOT';
-            PosnicPro.sales.selectedTable = { id: 'TA', tableNumber: 'TA' };
+            LakenodePro.sales = LakenodePro.sales || {};
+            LakenodePro.sales.saleProcess = 'KOT';
+            LakenodePro.sales.selectedTable = { id: 'TA', tableNumber: 'TA' };
 
-            PosnicPro.kotorder = PosnicPro.kotorder || {};
-            PosnicPro.kotorder.kotTableNumber = 'TA';
-            PosnicPro.kotorder.kotOrderType = 'Take away';
-            PosnicPro.kotorder.kotPersonCount = 0;
-            PosnicPro.kotorder.selectedPerson = 0;
+            LakenodePro.kotorder = LakenodePro.kotorder || {};
+            LakenodePro.kotorder.kotTableNumber = 'TA';
+            LakenodePro.kotorder.kotOrderType = 'Take away';
+            LakenodePro.kotorder.kotPersonCount = 0;
+            LakenodePro.kotorder.selectedPerson = 0;
 
             $('#sale_dine_type').val('Take away');
 
-            console.log('Set for TA - selectedTable:', PosnicPro.sales.selectedTable);
+            console.log('Set for TA - selectedTable:', LakenodePro.sales.selectedTable);
 
             if (typeof hasher !== 'undefined') {
                 hasher.setHash('sales/new');
@@ -1951,16 +1951,16 @@ PosnicPro.kot = {
         } else {
             console.log('Regular table - going to kotorder/new');
 
-            PosnicPro.kot.currentTableNumber = tableNumber;
-            PosnicPro.kot.currentTableId = tableId;
+            LakenodePro.kot.currentTableNumber = tableNumber;
+            LakenodePro.kot.currentTableId = tableId;
 
-            PosnicPro.kotorder = PosnicPro.kotorder || {};
+            LakenodePro.kotorder = LakenodePro.kotorder || {};
 
-            PosnicPro.kotorder.preSelectedTable = tableNumber;
-            PosnicPro.kotorder.preSelectedTableId = tableId;
+            LakenodePro.kotorder.preSelectedTable = tableNumber;
+            LakenodePro.kotorder.preSelectedTableId = tableId;
 
-            console.log('Set preSelectedTable:', PosnicPro.kotorder.preSelectedTable);
-            console.log('Set preSelectedTableId:', PosnicPro.kotorder.preSelectedTableId);
+            console.log('Set preSelectedTable:', LakenodePro.kotorder.preSelectedTable);
+            console.log('Set preSelectedTableId:', LakenodePro.kotorder.preSelectedTableId);
 
             if (typeof hasher !== 'undefined') {
                 hasher.setHash('kotorder/new');
@@ -1971,14 +1971,14 @@ PosnicPro.kot = {
     },
 
     startNewKOT: function () {
-        var tableNumber = PosnicPro.kot.currentTableNumber;
-        var tableId = PosnicPro.kot.currentTableId;
+        var tableNumber = LakenodePro.kot.currentTableNumber;
+        var tableId = LakenodePro.kot.currentTableId;
 
         if (tableNumber) {
             if (!tableId && tableNumber !== 'TA') {
                 tableId = 'table_' + tableNumber;
             }
-            PosnicPro.kot.addNewKOT(tableNumber, tableId);
+            LakenodePro.kot.addNewKOT(tableNumber, tableId);
         } else {
             if (typeof hasher !== 'undefined') {
                 hasher.setHash('kotorder/new');
@@ -1990,24 +1990,24 @@ PosnicPro.kot = {
 
     openBlankKOT: function () {
         // ✅ Initialize sales object and reset submission flag FIRST
-        PosnicPro.sales = PosnicPro.sales || {};
-        PosnicPro.sales.submissionInProgress = false;
+        LakenodePro.sales = LakenodePro.sales || {};
+        LakenodePro.sales.submissionInProgress = false;
         $("#save_btn").prop('disabled', false);
         $("#save_submit").removeClass('disabled');
         
         
         // Clear any previously selected table context so the KOT
         // wizard starts with an empty table selection.
-        PosnicPro.kot.currentTableNumber = null;
-        PosnicPro.kot.currentTableId = null;
+        LakenodePro.kot.currentTableNumber = null;
+        LakenodePro.kot.currentTableId = null;
 
-        PosnicPro.kotorder = PosnicPro.kotorder || {};
-        PosnicPro.kotorder.preSelectedTable = null;
-        PosnicPro.kotorder.preSelectedTableId = null;
+        LakenodePro.kotorder = LakenodePro.kotorder || {};
+        LakenodePro.kotorder.preSelectedTable = null;
+        LakenodePro.kotorder.preSelectedTableId = null;
 
         // Also clear preserved sales table so showAdd() does not
         // restore an old table into the wizard.
-        PosnicPro.sales.selectedTable = null;
+        LakenodePro.sales.selectedTable = null;
 
         if (typeof hasher !== 'undefined') {
             hasher.setHash('kotorder/new');
@@ -2020,14 +2020,14 @@ PosnicPro.kot = {
         var loader = $(".loader-view-kot");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
 
-        PosnicPro.get('sales/' + saleId, function (response) {
+        LakenodePro.get('sales/' + saleId, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
 
                 $('#kot_view_modal').data('sale-id', saleId);
                 $('#kot_view_sales_id').text(data.sales_id || '');
 
-                var updateDate = PosnicPro.convertDate(data.date);
+                var updateDate = LakenodePro.convertDate(data.date);
                 $('#kot_view_date').text(updateDate || '');
 
                 var dineType = data.dine_type || '';
@@ -2061,7 +2061,7 @@ PosnicPro.kot = {
                 if (data.items && data.items.length > 0) {
                     for (var i = 0; i < data.items.length; i++) {
                         var item = data.items[i];
-                        var itemName = PosnicPro.itemName ? PosnicPro.itemName(item) : (item.item_name || '');
+                        var itemName = LakenodePro.itemName ? LakenodePro.itemName(item) : (item.item_name || '');
                         var itemQty = item.item_quantity || 0;
 
                         itemsHtml += '<tr>' +
@@ -2079,12 +2079,12 @@ PosnicPro.kot = {
                 $('#kot_view_modal').modal('show');
             } else {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             loader.find(".loadingSpinner:first").remove();
             var err = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(err.type, err.message);
+            LakenodePro.alert(err.type, err.message);
         });
     },
 
@@ -2103,16 +2103,16 @@ PosnicPro.kot = {
     cancelKOT: function () {
         var saleId = $('#kot_view_modal').data('sale-id');
         if (saleId) {
-            if (PosnicPro.kothistory && typeof PosnicPro.kothistory.cancel === 'function') {
+            if (LakenodePro.kothistory && typeof LakenodePro.kothistory.cancel === 'function') {
                 $('#kot_view_modal').modal('hide');
-                PosnicPro.kothistory.cancel(saleId);
+                LakenodePro.kothistory.cancel(saleId);
             } else if (confirm('Are you sure you want to cancel this KOT?')) {
-                PosnicPro.post({ url: 'sales/cancel/' + saleId, data: '{}' }, function (response) {
-                    PosnicPro.alert(response.type, response.message);
+                LakenodePro.post({ url: 'sales/cancel/' + saleId, data: '{}' }, function (response) {
+                    LakenodePro.alert(response.type, response.message);
                     if (response.type === 'success') {
                         $('#kot_view_modal').modal('hide');
-                        if (PosnicPro.kotPrint) PosnicPro.kotPrint.afterSave(saleId);
-                        PosnicPro.kot.refreshTables();
+                        if (LakenodePro.kotPrint) LakenodePro.kotPrint.afterSave(saleId);
+                        LakenodePro.kot.refreshTables();
                     }
                 });
             }
@@ -2121,43 +2121,43 @@ PosnicPro.kot = {
 
     servingOrders: {},
     serveAll: function (saleId) {
-        if (!saleId || PosnicPro.kot.servingOrders[saleId]) return;
-        PosnicPro.kot.servingOrders[saleId] = true;
+        if (!saleId || LakenodePro.kot.servingOrders[saleId]) return;
+        LakenodePro.kot.servingOrders[saleId] = true;
         var buttons = $('.kot-serve-all').filter(function () { return $(this).attr('data-sale-id') === saleId; });
         buttons.prop('disabled', true).attr('aria-busy', 'true');
         function finish() {
-            delete PosnicPro.kot.servingOrders[saleId];
+            delete LakenodePro.kot.servingOrders[saleId];
             buttons.prop('disabled', false).removeAttr('aria-busy');
         }
-        PosnicPro.post({ url: 'sales/serveKitchenItems', processData: false,
-            data: JSON.stringify({ saleId: saleId, branchId: PosnicPro.local.get('branch_id_set'), all: true })
+        LakenodePro.post({ url: 'sales/serveKitchenItems', processData: false,
+            data: JSON.stringify({ saleId: saleId, branchId: LakenodePro.local.get('branch_id_set'), all: true })
         }, function (response) {
             finish();
-            if (response.type !== 'success') { PosnicPro.alert('error', response.message); return; }
-            PosnicPro.alert('success', PosnicPro.i18n.t('lang_items_marked_served', 'Items marked served'));
-            if (PosnicPro.kot.currentTableNumber) PosnicPro.kot.loadTableDetails(PosnicPro.kot.currentTableNumber, true);
-            PosnicPro.kot.loadTables(null, true);
+            if (response.type !== 'success') { LakenodePro.alert('error', response.message); return; }
+            LakenodePro.alert('success', LakenodePro.i18n.t('lang_items_marked_served', 'Items marked served'));
+            if (LakenodePro.kot.currentTableNumber) LakenodePro.kot.loadTableDetails(LakenodePro.kot.currentTableNumber, true);
+            LakenodePro.kot.loadTables(null, true);
         }, function () { finish(); });
     },
 
     printKOT: function () {
         var saleId = $('#kot_view_modal').data('sale-id');
         if (saleId) {
-            PosnicPro.kot.printKOTReceipt(saleId);
+            LakenodePro.kot.printKOTReceipt(saleId);
         }
     },
 
     printKOTReceipt: function (saleId) {
         // Print KOT receipt with only items, quantity, and customization (no payment details)
-        if (PosnicPro && PosnicPro.sales && PosnicPro.sales.view && typeof PosnicPro.sales.view.printSale === 'function') {
+        if (LakenodePro && LakenodePro.sales && LakenodePro.sales.view && typeof LakenodePro.sales.view.printSale === 'function') {
             // The third parameter 'true' hides payment/payment status for KOT print
-            PosnicPro.sales.view.printSale(saleId, 'sale', true);
+            LakenodePro.sales.view.printSale(saleId, 'sale', true);
         }
     },
 
     printKOTSlip: function (saleId) {
         $('#kot_view_modal').modal('hide');
-        return PosnicPro.kotPrint.print(saleId);
+        return LakenodePro.kotPrint.print(saleId);
     },
 
     editKOTFromList: function (saleId) {
@@ -2172,13 +2172,13 @@ PosnicPro.kot = {
 
     cancelKOTFromList: function (saleId) {
         if (saleId) {
-            PosnicPro.kothistory.cancel(saleId);
+            LakenodePro.kothistory.cancel(saleId);
         }
     },
 
     showDiscount: function (saleId) {
         // Fetch KOT data first to check if discount already exists
-        PosnicPro.get('sales/' + saleId, function (response) {
+        LakenodePro.get('sales/' + saleId, function (response) {
             if (response.type === 'success' && response.data) {
                 var data = response.data;
                 $('#kot_discount_sale_id').val(saleId);
@@ -2233,17 +2233,17 @@ PosnicPro.kot = {
             $('#kot_view_modal').modal('hide');
             // Small delay to allow view modal to close before opening discount modal
             setTimeout(function () {
-                PosnicPro.kot.showDiscount(saleId);
+                LakenodePro.kot.showDiscount(saleId);
             }, 300);
         }
     },
 
     saveDiscount: function () {
-        PosnicPro.kot.applyDiscount(false);
+        LakenodePro.kot.applyDiscount(false);
     },
 
     saveAndPrintBill: function () {
-        PosnicPro.kot.applyDiscount(true);
+        LakenodePro.kot.applyDiscount(true);
     },
 
     applyDiscount: function (printAfterSave) {
@@ -2259,14 +2259,14 @@ PosnicPro.kot = {
 
         // JS-based validation so we don't show native browser tooltip
         if (!saleId || isNaN(discountValue) || description === '') {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_fill_in_all_required_fields', 'Fill in all required fields.'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_fill_in_all_required_fields', 'Fill in all required fields.'));
             return;
         }
 
         var loader = $(".loader-table-kot-detail");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
 
-        PosnicPro.get('sales/' + saleId, function (response) {
+        LakenodePro.get('sales/' + saleId, function (response) {
             if (response.type === 'success') {
                 var data = response.data || {};
                 var items = [];
@@ -2274,7 +2274,7 @@ PosnicPro.kot = {
                 if (data.items && data.items.length) {
                     for (var i = 0; i < data.items.length; i++) {
                         var item = data.items[i];
-                        items.push(PosnicPro.kot.editLine(item));
+                        items.push(LakenodePro.kot.editLine(item));
                     }
                 }
 
@@ -2293,36 +2293,36 @@ PosnicPro.kot = {
                     })
                 };
 
-                PosnicPro.put(params, function (res) {
+                LakenodePro.put(params, function (res) {
                     loader.find(".loadingSpinner:first").remove();
-                    PosnicPro.alert(res.type, res.message);
+                    LakenodePro.alert(res.type, res.message);
 
                     if (res.type === 'success') {
                         $('#kot_discount_modal').modal('hide');
 
                         if (printAfterSave) {
                             // Print the bill after saving discount
-                            if (PosnicPro && PosnicPro.sales && PosnicPro.sales.view && typeof PosnicPro.sales.view.printSale === 'function') {
-                                PosnicPro.sales.view.printSale(saleId, 'sale', true);
+                            if (LakenodePro && LakenodePro.sales && LakenodePro.sales.view && typeof LakenodePro.sales.view.printSale === 'function') {
+                                LakenodePro.sales.view.printSale(saleId, 'sale', true);
                             }
                         }
 
                         // Refresh both left and right panels
-                        PosnicPro.kot.refreshKOTData();
+                        LakenodePro.kot.refreshKOTData();
                     }
                 }, function (xhr) {
                     loader.find(".loadingSpinner:first").remove();
                     var err = jQuery.parseJSON(xhr.responseText);
-                    PosnicPro.alert(err.type, err.message);
+                    LakenodePro.alert(err.type, err.message);
                 });
             } else {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             }
         }, function (xhr) {
             loader.find(".loadingSpinner:first").remove();
             var err = jQuery.parseJSON(xhr.responseText);
-            PosnicPro.alert(err.type, err.message);
+            LakenodePro.alert(err.type, err.message);
         });
     },
 
@@ -2339,23 +2339,23 @@ PosnicPro.kot = {
         $('#kot_clear_discount_modal').modal('hide');
 
         $('#kot_discount_sale_id').val(saleId);
-        PosnicPro.kot.clearDiscount();
+        LakenodePro.kot.clearDiscount();
     },
 
     clearDiscount: function () {
         var saleId = $('#kot_discount_sale_id').val();
         if (!saleId) {
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_sale_id_not_found', 'Sale ID not found'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_sale_id_not_found', 'Sale ID not found'));
             return;
         }
 
         var loader = $(".loader-table-kot-detail");
         $("<div class='loadingSpinner'></div>").appendTo(loader);
 
-        PosnicPro.get('sales/' + saleId, function (response) {
+        LakenodePro.get('sales/' + saleId, function (response) {
             if (response.type !== 'success') {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert('error', response.message || 'Failed to load sale');
+                LakenodePro.alert('error', response.message || 'Failed to load sale');
                 return;
             }
 
@@ -2365,7 +2365,7 @@ PosnicPro.kot = {
             if (data.items && data.items.length) {
                 for (var i = 0; i < data.items.length; i++) {
                     var item = data.items[i];
-                    items.push(PosnicPro.kot.editLine(item));
+                    items.push(LakenodePro.kot.editLine(item));
                 }
             }
 
@@ -2384,26 +2384,26 @@ PosnicPro.kot = {
                 })
             };
 
-            PosnicPro.put(params, function (res) {
+            LakenodePro.put(params, function (res) {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert(res.type, res.message);
+                LakenodePro.alert(res.type, res.message);
 
                 if (res.type === 'success') {
                     $('#kot_discount_modal').modal('hide');
-                    PosnicPro.kot.refreshKOTData();
+                    LakenodePro.kot.refreshKOTData();
                 }
             }, function () {
                 loader.find(".loadingSpinner:first").remove();
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_failed_to_clear_discount', 'Failed to clear discount'));
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_failed_to_clear_discount', 'Failed to clear discount'));
             });
         });
     },
 
     refreshTables: function (quiet) {
-        var selected = PosnicPro.kot.currentTableNumber;
+        var selected = LakenodePro.kot.currentTableNumber;
 
-        PosnicPro.kot.loadTables(function (tables, hasTakeaway) {
-            if (PosnicPro.kot.currentTableNumber !== selected) return;
+        LakenodePro.kot.loadTables(function (tables, hasTakeaway) {
+            if (LakenodePro.kot.currentTableNumber !== selected) return;
             // Only reselect if a table was already selected
             if (selected) {
                 var tableBox = $('[data-table-number="' + selected + '"]');
@@ -2420,7 +2420,7 @@ PosnicPro.kot = {
                         'box-shadow': '0 4px 8px rgba(33, 150, 243, 0.3)'
                     });
 
-                    PosnicPro.kot.loadTableDetails(selected, quiet);
+                    LakenodePro.kot.loadTableDetails(selected, quiet);
                 }
             }
         }, quiet);
@@ -2438,10 +2438,10 @@ PosnicPro.kot = {
         if (loader.css('position') === 'static') loader.css('position', 'relative');
         loader.append(spinner);
 
-        PosnicPro.get('sales/' + saleId, function (response) {
+        LakenodePro.get('sales/' + saleId, function (response) {
             if (response.type !== 'success') {
                 spinner.remove();
-                PosnicPro.alert('error', response.message || 'Failed to load order');
+                LakenodePro.alert('error', response.message || 'Failed to load order');
                 return;
             }
 
@@ -2465,7 +2465,7 @@ PosnicPro.kot = {
                         itemFound = true;
                     }
 
-                    items.push(PosnicPro.kot.editLine(item, currentQty));
+                    items.push(LakenodePro.kot.editLine(item, currentQty));
 
                     newTotal += (currentQty * price);
                 }
@@ -2507,29 +2507,29 @@ PosnicPro.kot = {
                 })
             };
 
-            PosnicPro.put(params, function (res) {
+            LakenodePro.put(params, function (res) {
                 spinner.remove();
                 if (res.type === 'success') {
                     // ✅ FIX: Only refresh details panel, don't navigate/reload page
-                    if (PosnicPro.kot.currentTableNumber) {
-                        PosnicPro.kot.loadTableDetails(PosnicPro.kot.currentTableNumber);
+                    if (LakenodePro.kot.currentTableNumber) {
+                        LakenodePro.kot.loadTableDetails(LakenodePro.kot.currentTableNumber);
                     }
                     // ✅ FIX: Also refresh tables list to update status without navigation
-                    if (typeof PosnicPro.kot.refreshTables === 'function') {
-                        PosnicPro.kot.refreshTables();
+                    if (typeof LakenodePro.kot.refreshTables === 'function') {
+                        LakenodePro.kot.refreshTables();
                     }
                 } else {
-                    PosnicPro.alert(res.type, res.message);
+                    LakenodePro.alert(res.type, res.message);
                 }
             }, function (xhr) {
                 spinner.remove();
                 var err = JSON.parse(xhr.responseText || '{}');
-                PosnicPro.alert('error', err.message || 'Failed to update quantity');
+                LakenodePro.alert('error', err.message || 'Failed to update quantity');
             });
 
         }, function (xhr) {
             spinner.remove();
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_failed_to_load_order', 'Failed to load order'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_failed_to_load_order', 'Failed to load order'));
         });
     },
 
@@ -2548,7 +2548,7 @@ PosnicPro.kot = {
             
             // Check if this is the last item
             if (rowCount <= 1) {
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_you_cannot_remove_the_last_item_an_order_n', 'You cannot remove the last item. An order needs at least one product.'));
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_you_cannot_remove_the_last_item_an_order_n', 'You cannot remove the last item. An order needs at least one product.'));
                 return;
             }
             
@@ -2556,7 +2556,7 @@ PosnicPro.kot = {
             $line.closest('tr').remove();
             
             // Update total display
-            PosnicPro.kot.updateTotalDisplay(saleId);
+            LakenodePro.kot.updateTotalDisplay(saleId);
             return;
         }
 
@@ -2586,10 +2586,10 @@ PosnicPro.kot = {
         if (loader.css('position') === 'static') loader.css('position', 'relative');
         loader.append(spinner);
 
-        PosnicPro.get('sales/' + saleId, function (response) {
+        LakenodePro.get('sales/' + saleId, function (response) {
             if (response.type !== 'success') {
                 spinner.remove();
-                PosnicPro.alert('error', response.message || 'Failed to load order');
+                LakenodePro.alert('error', response.message || 'Failed to load order');
                 return;
             }
 
@@ -2610,7 +2610,7 @@ PosnicPro.kot = {
                         continue; // Skip adding this item to new list
                     }
 
-                    items.push(PosnicPro.kot.editLine(item, currentQty));
+                    items.push(LakenodePro.kot.editLine(item, currentQty));
 
                     newTotal += (currentQty * price);
                 }
@@ -2623,24 +2623,24 @@ PosnicPro.kot = {
 
             // If no items left, cancel the order instead of updating
             if (items.length === 0) {
-                PosnicPro.post({ url: 'sales/cancel/' + saleId, data: '{}' }, function (res) {
+                LakenodePro.post({ url: 'sales/cancel/' + saleId, data: '{}' }, function (res) {
                     spinner.remove();
                     if (res.type === 'success') {
-                        PosnicPro.alert('success', PosnicPro.i18n.t('lang_order_cancelled_all_items_were_removed', 'Order cancelled - all items were removed.'));
-                        if (PosnicPro.kotPrint) PosnicPro.kotPrint.afterSave(saleId);
-                        if (PosnicPro.kot.currentTableNumber) {
+                        LakenodePro.alert('success', LakenodePro.i18n.t('lang_order_cancelled_all_items_were_removed', 'Order cancelled - all items were removed.'));
+                        if (LakenodePro.kotPrint) LakenodePro.kotPrint.afterSave(saleId);
+                        if (LakenodePro.kot.currentTableNumber) {
                              // Refresh tables and clear details panel
-                             PosnicPro.kot.refreshTables();
+                             LakenodePro.kot.refreshTables();
                              $('#kot_table_details').html('<div class="text-center" style="padding: 100px 20px; color: #6c757d;"><i class="feather icon-arrow-left" style="font-size: 48px; margin-bottom: 20px; opacity: 0.3;"></i><p style="font-size: 16px; margin: 0;"><lang class="lang_select_a_table_from_the_left_to_view_kot_d">Select a table from the left to view KOT details</lang></p></div>');
                         } else {
-                            PosnicPro.kot.refreshKOTData();
+                            LakenodePro.kot.refreshKOTData();
                         }
                     } else {
-                        PosnicPro.alert(res.type, res.message);
+                        LakenodePro.alert(res.type, res.message);
                     }
                 }, function(xhr) {
                     spinner.remove();
-                    PosnicPro.alert('error', PosnicPro.i18n.t('lang_failed_to_cancel_empty_order', 'Failed to cancel empty order'));
+                    LakenodePro.alert('error', LakenodePro.i18n.t('lang_failed_to_cancel_empty_order', 'Failed to cancel empty order'));
                 });
                 return;
             }
@@ -2676,28 +2676,28 @@ PosnicPro.kot = {
                 })
             };
 
-            PosnicPro.put(params, function (res) {
+            LakenodePro.put(params, function (res) {
                 spinner.remove();
                 if (res.type === 'success') {
                     // Refresh KOT details for the current table
-                    if (PosnicPro.kotPrint) PosnicPro.kotPrint.afterSave(saleId);
-                    if (PosnicPro.kot.currentTableNumber) {
-                        PosnicPro.kot.loadTableDetails(PosnicPro.kot.currentTableNumber);
+                    if (LakenodePro.kotPrint) LakenodePro.kotPrint.afterSave(saleId);
+                    if (LakenodePro.kot.currentTableNumber) {
+                        LakenodePro.kot.loadTableDetails(LakenodePro.kot.currentTableNumber);
                     } else {
-                        PosnicPro.kot.refreshKOTData();
+                        LakenodePro.kot.refreshKOTData();
                     }
                 } else {
-                    PosnicPro.alert(res.type, res.message);
+                    LakenodePro.alert(res.type, res.message);
                 }
             }, function (xhr) {
                 spinner.remove();
                 var err = JSON.parse(xhr.responseText || '{}');
-                PosnicPro.alert('error', err.message || 'Failed to delete item');
+                LakenodePro.alert('error', err.message || 'Failed to delete item');
             });
 
         }, function (xhr) {
             spinner.remove();
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_failed_to_load_order', 'Failed to load order'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_failed_to_load_order', 'Failed to load order'));
         });
     },
 
@@ -2735,9 +2735,9 @@ PosnicPro.kot = {
             }, 300);
             
             // Initialize search listener if not already done
-            if (!PosnicPro.kot.searchInitialized) {
-                PosnicPro.kot.initItemSearch();
-                PosnicPro.kot.searchInitialized = true;
+            if (!LakenodePro.kot.searchInitialized) {
+                LakenodePro.kot.initItemSearch();
+                LakenodePro.kot.searchInitialized = true;
             }
         }
     },
@@ -2763,9 +2763,9 @@ PosnicPro.kot = {
             }, 500);
             
             // Initialize search listener if not already done
-            if (!PosnicPro.kot.searchInitialized) {
-                PosnicPro.kot.initItemSearch();
-                PosnicPro.kot.searchInitialized = true;
+            if (!LakenodePro.kot.searchInitialized) {
+                LakenodePro.kot.initItemSearch();
+                LakenodePro.kot.searchInitialized = true;
             }
         }
     },
@@ -2781,12 +2781,12 @@ PosnicPro.kot = {
             .on('hidden.bs.modal.kot-picker', function () {
                 if (!$(this).data('kot-dirty')) return;
                 $(this).data('kot-dirty', false);
-                if (PosnicPro.kot.currentTableNumber) PosnicPro.kot.loadTableDetails(PosnicPro.kot.currentTableNumber);
-                else PosnicPro.kot.refreshKOTData();
+                if (LakenodePro.kot.currentTableNumber) LakenodePro.kot.loadTableDetails(LakenodePro.kot.currentTableNumber);
+                else LakenodePro.kot.refreshKOTData();
             });
-        PosnicPro.kot.bindProductSearch($('#kot_item_search'), function (data, quantity, done) {
+        LakenodePro.kot.bindProductSearch($('#kot_item_search'), function (data, quantity, done) {
             var id = String(data.item_id || data.id || (data._id && data._id.$oid) || '');
-            PosnicPro.kot.addItemToOrder(id, quantity, done);
+            LakenodePro.kot.addItemToOrder(id, quantity, done);
         });
     },
 
@@ -2811,37 +2811,37 @@ PosnicPro.kot = {
                     if (current !== sequence || $input.prop('disabled') || !$input[0].isConnected || $input.val() !== query || ($input.closest('.modal').length && !$input.closest('.modal').hasClass('show'))) return;
                     done({ suggestions: ((response && response.suggestions) || []).map(function (item) {
                         var data = item.data || item;
-                        return { value: PosnicPro.itemName ? PosnicPro.itemName(data) : (data.item_name || data.name || item.value || ''), data: data };
-                    }).filter(function (item) { return !PosnicBillingSearch.expired(item.data.items_expiry_date); }) });
+                        return { value: LakenodePro.itemName ? LakenodePro.itemName(data) : (data.item_name || data.name || item.value || ''), data: data };
+                    }).filter(function (item) { return !LakenodeBillingSearch.expired(item.data.items_expiry_date); }) });
                 }
-                var catalogue = PosnicPro.sales && PosnicPro.sales._billingCatalogue;
-                if (catalogue && Date.now() - PosnicPro.sales._catalogueAt < 60000) {
-                    receive({ suggestions: PosnicBillingSearch.search(query, catalogue, 20) });
+                var catalogue = LakenodePro.sales && LakenodePro.sales._billingCatalogue;
+                if (catalogue && Date.now() - LakenodePro.sales._catalogueAt < 60000) {
+                    receive({ suggestions: LakenodeBillingSearch.search(query, catalogue, 20) });
                 } else {
-                    PosnicPro.get({ url: 'items/getOnlineItemsAjaxList', data: { query: query, type: 'normal', limit: 20 } }, receive,
+                    LakenodePro.get({ url: 'items/getOnlineItemsAjaxList', data: { query: query, type: 'normal', limit: 20 } }, receive,
                         function () { receive({ suggestions: [] }); });
                 }
             },
             formatResult: function (suggestion, query) {
                 var taxEnabled = true;
-                try { taxEnabled = JSON.parse(PosnicPro.local.get('general_settings') || '{}').module_tax_enable !== false; } catch (e) {}
-                var pricing = PosnicBillingSearch.price(suggestion.data, taxEnabled);
-                return PosnicPro.sugRow(suggestion.data, $.Autocomplete.formatResult(suggestion, query), {
-                    currency: PosnicPro.local.get('currencySign') || '', price: pricing.price, was: pricing.was
+                try { taxEnabled = JSON.parse(LakenodePro.local.get('general_settings') || '{}').module_tax_enable !== false; } catch (e) {}
+                var pricing = LakenodeBillingSearch.price(suggestion.data, taxEnabled);
+                return LakenodePro.sugRow(suggestion.data, $.Autocomplete.formatResult(suggestion, query), {
+                    currency: LakenodePro.local.get('currencySign') || '', price: pricing.price, was: pricing.was
                 });
             },
             onSelect: function (suggestion) {
                 sequence++;
-                PosnicPro.kot.searchQuantity($input, suggestion.data, commit);
+                LakenodePro.kot.searchQuantity($input, suggestion.data, commit);
             }
         });
     },
 
     searchQuantity: function ($input, data, commit) {
         if ($input.prop('disabled')) return;
-        var t = function (key, fallback) { return PosnicPro.i18n.t(key, fallback); };
+        var t = function (key, fallback) { return LakenodePro.i18n.t(key, fallback); };
         var $box = $('<div class="kot-search-quantity border rounded p-2 mt-2" role="group"></div>');
-        $('<div class="font-weight-bold mb-2"></div>').text(PosnicPro.itemName ? PosnicPro.itemName(data) : (data.item_name || data.name || '')).appendTo($box);
+        $('<div class="font-weight-bold mb-2"></div>').text(LakenodePro.itemName ? LakenodePro.itemName(data) : (data.item_name || data.name || '')).appendTo($box);
         var $row = $('<div class="d-flex align-items-center" style="gap:8px"></div>').appendTo($box);
         var $qty = $('<input type="number" class="form-control" min="0.001" max="100000" step="any" inputmode="decimal" value="1" style="max-width:120px">').attr('aria-label', t('lang_quantity', 'Quantity')).appendTo($row);
         var $add = $('<button type="button" class="btn btn-primary"></button>').text(t('lang_add_item', 'Add item')).appendTo($row);
@@ -2887,10 +2887,10 @@ PosnicPro.kot = {
         modalContent.append(spinner);
         
         // 1. Get current order details
-        PosnicPro.get('sales/' + saleId, function (response) {
+        LakenodePro.get('sales/' + saleId, function (response) {
             if (response.type !== 'success') {
                 spinner.remove(); finished(false);
-                PosnicPro.alert('error', PosnicPro.i18n.t('lang_failed_to_load_order', 'Failed to load order'));
+                LakenodePro.alert('error', LakenodePro.i18n.t('lang_failed_to_load_order', 'Failed to load order'));
                 return;
             }
 
@@ -2913,7 +2913,7 @@ PosnicPro.kot = {
                         itemFound = true;
                     }
 
-                    items.push(PosnicPro.kot.editLine(item, currentQty));
+                    items.push(LakenodePro.kot.editLine(item, currentQty));
 
                     newTotal += (currentQty * price);
                 }
@@ -2929,7 +2929,7 @@ PosnicPro.kot = {
                 // Since getOnlineItemsAjaxList is search, let's use a more direct way if possible or search by ID
                 // Alternatively, we can use the same search endpoint with specific query
                 
-                PosnicPro.get(params, function (itemResponse) {
+                LakenodePro.get(params, function (itemResponse) {
                     var newItemData = null;
                     if (itemResponse && itemResponse.suggestions && itemResponse.suggestions.length > 0) {
                         // Find exact match - items are returned directly, not wrapped in 'data'
@@ -2957,22 +2957,22 @@ PosnicPro.kot = {
                         
                         newTotal += price * quantity;
                         
-                        PosnicPro.kot.finalizeAddItem(saleId, data, items, newTotal, spinner, onComplete);
+                        LakenodePro.kot.finalizeAddItem(saleId, data, items, newTotal, spinner, onComplete);
                     } else {
                         spinner.remove(); finished(false);
-                        PosnicPro.alert('error', PosnicPro.i18n.t('lang_item_details_not_found', 'Item details not found'));
+                        LakenodePro.alert('error', LakenodePro.i18n.t('lang_item_details_not_found', 'Item details not found'));
                     }
                 }, function () {
                     spinner.remove(); finished(false);
-                    PosnicPro.alert('error', PosnicPro.i18n.t('lang_item_details_not_found', 'Item details not found'));
+                    LakenodePro.alert('error', LakenodePro.i18n.t('lang_item_details_not_found', 'Item details not found'));
                 });
             } else {
-                PosnicPro.kot.finalizeAddItem(saleId, data, items, newTotal, spinner, onComplete);
+                LakenodePro.kot.finalizeAddItem(saleId, data, items, newTotal, spinner, onComplete);
             }
 
         }, function (xhr) {
             spinner.remove(); finished(false);
-            PosnicPro.alert('error', PosnicPro.i18n.t('lang_failed_to_load_order', 'Failed to load order'));
+            LakenodePro.alert('error', LakenodePro.i18n.t('lang_failed_to_load_order', 'Failed to load order'));
         });
     },
 
@@ -3008,29 +3008,29 @@ PosnicPro.kot = {
             })
         };
 
-        PosnicPro.put(params, function (res) {
+        LakenodePro.put(params, function (res) {
             spinner.remove();
             if (res.type === 'success') {
-                PosnicPro.alert('success', PosnicPro.i18n.t('lang_item_added', 'Item added'));
+                LakenodePro.alert('success', LakenodePro.i18n.t('lang_item_added', 'Item added'));
                 
-                if (PosnicPro.kotPrint) PosnicPro.kotPrint.afterSave(saleId);
+                if (LakenodePro.kotPrint) LakenodePro.kotPrint.afterSave(saleId);
                 if (onComplete) { $('#kot_add_item_modal').data('kot-dirty', true); onComplete(true); return; }
                 // Hide add modal
                 $('#kot_add_item_modal').modal('hide');
                 
                 // Refresh table details or list
-                if (PosnicPro.kot.currentTableNumber) {
-                     PosnicPro.kot.loadTableDetails(PosnicPro.kot.currentTableNumber);
+                if (LakenodePro.kot.currentTableNumber) {
+                     LakenodePro.kot.loadTableDetails(LakenodePro.kot.currentTableNumber);
                 } else {
-                    PosnicPro.kot.refreshKOTData();
+                    LakenodePro.kot.refreshKOTData();
                 }
                 
                 // Re-open view modal after short delay to show updated list
                 setTimeout(function() {
-                    PosnicPro.kot.viewKOT(saleId);
+                    LakenodePro.kot.viewKOT(saleId);
                 }, 500);
             } else {
-                PosnicPro.alert(res.type, res.message);
+                LakenodePro.alert(res.type, res.message);
                 if (onComplete) onComplete(false);
             }
         }, function (xhr) {
@@ -3038,7 +3038,7 @@ PosnicPro.kot = {
             if (onComplete) onComplete(false);
             var err = {};
             try { err = JSON.parse(xhr.responseText || '{}'); } catch (e) {}
-            PosnicPro.alert('error', err.message || 'Failed to update order');
+            LakenodePro.alert('error', err.message || 'Failed to update order');
         });
     },
 };
@@ -3049,9 +3049,9 @@ PosnicPro.kot = {
     function refresh() {
         if (document.hidden || !$('#kot').is(':visible') || $('.modal.show:visible').length) return;
         if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
-        PosnicPro.kot.refreshTables(true);
+        LakenodePro.kot.refreshTables(true);
     }
-    window.addEventListener('posnic:orders-changed', function () {
+    window.addEventListener('lakenode:orders-changed', function () {
         clearTimeout(scheduled);
         scheduled = setTimeout(refresh, 250);
     });

@@ -17,8 +17,8 @@ function validateConfig() {
     "EMAIL_PASSWORD",
     "EMAIL_FROM",
     "SESSION_SECRET",
-    "POSNIC_KEY",
-    "POSNIC_SECRET",
+    "LAKENODE_KEY",
+    "LAKENODE_SECRET",
   ];
 
   let isValid = true;

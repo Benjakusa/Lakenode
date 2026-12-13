@@ -7,7 +7,7 @@
  * with a wrong path in it is worse than no command, because the shopkeeper
  * runs it, sees no error, and believes the backups are happening.
  *
- * The other half is the flag itself. The instructions promise Posnic.exe
+ * The other half is the flag itself. The instructions promise Lakenode.exe
  * understands --scheduled-task=backup, exits non-zero on failure, and stops the
  * database again afterwards. Those live in main.js, and if any of them drifts
  * the printed command becomes a lie.
@@ -67,7 +67,7 @@ test('frequency maps to what schtasks accepts, and an unknown one is not passed 
 });
 
 test('a path with a space in it survives quoting', () => {
-  /* "C:\Program Files\Posnic\Posnic.exe" is the normal case, not the edge one.
+  /* "C:\Program Files\Lakenode\Lakenode.exe" is the normal case, not the edge one.
      schtasks takes the whole command as one /TR argument, so the inner quotes
      have to be escaped or the task runs "C:\Program". */
   const d = st.describe();
@@ -142,7 +142,7 @@ test('the backup destination is printed when the caller knows it', () => {
 });
 
 test('the screen the user guide sends people to actually exists', () => {
-  /* The guide says Posnic writes the command for you. If nothing renders it,
+  /* The guide says Lakenode writes the command for you. If nothing renders it,
      that sentence sends a shopkeeper looking for a button that is not there. */
   const ui = fs.readFileSync(path.join(ROOT, 'src', 'backup-manager.html'), 'utf8');
   const preload = fs.readFileSync(path.join(ROOT, 'src', 'preload.js'), 'utf8');
@@ -178,7 +178,7 @@ test('the user guide prints the same command shape the code generates', () => {
     assert.ok(guide.includes(fragment), `the user guide is missing "${fragment}"`);
   }
   assert.ok(
-    guide.includes(d.windows.remove.replace(/Posnic Backup/, 'Posnic Backup')),
+    guide.includes(d.windows.remove.replace(/Lakenode Backup/, 'Lakenode Backup')),
     'the guide does not say how to remove the task',
   );
 });

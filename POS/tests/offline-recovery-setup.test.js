@@ -26,7 +26,7 @@ function page(mode, handler) {
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
   w.jQuery = (fn) => fn();
-  w.PosnicPro = {
+  w.LakenodePro = {
     i18n: { t: (_key, english) => english, say: (english) => english },
     get: (url, ok, fail) => handler('GET', url, {}, ok, fail),
     post: (params, ok, fail) => handler('POST', params.url, JSON.parse(params.data), ok, fail),
@@ -90,7 +90,7 @@ test('recovery shows a failed code, then clears credentials after a successful r
   });
   try {
     await flush();
-    w.localStorage.setItem('posnic_jwt_token', 'old-sign-in');
+    w.localStorage.setItem('lakenode_jwt_token', 'old-sign-in');
     doc.getElementById('offline_recovery_open').click();
     const form = doc.querySelector('dialog form');
     assert.match(doc.getElementById('recovery-code-help').textContent, /8 groups of 4/);
@@ -108,7 +108,7 @@ test('recovery shows a failed code, then clears credentials after a successful r
     assert.equal(posted.newPassword, 'New-password-26');
     for (const field of Object.values(fields)) assert.equal(field.value, '');
     assert.equal(form.isConnected, false);
-    assert.equal(w.localStorage.getItem('posnic_jwt_token'), null);
+    assert.equal(w.localStorage.getItem('lakenode_jwt_token'), null);
     const success = doc.querySelector('dialog');
     assert.equal(doc.querySelectorAll('dialog').length, 1);
     assert.equal(success.querySelector('h4').textContent, 'Password reset successfully');
@@ -135,7 +135,7 @@ test('whole-sheet paste is caught before truncation and cannot submit a previous
     form.elements.newPassword.value = form.elements.confirmPassword.value = 'New-password-26';
     code.value = sample().recoveryCodes[0];
     code.select();
-    const sheet = 'POSNIC - OFFLINE RECOVERY CODES\nAccount: owner@example.test\n\n' + sample().recoveryCodes.join('\n');
+    const sheet = 'LAKENODE - OFFLINE RECOVERY CODES\nAccount: owner@example.test\n\n' + sample().recoveryCodes.join('\n');
     assert.ok(sheet.length > code.maxLength);
     assert.equal(paste(w, code, sheet).defaultPrevented, true);
     assert.equal(code.getAttribute('aria-invalid'), 'true');

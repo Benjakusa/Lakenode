@@ -45,7 +45,7 @@ function lift(name) {
       if (started && depth === 0) {
         const body = source.slice(source.indexOf('function (', at), i + 1);
         // eslint-disable-next-line no-new-func
-        return new Function('PosnicPro', `return (${body});`);
+        return new Function('LakenodePro', `return (${body});`);
       }
     }
   }
@@ -107,7 +107,7 @@ test('THE GATE IS WIRED IN, before the line is built', () => {
    * pins the call site, and that it sits before the row is drawn rather than
    * after.
    */
-  const call = source.indexOf('PosnicPro.sales._needsTodaysPrice(params)');
+  const call = source.indexOf('LakenodePro.sales._needsTodaysPrice(params)');
   assert.notStrictEqual(call, -1, 'nothing asks whether the dish needs a price');
 
   const addLine = source.indexOf('addSalesLineItems: function');

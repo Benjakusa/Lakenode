@@ -56,7 +56,7 @@ for (const entry of ["showSplash", "showShutdown", "showWaitingForPrevious"]) {
     });
     assert.equal(result.options.title, "Example Stores");
     assert.match(result.html, /<h1>Example Stores<\/h1>/);
-    assert.doesNotMatch(result.html, /<h1>Posnic<\/h1>/);
+    assert.doesNotMatch(result.html, /<h1>Lakenode<\/h1>/);
   });
 }
 test("saved cloud branding takes precedence; a newer installer replaces an old seed", () => {
@@ -75,14 +75,14 @@ test("saved cloud branding takes precedence; a newer installer replaces an old s
   );
   assert.equal(
     render({ seed, cached: { enabled: false, version: 3 } }).options.title,
-    "Posnic",
+    "Lakenode",
   );
 });
 test("missing or corrupt descriptors do not prevent ordinary startup", () => {
-  assert.equal(render().options.title, "Posnic");
+  assert.equal(render().options.title, "Lakenode");
   assert.equal(
     render({ seed: "{broken", cached: "{broken" }).options.title,
-    "Posnic",
+    "Lakenode",
   );
 });
 test("brand names are rendered as text, not HTML", () => {

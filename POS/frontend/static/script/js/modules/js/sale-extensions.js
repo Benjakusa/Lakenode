@@ -69,7 +69,7 @@
     document.getElementById('sale-extension-notice')?.remove();
     if(typeof message!=='string' || !message.trim())return;
     var escaped=message.slice(0,300).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    PosnicPro.alert('success',escaped,3500);
+    LakenodePro.alert('success',escaped,3500);
   }
   // Read only the visible/saved products; never reload the whole catalogue.
   async function freshProducts(ids) {
@@ -78,7 +78,7 @@
       while(cursor < unique.length) {
         var id=unique[cursor++];
         var item=await new Promise(function(resolve) {
-          PosnicPro.get('items/'+id,function(response){resolve(response?.type==='success'?response.data:null);},function(){resolve(null);});
+          LakenodePro.get('items/'+id,function(response){resolve(response?.type==='success'?response.data:null);},function(){resolve(null);});
         });
         result.set(id,item);
       }
@@ -87,9 +87,9 @@
   }
   var stockRefreshSequence=0;
   async function refreshStock(done) {
-    var sequence=++stockRefreshSequence, branch=String(PosnicPro.local?.get('branch_id_set')||'');
-    PosnicPro.sales.itemCache?.clear();
-    var families=PosnicPro.sales.itemsMenu?._families || {};
+    var sequence=++stockRefreshSequence, branch=String(LakenodePro.local?.get('branch_id_set')||'');
+    LakenodePro.sales.itemCache?.clear();
+    var families=LakenodePro.sales.itemsMenu?._families || {};
     var targets=Array.from(document.querySelectorAll('#sales_new .wsk-cp')).map(function(tile){
       var rows=tile.dataset.variantGroup?families[tile.dataset.variantGroup]||[]:[];
       return {tile:tile,stock:tile.querySelector('.wsk-cp-stock'),ids:tile.dataset.variantGroup?rows.map(function(r){return String(r.id||r.item_id);}):[tile.id]};
@@ -98,7 +98,7 @@
     var ok=true;
     try {
       var items=await freshProducts(targets.flatMap(function(t){return t.ids;}));
-      if(sequence!==stockRefreshSequence || branch!==String(PosnicPro.local?.get('branch_id_set')||'') || !active()){done?.(false);return;}
+      if(sequence!==stockRefreshSequence || branch!==String(LakenodePro.local?.get('branch_id_set')||'') || !active()){done?.(false);return;}
       targets.forEach(function(t){
         if(!t.tile.isConnected)return;
         var rows=t.ids.map(function(id){return items.get(id);});
@@ -111,7 +111,7 @@
       ok=false;
       if(sequence===stockRefreshSequence)targets.forEach(function(t){if(t.tile.isConnected)t.stock.textContent='Stock unavailable';});
     }
-    if(!ok)PosnicPro.alert('error',PosnicPro.i18n.t('lang_stock_display_could_not_refresh_refresh_sa','Stock display could not refresh. Refresh Sales before checking availability.'));
+    if(!ok)LakenodePro.alert('error',LakenodePro.i18n.t('lang_stock_display_could_not_refresh_refresh_sa','Stock display could not refresh. Refresh Sales before checking availability.'));
     done?.(ok);
   }
   function confirmClear() {
@@ -122,10 +122,10 @@
     modal.querySelectorAll('button').forEach(function(b){b.style.cssText='flex:1;min-height:52px;font-size:16px;border-radius:8px';});
     function dismiss(){modal.close();modal.remove();document.getElementById('sales_new_item_name')?.focus({preventScroll:true});}
     modal.querySelector('.btn-secondary').onclick=dismiss;modal.addEventListener('cancel',function(e){e.preventDefault();dismiss();});
-    modal.querySelector('.btn-danger').onclick=function(){if(JSON.stringify(cart())!==before){dismiss();PosnicPro.alert('error', PosnicPro.i18n.t('lang_the_sale_changed_review_it_before_clearing', 'The sale changed. Review it before clearing.'));return;}resumeContext=null;PosnicPro.sales.clear.cartItems(false);dismiss();notice('Sale cleared. Ready for the next customer.');};
+    modal.querySelector('.btn-danger').onclick=function(){if(JSON.stringify(cart())!==before){dismiss();LakenodePro.alert('error', LakenodePro.i18n.t('lang_the_sale_changed_review_it_before_clearing', 'The sale changed. Review it before clearing.'));return;}resumeContext=null;LakenodePro.sales.clear.cartItems(false);dismiss();notice('Sale cleared. Ready for the next customer.');};
     document.body.append(modal);modal.showModal();
   }
-  function close(result) { if (dialog) { dialog.remove(); dialog=null; PosnicPro.extensions.closeEmbedded();
+  function close(result) { if (dialog) { dialog.remove(); dialog=null; LakenodePro.extensions.closeEmbedded();
     if (/^#\/?sales\/new(?:$|\?)/.test(location.hash)) {
       var scanner = document.getElementById('sales_new_item_name');
       if (scanner && !scanner.disabled && scanner.getClientRects().length) scanner.focus({preventScroll:true});
@@ -135,7 +135,7 @@
   function open(action, page) {
     if (!selected || dialog) return;
     try {
-      if (!/^#\/?sales\/new(?:$|\?)/.test(location.hash) || PosnicPro.sales.SaleAction !== 'add') throw Error('Open a new sale to use these actions.');
+      if (!/^#\/?sales\/new(?:$|\?)/.test(location.hash) || LakenodePro.sales.SaleAction !== 'add') throw Error('Open a new sale to use these actions.');
       var lines = page ? [] : cart();
       if (!page && !lines.length) throw Error('Add at least one product.');
       // Preserve exact cart ownership until the host confirms its durable basket.
@@ -150,16 +150,16 @@
       // Closing leaves any persisted extension transaction available in its own workflow.
       back.onclick=function(){close();};
       var content=document.createElement('div');content.textContent='Loading sale actions…';header.append(back);dialog.append(header,content);document.body.append(dialog);
-      PosnicPro.HideSideBarModal();
-      PosnicPro.extensions.showDetails(selected.id, {container:content,onClose:close,workspace:{version:1,presentation:compact?'compact':'workspace',action:action,page:page,lines:lines,context:!page?resumeContext:null,tender:String($('#payment_id .payment_mode:checked').attr('id')||'Cash').toLowerCase(),customer:String($('#sales_new_customer_name').val()||'Walk-in customer').slice(0,120)},onError:function(){refreshStock();},onBusy:function(busy){back.disabled=busy;},onCommand:function(result,commandType){
+      LakenodePro.HideSideBarModal();
+      LakenodePro.extensions.showDetails(selected.id, {container:content,onClose:close,workspace:{version:1,presentation:compact?'compact':'workspace',action:action,page:page,lines:lines,context:!page?resumeContext:null,tender:String($('#payment_id .payment_mode:checked').attr('id')||'Cash').toLowerCase(),customer:String($('#sales_new_customer_name').val()||'Walk-in customer').slice(0,120)},onError:function(){refreshStock();},onBusy:function(busy){back.disabled=busy;},onCommand:function(result,commandType){
         if(result)refreshStock();
         if (!transferred && lines.length && result && selected.salesWorkspace.clearCartOn?.includes(commandType)) {
           transferred=true;
           resumeContext=null;
-          if (JSON.stringify(cart())===before) PosnicPro.sales.clear.cartItems(false);
+          if (JSON.stringify(cart())===before) LakenodePro.sales.clear.cartItems(false);
         }
       }});
-    } catch (error) { PosnicPro.alert('error',error.message); }
+    } catch (error) { LakenodePro.alert('error',error.message); }
   }
   function strip(placement) {
     var el=document.createElement('div');el.className='sale-extension-actions';el.dataset.placement=placement;el.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:10px 0';
@@ -180,7 +180,7 @@
   function render() {
     var sale=document.getElementById('sales_new');
     if(resumeContext && !dialog && !restoring && !document.querySelector('#sales_new_items_table [id^="addSalesLineItemId_"]'))resumeContext=null;
-    var visible=Boolean(selected) && /^#\/?sales\/new(?:$|\?)/.test(location.hash) && PosnicPro.sales?.SaleAction==='add';
+    var visible=Boolean(selected) && /^#\/?sales\/new(?:$|\?)/.test(location.hash) && LakenodePro.sales?.SaleAction==='add';
     sale?.classList.toggle('touch-extension',visible && selected.salesWorkspace.policies?.touchCheckout===true);
     if (!selected) return;
     if(sale && !sale.querySelector('.sale-extension-folders')) {var folders=strip('header');folders.classList.add('sale-extension-folders');(sale.querySelector('#sale-header-actions')||sale.querySelector('.contentbar')||sale).append(folders);}
@@ -191,8 +191,8 @@
     document.querySelectorAll('.sale-extension-actions').forEach(function(el){el.hidden=!visible;el.style.display=visible?(el.dataset.placement==='sale'?'grid':'flex'):'none';});
     var pane=document.getElementById('instance-view');if(visible && pane)sale.style.setProperty('--sale-pane-height',Math.max(420,window.innerHeight-(pane.getBoundingClientRect().top+window.scrollY)-16)+'px');
   }
-  function active(){return Boolean(selected) && /^#\/?sales\/new(?:$|\?)/.test(location.hash) && PosnicPro.sales.SaleAction==='add';}
-  PosnicPro.saleExtensions={active:active,policy:function(name){return active() && selected.salesWorkspace.policies?.[name]===true;},dispatch:function(event){
+  function active(){return Boolean(selected) && /^#\/?sales\/new(?:$|\?)/.test(location.hash) && LakenodePro.sales.SaleAction==='add';}
+  LakenodePro.saleExtensions={active:active,policy:function(name){return active() && selected.salesWorkspace.policies?.[name]===true;},dispatch:function(event){
     var action=active() && selected.salesWorkspace.events?.[event];if(!action)return false;open(action);return true;
   },configure:function(extensions){
     // More than one owner must never silently redirect checkout to the first.
@@ -200,7 +200,7 @@
     var next=owners.length===1 ? owners[0] : null;
     if(JSON.stringify(selected)!==JSON.stringify(next)){close();resumeContext=null;document.querySelectorAll('.sale-extension-actions').forEach(function(el){el.remove();});}
     selected=next;render();
-    if(owners.length>1)PosnicPro.alert('error', PosnicPro.i18n.t('lang_multiple_extensions_request_the_sales_work', 'Multiple extensions request the sales workspace. Enable only one sales workspace provider.'));
+    if(owners.length>1)LakenodePro.alert('error', LakenodePro.i18n.t('lang_multiple_extensions_request_the_sales_work', 'Multiple extensions request the sales workspace. Enable only one sales workspace provider.'));
   },open:open,restore:async function(id,input,branch){
     if(!selected || selected.id!==id || restoring)throw Error('This extension cannot open Sales.');
     input=input||{};var lines=input.lines||[];
@@ -210,14 +210,14 @@
     restoring=true;
     try{
       var products=await freshProducts(lines.map(function(line){return line.productId;}));
-      if(branch!==String(PosnicPro.local.get('branch_id_set')||'') || (lines.length && cart().length) || selected?.id!==id)throw Error('The shop or current sale changed. Try again.');
+      if(branch!==String(LakenodePro.local.get('branch_id_set')||'') || (lines.length && cart().length) || selected?.id!==id)throw Error('The shop or current sale changed. Try again.');
       var items=lines.map(function(line){var item=products.get(line.productId);if(!item)throw Error('A saved product is unavailable. Review the basket before resuming.');return Object.assign({},item,{available_quantity:Number(item.available_quantity)||0,id:line.productId,item_quantity:line.quantityMilli/1000,selling_price:line.sellingPrice,mrp_price:line.sellingPrice,discount_amount:0,discount_percentage:0,_modifiersResolved:true,_priceAsked:true});});
       if(!/^#\/?sales\/new(?:$|\?)/.test(location.hash)){
         location.hash='#/sales/new';
-        await new Promise(function(resolve,reject){var until=Date.now()+8000;function ready(){var scanner=document.getElementById('sales_new_item_name');if(scanner?.getClientRects().length && PosnicPro.sales.SaleAction==='add')return resolve();if(Date.now()>until)return reject(Error('Open Sales and try resuming again.'));setTimeout(ready,50);}setTimeout(ready,50);});
+        await new Promise(function(resolve,reject){var until=Date.now()+8000;function ready(){var scanner=document.getElementById('sales_new_item_name');if(scanner?.getClientRects().length && LakenodePro.sales.SaleAction==='add')return resolve();if(Date.now()>until)return reject(Error('Open Sales and try resuming again.'));setTimeout(ready,50);}setTimeout(ready,50);});
       }
-      if(branch!==String(PosnicPro.local.get('branch_id_set')||'') || (lines.length && cart().length) || selected?.id!==id)throw Error('The shop or current sale changed. Try again.');
-      items.forEach(function(item){PosnicPro.sales.addSalesLineItems(item);});
+      if(branch!==String(LakenodePro.local.get('branch_id_set')||'') || (lines.length && cart().length) || selected?.id!==id)throw Error('The shop or current sale changed. Try again.');
+      items.forEach(function(item){LakenodePro.sales.addSalesLineItems(item);});
       if(lines.length)resumeContext=input.context||null;
       if(input.customer)$('#sales_new_customer_name').val(String(input.customer).slice(0,120));
       document.getElementById('sales_new_item_name')?.focus();
@@ -228,7 +228,7 @@
   // Tender and sales modules are inserted/rebuilt asynchronously by the host.
   var queued=false;
   new MutationObserver(function(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;render();});}).observe(document.body,{childList:true,subtree:true});
-  document.addEventListener('click',function(event){if(event.target.closest('#holdSaleButton') && PosnicPro.saleExtensions.dispatch('hold')){event.preventDefault();event.stopImmediatePropagation();}},true);
+  document.addEventListener('click',function(event){if(event.target.closest('#holdSaleButton') && LakenodePro.saleExtensions.dispatch('hold')){event.preventDefault();event.stopImmediatePropagation();}},true);
   window.addEventListener('hashchange',function(){if(dialog)close();document.getElementById('sale-clear-dialog')?.remove();notice('');render();});
   window.addEventListener('resize',render);
 })();

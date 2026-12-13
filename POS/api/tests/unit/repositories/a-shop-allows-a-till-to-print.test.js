@@ -7,7 +7,7 @@
  * cloude. thats the whole point."
  *
  * The queue made that possible and then could not be used by anybody, for a
- * reason that only shows up on real machines: every Posnic installation
+ * reason that only shows up on real machines: every Lakenode installation
  * generates its own kiosk key the first time it starts, and a cloud tenant IS
  * an installation - the provisioner writes it a random one of its own. So a
  * till presenting its key to its shop's cloud address is refused, every time,
@@ -67,7 +67,7 @@ function ask(path, key) {
 
 beforeAll(async () => {
   mem = await MongoMemoryServer.create();
-  await mongoose.connect(mem.getUri('posnic'));
+  await mongoose.connect(mem.getUri('lakenode'));
 
   process.env.KIOSK_API_KEY = THIS_INSTALL;
 

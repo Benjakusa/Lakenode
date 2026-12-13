@@ -24,7 +24,7 @@
  * and an order becomes the same two events a counter sale raises, so the
  * printer and the speaker are reached the way they always have been.
  *
- * THE LINE IS A CONTRACT with Posnic/Gateway, which ships and updates on its
+ * THE LINE IS A CONTRACT with Lakenode/Gateway, which ships and updates on its
  * own cycle. Its side is pinned by tests/the-till-hears-what-was-pulled.test.js
  * there. An agent too old to say the line is not broken by this: the fallback
  * poll underneath is exactly what it always was.
@@ -54,15 +54,15 @@ function heard(lines) {
   const events = [];
   const onKot = (p) => events.push(['kot', p]);
   const onAttention = (p) => events.push(['attention', p]);
-  process.on('posnic:kot-created', onKot);
-  process.on('posnic:order-attention', onAttention);
+  process.on('lakenode:kot-created', onKot);
+  process.on('lakenode:order-attention', onAttention);
 
   const manager = new SyncAgentManager({ app: { getPath: () => ROOT } });
   try {
     for (const line of lines) manager._trackSyncState(line);
   } finally {
-    process.off('posnic:kot-created', onKot);
-    process.off('posnic:order-attention', onAttention);
+    process.off('lakenode:kot-created', onKot);
+    process.off('lakenode:order-attention', onAttention);
   }
   return events;
 }
@@ -103,9 +103,9 @@ async function heardWithCalls(lines, answers) {
   const onKot = (p) => events.push(['kot', p]);
   const onAttention = (p) => events.push(['attention', p]);
   const onResolved = (p) => events.push(['resolved', p]);
-  process.on('posnic:kot-created', onKot);
-  process.on('posnic:order-attention', onAttention);
-  process.on('posnic:order-resolved', onResolved);
+  process.on('lakenode:kot-created', onKot);
+  process.on('lakenode:order-attention', onAttention);
+  process.on('lakenode:order-resolved', onResolved);
   let n = 0;
   const fetch = async () => {
     const answer = answers[Math.min(n, answers.length - 1)];
@@ -117,9 +117,9 @@ async function heardWithCalls(lines, answers) {
   try {
     for (const line of lines) await manager._announcePulled(line);
   } finally {
-    process.off('posnic:kot-created', onKot);
-    process.off('posnic:order-attention', onAttention);
-    process.off('posnic:order-resolved', onResolved);
+    process.off('lakenode:kot-created', onKot);
+    process.off('lakenode:order-attention', onAttention);
+    process.off('lakenode:order-resolved', onResolved);
   }
   return events;
 }
@@ -224,7 +224,7 @@ test('the online and offline notice still works off the cycle summary', () => {
   manager._trackSyncState('[agent] realtime cycle failed: connect ETIMEDOUT');
   manager._trackSyncState('[agent] realtime: pushed 3, pulled 1');
 
-  assert.deepStrictEqual(said, ['Posnic Cloud sync is offline', 'Posnic Cloud sync restored']);
+  assert.deepStrictEqual(said, ['Lakenode Cloud sync is offline', 'Lakenode Cloud sync restored']);
 });
 
 test('an agent too old to say the line breaks nothing', () => {

@@ -10,7 +10,7 @@ const ps = path.join(process.env.SystemRoot || 'C:/Windows', 'System32/WindowsPo
 const script = path.resolve(__dirname, '../builds/setup-data.ps1');
 function fixture(t) {
   const documents = spawnSync(ps, ['-NoProfile', '-Command', "[Environment]::GetFolderPath('MyDocuments')"], { encoding: 'utf8', windowsHide: true }).stdout.trim();
-  const id = 'Posnic-Setup-Test-' + crypto.randomBytes(8).toString('hex');
+  const id = 'Lakenode-Setup-Test-' + crypto.randomBytes(8).toString('hex');
   const data = path.join(process.env.APPDATA, id), backups = path.join(documents, id + '-Backups'), recovery = path.join(documents, id + '-Recovery');
   const roots = [data, backups, recovery];
   t.after(() => {

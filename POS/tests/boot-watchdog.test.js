@@ -20,7 +20,7 @@ const html = fs.readFileSync(
   path.join(__dirname, '..', 'frontend', 'dashboard.html'), 'utf8');
 
 const script = (() => {
-  const at = html.indexOf('posnic_boot_help');
+  const at = html.indexOf('lakenode_boot_help');
   assert.ok(at > -1, 'the watchdog is gone from dashboard.html');
   const start = html.lastIndexOf('<script>', at);
   const end = html.indexOf('</script>', at);
@@ -33,13 +33,13 @@ test('the watchdog compiles on its own', () => {
 });
 
 test('it depends on nothing the bundle provides', () => {
-  /* jQuery, PosnicPro, moment - all arrive with the bundle, and the bundle
+  /* jQuery, LakenodePro, moment - all arrive with the bundle, and the bundle
      failing to arrive is the scenario. */
   const stripped = script.replace(/\/\*[\s\S]*?\*\//g, '');
   /* Plain substring checks: the jQuery marker written as a regex string
      lost a backslash on the way in and threw "Unterminated group" - a guard
      that crashes reads as a failing dependency check while checking nothing. */
-  for (const dep of ['PosnicPro', 'jQuery', '$(', 'moment.', 'hasher.']) {
+  for (const dep of ['LakenodePro', 'jQuery', '$(', 'moment.', 'hasher.']) {
     assert.ok(!stripped.includes(dep), `the watchdog leans on ${dep}`);
   }
 });

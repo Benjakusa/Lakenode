@@ -27,7 +27,7 @@ async function acquireRuntimeLock(root) {
     );
     server.listen(
       process.platform === 'win32'
-        ? { path: `\\\\.\\pipe\\posnic-extension-lock-${digest.toString('hex')}`, exclusive: true }
+        ? { path: `\\\\.\\pipe\\lakenode-extension-lock-${digest.toString('hex')}`, exclusive: true }
         : { host: '127.0.0.1', port, exclusive: true },
       resolve
     );

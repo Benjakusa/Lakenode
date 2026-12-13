@@ -11,7 +11,7 @@ const fail = (code) => {
   throw new MetricError(code);
 };
 const localOnly = () => {
-  if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant()) fail('desktop_required');
+  if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant()) fail('desktop_required');
 };
 const canonical = (value) =>
   Array.isArray(value)

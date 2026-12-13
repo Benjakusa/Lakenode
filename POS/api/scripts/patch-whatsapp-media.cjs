@@ -26,7 +26,7 @@ if (!source.includes('delete message.__x_id;')) {
   source = source.replace(anchor, '        delete message.__x_id;\n\n' + anchor);
   fs.writeFileSync(filename, source);
 }
-const marker = '// Posnic: restore message-key serialization compatibility';
+const marker = '// Lakenode: restore message-key serialization compatibility';
 if (!source.includes(marker)) {
   const anchor = '    window.WWebJS = {};';
   if (!source.includes(anchor)) throw new Error('WhatsApp source changed; review message-key compatibility.');

@@ -53,7 +53,7 @@
    * A Tamil shop read this panel in English for the life of the feature.
    *
    * The guard is real and stays. This file lives in the dashboard bundle and
-   * paints from a poll, so it can run before PosnicPro.i18n is built; a panel
+   * paints from a poll, so it can run before LakenodePro.i18n is built; a panel
    * that throws while somebody is answering a cancellation is worse than one
    * that says "Requests" in English. Calling the object `i18n` keeps both:
    * the scanner sees every key, and a missing runtime still falls back.
@@ -61,8 +61,8 @@
   var i18n = {
     t: function (key, fallback) {
       try {
-        if (window.PosnicPro && PosnicPro.i18n && typeof PosnicPro.i18n.t === 'function') {
-          return PosnicPro.i18n.t(key, fallback);
+        if (window.LakenodePro && LakenodePro.i18n && typeof LakenodePro.i18n.t === 'function') {
+          return LakenodePro.i18n.t(key, fallback);
         }
       } catch (e) {
         /* fall through to English */
@@ -409,7 +409,7 @@
      */
     try {
       await new Promise(function (done) {
-        PosnicPro.post(
+        LakenodePro.post(
           {
             /*
              * A call is not an order and has no approval to give: the table
@@ -432,14 +432,14 @@
            * seen in a toast on a real till.
            */
           function (answer) {
-            if (answer && answer.type !== 'success' && window.PosnicPro && PosnicPro.alert) {
-              PosnicPro.alert('Alert', String(answer.message || 'That did not go through'));
+            if (answer && answer.type !== 'success' && window.LakenodePro && LakenodePro.alert) {
+              LakenodePro.alert('Alert', String(answer.message || 'That did not go through'));
             }
             done();
           },
           function (answer) {
-            if (window.PosnicPro && PosnicPro.alert) {
-              PosnicPro.alert('Alert', String((answer && answer.message) || 'The shop could not be reached'));
+            if (window.LakenodePro && LakenodePro.alert) {
+              LakenodePro.alert('Alert', String((answer && answer.message) || 'The shop could not be reached'));
             }
             done();
           }
@@ -454,8 +454,8 @@
        an outcome the server did not give it. */
     look();
     try {
-      if (window.PosnicOnlineOrderWatch && PosnicOnlineOrderWatch.look) PosnicOnlineOrderWatch.look();
-      if (window.PosnicPro && PosnicPro.onlineorders && PosnicPro.onlineorders.load) PosnicPro.onlineorders.load();
+      if (window.LakenodeOnlineOrderWatch && LakenodeOnlineOrderWatch.look) LakenodeOnlineOrderWatch.look();
+      if (window.LakenodePro && LakenodePro.onlineorders && LakenodePro.onlineorders.load) LakenodePro.onlineorders.load();
     } catch (e) {
       /* the queue page refreshes itself on its own clock */
     }
@@ -501,10 +501,10 @@
 
   function look() {
     if (asking) return;
-    if (!window.PosnicPro || typeof PosnicPro.get !== 'function') return;
+    if (!window.LakenodePro || typeof LakenodePro.get !== 'function') return;
     asking = true;
     try {
-      PosnicPro.get(
+      LakenodePro.get(
         { url: 'sales/pendingOnlineOrders', data: {} },
         function (response) {
           asking = false;
@@ -601,7 +601,7 @@
     paint();
   }
 
-  window.PosnicRequestDock = {
+  window.LakenodeRequestDock = {
     show: show,
     look: look,
     paint: paint,

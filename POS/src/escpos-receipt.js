@@ -805,7 +805,7 @@ function renderSale(sale, options = {}, renderer) {
    * Prepared in the page rather than here: the main process has no canvas,
    * no image decoder and no idea what a PNG is, and the page that is about
    * to print has the logo on screen already decoded. See
-   * PosnicPro.receiptLogo in receipt-data.js.
+   * LakenodePro.receiptLogo in receipt-data.js.
    */
   if (sale.logo) r.raster(sale.logo);
   if (sale.storeName) r.centre(sale.storeName, { bold: true, size: 1 });

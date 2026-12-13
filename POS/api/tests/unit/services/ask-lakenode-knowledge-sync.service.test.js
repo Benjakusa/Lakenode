@@ -1,25 +1,25 @@
 'use strict';
-jest.mock('../../../src/services/ask-posnic-platform.service', () => ({
+jest.mock('../../../src/services/ask-lakenode-platform.service', () => ({
   scope: () => ({ license: 'test-shop' }),
   importBundle: jest.fn(async (_req, bundle) => ({ imported: bundle.documents.length })),
 }));
-const platform = require('../../../src/services/ask-posnic-platform.service');
-const { sync } = require('../../../src/services/ask-posnic-knowledge-sync.service');
+const platform = require('../../../src/services/ask-lakenode-platform.service');
+const { sync } = require('../../../src/services/ask-lakenode-knowledge-sync.service');
 const bundle = {
-  schema: 'posnic.ask-knowledge.v1',
-  source: 'posnic-intranet',
+  schema: 'lakenode.ask-knowledge.v1',
+  source: 'lakenode-intranet',
   snapshot: true,
   documents: [],
 };
 beforeEach(() => {
-  process.env.ASK_POSNIC_KNOWLEDGE_URL =
-    'https://intranet.example.test/api/ask-posnic/published-bundle';
-  process.env.ASK_POSNIC_KNOWLEDGE_TOKEN = 'test-token';
+  process.env.ASK_LAKENODE_KNOWLEDGE_URL =
+    'https://intranet.example.test/api/ask-lakenode/published-bundle';
+  process.env.ASK_LAKENODE_KNOWLEDGE_TOKEN = 'test-token';
   jest.clearAllMocks();
 });
 afterAll(() => {
-  delete process.env.ASK_POSNIC_KNOWLEDGE_URL;
-  delete process.env.ASK_POSNIC_KNOWLEDGE_TOKEN;
+  delete process.env.ASK_LAKENODE_KNOWLEDGE_URL;
+  delete process.env.ASK_LAKENODE_KNOWLEDGE_TOKEN;
 });
 
 test('skips unchanged imports and recovers from a partially applied revision', async () => {
@@ -76,8 +76,8 @@ test('a failed refresh retries in thirty seconds and a success uses the configur
     .fn()
     .mockResolvedValueOnce(new Response('{}', { status: 503 }))
     .mockImplementation(async () => new Response(JSON.stringify(bundle)));
-  const previous = process.env.ASK_POSNIC_KNOWLEDGE_REFRESH_SECONDS;
-  process.env.ASK_POSNIC_KNOWLEDGE_REFRESH_SECONDS = '120';
+  const previous = process.env.ASK_LAKENODE_KNOWLEDGE_REFRESH_SECONDS;
+  process.env.ASK_LAKENODE_KNOWLEDGE_REFRESH_SECONDS = '120';
   try {
     await expect(sync({}, { force: true, fetcher })).rejects.toThrow('could not be fetched');
     clock.mockReturnValue(30999);
@@ -91,15 +91,15 @@ test('a failed refresh retries in thirty seconds and a success uses the configur
     expect(fetcher).toHaveBeenCalledTimes(3);
   } finally {
     clock.mockRestore();
-    if (previous === undefined) delete process.env.ASK_POSNIC_KNOWLEDGE_REFRESH_SECONDS;
-    else process.env.ASK_POSNIC_KNOWLEDGE_REFRESH_SECONDS = previous;
+    if (previous === undefined) delete process.env.ASK_LAKENODE_KNOWLEDGE_REFRESH_SECONDS;
+    else process.env.ASK_LAKENODE_KNOWLEDGE_REFRESH_SECONDS = previous;
   }
 });
 
 test('refuses insecure distribution and oversized responses', async () => {
-  process.env.ASK_POSNIC_KNOWLEDGE_URL = 'http://intranet.example.test';
+  process.env.ASK_LAKENODE_KNOWLEDGE_URL = 'http://intranet.example.test';
   await expect(sync({}, { force: true })).rejects.toThrow('HTTPS');
-  process.env.ASK_POSNIC_KNOWLEDGE_URL = 'https://intranet.example.test';
+  process.env.ASK_LAKENODE_KNOWLEDGE_URL = 'https://intranet.example.test';
   await expect(
     sync(
       {},

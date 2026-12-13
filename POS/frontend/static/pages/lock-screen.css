@@ -13,7 +13,7 @@
  * screensaver, and invites someone to try to click past it.
  */
 
-#posnic-lock {
+#lakenode-lock {
     position: fixed;
     inset: 0;
     z-index: 2147483000;
@@ -45,7 +45,7 @@
  * normal till it is the full-size keypad and on a small window it is a smaller
  * one rather than a broken one.
  */
-#posnic-lock.is-open {
+#lakenode-lock.is-open {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     justify-items: center;

@@ -1,4 +1,4 @@
-# 🚀 Posnic v2 - Express.js API Backend
+# 🚀 Lakenode v2 - Express.js API Backend
 
 ✅ **Authentication** - JWT + Session Perfect  
 ✅ **Authorization** - ACL  
@@ -51,7 +51,7 @@ PORT=5000
 NODE_ENV=development
 
 # Database
-MONGODB_URI=mongodb://localhost:27017/posnicpro
+MONGODB_URI=mongodb://localhost:27017/lakenodepro
 
 # JWT
 JWT_SECRET=your-super-secret-key-min-32-characters
@@ -301,7 +301,7 @@ All configuration in `src/config/`:
 mongosh
 
 # Verify connection string in .env
-MONGODB_URI=mongodb://localhost:27017/posnicpro
+MONGODB_URI=mongodb://localhost:27017/lakenodepro
 ```
 
 **JWT Token Invalid**

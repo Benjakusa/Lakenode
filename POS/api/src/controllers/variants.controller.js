@@ -123,7 +123,7 @@ const resolveBranchContext = async (req) => {
     branchNameCandidates.find((name) => typeof name === 'string' && name.trim()) || '';
 
   // If branch_id exists but branch_name is empty, fetch from database
-  // Matches PHP: trim($_SESSION['PosnicPro']['settings']['branch_name'])
+  // Matches PHP: trim($_SESSION['LakenodePro']['settings']['branch_name'])
   if (branch_id && !branch_name) {
     try {
       const branch = await (

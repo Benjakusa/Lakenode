@@ -11,14 +11,14 @@ async function menu(t, open) {
   const dom = new JSDOM('<button id="outside">Outside</button>', { runScripts: 'outside-only' });
   t.after(() => dom.window.close());
   const w = dom.window, opened = [], alerts = [];
-  w.PosnicPro = { i18n: { t: (_key, text) => text }, local: { get: () => true },
+  w.LakenodePro = { i18n: { t: (_key, text) => text }, local: { get: () => true },
     userACL: { branch: { write: true } }, alert: (...args) => alerts.push(args) };
   w.hasher = { setHash: target => opened.push(target) };
   w.console.error = () => {};
   w.electronAPI = { desktop: { capabilities: async () => ({ backup: true }), open: open || (async target => { opened.push(target); return true; }) }, cloud: { status: async () => ({ connected: false }) } };
   w.eval(script);
   await new Promise(r => setImmediate(r));
-  return { w, opened, alerts, fab: w.document.querySelector('#posnic-desktop-fab'), trigger: w.document.querySelector('.fab-btn') };
+  return { w, opened, alerts, fab: w.document.querySelector('#lakenode-desktop-fab'), trigger: w.document.querySelector('.fab-btn') };
 }
 test('moving focus between Desktop items must not hide the item before its click', async t => {
   const { w, fab, trigger, opened } = await menu(t);
@@ -74,6 +74,6 @@ test('desktop recovery tools remain independent of the app renderer', () => {
 test('web browsers do not get desktop controls', () => {
   const dom = new JSDOM('', { runScripts: 'outside-only' });
   dom.window.eval(script);
-  assert.equal(dom.window.document.querySelector('#posnic-desktop-fab'), null);
+  assert.equal(dom.window.document.querySelector('#lakenode-desktop-fab'), null);
   dom.window.close();
 });

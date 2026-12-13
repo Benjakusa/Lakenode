@@ -35,9 +35,9 @@ test('reloads one process per pm2 call - `pm2 reload a b c` acts on the first on
   assert.doesNotMatch(script, /pm2 reload [^"]*\$names/);
 });
 
-test('touches only ONLINE posnic processes - reload on a stopped process STARTS it', () => {
+test('touches only ONLINE lakenode processes - reload on a stopped process STARTS it', () => {
   assert.ok(script.includes('p.pm2_env.status === "online"'));
-  assert.ok(script.includes('/^posnic-(tenant|shard)-/'));
+  assert.ok(script.includes('/^lakenode-(tenant|shard)-/'));
 });
 
 test('smoke runs quiet, because the Actions log is public', () => {
@@ -51,7 +51,7 @@ test('a red ring halts the deploy before later rings load the new build', () => 
 });
 
 test('shard health is verified after its reload', () => {
-  assert.ok(script.includes('posnic-shard-*)'));
+  assert.ok(script.includes('lakenode-shard-*)'));
   assert.match(script, /::error::\$name is \$st after reload/);
 });
 

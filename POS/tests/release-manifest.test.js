@@ -77,13 +77,13 @@ test('whether a release is offered to installed copies is a decision, not a cons
    */
   assert.match(
     RELEASE,
-    /prerelease: \$\{\{ vars\.POSNIC_PRERELEASE/,
+    /prerelease: \$\{\{ vars\.LAKENODE_PRERELEASE/,
     'prerelease is hardcoded, so either every release is a beta nobody is ' +
       'offered, or every release is pushed to everyone',
   );
   assert.match(
     RELEASE,
-    /vars\.POSNIC_PRERELEASE != 'no'/,
+    /vars\.LAKENODE_PRERELEASE != 'no'/,
     "the default must be a pre-release - an unset variable should not publish " +
       'an unsigned build to every installed till',
   );
@@ -117,16 +117,16 @@ test('every release ships the machine-readable release manifest', () => {
 test('the release manifest carries the update-contract fields', () => {
   const os = require('os');
   const { execFileSync } = require('child_process');
-  const out = path.join(os.tmpdir(), `posnic-release-manifest-${process.pid}.json`);
+  const out = path.join(os.tmpdir(), `lakenode-release-manifest-${process.pid}.json`);
   execFileSync(
     process.execPath,
     [path.join(ROOT, 'scripts', 'release-manifest.js'), out],
-    { env: { ...process.env, POSNIC_PRERELEASE: 'no' } },
+    { env: { ...process.env, LAKENODE_PRERELEASE: 'no' } },
   );
   const manifest = JSON.parse(fs.readFileSync(out, 'utf8'));
   fs.unlinkSync(out);
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/, 'version must be the plain root semver');
-  assert.strictEqual(manifest.channel, 'stable', 'POSNIC_PRERELEASE=no must mean the stable channel');
+  assert.strictEqual(manifest.channel, 'stable', 'LAKENODE_PRERELEASE=no must mean the stable channel');
   assert.strictEqual(typeof manifest.apiSchema, 'number');
   assert.strictEqual(typeof manifest.syncProtocol, 'number');
   assert.match(manifest.minClientVersion, /^\d+\.\d+\.\d+$/);

@@ -72,7 +72,7 @@ function dockPage(orders, { onPost } = {}) {
   });
   const { window } = dom;
   const posts = [];
-  window.PosnicPro = {
+  window.LakenodePro = {
     t: (key, fallback) => fallback,
     get: (opts, ok) => ok({ type: 'success', data: orders }),
     post: (opts, ok) => {
@@ -130,7 +130,7 @@ test('each card says how long ago the order was placed', () => {
   document.getElementById('request-dock-tab').click();
   assert.strictEqual(document.querySelector('.request-dock-when').textContent, '11 minutes ago');
 
-  const say = window.PosnicRequestDock.howLongAgo;
+  const say = window.LakenodeRequestDock.howLongAgo;
   assert.strictEqual(say(minutesAgo(0)), 'just now');
   assert.strictEqual(say(minutesAgo(1)), '1 minute ago');
   assert.strictEqual(say(minutesAgo(59)), '59 minutes ago');
@@ -342,7 +342,7 @@ test('a shop that says no is quoted, not swallowed', () => {
   const said = [];
   const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://shop.example/dashboard.html', runScripts: 'outside-only' });
   const { window } = dom;
-  window.PosnicPro = {
+  window.LakenodePro = {
     t: (k, f) => f,
     get: (o, ok) => ok({ type: 'success', data: [{ sale_id: 'n1', sales_id: 'S-1', created_date: minutesAgo(1) }] }),
     post: (o, ok) => ok({ type: 'error', message: 'unknown state' }),
@@ -452,13 +452,13 @@ test('the dock can be closed without answering anything', async () => {
   const { document, window } = dockPage([
     { sale_id: 'a1', sales_id: 'S-1', token_id: 'T1', items: [], total: 100 },
   ]);
-  window.PosnicRequestDock.show();
+  window.LakenodeRequestDock.show();
 
   const close = document.getElementById('request-dock-close');
   assert.ok(close, 'there is no way out of the panel but a decision');
 
   close.dispatchEvent(new window.Event('click', { bubbles: true }));
-  assert.strictEqual(window.PosnicRequestDock.isOpen(), false, 'close did not close it');
+  assert.strictEqual(window.LakenodeRequestDock.isOpen(), false, 'close did not close it');
 });
 
 test('and it stays closed when the same requests come round again', async () => {
@@ -469,14 +469,14 @@ test('and it stays closed when the same requests come round again', async () => 
    */
   const orders = [{ sale_id: 'a1', sales_id: 'S-1', token_id: 'T1', items: [], total: 100 }];
   const { document, window } = dockPage(orders);
-  window.PosnicRequestDock.show();
+  window.LakenodeRequestDock.show();
   document
     .getElementById('request-dock-close')
     .dispatchEvent(new window.Event('click', { bubbles: true }));
 
   /* The toast calls show() on every arrival. The same order must not reopen it. */
-  window.PosnicRequestDock.show();
-  assert.strictEqual(window.PosnicRequestDock.isOpen(), false, 'a dismissed request reopened the dock');
+  window.LakenodeRequestDock.show();
+  assert.strictEqual(window.LakenodeRequestDock.isOpen(), false, 'a dismissed request reopened the dock');
 });
 
 test('but a genuinely new order still gets through', async () => {
@@ -487,17 +487,17 @@ test('but a genuinely new order still gets through', async () => {
    */
   const orders = [{ sale_id: 'a1', sales_id: 'S-1', token_id: 'T1', items: [], total: 100 }];
   const { document, window } = dockPage(orders);
-  window.PosnicRequestDock.show();
+  window.LakenodeRequestDock.show();
   document
     .getElementById('request-dock-close')
     .dispatchEvent(new window.Event('click', { bubbles: true }));
 
-  window.PosnicRequestDock.saw([
+  window.LakenodeRequestDock.saw([
     ...orders,
     { sale_id: 'a2', sales_id: 'S-2', token_id: 'T2', items: [], total: 200 },
   ]);
-  window.PosnicRequestDock.show();
-  assert.strictEqual(window.PosnicRequestDock.isOpen(), true, 'a new order was swallowed');
+  window.LakenodeRequestDock.show();
+  assert.strictEqual(window.LakenodeRequestDock.isOpen(), true, 'a new order was swallowed');
 });
 
 test('every word on the dock can be translated', () => {
@@ -514,7 +514,7 @@ test('every word on the dock can be translated', () => {
    *
    * The helper is an object called `i18n` now, which the scanner sees and
    * which still guards: this file paints from a poll and can run before
-   * PosnicPro.i18n is built, and a panel that throws while somebody answers a
+   * LakenodePro.i18n is built, and a panel that throws while somebody answers a
    * cancellation is worse than one that says "Requests" in English.
    */
   assert.ok(

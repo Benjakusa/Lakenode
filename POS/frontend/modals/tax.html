@@ -18,7 +18,7 @@
                         <label for="tax_value"><lang class="lang_value_title"> Value </lang> <span class="text-danger">*</span> </label>
                         <div class="input-group mb-3">                                    
                             <input id="tax_value" type="text" minlength="1" maxlength="5" min="0" max="100" value="0" name="tax_value" class="form-control border-control text-right" 
-                                   style="display: block;" onkeypress="return PosnicPro.isNumber(event)" onkeyup="this.value = PosnicPro.minmax(this.value, 0, 100)" required>
+                                   style="display: block;" onkeypress="return LakenodePro.isNumber(event)" onkeyup="this.value = LakenodePro.minmax(this.value, 0, 100)" required>
                             <div class="input-group-prepend">
                                 <span class="input-group-text" id="basic-addon1">%</span>
                             </div>
@@ -28,8 +28,8 @@
                 <div class="form-row">
                     <div class="form-group col-md-12">
                         <div class="pull-right">
-                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset" id="tax_reset" onclick="PosnicPro.tax.taxClearForm();"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang></button>
-                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset tax_edit_reset" id="tax_edit_reset" onclick="PosnicPro.tax.resetEditButton(this.id);"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_reset_title"> Reset</lang></button>
+                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset" id="tax_reset" onclick="LakenodePro.tax.taxClearForm();"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang></button>
+                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset tax_edit_reset" id="tax_edit_reset" onclick="LakenodePro.tax.resetEditButton(this.id);"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_reset_title"> Reset</lang></button>
                            
                             <button type="button" class="btn btn-outline-danger infobar-settings-close" data-id="tax"><i class="feather icon-x-circle mr-2"></i><lang class="lang_close_title"> Close</lang>
                             </button>
@@ -84,9 +84,9 @@
                 <div class="form-row">
                     <div class="form-group col-md-12">
                         <div class="pull-right">
-                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset" id="taxgroup_reset" onclick="PosnicPro.taxgroup.taxgroupClearForm();"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang></button>
+                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset" id="taxgroup_reset" onclick="LakenodePro.taxgroup.taxgroupClearForm();"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang></button>
 
-                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset taxgroup_edit_reset" id="taxgroup_edit_reset" onclick="PosnicPro.taxgroup.resetEditButton(this.id);"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_reset_title"> Reset</lang></button>
+                            <button type="button" class="btn btn-outline-secondary infobar-settings-reset taxgroup_edit_reset" id="taxgroup_edit_reset" onclick="LakenodePro.taxgroup.resetEditButton(this.id);"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_reset_title"> Reset</lang></button>
                           
                             <button type="button" class="btn btn-outline-danger infobar-settings-close" data-id="taxgroup"><i class="feather icon-x-circle mr-2"></i> <lang class="lang_close_title"> Close</lang>
                             </button>

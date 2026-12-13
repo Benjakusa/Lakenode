@@ -10,9 +10,9 @@ const {
   drainApprovalAlerts,
 } = require('../src/services/business-approval-notifications');
 let mongo, client, db;
-const oldFlag = process.env.POSNIC_BUSINESS_DECISIONS;
+const oldFlag = process.env.LAKENODE_BUSINESS_DECISIONS;
 before(async () => {
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   mongo = await MongoMemoryServer.create({
     binary: process.env.MONGOMS_SYSTEM_BINARY
       ? { systemBinary: process.env.MONGOMS_SYSTEM_BINARY }
@@ -24,8 +24,8 @@ before(async () => {
 after(async () => {
   await client?.close();
   await mongo?.stop();
-  if (oldFlag === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-  else process.env.POSNIC_BUSINESS_DECISIONS = oldFlag;
+  if (oldFlag === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+  else process.env.LAKENODE_BUSINESS_DECISIONS = oldFlag;
 });
 function fixture() {
   const user = {

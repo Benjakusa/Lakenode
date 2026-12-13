@@ -10,7 +10,7 @@
  *
  * Only a super admin can see or change any of this.
  */
-PosnicPro.messaging = {
+LakenodePro.messaging = {
   providers: [],
   waProviders: [],
   waSaved: {},
@@ -101,17 +101,17 @@ PosnicPro.messaging = {
 
   can: function (action) {
     return (
-      PosnicPro.local.get("usertype") === "super_admin" ||
+      LakenodePro.local.get("usertype") === "super_admin" ||
       !!(
-        PosnicPro.userACL &&
-        PosnicPro.userACL.messaging &&
-        PosnicPro.userACL.messaging[action] === true
+        LakenodePro.userACL &&
+        LakenodePro.userACL.messaging &&
+        LakenodePro.userACL.messaging[action] === true
       )
     );
   },
 
   isSuperAdmin: function () {
-    return PosnicPro.messaging.can("manage_settings");
+    return LakenodePro.messaging.can("manage_settings");
   },
 
   esc: function (s) {
@@ -122,28 +122,28 @@ PosnicPro.messaging = {
 
   load: function () {
     // Hard gate in the UI; the server enforces it too.
-    if (!PosnicPro.messaging.can("read")) {
+    if (!LakenodePro.messaging.can("read")) {
       $("#v-pills-messagingmodule-tab").hide();
       $("#messaging_not_allowed").show();
       $("#messaging_body").hide();
       return;
     }
     $("#messaging_not_allowed").hide();
-    if (PosnicPro.messageCentre) PosnicPro.messageCentre.mount();
+    if (LakenodePro.messageCentre) LakenodePro.messageCentre.mount();
     $("#messaging_body").show();
-    if (!PosnicPro.messaging.can("manage_settings")) return;
-    PosnicPro.get("messaging/providers", function (res) {
-      PosnicPro.messaging.providers = (res && res.data) || [];
-      PosnicPro.messaging.fillProviderDropdown();
-      PosnicPro.get("messaging/settings", function (r2) {
-        PosnicPro.messaging.render((r2 && r2.data) || {});
+    if (!LakenodePro.messaging.can("manage_settings")) return;
+    LakenodePro.get("messaging/providers", function (res) {
+      LakenodePro.messaging.providers = (res && res.data) || [];
+      LakenodePro.messaging.fillProviderDropdown();
+      LakenodePro.get("messaging/settings", function (r2) {
+        LakenodePro.messaging.render((r2 && r2.data) || {});
       });
     });
   },
 
   fillProviderDropdown: function () {
     var byScope = {};
-    PosnicPro.messaging.providers.forEach(function (p) {
+    LakenodePro.messaging.providers.forEach(function (p) {
       (byScope[p.scope] = byScope[p.scope] || []).push(p);
     });
     var sel = $("#messaging_sms_provider").empty();
@@ -152,14 +152,14 @@ PosnicPro.messaging = {
     );
     Object.keys(byScope).forEach(function (scope) {
       var group = $(
-        '<optgroup label="' + PosnicPro.messaging.esc(scope) + '"></optgroup>',
+        '<optgroup label="' + LakenodePro.messaging.esc(scope) + '"></optgroup>',
       );
       byScope[scope].forEach(function (p) {
         group.append(
           '<option value="' +
             p.id +
             '">' +
-            PosnicPro.messaging.esc(p.name) +
+            LakenodePro.messaging.esc(p.name) +
             "</option>",
         );
       });
@@ -168,7 +168,7 @@ PosnicPro.messaging = {
   },
 
   providerById: function (id) {
-    return PosnicPro.messaging.providers.find(function (p) {
+    return LakenodePro.messaging.providers.find(function (p) {
       return p.id === id;
     });
   },
@@ -181,10 +181,10 @@ PosnicPro.messaging = {
     $("#messaging_sms_template").val(s.sms_template || "");
     $("#messaging_wa_enabled").prop("checked", !!s.whatsapp_enabled);
     $("#messaging_wa_mode").val(s.whatsapp_mode || "web");
-    $("#messaging_wa_device").val(s.whatsapp_device_id || "posnic");
-    if (PosnicPro.whatsapp && PosnicPro.whatsapp.setDeviceId) {
-      PosnicPro.whatsapp.setDeviceId(s.whatsapp_device_id);
-      if ((s.whatsapp_mode || "web") === "web") PosnicPro.whatsapp.checkStatus(true);
+    $("#messaging_wa_device").val(s.whatsapp_device_id || "lakenode");
+    if (LakenodePro.whatsapp && LakenodePro.whatsapp.setDeviceId) {
+      LakenodePro.whatsapp.setDeviceId(s.whatsapp_device_id);
+      if ((s.whatsapp_mode || "web") === "web") LakenodePro.whatsapp.checkStatus(true);
     }
     $("#messaging_wa_host").val(s.whatsapp_host || "");
     var cloud = s.whatsapp_cloud || {};
@@ -222,8 +222,8 @@ PosnicPro.messaging = {
     $("#messaging_wa_apiver").val(cloud.api_version || "");
     $("#messaging_wa_tplname").val(cloud.template_name || "");
     $("#messaging_wa_tpllang").val(cloud.template_lang || "");
-    PosnicPro.messaging.toggleWaMode();
-    PosnicPro.messaging.renderFields(
+    LakenodePro.messaging.toggleWaMode();
+    LakenodePro.messaging.renderFields(
       s.sms_provider || "",
       s.sms_config || {},
       s.sms_secrets_set || {},
@@ -244,7 +244,7 @@ PosnicPro.messaging = {
     });
     if (!p) {
       wrap.text(
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_this_provider_is_not_available_on_this_ser",
           "This provider is not available on this server. Reload settings.",
         ),
@@ -264,7 +264,7 @@ PosnicPro.messaging = {
         p.name +
         " account and connect your WhatsApp Business number.",
       "Copy the credentials and sender details below from that account. SMS credentials do not automatically enable WhatsApp.",
-      "For templates, use an approved text-body template with one variable for the Posnic message. Media, buttons and multiple variables are not supported here yet.",
+      "For templates, use an approved text-body template with one variable for the Lakenode message. Media, buttons and multiple variables are not supported here yet.",
       "Save, send one test to your own number, then check delivery in your provider account.",
     ].forEach(function (text) {
       list.append($('<li class="mb-1">').text(text));
@@ -280,7 +280,7 @@ PosnicPro.messaging = {
     wrap.append(
       $('<p class="small text-muted">').text(
         id === "msg91"
-          ? "MSG91 uses an approved template. The Posnic message fills body variable 1."
+          ? "MSG91 uses an approved template. The Lakenode message fills body variable 1."
           : "Leave the template blank only for replies within an active WhatsApp conversation. Receipts, scheduled reports and campaigns normally need an approved template.",
       ),
     );
@@ -323,7 +323,7 @@ PosnicPro.messaging = {
         String($(this).data("wa-mode") === (cloud ? "cloud" : "web")),
       );
     });
-    PosnicPro.messaging.updateReadiness();
+    LakenodePro.messaging.updateReadiness();
   },
 
   updateReadiness: function () {
@@ -334,11 +334,11 @@ PosnicPro.messaging = {
       : !enabled
         ? "Sending is off. Enable WhatsApp above, then save or send a test."
         : scan && !this.waConnected
-          ? PosnicPro.i18n.t(
+          ? LakenodePro.i18n.t(
               "lang_link_your_phone_before_sending_a_test",
               "Link your phone before sending a test.",
             )
-          : PosnicPro.i18n.t(
+          : LakenodePro.i18n.t(
               "lang_send_a_test_to_your_own_number_to_check_de",
               "Send a test to your own number to check delivery.",
             );
@@ -357,11 +357,11 @@ PosnicPro.messaging = {
     );
     $("#whatsapp_connected_info .alert").text(
       enabled
-        ? PosnicPro.i18n.t(
+        ? LakenodePro.i18n.t(
             "lang_phone_linked_send_a_test_to_check_message",
             "Phone linked. Send a test to check message delivery.",
           )
-        : PosnicPro.i18n.t(
+        : LakenodePro.i18n.t(
             "lang_phone_linked_sending_is_currently_off",
             "Phone linked. Sending is currently off.",
           ),
@@ -372,19 +372,19 @@ PosnicPro.messaging = {
   // already set show a hint and stay blank (blank on save = keep the stored key).
   renderFields: function (providerId, config, secretsSet) {
     var wrap = $("#messaging_sms_fields").empty();
-    var p = PosnicPro.messaging.providerById(providerId);
+    var p = LakenodePro.messaging.providerById(providerId);
     if (!p) {
       $("#messaging_provider_note").empty();
       return;
     }
     $("#messaging_provider_note").html(
-      PosnicPro.messaging.setupHelp(p) +
+      LakenodePro.messaging.setupHelp(p) +
         (p.id === "msg91"
           ? '<div class="alert alert-info mb-2 small"><lang class="lang_when_a_receipt_template_is_saved_send_test">When a receipt template is saved, Send test sends a sample receipt to your number.</lang></div>'
           : p.freeform === false
             ? '<div class="alert alert-warning mb-2 small">This provider uses approved templates (e.g. India DLT). Campaign text must match a template you registered with them; enter your Template ID below.</div>'
             : '<div class="text-muted small mb-2">Enter the credentials from your ' +
-              PosnicPro.messaging.esc(p.name) +
+              LakenodePro.messaging.esc(p.name) +
               " account.</div>"),
     );
     (p.fields || []).forEach(function (f) {
@@ -404,12 +404,12 @@ PosnicPro.messaging = {
           '<input type="text" class="form-control messaging-field" data-key="' +
           f.key +
           '" value="' +
-          PosnicPro.messaging.esc(val) +
+          LakenodePro.messaging.esc(val) +
           '">';
       }
       wrap.append(
         '<div class="col-md-4 mb-2"><label>' +
-          PosnicPro.messaging.esc(f.label) +
+          LakenodePro.messaging.esc(f.label) +
           (f.required ? ' <span class="text-danger">*</span>' : "") +
           "</label>" +
           input +
@@ -437,7 +437,7 @@ PosnicPro.messaging = {
       whatsapp_device_id:
         $("#messaging_wa_device").val() ||
         $("#whatsapp_device_id").val() ||
-        "posnic",
+        "lakenode",
       whatsapp_host: $("#messaging_wa_host").val() || "",
       whatsapp_cloud: {
         access_token: $("#messaging_wa_token").val() || "",
@@ -464,18 +464,18 @@ PosnicPro.messaging = {
   },
 
   save: function (channel) {
-    PosnicPro.put(
+    LakenodePro.put(
       {
         url: "messaging/settings",
-        data: JSON.stringify(PosnicPro.messaging.collect(channel)),
+        data: JSON.stringify(LakenodePro.messaging.collect(channel)),
       },
       function (res) {
-        PosnicPro.alert(
+        LakenodePro.alert(
           (res && res.type) || "error",
           (res && res.message) || "Could not save",
         );
         if (res && res.type === "success")
-          PosnicPro.messaging.render(res.data || {});
+          LakenodePro.messaging.render(res.data || {});
       },
     );
   },
@@ -487,7 +487,7 @@ PosnicPro.messaging = {
     var phone = String($(phoneSel).val() || "").replace(/[\s()-]/g, "");
     var fail = function (message) {
       $("#messaging_test_result").attr("role", "alert").text(message);
-      PosnicPro.alert("error", message);
+      LakenodePro.alert("error", message);
     };
     if (
       !(wa ? $("#messaging_wa_enabled") : $("#messaging_sms_enabled")).is(
@@ -497,8 +497,8 @@ PosnicPro.messaging = {
       fail(
         "Sending is off. Enable " +
           (wa
-            ? PosnicPro.i18n.t("lang_whatsapp", "WhatsApp")
-            : PosnicPro.i18n.t("lang_sms", "SMS")) +
+            ? LakenodePro.i18n.t("lang_whatsapp", "WhatsApp")
+            : LakenodePro.i18n.t("lang_sms", "SMS")) +
           " before testing.",
       );
       return;
@@ -521,14 +521,14 @@ PosnicPro.messaging = {
       .attr("role", "status")
       .text("Saving settings and sending one test…");
     var finish = function () {
-      PosnicPro.messaging.testPending = false;
+      LakenodePro.messaging.testPending = false;
       button.prop("disabled", false).text(originalText);
-      PosnicPro.messaging.updateReadiness();
+      LakenodePro.messaging.updateReadiness();
     };
-    PosnicPro.put(
+    LakenodePro.put(
       {
         url: "messaging/settings",
-        data: JSON.stringify(PosnicPro.messaging.collect(channel)),
+        data: JSON.stringify(LakenodePro.messaging.collect(channel)),
       },
       function (saved) {
         if (!saved || saved.type !== "success") {
@@ -536,7 +536,7 @@ PosnicPro.messaging = {
           fail((saved && saved.message) || "Save failed. No test was sent.");
           return;
         }
-        PosnicPro.post(
+        LakenodePro.post(
           {
             url: "messaging/test",
             timeout: 60000,
@@ -547,24 +547,24 @@ PosnicPro.messaging = {
             var ok = res && res.type === "success";
             var message = ok
               ? res.data && res.data.queued
-                ? PosnicPro.i18n.t(
+                ? LakenodePro.i18n.t(
                     "lang_test_queued_check_message_history_for_the",
                     "Test queued. Check Message history for the sending result.",
                   )
-                : PosnicPro.i18n.t(
+                : LakenodePro.i18n.t(
                     "lang_test_accepted_by_the_sender_check",
                     "Test accepted by the sender. Check ",
                   ) +
                   (wa
-                    ? PosnicPro.i18n.t("lang_whatsapp", "WhatsApp")
-                    : PosnicPro.i18n.t("lang_sms", "SMS")) +
+                    ? LakenodePro.i18n.t("lang_whatsapp", "WhatsApp")
+                    : LakenodePro.i18n.t("lang_sms", "SMS")) +
                   " on the recipient’s phone to confirm delivery."
               : (res && res.message) ||
                 "Test failed. Check your connection and try again.";
             $("#messaging_test_result")
               .attr("role", ok ? "status" : "alert")
               .text(message);
-            PosnicPro.alert(ok ? "success" : "error", message);
+            LakenodePro.alert(ok ? "success" : "error", message);
           },
           function (xhr) {
             finish();
@@ -588,27 +588,27 @@ PosnicPro.messaging = {
 
 $(document).on("change", "#messaging_sms_provider", function () {
   // On provider change, redraw fields fresh (no carried-over secrets).
-  PosnicPro.messaging.renderFields($(this).val(), {}, {});
+  LakenodePro.messaging.renderFields($(this).val(), {}, {});
 });
 $(document).on("click", "#messaging_save, #messaging_wa_save", function () {
-  PosnicPro.messaging.save(
+  LakenodePro.messaging.save(
     this.id === "messaging_wa_save" ? "whatsapp" : "sms",
   );
 });
 $(document).on("click", "#messaging_test_btn", function () {
-  PosnicPro.messaging.test("sms", "#messaging_test_phone");
+  LakenodePro.messaging.test("sms", "#messaging_test_phone");
 });
 $(document).on("click", "#messaging_wa_test_btn", function () {
-  PosnicPro.messaging.test("whatsapp", "#messaging_wa_test_phone");
+  LakenodePro.messaging.test("whatsapp", "#messaging_wa_test_phone");
 });
 $(document).on("change", "#messaging_wa_mode", function () {
-  PosnicPro.messaging.toggleWaMode();
+  LakenodePro.messaging.toggleWaMode();
 });
 
 $(document).on("change", "#messaging_wa_enabled", function () {
-  PosnicPro.messaging.updateReadiness();
+  LakenodePro.messaging.updateReadiness();
 });
 
 $(document).on("change", "#messaging_wa_provider", function () {
-  PosnicPro.messaging.renderWaProvider();
+  LakenodePro.messaging.renderWaProvider();
 });

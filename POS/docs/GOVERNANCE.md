@@ -6,7 +6,7 @@ than describing a community that does not exist yet.
 
 ## Where the project is today
 
-Posnic is maintained by Posnic Innovations Private Limited. Right now there is
+Lakenode is maintained by Lakenode Innovations Private Limited. Right now there is
 effectively one maintainer. Pretending otherwise would waste your time, so:
 **decisions are currently made by the maintainer**, in the open, on issues and
 pull requests.
@@ -16,7 +16,7 @@ below describe how that transition happens and what earns a say.
 
 ## Open core, stated plainly
 
-Posnic's own desktop application source is free software under
+Lakenode's own desktop application source is free software under
 **AGPL-3.0-only**. Release packages also contain separately licensed components;
 see [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). The local edition has a
 zero software price and no trial clock. It is not a timed demo or an
@@ -24,13 +24,13 @@ intentionally feature-limited trial. Whether it fits a particular business
 still depends on its workflows, hardware, payments, tax rules, recovery and
 support requirements.
 
-**Posnic Cloud** is a paid service: device sync, backups, remote dashboards,
+**Lakenode Cloud** is a paid service: device sync, backups, remote dashboards,
 white-label builds. It is a separate product and lives in separate,
 closed repositories.
 
 The line between them:
 
-|                                     | Posnic source and local edition | Paid service |
+|                                     | Lakenode source and local edition | Paid service |
 | ----------------------------------- | ------------------------------- | ------------ |
 | Desktop app, API, UI                | ✅ this repository              |              |
 | Local database, offline operation   | ✅                              |              |
@@ -49,7 +49,7 @@ The question everyone sensibly asks of an open-core project, answered directly.
 
 **Yes, and here is what that means concretely.**
 
-Posnic-owned source is licensed under AGPL-3.0-only. Rights already granted for
+Lakenode-owned source is licensed under AGPL-3.0-only. Rights already granted for
 a published source version cannot be withdrawn from its recipients, and anyone
 may exercise the rights that version's licence grants. Packaged third-party
 components retain their own licences and must be reviewed separately.
@@ -60,9 +60,9 @@ What we additionally promise, which the licence alone does not:
   works tomorrow without paying.
 - **No user, item, sale or branch limits** are added to the free edition.
 - **No account required** to install or run it.
-- **No advertising, and no Posnic analytics or telemetry** about your business.
+- **No advertising, and no Lakenode analytics or telemetry** about your business.
 
-**What is genuinely paid**, and always has been: Posnic Cloud — syncing several
+**What is genuinely paid**, and always has been: Lakenode Cloud — syncing several
 tills, off-site backups, remote dashboards, and installers under your own brand.
 Those need servers we pay for every month, so they cost money. That is the whole
 model: the software is free, the service is not.
@@ -77,8 +77,8 @@ with reasons, not in a release note.
 
 ## Trademark and reserved rights
 
-Posnic's own source is AGPL-3.0-only. The **name and the logo are not** — they
-are trademarks of Posnic Innovations Private Limited, and trademarks are how
+Lakenode's own source is AGPL-3.0-only. The **name and the logo are not** — they
+are trademarks of Lakenode Innovations Private Limited, and trademarks are how
 people know whether what they installed came from us. Third-party components
 retain their own licences and marks.
 
@@ -87,34 +87,34 @@ retain their own licences and marks.
 - Use, modify, self-host and redistribute the software under the AGPL
 - Run it for clients, including commercially
 - Fork it and publish your fork
-- Say your product is _"based on Posnic"_ or _"a fork of Posnic"_
+- Say your product is _"based on Lakenode"_ or _"a fork of Lakenode"_
 
 **You may not**, without written permission:
 
-- Call your modified version "Posnic", or a name close enough to be confused
+- Call your modified version "Lakenode", or a name close enough to be confused
   with it
-- Use the Posnic logo as the icon of a product you distribute
-- Present a fork as official, endorsed by us, or as _"Posnic"_ unqualified
+- Use the Lakenode logo as the icon of a product you distribute
+- Present a fork as official, endorsed by us, or as _"Lakenode"_ unqualified
 - Use the name in a domain or app-store listing for a competing product
 
 This is the ordinary open-source arrangement — Firefox, WordPress and Ansible
 all work this way. Change what you like; do not confuse people about who wrote
 it.
 
-**White-label builds** are the sanctioned way to ship Posnic under your own
+**White-label builds** are the sanctioned way to ship Lakenode under your own
 name: a paid Cloud feature that rebrands the app end to end and is licensed for
 exactly that.
 
-### What Posnic Innovations reserves
+### What Lakenode Innovations reserves
 
-- The **trademarks**: the Posnic name, logo and product names
-- The right to offer Posnic-owned code under a **commercial licence** to
+- The **trademarks**: the Lakenode name, logo and product names
+- The right to offer Lakenode-owned code under a **commercial licence** to
   companies that need different terms, subject to contributor rights described
   below
 - The **release signing keys** and the official distribution channels
 - Final say on the **licence** and on what stays free — recorded here, in public
 
-### What Posnic Innovations does not reserve
+### What Lakenode Innovations does not reserve
 
 - Any claim over your data. It is on your machine.
 - Any claim over your fork or your modifications, beyond the AGPL's own terms.
@@ -147,7 +147,7 @@ invited after sustained, good-quality involvement — roughly a handful of merge
 pull requests plus visible judgement in review. There is no application form
 and no fixed number.
 
-**Steward** — currently Posnic Innovations. Holds the trademark, the release
+**Steward** — currently Lakenode Innovations. Holds the trademark, the release
 signing keys, and final say on the licence and on what stays free.
 
 ## How decisions are made
@@ -169,7 +169,7 @@ without a stated reason is not a decision, it is an assertion.
 
 ### Things that are not up for debate
 
-- Posnic-owned source stays AGPL-3.0-only.
+- Lakenode-owned source stays AGPL-3.0-only.
 - Features that are free stay free.
 - The project will not add telemetry that reports on a shop's business.
 
@@ -186,7 +186,7 @@ that want splitting.
 **Improve the documentation.** If you got stuck, that is a documentation bug.
 Fixing it while it is fresh is worth more than any of us guessing later.
 
-**Translate.** Posnic is used by shops that do not work in English.
+**Translate.** Lakenode is used by shops that do not work in English.
 
 **Help someone else.** Answering a question in an issue is a contribution.
 
@@ -222,7 +222,7 @@ what the version number says.
 
 ## Package licence boundary
 
-The root [LICENSE](../LICENSE) governs Posnic's own source. It does not replace the
+The root [LICENSE](../LICENSE) governs Lakenode's own source. It does not replace the
 licences and notices for every binary or asset in a release package. Review
 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md), the files shipped with the
 artifact and the current

@@ -57,7 +57,7 @@ function validHeader(snapshot, owner, branch, now) {
 /** Private worker reader shared by Cloud and Community. Callers enforce live
  * recipient authority separately. Each read uses at most one retained fact page. */
 async function readFrame(db, branch, select, expected, now) {
-  if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') return unavailable();
+  if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') return unavailable();
   if (!id(branch?.id) || !id(branch?.license)) throw new Error('invalid_stock_scope');
   const owners = db.collection('business_reporting_publishers');
   const filter = { _id: branch.id, license: new ObjectId(branch.license) };

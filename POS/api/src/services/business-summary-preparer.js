@@ -51,7 +51,7 @@ async function prepareDesktopSummary(
   day,
   { signal, now = Date.now, includeItems = false } = {}
 ) {
-  if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant())
+  if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant())
     throw new MetricError('desktop_required');
   const parsedDay = new Date(day + 'T12:00:00Z');
   if (

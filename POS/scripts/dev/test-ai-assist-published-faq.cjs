@@ -15,7 +15,7 @@ async function main(){
       assert.ok(response.ok(),path+' returned '+response.status());
       return response.json();
     }
-    const library='/api/ask-posnic/knowledge';
+    const library='/api/ask-lakenode/knowledge';
     const question='How do I import the winter catalogue?';
     const draft=await request('POST',library,{title:question,kind:'faq',visibility:'customer',content:'Start with the Winter A item template.'});
     await page.getByRole('button',{name:'Open AI Assist'}).click();
@@ -24,7 +24,7 @@ async function main(){
       const index=await page.locator('.assist-answer').count();
       await input.fill(prompt);
       const [response]=await Promise.all([
-        page.waitForResponse(r=>r.url().endsWith('/ask-posnic/ask')),input.press('Enter')
+        page.waitForResponse(r=>r.url().endsWith('/ask-lakenode/ask')),input.press('Enter')
       ]);
       const answer=(await response.json()).data;
       assert.equal(await page.locator('.assist-answer').nth(index).innerText(),answer.answer);

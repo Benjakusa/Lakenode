@@ -44,7 +44,7 @@ test('the loading screen stands down while the interface is loading', () => {
 
   assert.match(
     timer,
-    /__posnicInterfaceLoading/,
+    /__lakenodeInterfaceLoading/,
     'the loading-screen timer no longer checks whether a real navigation is ' +
       'already under way, so it can abort one again',
   );
@@ -58,7 +58,7 @@ test('the flag is set before navigating and cleared on every exit', () => {
 
   assert.match(
     fn,
-    /global\.__posnicInterfaceLoading = true/,
+    /global\.__lakenodeInterfaceLoading = true/,
     'loadPageAndReveal must claim the window before it navigates',
   );
 
@@ -68,7 +68,7 @@ test('the flag is set before navigating and cleared on every exit', () => {
   const cleanup = fn.slice(fn.indexOf('const cleanup ='), fn.indexOf('const wantedPage'));
   assert.match(
     cleanup,
-    /global\.__posnicInterfaceLoading = false/,
+    /global\.__lakenodeInterfaceLoading = false/,
     'the flag must be cleared in cleanup(), which every exit path calls',
   );
 });

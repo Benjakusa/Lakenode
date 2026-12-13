@@ -125,11 +125,11 @@ describe('CronsController — ensureDirectoryExists', () => {
 // =============================================================================
 
 describe('CronsController — cronCreateFile', () => {
-  test('writes content to test_cron_posnic.txt', async () => {
+  test('writes content to test_cron_lakenode.txt', async () => {
     const res = mockRes();
     await ctrl.cronCreateFile(mockReq(), res);
     expect(fsp.writeFile).toHaveBeenCalledWith(
-      expect.stringContaining('test_cron_posnic.txt'),
+      expect.stringContaining('test_cron_lakenode.txt'),
       expect.stringContaining('Cron Node.js Testing'),
       'utf8'
     );
@@ -142,7 +142,7 @@ describe('CronsController — cronCreateFile', () => {
     const body = res.json.mock.calls[0][0];
     expect(body.type).toBe('success');
     expect(body.data).toMatchObject({
-      filePath: expect.stringContaining('test_cron_posnic.txt'),
+      filePath: expect.stringContaining('test_cron_lakenode.txt'),
       content: expect.stringContaining('Cron Node.js Testing'),
       message: 'File writing completed',
     });

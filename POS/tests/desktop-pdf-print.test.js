@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const { EventEmitter } = require('node:events');
 const ROOT = path.join(__dirname, '..');
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
-const core = read('frontend/static/script/js/core/PosnicPro.js');
+const core = read('frontend/static/script/js/core/LakenodePro.js');
 const pdf = Buffer.from('%PDF-1.4\nsynthetic test document\n%%EOF');
 
 function page(api, userAgent = 'Electron') {
@@ -17,10 +17,10 @@ function page(api, userAgent = 'Electron') {
   const box = {
     Uint8Array, Promise, navigator: { userAgent },
     window: { electronAPI: api, open: (...args) => { opened.push(args); return {}; } },
-    PosnicPro: { alert: (...args) => alerts.push(args), i18n: { t: (_key, fallback) => fallback } },
+    LakenodePro: { alert: (...args) => alerts.push(args), i18n: { t: (_key, fallback) => fallback } },
   };
   const helper = core.slice(core.indexOf('    printPdfDocument: function'), core.indexOf('    reportExport: {'));
-  box.PosnicPro.printPdfDocument = vm.runInNewContext('({' + helper + '}).printPdfDocument', box);
+  box.LakenodePro.printPdfDocument = vm.runInNewContext('({' + helper + '}).printPdfDocument', box);
   const doc = {
     output: (kind) => { outputs.push(kind); return kind === 'arraybuffer' ? Uint8Array.from(pdf).buffer : 'blob:synthetic'; },
     autoPrint: () => sent.push('autoPrint'), save: (name) => saved.push(name),
@@ -37,13 +37,13 @@ test('invoice, quote and PDF report print actions send the exact PDF to the desk
     ['reportExport', core, 'printPdf: function (elId, meta)', '        _download: function', '_withPdf'],
   ];
   const pending = [];
-  const helper = p.PosnicPro.printPdfDocument;
-  p.PosnicPro.printPdfDocument = (...args) => { const result = helper(...args); pending.push(result); return result; };
+  const helper = p.LakenodePro.printPdfDocument;
+  p.LakenodePro.printPdfDocument = (...args) => { const result = helper(...args); pending.push(result); return result; };
   for (const [name, source, start, end, builder] of sources) {
     const at = source.indexOf(start);
     assert.ok(at >= 0);
     const method = vm.runInNewContext('({' + source.slice(at, source.indexOf(end, at)) + '})', p.box);
-    p.PosnicPro[name] = { _current: {}, [builder]: (...args) => args.at(-1)(p.doc) };
+    p.LakenodePro[name] = { _current: {}, [builder]: (...args) => args.at(-1)(p.doc) };
     Object.values(method)[0]('report', { filename: 'report' });
   }
   await Promise.all(pending);
@@ -57,7 +57,7 @@ test('invoice, quote and PDF report print actions send the exact PDF to the desk
 test('menu printing carries its paper size and does not borrow the receipt printer', async () => {
   const sent = [];
   const p = page({ printer: { printPdf: async (...args) => { sent.push(args); return { success: true }; } } });
-  await p.PosnicPro.printPdfDocument(p.doc, 'menu', 'Allow pop-ups', 'menu', 'a5');
+  await p.LakenodePro.printPdfDocument(p.doc, 'menu', 'Allow pop-ups', 'menu', 'a5');
   assert.equal(sent[0][1], 'menu');
   assert.equal(sent[0][2], 'a5');
   const source = read('src/hardware-ipc.js');
@@ -83,7 +83,7 @@ test('menu printing carries its paper size and does not borrow the receipt print
 test('a desktop print failure is reported without opening a popup or printing again', async () => {
   for (const printPdf of [async () => ({ success: false }), async () => { throw new Error('offline'); }]) {
     const p = page({ printer: { printPdf } });
-    await p.PosnicPro.printPdfDocument(p.doc, 'invoice', 'Allow pop-ups');
+    await p.LakenodePro.printPdfDocument(p.doc, 'invoice', 'Allow pop-ups');
     assert.equal(p.alerts.length, 1);
     assert.equal(p.alerts[0][0], 'error');
     assert.doesNotMatch(p.alerts[0][1], /pop-up/);
@@ -94,7 +94,7 @@ test('a desktop print failure is reported without opening a popup or printing ag
 
 test('cancelling desktop printing is quiet', async () => {
   const p = page({ printer: { printPdf: async () => ({ cancelled: true }) } });
-  await p.PosnicPro.printPdfDocument(p.doc, 'invoice');
+  await p.LakenodePro.printPdfDocument(p.doc, 'invoice');
   assert.deepEqual(p.alerts, []);
   assert.deepEqual(p.opened, []);
 });
@@ -102,7 +102,7 @@ test('cancelling desktop printing is quiet', async () => {
 test('older desktop versions download the PDF instead of asking to allow popups', async () => {
   for (const api of [undefined, { printer: {} }]) {
     const p = page(api);
-    await p.PosnicPro.printPdfDocument(p.doc, 'INV-42');
+    await p.LakenodePro.printPdfDocument(p.doc, 'INV-42');
     assert.deepEqual(p.saved, ['INV-42.pdf']);
     assert.equal(p.alerts[0][0], 'info');
     assert.match(p.alerts[0][1], /Update the desktop app/);
@@ -112,18 +112,18 @@ test('older desktop versions download the PDF instead of asking to allow popups'
 
 test('normal browser printing retains its PDF print action and blocked-popup message', async () => {
   const p = page(undefined, 'Chrome');
-  await p.PosnicPro.printPdfDocument(p.doc, 'invoice', 'Allow browser pop-ups');
+  await p.LakenodePro.printPdfDocument(p.doc, 'invoice', 'Allow browser pop-ups');
   assert.deepEqual(p.outputs, ['bloburl']);
   assert.deepEqual(p.sent, ['autoPrint']);
   assert.deepEqual(p.opened, [['blob:synthetic', '_blank']]);
   assert.deepEqual(p.alerts, []);
   p.window.open = () => null;
-  await p.PosnicPro.printPdfDocument(p.doc, 'invoice', 'Allow browser pop-ups');
+  await p.LakenodePro.printPdfDocument(p.doc, 'invoice', 'Allow browser pop-ups');
   assert.deepEqual(p.alerts, [['warning', 'Allow browser pop-ups']]);
 });
 
 function desktop(t, platform, options = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-pdf-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-pdf-test-'));
   t.after(() => { for (const name of fs.readdirSync(dir)) fs.unlinkSync(path.join(dir, name)); fs.rmdirSync(dir); });
   const native = [], windows = [];
   class PrintWindow extends EventEmitter {

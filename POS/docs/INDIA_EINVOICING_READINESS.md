@@ -1,6 +1,6 @@
 # India GST e-invoicing: how ready the code is today
 
-An honest inventory of what Posnic already holds for an Indian e-invoice, what
+An honest inventory of what Lakenode already holds for an Indian e-invoice, what
 it does not, and where the current data would be rejected by an Invoice
 Registration Portal (IRP). Written from the code on `develop`, not from the
 feature list.
@@ -21,7 +21,7 @@ fields exist.
 
 ## The short version
 
-Posnic is closer than a POS usually is, because the GST work already done
+Lakenode is closer than a POS usually is, because the GST work already done
 (country tax profiles, the CGST/SGST/IGST split, HSN on items and sale lines,
 GSTIN validation on customers, a GSTR-1 JSON export with the right grain) gives
 the e-invoice most of its numbers. What it does not have is the *document*
@@ -206,7 +206,7 @@ a parse rule and a default, listed in `FEATURES` in
 [`settings-groups.js`](../api/src/services/settings-groups.js), rendered as
 cards under Manage > Features, offered once on the first-run welcome
 ([`frontend/modals/feature_intro.html`](../frontend/modals/feature_intro.html)),
-described in `PosnicPro.settings.featureInfo` and routed to their settings
+described in `LakenodePro.settings.featureInfo` and routed to their settings
 pane by `FEATURE_HOME` in
 [`frontend/static/script/js/modules/js/settings.js`](../frontend/static/script/js/modules/js/settings.js).
 [`tests/feature-detail-copy.test.js`](../tests/feature-detail-copy.test.js)
@@ -226,7 +226,7 @@ switch is on.
   only to the local API with a scoped token. Configs live in
   `userData/connector-runtime/<name>.config.json` with `enabled`, `token`,
   `settings`.
-- [`api/src/utils/api-tokens.js`](../api/src/utils/api-tokens.js): `posnic_`
+- [`api/src/utils/api-tokens.js`](../api/src/utils/api-tokens.js): `lakenode_`
   tokens minted with an explicit ACL matrix over eleven modules; `setting`
   and till actions can never be granted; stored as SHA-256.
 - [`api/src/services/whatsapp-outbox.js`](../api/src/services/whatsapp-outbox.js)
@@ -263,7 +263,7 @@ version 1.1 attribute names; see the research document for the full schema.
 
 ### Transaction and document
 
-| Schema field | Required | Posnic source today | Status | Note |
+| Schema field | Required | Lakenode source today | Status | Note |
 |---|---|---|---|---|
 | `Version` | yes | constant `1.1` | Derivable | |
 | `TranDtls.TaxSch` | yes | constant `GST` | Derivable | |
@@ -277,7 +277,7 @@ version 1.1 attribute names; see the research document for the full schema.
 
 ### Seller
 
-| Schema field | Required | Posnic source | Status | Note |
+| Schema field | Required | Lakenode source | Status | Note |
 |---|---|---|---|---|
 | `SellerDtls.Gstin` | yes | `branch_gstin_number` | Existing | validate format and checksum; first two digits must equal `Stcd` |
 | `SellerDtls.LglNm` | yes | none | **Missing** | legal name as registered; `branch_name` is the trade name |
@@ -291,7 +291,7 @@ version 1.1 attribute names; see the research document for the full schema.
 
 ### Buyer
 
-| Schema field | Required | Posnic source | Status | Note |
+| Schema field | Required | Lakenode source | Status | Note |
 |---|---|---|---|---|
 | `BuyerDtls.Gstin` | yes for B2B | `customer_gst_number` (snapshot) / `customer.gst_number` | Existing | regex exists; checksum does not |
 | `BuyerDtls.LglNm` | yes | none | **Missing** | `customer_name` is whatever the cashier typed |
@@ -306,7 +306,7 @@ version 1.1 attribute names; see the research document for the full schema.
 
 ### Lines
 
-| Schema field | Required | Posnic source | Status | Note |
+| Schema field | Required | Lakenode source | Status | Note |
 |---|---|---|---|---|
 | `SlNo` | yes | array index + 1 | Derivable | |
 | `PrdDesc` | no | `name` | Existing | |
@@ -328,7 +328,7 @@ version 1.1 attribute names; see the research document for the full schema.
 
 ### Totals and the rest
 
-| Schema field | Required | Posnic source | Status | Note |
+| Schema field | Required | Lakenode source | Status | Note |
 |---|---|---|---|---|
 | `ValDtls.AssVal` | yes | sum of line `AssAmt` | Derivable | not the header `sales_sub_total`, which may be inclusive |
 | `ValDtls.CgstVal`, `SgstVal`, `IgstVal` | yes | sum of lines | Derivable | header `tax` is one figure |
@@ -413,6 +413,6 @@ it, and left out of the export.
 ## What this document does not do
 
 It does not change a schema, a report or a receipt. It does not decide who
-runs the connector or which GSP a shop should buy. It does not say Posnic is,
+runs the connector or which GSP a shop should buy. It does not say Lakenode is,
 or will be, compliant: it says which fields the code can already fill, and
 which it cannot.

@@ -21,7 +21,7 @@ document.querySelectorAll('[data-nav]').forEach((button) => {
   button.onclick = () => {
     const section = button.dataset.nav;
     if (window.parent !== window)
-      window.parent.postMessage({ type: 'posnic-settings-nav', section }, '*');
+      window.parent.postMessage({ type: 'lakenode-settings-nav', section }, '*');
     else
       message(
         'On the desktop, open Settings → ' +

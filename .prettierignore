@@ -7,7 +7,7 @@
 # change and takes git blame with it. The two commits before it touched that
 # same file surgically, 2 lines and 42 lines, which is what review needs.
 
-# Vendored from the Posnic/QR repository. It has to stay byte-comparable with
+# Vendored from the Lakenode/QR repository. It has to stay byte-comparable with
 # its source so the copy can be diffed and re-synced; reformatting it here
 # makes every future sync a manual merge.
 order/

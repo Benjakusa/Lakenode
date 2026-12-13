@@ -14,7 +14,7 @@ const fail = (code, status = 409) => {
 function createDecisionOutbox(db, { now = Date.now } = {}) {
   const local = db.collection('business_decision_local');
   function enabled() {
-    if (process.env.POSNIC_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
+    if (process.env.LAKENODE_BUSINESS_DECISIONS !== '1') fail('decisions_unavailable', 404);
   }
   async function advertise() {
     enabled();

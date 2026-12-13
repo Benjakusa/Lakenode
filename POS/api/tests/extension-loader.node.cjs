@@ -8,13 +8,13 @@ const path = require('node:path');
 const { AssetUpdater } = require('../../src/asset-updater');
 const { loadVerifiedDirectory } = require('../src/services/extension-package-loader');
 test('verified worker loads offline with no inherited database or payment secrets', async () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-extension-test-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-extension-test-'));
   const keys = crypto.generateKeyPairSync('ed25519');
-  const prior = process.env.POSNIC_TEST_SECRET;
-  process.env.POSNIC_TEST_SECRET = 'do-not-forward';
+  const prior = process.env.LAKENODE_TEST_SECRET;
+  process.env.LAKENODE_TEST_SECRET = 'do-not-forward';
   try {
     const metadata = {
-      id: 'posnic.example',
+      id: 'lakenode.example',
       version: '1.0.0',
       manifestVersion: 1,
       apiVersion: 1,
@@ -33,7 +33,7 @@ test('verified worker loads offline with no inherited database or payment secret
       [
         'worker.cjs',
         Buffer.from(
-          'process.stdin.resume();process.stdin.on("end",()=>process.stdout.write(JSON.stringify({ok:true,result:{secretVisible:Boolean(process.env.POSNIC_TEST_SECRET),mongoVisible:Boolean(process.env.MONGODB_URI)}})))'
+          'process.stdin.resume();process.stdin.on("end",()=>process.stdout.write(JSON.stringify({ok:true,result:{secretVisible:Boolean(process.env.LAKENODE_TEST_SECRET),mongoVisible:Boolean(process.env.MONGODB_URI)}})))'
         ),
       ],
     ]);
@@ -66,8 +66,8 @@ test('verified worker loads offline with no inherited database or payment secret
       /extension_hash_invalid/
     );
   } finally {
-    if (prior === undefined) delete process.env.POSNIC_TEST_SECRET;
-    else process.env.POSNIC_TEST_SECRET = prior;
+    if (prior === undefined) delete process.env.LAKENODE_TEST_SECRET;
+    else process.env.LAKENODE_TEST_SECRET = prior;
     // This exact path was created above below the OS temporary directory.
     assert.equal(
       path.dirname(path.resolve(directory)),

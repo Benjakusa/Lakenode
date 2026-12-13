@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 
-const MESSAGE = 'This installation has extensions. Keep using this version until an extension-compatible Posnic release has been checked. Contact Posnic before installing an update.';
+const MESSAGE = 'This installation has extensions. Keep using this version until an extension-compatible Lakenode release has been checked. Contact Lakenode before installing an update.';
 
 // Release feeds do not yet declare a verified extension capability contract.
 // Never infer compatibility from a patch/minor version number. Queued and

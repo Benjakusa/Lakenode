@@ -21,7 +21,7 @@ function createNotificationWorker({
 }) {
   const stockWorkers = new Map();
   async function stock(db) {
-    if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1' || stopped) return;
+    if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1' || stopped) return;
     if (!stockWorkers.has(db)) stockWorkers.set(db, stockFactory(db));
     await stockWorkers.get(db).tick();
   }
@@ -47,7 +47,7 @@ function createNotificationWorker({
         ];
         const activeDatabases = new Set(rows.map((row) => row.db));
         for (const [db, worker] of stockWorkers) {
-          if (!activeDatabases.has(db) || process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') {
+          if (!activeDatabases.has(db) || process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') {
             worker.stop();
             stockWorkers.delete(db);
           }

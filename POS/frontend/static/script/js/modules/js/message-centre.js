@@ -1,5 +1,5 @@
 /* One entry point for existing messaging workflows. No sample state or sends. */
-PosnicPro.messageCentre = {
+LakenodePro.messageCentre = {
   mount: function () {
     if ($("#message_centre").length || !$("#messaging_body").length) return;
     $("#messagingmodule_subnav").closest(".core-subnav-col").hide();
@@ -87,7 +87,7 @@ PosnicPro.messageCentre = {
       );
     $("#messaging_wa_mode").parent().removeClass("col-md-6").addClass("col-12");
     $("#messaging_wa_web > p").text(
-      PosnicPro.i18n.t(
+      LakenodePro.i18n.t(
         "lang_keep_the_linked_whatsapp_account_available",
         "Keep the linked WhatsApp account available to send messages.",
       ),
@@ -117,7 +117,7 @@ PosnicPro.messageCentre = {
       .closest(".custom-control")
       .appendTo("#message_receipt_option");
     $("#message_receipt_option label").text(
-      PosnicPro.i18n.t(
+      LakenodePro.i18n.t(
         "lang_offer_whatsapp_receipt_after_a_sale",
         "Offer WhatsApp receipt after a sale",
       ),
@@ -148,11 +148,11 @@ PosnicPro.messageCentre = {
       "reports",
       "history",
     ].filter(function (tab) {
-      var allowed = PosnicPro.messageCentre.canOpen(tab);
+      var allowed = LakenodePro.messageCentre.canOpen(tab);
       $("[data-message-tab=" + tab + "]").toggle(allowed);
       return allowed;
     })[0];
-    if (first) PosnicPro.messageCentre.show(first);
+    if (first) LakenodePro.messageCentre.show(first);
   },
 
   canOpen: function (tab) {
@@ -165,16 +165,16 @@ PosnicPro.messageCentre = {
     }[tab];
     return (
       !!action &&
-      PosnicPro.messaging.can(action) &&
+      LakenodePro.messaging.can(action) &&
       (tab !== "campaigns" ||
         ["whatsapp", "sms", "email"].some(function (channel) {
-          return PosnicPro.messaging.can("send_" + channel);
+          return LakenodePro.messaging.can("send_" + channel);
         }))
     );
   },
 
   show: function (tab) {
-    if (!PosnicPro.messageCentre.canOpen(tab)) return;
+    if (!LakenodePro.messageCentre.canOpen(tab)) return;
     ["connection", "automatic", "campaigns", "history", "reports"].forEach(
       function (name) {
         $("#message_" + name).prop("hidden", name !== tab);
@@ -188,14 +188,14 @@ PosnicPro.messageCentre = {
         tabindex: selected ? 0 : -1,
       });
     });
-    if (tab === "connection") PosnicPro.whatsapp.init();
+    if (tab === "connection") LakenodePro.whatsapp.init();
     if (tab === "automatic") {
-      PosnicPro.whatsapp.loadWhatsAppReceipt();
-      PosnicPro.messageCentre.loadAutomatic();
+      LakenodePro.whatsapp.loadWhatsAppReceipt();
+      LakenodePro.messageCentre.loadAutomatic();
     }
-    if (tab === "campaigns") PosnicPro.campaigns.load();
-    if (tab === "reports") PosnicPro.messageCentre.reports();
-    if (tab === "history") PosnicPro.messageCentre.history();
+    if (tab === "campaigns") LakenodePro.campaigns.load();
+    if (tab === "reports") LakenodePro.messageCentre.reports();
+    if (tab === "history") LakenodePro.messageCentre.history();
   },
 
   loadAutomatic: function () {
@@ -211,7 +211,7 @@ PosnicPro.messageCentre = {
             kind +
             '">WhatsApp messages</label></div>',
         );
-      PosnicPro.get(kind + "/settings", function (res) {
+      LakenodePro.get(kind + "/settings", function (res) {
         if (!res || res.type !== "success") return;
         var data = res.data || {};
         var enabled =
@@ -228,14 +228,14 @@ PosnicPro.messageCentre = {
 
   history: function () {
     $("#message_history").html('<p role="status">Loading messages…</p>');
-    PosnicPro.get(
+    LakenodePro.get(
       "messaging/history",
       function (res) {
         if (!res || res.type !== "success") {
-          PosnicPro.messageCentre.historyError();
+          LakenodePro.messageCentre.historyError();
           return;
         }
-        var esc = PosnicPro.messaging.esc,
+        var esc = LakenodePro.messaging.esc,
           states = {
             queued: "Waiting to send",
             sending: "Sending",
@@ -265,7 +265,7 @@ PosnicPro.messageCentre = {
         );
       },
       function (xhr) {
-        PosnicPro.messageCentre.historyError(xhr && xhr.status);
+        LakenodePro.messageCentre.historyError(xhr && xhr.status);
       },
     );
   },
@@ -283,7 +283,7 @@ PosnicPro.messageCentre = {
   },
 };
 $(document).on("click", "[data-message-tab]", function () {
-  PosnicPro.messageCentre.show($(this).data("message-tab"));
+  LakenodePro.messageCentre.show($(this).data("message-tab"));
 });
 $(document).on("click", "[data-wa-mode]", function () {
   $("#messaging_wa_mode").val($(this).data("wa-mode")).trigger("change");
@@ -295,9 +295,9 @@ $(document).on("change", "[data-message-rule]", function () {
   var data = Object.assign({}, input.data("settings") || {});
   if (kind === "cashback" && enabled && !data.enabled) {
     input.prop("checked", false);
-    PosnicPro.alert(
+    LakenodePro.alert(
       "error",
-      PosnicPro.i18n.t(
+      LakenodePro.i18n.t(
         "lang_set_up_and_enable_cashback_rules_first",
         "Set up and enable cashback rules first.",
       ),
@@ -309,13 +309,13 @@ $(document).on("change", "[data-message-rule]", function () {
     if (enabled) data.reminder_channel = "whatsapp";
   } else data.deliver_channel = enabled ? "whatsapp" : "none";
   input.prop("disabled", true);
-  PosnicPro.put(
+  LakenodePro.put(
     { url: kind + "/settings", data: JSON.stringify(data) },
     function (res) {
       input.prop("disabled", false);
       if (!res || res.type !== "success") input.prop("checked", !enabled);
       else input.data("settings", data);
-      PosnicPro.alert(
+      LakenodePro.alert(
         (res && res.type) || "error",
         (res && res.message) || "Could not save.",
       );
@@ -324,17 +324,17 @@ $(document).on("change", "[data-message-rule]", function () {
 });
 $(document).on("click", "[data-open-message-campaigns]", function () {
   $("#v-pills-messagingmodule-tab").tab("show");
-  PosnicPro.messaging.load();
-  PosnicPro.messageCentre.show("campaigns");
+  LakenodePro.messaging.load();
+  LakenodePro.messageCentre.show("campaigns");
 });
 $(document).on("click", "[data-message-config]", function () {
   if ($(this).data("message-config") === "credit") {
     $("#v-pills-credit-tab").tab("show");
-    PosnicPro.credit.load();
+    LakenodePro.credit.load();
   } else {
     $("#v-pills-marketingmodule-tab").tab("show");
     $('a[href="#mkt-sub-cashback"]').tab("show");
-    PosnicPro.cashback.load();
+    LakenodePro.cashback.load();
   }
 });
 
@@ -368,28 +368,28 @@ $(document).on("click", "#message_email_save", function () {
     data["email_smtp_" + key] = $("#email_smtp_" + key).val() || "";
   });
   data.email_smtp_secure = $("#email_smtp_secure").is(":checked");
-  if (PosnicPro.emailProviders)
-    Object.assign(data, PosnicPro.emailProviders.values());
+  if (LakenodePro.emailProviders)
+    Object.assign(data, LakenodePro.emailProviders.values());
   button.prop("disabled", true);
-  PosnicPro.put(
+  LakenodePro.put(
     {
-      url: PosnicPro.emailProviders
+      url: LakenodePro.emailProviders
         ? "messaging/email"
         : "setting/updateCommonSettings",
       data: JSON.stringify(data),
     },
     function (res) {
-      if (res && res.type === "success" && PosnicPro.emailProviders)
-        PosnicPro.emailProviders.load(res.data || {});
+      if (res && res.type === "success" && LakenodePro.emailProviders)
+        LakenodePro.emailProviders.load(res.data || {});
       button.prop("disabled", false);
       $("#message_email_result").text(
         res && res.type === "success"
-          ? PosnicPro.i18n.t(
+          ? LakenodePro.i18n.t(
               "lang_email_settings_saved",
               "Email settings saved.",
             )
           : (res && res.message) ||
-              PosnicPro.i18n.t(
+              LakenodePro.i18n.t(
                 "lang_could_not_save_email_settings",
                 "Could not save email settings.",
               ),
@@ -399,7 +399,7 @@ $(document).on("click", "#message_email_save", function () {
       button.prop("disabled", false);
       $("#message_email_result").text(
         (xhr && xhr.responseJSON && xhr.responseJSON.message) ||
-          PosnicPro.i18n.t(
+          LakenodePro.i18n.t(
             "lang_desktop_save_failed",
             "Could not save. Please try again.",
           ),
@@ -407,17 +407,17 @@ $(document).on("click", "#message_email_save", function () {
     },
   );
 });
-PosnicPro.messageCentre.reports = function () {
+LakenodePro.messageCentre.reports = function () {
   $("#message_report_list").html('<p role="status">Loading reports…</p>');
-  PosnicPro.get(
+  LakenodePro.get(
     "messaging/reports",
     function (res) {
       if (!res || res.type !== "success") {
-        PosnicPro.messageCentre.reportError(res && res.message);
+        LakenodePro.messageCentre.reportError(res && res.message);
         return;
       }
-      PosnicPro.messageCentre.reportRows = res.data || [];
-      var esc = PosnicPro.messaging.esc,
+      LakenodePro.messageCentre.reportRows = res.data || [];
+      var esc = LakenodePro.messaging.esc,
         labels = {
           sales: "Sales summary",
           profit: "Profit summary",
@@ -435,7 +435,7 @@ PosnicPro.messageCentre.reports = function () {
           needs_review: "Check delivery before restarting",
         };
       $("#message_report_list").html(
-        PosnicPro.messageCentre.reportRows
+        LakenodePro.messageCentre.reportRows
           .map(function (row, i) {
             return (
               '<div class="message-report-row"><div><strong>' +
@@ -449,10 +449,10 @@ PosnicPro.messageCentre.reports = function () {
               ") · " +
               esc(
                 row.channel === "email"
-                  ? PosnicPro.i18n.t("lang_email_title", "Email")
+                  ? LakenodePro.i18n.t("lang_email_title", "Email")
                   : row.channel === "sms"
-                    ? PosnicPro.i18n.t("lang_sms", "SMS")
-                    : PosnicPro.i18n.t("lang_whatsapp", "WhatsApp"),
+                    ? LakenodePro.i18n.t("lang_sms", "SMS")
+                    : LakenodePro.i18n.t("lang_whatsapp", "WhatsApp"),
               ) +
               " · " +
               esc(row.destination) +
@@ -476,13 +476,13 @@ PosnicPro.messageCentre.reports = function () {
       );
     },
     function (xhr) {
-      PosnicPro.messageCentre.reportError(
+      LakenodePro.messageCentre.reportError(
         xhr && xhr.responseJSON && xhr.responseJSON.message,
       );
     },
   );
 };
-PosnicPro.messageCentre.reportError = function (message) {
+LakenodePro.messageCentre.reportError = function (message) {
   $("#message_report_list").html(
     '<div class="card card-body"><p role="alert"></p><div><button type="button" class="btn btn-outline-primary" data-message-reports-retry><lang class="lang_retry">Retry</lang></button></div></div>',
   );
@@ -491,18 +491,18 @@ PosnicPro.messageCentre.reportError = function (message) {
   );
 };
 $(document).on("click", "[data-message-reports-retry]", function () {
-  PosnicPro.messageCentre.reports();
+  LakenodePro.messageCentre.reports();
 });
-PosnicPro.messageCentre.editReport = function (row) {
+LakenodePro.messageCentre.editReport = function (row) {
   row = row || {};
-  var esc = PosnicPro.messaging.esc;
+  var esc = LakenodePro.messaging.esc;
   $("#message_report_editor")
     .prop("hidden", false)
     .html(
       '<form id="message_report_form" class="card card-body"><h5>' +
         (row._id
-          ? PosnicPro.i18n.t("lang_edit_report", "Edit report")
-          : PosnicPro.i18n.t("lang_add_a_report", "Add a report")) +
+          ? LakenodePro.i18n.t("lang_edit_report", "Edit report")
+          : LakenodePro.i18n.t("lang_add_a_report", "Add a report")) +
         '</h5><div class="message-report-fields"><label>Report<select name="report" class="form-control"><option value="sales" data-t="lang_sales_summary_2">Sales summary</option><option value="profit" data-t="lang_profit_summary">Profit summary</option><option value="low_stock" data-t="lang_low_stock">Low stock</option></select></label><label>How often<select name="frequency" class="form-control"><option value="daily" data-t="lang_daily_day_end">Daily / day-end</option><option value="weekly" data-t="lang_weekly">Weekly</option><option value="monthly" data-t="lang_monthly">Monthly</option></select></label><label>Send by<select name="channel" class="form-control"><option value="email" data-t="lang_email_title">Email</option><option value="whatsapp" data-t="lang_whatsapp">WhatsApp</option><option value="sms" data-t="lang_sms">SMS</option></select></label><label>Send to<input name="destination" class="form-control" required maxlength="254" placeholder="Email address or +country code and phone number"></label><label>Send at<select name="hour" class="form-control">' +
         Array.from({ length: 24 }, function (_, h) {
           return (
@@ -556,7 +556,7 @@ PosnicPro.messageCentre.editReport = function (row) {
   form.find('[name="enabled"]').prop("checked", row.enabled === true);
   form.find('[name="frequency"]').trigger("change");
   $("#message_report_form [name=channel] option").each(function () {
-    $(this).prop("disabled", !PosnicPro.messaging.can("send_" + this.value));
+    $(this).prop("disabled", !LakenodePro.messaging.can("send_" + this.value));
   });
   if ($("#message_report_form [name=channel] option:selected").prop("disabled"))
     $("#message_report_form [name=channel]").val(
@@ -566,11 +566,11 @@ PosnicPro.messageCentre.editReport = function (row) {
     );
 };
 $(document).on("click", "#message_report_add", function () {
-  PosnicPro.messageCentre.editReport();
+  LakenodePro.messageCentre.editReport();
 });
 $(document).on("click", "[data-report-edit]", function () {
-  PosnicPro.messageCentre.editReport(
-    PosnicPro.messageCentre.reportRows[$(this).data("report-edit")],
+  LakenodePro.messageCentre.editReport(
+    LakenodePro.messageCentre.reportRows[$(this).data("report-edit")],
   );
 });
 $(document).on("click", "#message_report_cancel", function () {
@@ -592,13 +592,13 @@ $(document).on("submit", "#message_report_form", function (event) {
   });
   data.enabled = form.find('[name="enabled"]').is(":checked");
   form.find('[type="submit"]').prop("disabled", true);
-  PosnicPro.post(
+  LakenodePro.post(
     { url: "messaging/reports", data: JSON.stringify(data) },
     function (res) {
       form.find('[type="submit"]').prop("disabled", false);
       if (res && res.type === "success") {
         $("#message_report_editor").prop("hidden", true);
-        PosnicPro.messageCentre.reports();
+        LakenodePro.messageCentre.reports();
       } else
         $("#message_report_result").text(
           (res && res.message) || "Could not save report.",
@@ -607,7 +607,7 @@ $(document).on("submit", "#message_report_form", function (event) {
     function () {
       form.find('[type="submit"]').prop("disabled", false);
       $("#message_report_result").text(
-        PosnicPro.i18n.t(
+        LakenodePro.i18n.t(
           "lang_could_not_save_report_please_try_again",
           "Could not save report. Please try again.",
         ),
@@ -617,7 +617,7 @@ $(document).on("submit", "#message_report_form", function (event) {
 });
 
 $(document).on("click", "[data-message-history-retry]", function () {
-  PosnicPro.messageCentre.history();
+  LakenodePro.messageCentre.history();
 });
 
 $(document).on("click", "[data-report-test]", function () {
@@ -634,11 +634,11 @@ $(document).on("click", "[data-report-test]", function () {
   function done(message, type) {
     button
       .prop("disabled", false)
-      .text(PosnicPro.i18n.t("lang_send_test", "Send test"));
+      .text(LakenodePro.i18n.t("lang_send_test", "Send test"));
     result.text(message);
-    PosnicPro.alert(type, message);
+    LakenodePro.alert(type, message);
   }
-  PosnicPro.post(
+  LakenodePro.post(
     {
       url:
         "messaging/reports/" +

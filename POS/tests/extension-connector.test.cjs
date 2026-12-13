@@ -21,7 +21,7 @@ async function fixture(t) {
     calls++;
     assert.equal(url, grant.endpoint);
     assert.equal(options.redirect, 'error');
-    assert.equal(options.headers['x-posnic-signature'], crypto.createHmac('sha256', secret).update(options.body).digest('hex'));
+    assert.equal(options.headers['x-lakenode-signature'], crypto.createHmac('sha256', secret).update(options.body).digest('hex'));
     const body = JSON.parse(options.body);
     assert.deepEqual(body.scope, scope);
     assert.deepEqual(body.actor, actor);

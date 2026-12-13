@@ -8,7 +8,7 @@ has MongoDB extracted, credentials generated, ports resolved and printers
 installed. The first run on a machine that has none of that is the only run
 every single customer performs, and it is where installers fail.
 
-**You need:** a Windows 10 or 11 machine, 64-bit, that has never had Posnic on
+**You need:** a Windows 10 or 11 machine, 64-bit, that has never had Lakenode on
 it. A fresh virtual machine is fine and is easier to reset between attempts —
 take a snapshot before you start so you can run this more than once.
 
@@ -41,7 +41,7 @@ repeats — extracting the database, deriving ports, generating credentials.
 - [ ] The loading screen shows progress rather than hanging
 - [ ] It reaches the setup wizard **without needing a restart**
 - [ ] Time it. Record how long. Anything over five minutes needs investigating
-- [ ] Check `%APPDATA%\posnic\app.log` for errors even if it looked fine
+- [ ] Check `%APPDATA%\lakenode\app.log` for errors even if it looked fine
 
 ## 3. Setup
 
@@ -82,17 +82,17 @@ local API rather than embedded in the page, so this is worth doing carefully.
 - [ ] **Backup Manager → Backup Now.** It completes and the folder appears
 - [ ] Make another sale, so there is something to lose
 - [ ] Restore the backup. The second sale is gone, the first is there
-- [ ] Set up the scheduled task: *Settings → Backups when Posnic is closed →
+- [ ] Set up the scheduled task: *Settings → Backups when Lakenode is closed →
       Show me the command*
-- [ ] Close Posnic entirely
-- [ ] Run the task: `schtasks /Run /TN "Posnic Backup"`
-- [ ] `schtasks /Query /TN "Posnic Backup" /FO LIST /V | findstr "Last Result"`
+- [ ] Close Lakenode entirely
+- [ ] Run the task: `schtasks /Run /TN "Lakenode Backup"`
+- [ ] `schtasks /Query /TN "Lakenode Backup" /FO LIST /V | findstr "Last Result"`
       shows `0`, and a new backup folder exists — **with the app closed**
 
 ## 7. Offline
 
 - [ ] Disconnect the network entirely
-- [ ] Close and reopen Posnic. It starts normally
+- [ ] Close and reopen Lakenode. It starts normally
 - [ ] Make a sale and print a receipt
 - [ ] Reconnect
 
@@ -111,7 +111,7 @@ say so and leave this section unticked rather than skipping it silently.
       does **not** check on its own
 - [ ] Turn it back on
 - [ ] Let the update download
-- [ ] **Close Posnic.** The update installs on close
+- [ ] **Close Lakenode.** The update installs on close
 - [ ] Reopen. The version is the new one, and the shop's data is intact
 - [ ] A backup was taken immediately before the update — check the history
 
@@ -128,9 +128,9 @@ say so and leave this section unticked rather than skipping it silently.
 
 - [ ] Reinstall the current version over the top. Data survives
 - [ ] Uninstall, choosing to **keep** data. Confirm these still exist:
-      - `%APPDATA%\posnic\mongodb`
-      - `%APPDATA%\posnic\.mongodb-credentials.json`
-      - `Documents\Posnic-Backups`
+      - `%APPDATA%\lakenode\mongodb`
+      - `%APPDATA%\lakenode\.mongodb-credentials.json`
+      - `Documents\Lakenode-Backups`
 - [ ] Reinstall. The existing shop and its sales come back
 - [ ] Uninstall again, this time choosing to **delete** data. Confirm those
       paths are gone
@@ -144,7 +144,7 @@ clean pass, the log excerpt. "Mostly worked" is not a result.
 
 Attach:
 
-- `%APPDATA%\posnic\app.log` from the whole run
+- `%APPDATA%\lakenode\app.log` from the whole run
 - The Windows version and build number
 - Whether the installer was signed
 - Timings for first launch and for the update
@@ -156,5 +156,5 @@ written down is a failure that will be rediscovered by a customer, because
 nobody will remember it was ever conditional.
 
 Then reset to the snapshot and start again from Section 1 — a machine that has
-had a half-installed Posnic on it is no longer a clean machine, and the second
+had a half-installed Lakenode on it is no longer a clean machine, and the second
 run would prove nothing.

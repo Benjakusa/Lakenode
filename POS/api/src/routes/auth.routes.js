@@ -30,7 +30,7 @@ router.post('/forgot-password', passwordResetLimiter, authController.forgotPassw
 router.patch('/reset-password/:token', authController.resetPassword);
 
 /*
- * Support signing in as one of this shop's users, from the Posnic console.
+ * Support signing in as one of this shop's users, from the Lakenode console.
  *
  * Necessarily above router.use(protect): its whole job is to establish a
  * session, so requiring one first would make it unreachable. It is not

@@ -11,7 +11,7 @@ const read = name => fs.readFileSync(path.join(root, name));
 const token = read('demo-token').toString().trim();
 if (!/^[a-f0-9]{64}$/.test(token)) throw Error('Invalid demo token');
 const bundle = JSON.parse(read('published.json'));
-if (bundle.source !== 'posnic-intranet' || bundle.snapshot !== true ||
+if (bundle.source !== 'lakenode-intranet' || bundle.snapshot !== true ||
     !bundle.documents.every(d => d.visibility === 'customer' && d.status === 'published'))
   throw Error('Expected a published customer snapshot.');
 const bytes = Buffer.from(JSON.stringify(bundle));
@@ -25,7 +25,7 @@ if (speechFunction) {
   const lambda = require('@aws-sdk/client-lambda');
   const {fromIni} = require('@aws-sdk/credential-provider-ini');
   speech = new lambda.LambdaClient({region:'ap-south-1',maxAttempts:1,
-    credentials:fromIni({profile:'posnic-develop-ai-assist'})});
+    credentials:fromIni({profile:'lakenode-develop-ai-assist'})});
   InvokeCommand = lambda.InvokeCommand;
 }
 
@@ -64,11 +64,11 @@ const server = https.createServer({key:read('demo-key.pem'),cert:read('demo-cert
     }
     const data=JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if(req.url==='/api/ai-assist/access'){
-      if(!authorized || data.tenantDb!=='PosnicDevelop')return json(403,{});
+      if(!authorized || data.tenantDb!=='LakenodeDevelop')return json(403,{});
       return json(200,{cloud:true,voice:Boolean(speech),state:'active'});
     }
     if(dictate){
-      if(data.tenantDb!=='PosnicDevelop')return json(403,{});
+      if(data.tenantDb!=='LakenodeDevelop')return json(403,{});
       if(typeof data.pcm!=='string' || data.pcm.length>853336 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data.pcm))return json(400,{});
       const bytes=Buffer.byteLength(data.pcm,'base64');
       if(!bytes || bytes%2 || bytes>640000)return json(400,{});

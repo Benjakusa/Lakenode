@@ -19,7 +19,7 @@ function setup() {
     return this;
   };
   w.confirm = () => true;
-  w.PosnicPro = {
+  w.LakenodePro = {
     local: { get: () => "super_admin" },
     i18n: { t: (k, t) => t },
     alert() {},
@@ -42,8 +42,8 @@ function setup() {
 }
 test("one centre, accessible receipt switch, API/scan buttons and existing campaign form", () => {
   const { dom, w, $ } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messageCentre.mount();
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messageCentre.mount();
   assert.equal($("#message_centre").length, 1);
   assert.equal($("#message_connection [data-wa-mode]").length, 2);
   assert.equal($("#message_campaigns #campaign_name").length, 1);
@@ -64,7 +64,7 @@ test("one centre, accessible receipt switch, API/scan buttons and existing campa
 });
 test("customer selections survive searches, can be removed, and serialize as IDs", () => {
   const { dom, w, $, requests } = setup();
-  const c = w.PosnicPro.campaigns;
+  const c = w.LakenodePro.campaigns;
   c.fill({ segment: { type: "customers" } });
   const id = "64c111111111111111111111";
   requests
@@ -86,7 +86,7 @@ test("customer selections survive searches, can be removed, and serialize as IDs
 });
 test("late search results do not overwrite current category search", () => {
   const { dom, w, $, requests } = setup();
-  const c = w.PosnicPro.campaigns;
+  const c = w.LakenodePro.campaigns;
   c.fill({ segment: { type: "customers" } });
   const old = requests.at(-1);
   $("#campaign_seg_type").val("category").trigger("change");
@@ -108,8 +108,8 @@ test("failed settings save never sends a test", () => {
   const { dom, w, $, writes } = setup();
   $("#messaging_wa_test_phone").val("+919999999999");
   $("#messaging_wa_enabled").prop("checked", true);
-  w.PosnicPro.messaging.waConnected = true;
-  w.PosnicPro.messaging.test("whatsapp", "#messaging_wa_test_phone");
+  w.LakenodePro.messaging.waConnected = true;
+  w.LakenodePro.messaging.test("whatsapp", "#messaging_wa_test_phone");
   assert.equal(writes.length, 1);
   writes[0].cb({ type: "error", message: "Save failed" });
   assert.equal(writes.length, 1);
@@ -119,14 +119,14 @@ test("saving WhatsApp excludes stale SMS values and saving SMS excludes WhatsApp
   const { dom, w, $, writes } = setup();
   $("#messaging_sms_enabled").prop("checked", false);
   $("#messaging_wa_enabled").prop("checked", true);
-  w.PosnicPro.messaging.save("whatsapp");
+  w.LakenodePro.messaging.save("whatsapp");
   const wa = JSON.parse(writes[0].payload.data);
   assert.equal(wa.whatsapp_enabled, true);
   assert.equal(
     Object.keys(wa).some((k) => k.startsWith("sms_")),
     false,
   );
-  w.PosnicPro.messaging.save("sms");
+  w.LakenodePro.messaging.save("sms");
   const sms = JSON.parse(writes[1].payload.data);
   assert.equal(sms.sms_enabled, false);
   assert.equal(
@@ -139,9 +139,9 @@ test("provider setup help follows selection and offers safe official links", () 
   const { dom, w, $ } = setup();
   const providers =
     require("../api/src/services/sms-providers").listProviders();
-  w.PosnicPro.messaging.providers = providers;
+  w.LakenodePro.messaging.providers = providers;
   for (const p of providers) {
-    w.PosnicPro.messaging.renderFields(p.id, {}, {});
+    w.LakenodePro.messaging.renderFields(p.id, {}, {});
     assert.match($("#messaging_provider_note summary").text(), /How to set up/);
     if (p.id !== "custom") assert.ok($("#messaging_provider_note a").length);
     $("#messaging_provider_note a").each(function () {
@@ -149,12 +149,12 @@ test("provider setup help follows selection and offers safe official links", () 
       assert.equal($(this).attr("rel"), "noopener noreferrer");
     });
   }
-  w.PosnicPro.messaging.renderFields("msg91", {}, {});
+  w.LakenodePro.messaging.renderFields("msg91", {}, {});
   assert.match($("#messaging_provider_note").text(), /name and url/);
-  w.PosnicPro.messaging.renderFields("brevo", {}, {});
+  w.LakenodePro.messaging.renderFields("brevo", {}, {});
   assert.doesNotMatch($("#messaging_provider_note").text(), /MSG91/);
   assert.match($("#messaging_provider_note").text(), /SMTP key is for email/);
-  w.PosnicPro.messaging.renderFields("", {}, {});
+  w.LakenodePro.messaging.renderFields("", {}, {});
   assert.equal($("#messaging_provider_note").text(), "");
   assert.ok($('#messaging_wa_cloud a[href*="developers.facebook.com"]').length);
   assert.ok($('#messaging_email_help a[href*="help.brevo.com"]').length);
@@ -162,8 +162,8 @@ test("provider setup help follows selection and offers safe official links", () 
 });
 test("failed automatic preference save reverts switch and preserves other settings", () => {
   const { dom, w, $, requests, writes } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messageCentre.show("automatic");
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messageCentre.show("automatic");
   requests
     .find((r) => r.url === "credit/settings")
     .cb({
@@ -186,7 +186,7 @@ test("failed automatic preference save reverts switch and preserves other settin
 
 test("review checks audience without sending and invalidates when content changes", () => {
   const { dom, w, $, writes } = setup();
-  const c = w.PosnicPro.campaigns;
+  const c = w.LakenodePro.campaigns;
   c.fill({
     name: "Greeting",
     message: "Hello {name}",
@@ -223,7 +223,7 @@ test("review checks audience without sending and invalidates when content change
 
 test("review with no reachable customers cannot send or schedule", () => {
   const { dom, w, $, writes } = setup();
-  const c = w.PosnicPro.campaigns;
+  const c = w.LakenodePro.campaigns;
   c.fill({ name: "Greeting", message: "Hello", segment: { type: "all" } });
   c.preview();
   writes[0].cb({
@@ -236,16 +236,16 @@ test("review with no reachable customers cannot send or schedule", () => {
 });
 test("service settings stay together while report delivery has its own tab", () => {
   const { dom, w, $, writes } = setup();
-  w.PosnicPro.messageCentre.mount();
+  w.LakenodePro.messageCentre.mount();
   assert.equal($("#message_email #email_smtp_host").length, 1);
   assert.equal($("#message_previous_reports #email_add").length, 1);
   $("[data-message-channel=email]").trigger("click");
   assert.equal($("#message_email").prop("hidden"), false);
   assert.equal($("#message_whatsapp").prop("hidden"), true);
-  w.PosnicPro.messageCentre.show("reports");
+  w.LakenodePro.messageCentre.show("reports");
   assert.equal($("#message_reports").prop("hidden"), false);
   assert.equal($("#message_connection").prop("hidden"), true);
-  w.PosnicPro.messageCentre.editReport();
+  w.LakenodePro.messageCentre.editReport();
   assert.equal($("#message_report_form [name=enabled]").prop("checked"), false);
   $("#message_report_form [name=destination]").val("owner@example.com");
   $("#message_report_form [name=frequency]").val("monthly").trigger("change");
@@ -257,66 +257,66 @@ test("service settings stay together while report delivery has its own tab", () 
 });
 test("linked phone with sending disabled cannot send or save a test", () => {
   const { dom, w, $, writes } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messaging.waConnected = true;
-  w.PosnicPro.messaging.render({ whatsapp_enabled: false });
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messaging.waConnected = true;
+  w.LakenodePro.messaging.render({ whatsapp_enabled: false });
   assert.equal($("#messaging_wa_test_btn").prop("disabled"), true);
   assert.match($("#messaging_wa_readiness").text(), /Sending is off/);
   $("#messaging_wa_test_phone").val("+919008427482");
-  w.PosnicPro.messaging.test("whatsapp", "#messaging_wa_test_phone");
+  w.LakenodePro.messaging.test("whatsapp", "#messaging_wa_test_phone");
   assert.equal(writes.length, 0);
   dom.window.close();
 });
 test("invalid number and disconnected scan session are blocked before save", () => {
   const { dom, w, $, writes } = setup();
-  w.PosnicPro.messaging.render({ whatsapp_enabled: true });
+  w.LakenodePro.messaging.render({ whatsapp_enabled: true });
   $("#messaging_wa_test_phone").val("9008427482");
-  w.PosnicPro.messaging.test("whatsapp", "#messaging_wa_test_phone");
+  w.LakenodePro.messaging.test("whatsapp", "#messaging_wa_test_phone");
   assert.equal(writes.length, 0);
   $("#messaging_wa_test_phone").val("+919008427482");
-  w.PosnicPro.messaging.test("whatsapp", "#messaging_wa_test_phone");
+  w.LakenodePro.messaging.test("whatsapp", "#messaging_wa_test_phone");
   assert.equal(writes.length, 0);
   dom.window.close();
 });
 test("test sends once, uses country code, and unlocks after provider failure", () => {
   const { dom, w, $, writes } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messaging.waConnected = true;
-  w.PosnicPro.messaging.render({ whatsapp_enabled: true });
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messaging.waConnected = true;
+  w.LakenodePro.messaging.render({ whatsapp_enabled: true });
   $("#messaging_wa_test_phone").val("+91 90084 27482");
-  w.PosnicPro.messaging.test("whatsapp", "#messaging_wa_test_phone");
-  w.PosnicPro.messaging.test("whatsapp", "#messaging_wa_test_phone");
+  w.LakenodePro.messaging.test("whatsapp", "#messaging_wa_test_phone");
+  w.LakenodePro.messaging.test("whatsapp", "#messaging_wa_test_phone");
   assert.equal(writes.length, 1);
   writes[0].cb({ type: "success" });
   assert.equal(writes.length, 2);
   assert.equal(JSON.parse(writes[1].payload.data).phone, "+919008427482");
   writes[1].cb({ type: "error", message: "Sender offline" });
-  assert.equal(w.PosnicPro.messaging.testPending, false);
+  assert.equal(w.LakenodePro.messaging.testPending, false);
   assert.match($("#messaging_test_result").text(), /Sender offline/);
   assert.equal($("#messaging_wa_test_btn").prop("disabled"), false);
   dom.window.close();
 });
 test("HTTP errors release the test button and preserve the server explanation", () => {
   const { dom, w, $, writes } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messaging.waConnected = true;
-  w.PosnicPro.messaging.render({ whatsapp_enabled: true });
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messaging.waConnected = true;
+  w.LakenodePro.messaging.render({ whatsapp_enabled: true });
   $("#messaging_wa_test_phone").val("+919008427482");
-  w.PosnicPro.messaging.test("whatsapp", "#messaging_wa_test_phone");
+  w.LakenodePro.messaging.test("whatsapp", "#messaging_wa_test_phone");
   writes[0].cb({ type: "success" });
   writes[1].failure({
     status: 400,
     responseJSON: { message: "Phone disconnected" },
   });
-  assert.equal(w.PosnicPro.messaging.testPending, false);
+  assert.equal(w.LakenodePro.messaging.testPending, false);
   assert.match($("#messaging_test_result").text(), /Phone disconnected/);
   dom.window.close();
 });
 
 test("history HTTP failures stop loading and allow a successful retry", () => {
   const { dom, w, $, requests } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messageCentre.show("history");
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messageCentre.show("history");
   requests.find((r) => r.url === "messaging/history").failure({ status: 404 });
   assert.doesNotMatch($("#message_history").text(), /Loading/);
   assert.match($("#message_history").text(), /Refresh the page/);
@@ -329,7 +329,7 @@ test("history HTTP failures stop loading and allow a successful retry", () => {
 });
 test("WhatsApp providers show only their fields, setup guide and isolated credentials", () => {
   const { dom, w, $ } = setup();
-  w.PosnicPro.messageCentre.mount();
+  w.LakenodePro.messageCentre.mount();
   const providers = require("../api/src/services/whatsapp-providers").list();
   const settings = {
     whatsapp_enabled: true,
@@ -338,7 +338,7 @@ test("WhatsApp providers show only their fields, setup guide and isolated creden
     whatsapp_cloud: { provider: "brevo", sender_number: "919008427482" },
     whatsapp_secrets_set: { api_key: true },
   };
-  w.PosnicPro.messaging.render(settings);
+  w.LakenodePro.messaging.render(settings);
   assert.equal($("#messaging_wa_provider option").length, 7);
   assert.equal($("#messaging_wa_meta_fields").css("display"), "none");
   assert.match($("#messaging_wa_provider_fields").text(), /Set up Brevo/);
@@ -347,7 +347,7 @@ test("WhatsApp providers show only their fields, setup guide and isolated creden
   $("#messaging_wa_provider").val("twilio").trigger("change");
   assert.equal($("#messaging_wa_field_api_key").length, 0);
   assert.equal($("#messaging_wa_field_auth_token").val(), "");
-  const data = w.PosnicPro.messaging.collect("whatsapp");
+  const data = w.LakenodePro.messaging.collect("whatsapp");
   assert.equal(data.whatsapp_cloud.provider, "twilio");
   assert.equal(data.whatsapp_cloud.api_key, undefined);
   assert.equal(data.sms_config, undefined);
@@ -362,7 +362,7 @@ test("WhatsApp providers show only their fields, setup guide and isolated creden
 
 test("review is the send confirmation, double clicks send once and network failure requires review again", () => {
   const { dom, w, $, writes } = setup();
-  const c = w.PosnicPro.campaigns;
+  const c = w.LakenodePro.campaigns;
   w.confirm = () => {
     throw Error("Native dialog must not open");
   };
@@ -391,7 +391,7 @@ test("review is the send confirmation, double clicks send once and network failu
 
 test("send failures stay visible with the provider reason instead of success", () => {
   const { dom, w, $, writes } = setup();
-  const c = w.PosnicPro.campaigns;
+  const c = w.LakenodePro.campaigns;
   c.fill({ name: "Test", message: "Hello", segment: { type: "all" } });
   c.preview();
   writes[0].cb({
@@ -419,7 +419,7 @@ test("send failures stay visible with the provider reason instead of success", (
 
 test("message starter cancellation preserves the draft and confirmation replaces it without a native popup", () => {
   const { dom, w, $ } = setup();
-  w.PosnicPro.campaigns.mountAudience();
+  w.LakenodePro.campaigns.mountAudience();
   let accept, cancel;
   w.confirm = () => {
     throw new Error("Native dialog is forbidden");
@@ -452,7 +452,7 @@ test("campaign deletion waits for the in-app confirmation and cancellation does 
       cancel = no;
     },
   });
-  w.PosnicPro.campaigns.remove = (id) => {
+  w.LakenodePro.campaigns.remove = (id) => {
     removed = id;
   };
   $("body").append(
@@ -469,8 +469,8 @@ test("campaign deletion waits for the in-app confirmation and cancellation does 
 
 test("report editor offers SMS and keeps new schedules off", () => {
   const { dom, w, $ } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messageCentre.editReport({});
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messageCentre.editReport({});
   assert.equal(
     $('#message_report_form [name="channel"] option[value="sms"]').length,
     1,
@@ -507,8 +507,8 @@ test("report submission keeps its result visible and blocks duplicate clicks", (
 
 test("report history distinguishes provider acceptance from recipient delivery", () => {
   const { dom, w, $, requests } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messageCentre.reports();
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messageCentre.reports();
   requests
     .at(-1)
     .cb({
@@ -537,8 +537,8 @@ test("report history distinguishes provider acceptance from recipient delivery",
 
 test("report loading failures stop the spinner and retry without sending", () => {
   const { dom, w, $, requests, writes } = setup();
-  w.PosnicPro.messageCentre.mount();
-  w.PosnicPro.messageCentre.reports();
+  w.LakenodePro.messageCentre.mount();
+  w.LakenodePro.messageCentre.reports();
   requests
     .at(-1)
     .failure({
@@ -570,9 +570,9 @@ test("report loading failures stop the spinner and retry without sending", () =>
 
 test("staff without messaging grants cannot open messaging sections", () => {
   const { dom, w, $, requests } = setup();
-  w.PosnicPro.local.get = () => "cashier";
-  w.PosnicPro.userACL = { messaging: {} };
-  w.PosnicPro.messaging.load();
+  w.LakenodePro.local.get = () => "cashier";
+  w.LakenodePro.userACL = { messaging: {} };
+  w.LakenodePro.messaging.load();
   assert.equal(requests.length, 0);
   assert.equal($("#messaging_body").css("display"), "none");
   dom.window.close();
@@ -580,9 +580,9 @@ test("staff without messaging grants cannot open messaging sections", () => {
 
 test("history-only staff load history without requesting provider credentials", () => {
   const { dom, w, $, requests } = setup();
-  w.PosnicPro.local.get = () => "cashier";
-  w.PosnicPro.userACL = { messaging: { read: true, view_history: true } };
-  w.PosnicPro.messaging.load();
+  w.LakenodePro.local.get = () => "cashier";
+  w.LakenodePro.userACL = { messaging: { read: true, view_history: true } };
+  w.LakenodePro.messaging.load();
   assert.equal($("#message_history").prop("hidden"), false);
   assert.equal($("#message_connection").prop("hidden"), true);
   assert.ok(
@@ -593,11 +593,11 @@ test("history-only staff load history without requesting provider credentials", 
 
 test("bulk SMS staff cannot select WhatsApp or read campaign history", () => {
   const { dom, w, $, requests } = setup();
-  w.PosnicPro.local.get = () => "cashier";
-  w.PosnicPro.userACL = {
+  w.LakenodePro.local.get = () => "cashier";
+  w.LakenodePro.userACL = {
     messaging: { read: true, send_bulk: true, send_sms: true },
   };
-  w.PosnicPro.messageCentre.mount();
+  w.LakenodePro.messageCentre.mount();
   assert.equal(
     $("#campaign_channel option[value=whatsapp]").prop("disabled"),
     true,

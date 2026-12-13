@@ -60,7 +60,7 @@ router.post('/', validateCreateSupplier, bindController(suppliersController.add)
 router.delete('/', validateBulkDelete, bindController(suppliersController.delete));
 
 // DELETE /suppliers/delete - Legacy PHP-compatible bulk delete endpoint
-// Frontend calls this URL via PosnicPro.deleteTableSelectedRowData
+// Frontend calls this URL via LakenodePro.deleteTableSelectedRowData
 router.delete('/delete', validateBulkDelete, bindController(suppliersController.delete));
 
 // Validate ObjectId middleware

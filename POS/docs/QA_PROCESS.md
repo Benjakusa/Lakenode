@@ -46,7 +46,7 @@ the comment and a maintainer will.
 
 ### If it works
 
-> Tried on develop.posnic.io. Added a product with a 5% tax rate, sold two of
+> Tried on develop.lakenode.io. Added a product with a 5% tax rate, sold two of
 > them, paid cash. Receipt totals and the tax line were right. Also checked the
 > sale appears in Sales History with the same total.
 >
@@ -83,7 +83,7 @@ searching one.
 overflows a button or wraps badly is a real defect, because screens were laid
 out around English.
 
-**Does it work offline?** Posnic is offline-first and shops lose connections.
+**Does it work offline?** Lakenode is offline-first and shops lose connections.
 For anything touching sales or printing, try it with the network off.
 
 **Does it survive a reload?** Refresh mid-flow and see whether the app comes

@@ -86,7 +86,7 @@ w.scrollTo=()=>{}; w.HTMLElement.prototype.scrollIntoView=function(){}; w.crypto
 w.prompt=()=>{throw Error('prompt() is not supported.');};
 w.swal=async options=>options.preConfirm('Local test reversal');
 const actor=req.user;
-w.PosnicPro={local:{get:()=>req.tenantContext.branchId},i18n:{t:(k,v)=>v},request:async(o,ok,bad)=>{try{
+w.LakenodePro={local:{get:()=>req.tenantContext.branchId},i18n:{t:(k,v)=>v},request:async(o,ok,bad)=>{try{
 const u=new URL(o.url,'http://localhost'),body=o.data?JSON.parse(o.data):{},request={...req,user:actor,query:Object.fromEntries(u.searchParams),body,method:o.method||'GET'};let data;
 if(u.pathname==='/items/priceSheet')data=[{id:req.tenantContext.branchId,name:'Test branch'}];
 else if(u.pathname==='/inventory-counts/catalogue')data=await inventory.catalogue(request);
@@ -96,7 +96,7 @@ else {const parts=u.pathname.split('/');request.params={id:parts[3]};data=await 
 ok({type:'success',data:JSON.parse(JSON.stringify(data))});}catch(e){bad({responseJSON:{message:e.message}});}}};
 w.eval(fs.readFileSync(require('path').join(__dirname,'../../frontend/static/script/js/modules/js/inventory_counts.js'),'utf8'));
 const wait=async fn=>{for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,5));}throw new Error(w.document.body.textContent);};
-await w.PosnicPro.inventorycounts.openSpoilage();w.$('#sp_new').click();await wait(()=>w.$('.sp_add_result').length);
+await w.LakenodePro.inventorycounts.openSpoilage();w.$('#sp_new').click();await wait(()=>w.$('.sp_add_result').length);
 w.$('.sp_add_result').first().click();w.$('.sp_qty').val('1.500');w.$('.sp_remarks').val('Crushed in transit');w.$('#sp_save').click();await wait(()=>w.$('#sp_reverse').length);
 assert.equal(await stock(),8.5);assert.match(w.$('#sp_detail').text(),/Completed/);
 assert.equal(w.$('#sp_policy,#sp_accept,#sp_submit_new').length,0);

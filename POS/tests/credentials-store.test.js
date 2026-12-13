@@ -23,10 +23,10 @@ const store = require('../src/credentials-store');
 const lc = require('../src/local-crypto');
 
 const PASSWORD = 'JstHH8Az3bJaqE*^9YUM';
-const USERNAME = 'posnic_admin';
+const USERNAME = 'lakenode_admin';
 
 function scratch() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-creds-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-creds-'));
   return { dir, file: path.join(dir, store.CREDENTIALS_FILE) };
 }
 
@@ -50,7 +50,7 @@ test('the password is not in the file, and neither is a uri carrying it', () => 
     {
       username: USERNAME,
       password: PASSWORD,
-      uri: `mongodb://${USERNAME}:${PASSWORD}@localhost:47590/PosnicPro?authSource=admin`,
+      uri: `mongodb://${USERNAME}:${PASSWORD}@localhost:47590/LakenodePro?authSource=admin`,
     },
     dir,
     NO_KEYSTORE
@@ -73,7 +73,7 @@ test('the rebuilt uri keeps the derived port and database', () => {
     {
       username: USERNAME,
       password: PASSWORD,
-      uri: `mongodb://${USERNAME}:${PASSWORD}@localhost:47590/PosnicPro?authSource=admin`,
+      uri: `mongodb://${USERNAME}:${PASSWORD}@localhost:47590/LakenodePro?authSource=admin`,
     },
     dir,
     NO_KEYSTORE
@@ -82,7 +82,7 @@ test('the rebuilt uri keeps the derived port and database', () => {
   const got = store.read([file], dir, NO_KEYSTORE);
   const url = new URL(got.uri);
   assert.strictEqual(url.port, '47590');
-  assert.strictEqual(url.pathname, '/PosnicPro');
+  assert.strictEqual(url.pathname, '/LakenodePro');
   assert.strictEqual(url.searchParams.get('authSource'), 'admin');
   assert.strictEqual(decodeURIComponent(url.password), PASSWORD);
 });
@@ -108,7 +108,7 @@ test('an install made before encryption still reads, and says so', () => {
     JSON.stringify({
       username: USERNAME,
       password: PASSWORD,
-      uri: `mongodb://${USERNAME}:${PASSWORD}@localhost:47590/PosnicPro?authSource=admin`,
+      uri: `mongodb://${USERNAME}:${PASSWORD}@localhost:47590/LakenodePro?authSource=admin`,
       created: '2026-01-01T00:00:00.000Z',
     })
   );
@@ -124,7 +124,7 @@ test('rewriting a plaintext install encrypts it without changing what it means',
   const original = {
     username: USERNAME,
     password: PASSWORD,
-    uri: `mongodb://${USERNAME}:${PASSWORD}@localhost:47590/PosnicPro?authSource=admin`,
+    uri: `mongodb://${USERNAME}:${PASSWORD}@localhost:47590/LakenodePro?authSource=admin`,
   };
   fs.writeFileSync(file, JSON.stringify(original));
 

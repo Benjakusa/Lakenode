@@ -24,8 +24,8 @@ test('dry comparison is default; applies require explicit tenant and backup', ()
   assert.equal(parseArgs(['--apply', '--only=hmfuniform', '--backup-dir=x']).dry, false);
 });
 test('tenant identity rejects duplicate databases, invalid IDs and traversal', () => {
-  const t = { license: String(license), subdomain: 'hmf', tenantDb: 'posnic_t_hmf' };
-  assert.equal(validateTargets([t], 'hmf')[0].tenantDb, 'posnic_t_hmf');
+  const t = { license: String(license), subdomain: 'hmf', tenantDb: 'lakenode_t_hmf' };
+  assert.equal(validateTargets([t], 'hmf')[0].tenantDb, 'lakenode_t_hmf');
   assert.throws(() => validateTargets([t, { ...t, subdomain: 'other' }]), /repeated/);
   assert.throws(() => validateTargets([{ ...t, tenantDb: '../Web' }]), /Invalid/);
   assert.throws(() => validateTargets([{ ...t, license: 'bad' }]), /Invalid/);
@@ -121,7 +121,7 @@ test('execution journals and credentials are excluded from the business copy', (
 test('real Mongo reconciliation: dry run, backup, apply, retry, CAS and tombstones', { timeout: 120000 }, async () => {
   const server = await MongoMemoryServer.create();
   const client = new MongoClient(server.getUri());
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-migration-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-migration-'));
   let journal;
   try {
     await client.connect(); const source = client.db('legacy'), destination = client.db('tenant');

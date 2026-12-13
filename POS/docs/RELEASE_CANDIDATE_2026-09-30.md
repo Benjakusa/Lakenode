@@ -2,7 +2,7 @@
 
 Status: local Windows verification build; not approved for public release.
 
-Test installer: `D:/Posnic-builds/release-test-2026-09-30/Posnic-1.8.4-release-test-20260930-windows-x64-installer.exe`.
+Test installer: `D:/Lakenode-builds/release-test-2026-09-30/Lakenode-1.8.4-release-test-20260930-windows-x64-installer.exe`.
 Its application version remains 1.8.4. The filename distinguishes it from older
 test installers. No tag, public release, or automatic update was published.
 
@@ -29,7 +29,7 @@ test installers. No tag, public release, or automatic update was published.
 ## Build contents and evidence
 
 The build uses the security-reviewed source snapshot at
-`D:/Posnic-builds/security-review-2026-09-30/source`, updated with the kitchen and
+`D:/Lakenode-builds/security-review-2026-09-30/source`, updated with the kitchen and
 toolbar changes from `codex/captain-toolbar-polish`. Existing outlet/room
 identification is preserved. This combined snapshot is not a single clean
 release commit yet.

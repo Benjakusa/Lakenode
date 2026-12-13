@@ -2,14 +2,14 @@
 
 **Version 1.0 — 5 August 2026**
 
-For customers who need a written data processing agreement covering Posnic
+For customers who need a written data processing agreement covering Lakenode
 Cloud. Forms part of [TERMS_OF_USE.md](TERMS_OF_USE.md).
 
 ---
 
 ## 1. Roles
 
-For personal data in Posnic Cloud:
+For personal data in Lakenode Cloud:
 
 - **You are the controller** (under the GDPR) and the **Data Fiduciary** (under
   India's Digital Personal Data Protection Act 2023). You decide what is
@@ -24,12 +24,12 @@ and cannot, do that for you.
 
 | | |
 |---|---|
-| **Subject matter** | Providing Posnic Cloud: sync, off-site backup, dashboard |
+| **Subject matter** | Providing Lakenode Cloud: sync, off-site backup, dashboard |
 | **Duration** | For as long as your subscription runs, plus 30 days for export |
 | **Nature and purpose** | Storage, transmission, backup and retrieval of shop records |
 | **Types of personal data** | Customer names, phone numbers, email and postal addresses, purchase history; staff names, logins and activity records |
 | **Categories of data subject** | Your customers, and your staff |
-| **Special category data** | None expected. Posnic has no field for health, biometric or similar data. Do not put it in a free-text field. |
+| **Special category data** | None expected. Lakenode has no field for health, biometric or similar data. Do not put it in a free-text field. |
 
 ## 3. Our obligations
 
@@ -66,7 +66,7 @@ You will:
 1. Collect and use personal data lawfully, with a valid basis and any notice or
    consent your customers are owed.
 2. Give lawful instructions.
-3. Configure Posnic appropriately — including who on your staff has access, and
+3. Configure Lakenode appropriately — including who on your staff has access, and
    which integrations in `SUBPROCESSORS.md` you switch on.
 4. Not put special category data into free-text fields.
 5. Keep your own credentials secure.
@@ -124,7 +124,7 @@ fix it at our cost.
 
 ## 8. International transfer
 
-Posnic Cloud data is intended to be stored **in India**. If we ever transfer it
+Lakenode Cloud data is intended to be stored **in India**. If we ever transfer it
 outside India we will do so only with a lawful transfer mechanism — standard
 contractual clauses or an adequacy finding — and update
 [SUBPROCESSORS.md](SUBPROCESSORS.md) with 30 days' notice first.
@@ -162,6 +162,6 @@ details. We will confirm the version, sign it, and note the execution date.
 
 ---
 
-**Posnic Innovations**, Tamil Nadu, India
+**Lakenode Innovations**, Tamil Nadu, India
 **Data protection contact:** info@posnic.com
 **Security:** info@posnic.com

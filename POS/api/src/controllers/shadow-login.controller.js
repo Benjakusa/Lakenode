@@ -156,7 +156,7 @@ async function shadowLogin(req, res) {
    * Hand the token to the browser the way this shop's UI actually reads it.
    *
    * Setting the cookie and redirecting to / looked right and did not work: the
-   * frontend authenticates from localStorage.posnic_jwt_token (see
+   * frontend authenticates from localStorage.lakenode_jwt_token (see
    * static/script/js/core/ajax.js), so it found no token, and the support link
    * landed on the login page every time.
    *
@@ -172,7 +172,7 @@ async function shadowLogin(req, res) {
   /*
    * Both halves of a session, not just the token.
    *
-   * This page used to set localStorage.posnic_jwt_token and nothing else, and
+   * This page used to set localStorage.lakenode_jwt_token and nothing else, and
    * support kept reporting that "sign in as user" just lands on the login
    * page. It was not a permissions problem or a bad token - the token was
    * fine, and the API accepted it.
@@ -181,7 +181,7 @@ async function shadowLogin(req, res) {
    * real sign-in path sets both (see users.js around lines 606-752, and
    * lock-screen.js restore()):
    *
-   *     localStorage.posnic_jwt_token = <jwt>
+   *     localStorage.lakenode_jwt_token = <jwt>
    *     document.cookie loginuser=yes
    *
    * With the token but no `loginuser`, the app treats the visit as
@@ -278,7 +278,7 @@ async function shadowLogin(req, res) {
 <script>
 (function () {
   var d = ${payload};
-  try { localStorage.setItem('posnic_jwt_token', d.token); } catch (e) {}
+  try { localStorage.setItem('lakenode_jwt_token', d.token); } catch (e) {}
   // Browser-local display preference; support sessions and older links leave it alone.
   try {
     if (d.language) {

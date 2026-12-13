@@ -75,7 +75,7 @@ Final native retest: Undo displayed the app dialog, accepted the reason, restore
 ## Remaining fixes completed - final retention/login build
 
 - Modern login now supports the installed http-status package export format. Actual installed API checks returned 400 for missing fields, 401 for wrong credentials and 200 for valid credentials; legacy desktop login also passed.
-- Desktop uploads now live under the retained user-data folder. Cloud keeps its existing API uploads location unless POSNIC_UPLOADS_DIR is explicitly configured. API readers/writers and the desktop sync agent resolve the same directory.
+- Desktop uploads now live under the retained user-data folder. Cloud keeps its existing API uploads location unless LAKENODE_UPLOADS_DIR is explicitly configured. API readers/writers and the desktop sync agent resolve the same directory.
 - The installer migrates legacy uploads before invoking the previous uninstaller. Runtime migration also supports existing/portable layouts. Both merge without overwriting newer retained files. Fresh-shop recovery includes images; uninstall Keep business data retains them with the database.
 - Restored the test profile's demo photographs from the official INR retail dataset without recreating products or changing stock. An actual upgrade preserved all 37 file hashes, and the image endpoint returned HTTP 200. Already deleted customer-specific originals cannot be reconstructed without a backup or a cloud copy.
 - Installed testing caught a missing migration-helper package resource; package configuration and package verification now explicitly include it.

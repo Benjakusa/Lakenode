@@ -48,7 +48,7 @@ function loadAllHtml() {
  * anyone typed a word of the eleventh.
  *
  * Now there is one tree. The tag stays in the page carrying its key and its
- * English, and PosnicPro.i18n swaps the text in at load. English is therefore
+ * English, and LakenodePro.i18n swaps the text in at load. English is therefore
  * not "the default language" but the text physically present - it renders with
  * no dictionary, offline, on first run, and if every fetch fails.
  *

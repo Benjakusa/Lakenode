@@ -1,6 +1,6 @@
 /* Receipt designer labels are explicit so the language catalog can extract them. */
-PosnicPro.receiptDesignLabel = function (value, translate) {
-    translate = translate || function (key, fallback) { return PosnicPro.i18n.t(key, fallback); };
+LakenodePro.receiptDesignLabel = function (value, translate) {
+    translate = translate || function (key, fallback) { return LakenodePro.i18n.t(key, fallback); };
     switch (value) {
     case "Item column heading": return translate('lang_rd_item_column_heading', 'Item column heading');
     case "112 mm thermal": return translate('lang_rd_112_mm_thermal', '112 mm thermal');

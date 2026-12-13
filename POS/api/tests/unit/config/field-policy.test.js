@@ -2,7 +2,7 @@
  * Nothing sensitive leaves this machine without somebody having decided.
  *
  * There was no list of what may be synced, so every field a model stored was
- * implicitly eligible to go to Posnic Cloud in plain text - including a shop's
+ * implicitly eligible to go to Lakenode Cloud in plain text - including a shop's
  * Razorpay secret, its SMTP password and its SMS provider password. Those are
  * not business records; they let the holder take payments and send messages as
  * the merchant.

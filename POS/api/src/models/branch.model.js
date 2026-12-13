@@ -1093,7 +1093,7 @@ class BranchModel {
           return {
             status: false,
             message:
-              `Your Posnic plan covers ${cloudBranchLimit} outlet${cloudBranchLimit > 1 ? 's' : ''}. ` +
+              `Your Lakenode plan covers ${cloudBranchLimit} outlet${cloudBranchLimit > 1 ? 's' : ''}. ` +
               'Add another from your account, or contact your provider.',
             data: null,
           };
@@ -1322,7 +1322,7 @@ class BranchModel {
         // supplier.model.js enforces a unique index on email; a shared blank
         // string collides on every branch after the first, so give each
         // default supplier a placeholder that's unique per branch.
-        email: `anonymous-supplier-${branchId}@posnic.local`,
+        email: `anonymous-supplier-${branchId}@lakenode.local`,
         phone: '',
         address: '',
         sortname: '',

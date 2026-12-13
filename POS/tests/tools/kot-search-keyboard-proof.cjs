@@ -15,7 +15,7 @@ const puppeteer = require(path.join(root, 'api/node_modules/puppeteer'));
       const catalogue = [{ item_id: 'tea', item_name: 'Tea', image, selling_price: 50, tax: 5, tax_type: 'exclusive', track_inventory: false, short_code: 'TE', item_code: '001' },
         { item_id: 'cb', item_name: 'Chicken Biryani', image, selling_price: 200, track_inventory: false, short_code: 'CB' }];
       window.requests = []; window.savedItems = []; window.pendingLookups = [];
-      window.PosnicPro = { kot: {}, sales: { _billingCatalogue: catalogue, _catalogueAt: Date.now() },
+      window.LakenodePro = { kot: {}, sales: { _billingCatalogue: catalogue, _catalogueAt: Date.now() },
         local: { get: key => key === 'currencySign' ? '₹' : null }, i18n: { t: (_key, text) => text }, alert() {},
         escapeHtml: value => $('<i>').text(value).html(), resolveTile: () => ({ color: '#888' }),
         get(params, done, failed) {
@@ -35,16 +35,16 @@ const puppeteer = require(path.join(root, 'api/node_modules/puppeteer'));
       };
     });
     const sales = fs.readFileSync(path.join(root, 'frontend/static/script/js/modules/js/sales.js'), 'utf8');
-    await page.addScriptTag({ content: sales.slice(sales.indexOf('PosnicPro.sugRow ='), sales.indexOf('PosnicPro.sugActionRow =')) });
+    await page.addScriptTag({ content: sales.slice(sales.indexOf('LakenodePro.sugRow ='), sales.indexOf('LakenodePro.sugActionRow =')) });
     const kot = fs.readFileSync(path.join(root, 'frontend/static/script/js/modules/js/kot.js'), 'utf8');
     await page.addScriptTag({ content: kot.slice(0, kot.indexOf('\n};') + 3) });
     await page.evaluate(() => {
-      $('#panel').html(PosnicPro.kot.buildTableDetailsPanel('4', [{ _id: 'order', items: [{ item_id: 'bread', item_name: 'Bread', item_quantity: 1, item_price: 20 }] }], 1));
-      PosnicPro.kot.updateTotalDisplay = () => {};
-      PosnicPro.kot.initModifyUpdateHandlers();
+      $('#panel').html(LakenodePro.kot.buildTableDetailsPanel('4', [{ _id: 'order', items: [{ item_id: 'bread', item_name: 'Bread', item_quantity: 1, item_price: 20 }] }], 1));
+      LakenodePro.kot.updateTotalDisplay = () => {};
+      LakenodePro.kot.initModifyUpdateHandlers();
       $('.kot-modify-btn').trigger('click');
       $('#kot_add_item_modal').data('sale-id', 'order');
-      PosnicPro.kot.initItemSearch();
+      LakenodePro.kot.initItemSearch();
     });
     async function choose(selector, query) {
       await page.focus(selector); await page.type(selector, query);
@@ -56,7 +56,7 @@ const puppeteer = require(path.join(root, 'api/node_modules/puppeteer'));
         return { left: Math.abs(results.left - input.left), top: Math.abs(results.top - input.bottom) };
       }, selector);
       assert.ok(bounds.left < 2 && bounds.top < 2, 'Results must align directly below their search input');
-      if (process.env.POSNIC_PICKER_PROOF_DIR) { fs.mkdirSync(process.env.POSNIC_PICKER_PROOF_DIR, {recursive:true}); await page.screenshot({path:path.join(process.env.POSNIC_PICKER_PROOF_DIR, selector === '#kot_item_search' ? 'add-search.png' : 'modify-search.png')}); }
+      if (process.env.LAKENODE_PICKER_PROOF_DIR) { fs.mkdirSync(process.env.LAKENODE_PICKER_PROOF_DIR, {recursive:true}); await page.screenshot({path:path.join(process.env.LAKENODE_PICKER_PROOF_DIR, selector === '#kot_item_search' ? 'add-search.png' : 'modify-search.png')}); }
       await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => document.activeElement.closest('.kot-search-quantity'));
@@ -70,7 +70,7 @@ const puppeteer = require(path.join(root, 'api/node_modules/puppeteer'));
     assert.equal(await page.$eval('[data-item-id=tea] .qty-input', input => input.value), '4');
     await choose('.kot-product-search', 'CB'); await page.keyboard.press('Escape');
     assert.equal(await page.$$eval('.kot-item-qty-controls', rows => rows.length), 2);
-    await page.evaluate(() => { window.orderSaves = 0; PosnicPro.kot.saveQuantityChanges = () => { window.orderSaves++; }; });
+    await page.evaluate(() => { window.orderSaves = 0; LakenodePro.kot.saveQuantityChanges = () => { window.orderSaves++; }; });
     await page.focus('.kot-product-search'); await page.keyboard.down('Control'); await page.keyboard.press('Enter'); await page.keyboard.up('Control');
     assert.equal(await page.evaluate(() => orderSaves), 1);
     await page.evaluate(() => new Promise(resolve => $('#kot_add_item_modal').one('shown.bs.modal', resolve).modal('show')));
@@ -85,7 +85,7 @@ const puppeteer = require(path.join(root, 'api/node_modules/puppeteer'));
     await page.waitForFunction(() => document.activeElement.id === 'kot_item_search');
     assert.deepEqual(await page.evaluate(() => requests[1].items.map(item => [item.product_id, item.quantity])), [['cb', 3], ['tea', 2]]);
     // Late responses must not replace the more recent query's results.
-    await page.evaluate(() => { PosnicPro.sales._billingCatalogue = null; });
+    await page.evaluate(() => { LakenodePro.sales._billingCatalogue = null; });
     await page.type('#kot_item_search', 'old'); await page.waitForFunction(() => pendingLookups.length > 0);
     await page.$eval('#kot_item_search', input => { input.value = 'new'; input.dispatchEvent(new Event('input', { bubbles: true })); });
     await page.waitForFunction(() => pendingLookups.some(row => row.query === 'new'));

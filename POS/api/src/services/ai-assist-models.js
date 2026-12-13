@@ -6,14 +6,14 @@ const selection = new AsyncLocalStorage();
 function premium(req) {
   if (
     !req.assistAccess?.cloud ||
-    process.env.POSNIC_MANAGED_AI_PROVIDER !== 'bedrock' ||
-    process.env.POSNIC_AI_ASSIST_INCLUDED_BEDROCK !== '1'
+    process.env.LAKENODE_MANAGED_AI_PROVIDER !== 'bedrock' ||
+    process.env.LAKENODE_AI_ASSIST_INCLUDED_BEDROCK !== '1'
   )
     return null;
-  const model = process.env.POSNIC_ASSIST_PREMIUM_MODEL?.trim();
+  const model = process.env.LAKENODE_ASSIST_PREMIUM_MODEL?.trim();
   if (!model) return null;
   try {
-    const grants = JSON.parse(process.env.POSNIC_ASSIST_PREMIUM_LICENSES || '{}');
+    const grants = JSON.parse(process.env.LAKENODE_ASSIST_PREMIUM_LICENSES || '{}');
     const expires = grants[String(req.tenantContext.licenseId)];
     return typeof expires === 'string' && Date.parse(expires) > Date.now() ? model : null;
   } catch {
@@ -27,19 +27,19 @@ function options(req) {
       ? { assigned: req.assistAccess.assignedModels }
       : {}),
     ...(req.assistAccess?.cloud &&
-    process.env.POSNIC_MANAGED_AI_PROVIDER === 'bedrock' &&
-    process.env.POSNIC_AI_ASSIST_INCLUDED_BEDROCK === '1' &&
-    (!process.env.POSNIC_MANAGED_AI_MODEL ||
-      process.env.POSNIC_MANAGED_AI_MODEL === require('./bedrock-provider').DEFAULT_MODEL)
+    process.env.LAKENODE_MANAGED_AI_PROVIDER === 'bedrock' &&
+    process.env.LAKENODE_AI_ASSIST_INCLUDED_BEDROCK === '1' &&
+    (!process.env.LAKENODE_MANAGED_AI_MODEL ||
+      process.env.LAKENODE_MANAGED_AI_MODEL === require('./bedrock-provider').DEFAULT_MODEL)
       ? { standardEfforts: ['low', 'medium'] }
       : {}),
     premium: Boolean(premium(req)),
-    premiumLabel: process.env.POSNIC_ASSIST_PREMIUM_LABEL?.trim() || 'Advanced',
+    premiumLabel: process.env.LAKENODE_ASSIST_PREMIUM_LABEL?.trim() || 'Advanced',
     standardLabel:
-      process.env.POSNIC_MANAGED_AI_PROVIDER === 'bedrock' &&
-      process.env.POSNIC_AI_ASSIST_INCLUDED_BEDROCK === '1' &&
-      (!process.env.POSNIC_MANAGED_AI_MODEL ||
-        process.env.POSNIC_MANAGED_AI_MODEL === require('./bedrock-provider').DEFAULT_MODEL)
+      process.env.LAKENODE_MANAGED_AI_PROVIDER === 'bedrock' &&
+      process.env.LAKENODE_AI_ASSIST_INCLUDED_BEDROCK === '1' &&
+      (!process.env.LAKENODE_MANAGED_AI_MODEL ||
+        process.env.LAKENODE_MANAGED_AI_MODEL === require('./bedrock-provider').DEFAULT_MODEL)
         ? 'Nova 2 Lite'
         : 'Standard',
   };
@@ -80,7 +80,7 @@ function authorize(req, res, next) {
   if (!model)
     return res.status(403).json({
       type: 'error',
-      message: 'Contact Posnic Support to enable advanced models for this shop.',
+      message: 'Contact Lakenode Support to enable advanced models for this shop.',
     });
   return selection.run(model, next);
 }

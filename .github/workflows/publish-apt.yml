@@ -17,7 +17,7 @@
 #                          stays on the desk - see the key ceremony notes)
 #   LINUX_GPG_KEY_ID     - fingerprint of that subkey
 #   PACKAGES_AWS_KEY_ID / PACKAGES_AWS_SECRET - scoped to the bucket only
-#   vars.PACKAGES_BUCKET - e.g. posnic-packages
+#   vars.PACKAGES_BUCKET - e.g. lakenode-packages
 name: Publish APT repository
 
 on:

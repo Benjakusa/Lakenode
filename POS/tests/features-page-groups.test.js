@@ -114,14 +114,14 @@ test('the list chrome survived the new toolbar', () => {
   for (const f of ['all', 'on', 'off']) {
     assert.ok(PANE.includes(`data-fg-filter="${f}"`), `no ${f} chip`);
   }
-  assert.ok(PANE.includes('oninput="PosnicPro.settings.filterModuleCards(this.value);"'),
+  assert.ok(PANE.includes('oninput="LakenodePro.settings.filterModuleCards(this.value);"'),
     'the search box no longer filters');
 });
 
 test('search and the chips are reconciled in one place', () => {
   /* Either alone would leave a heading standing over an empty grid. */
-  const filter = JS.slice(JS.indexOf('PosnicPro.settings.filterModuleCards = function'));
-  assert.ok(filter.slice(0, 600).includes('PosnicPro.settings.applyModuleVisibility();'),
+  const filter = JS.slice(JS.indexOf('LakenodePro.settings.filterModuleCards = function'));
+  assert.ok(filter.slice(0, 600).includes('LakenodePro.settings.applyModuleVisibility();'),
     'search no longer re-evaluates group visibility');
   assert.match(JS, /on\('click', '#v-pills-modules \.fg-chip'/, 'the chips do nothing');
   assert.match(JS, /toggleClass\('group-empty'/, 'an emptied group keeps its heading');

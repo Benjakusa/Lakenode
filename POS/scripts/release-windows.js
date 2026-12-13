@@ -29,11 +29,11 @@
  *
  * Publish anything unsigned or untimestamped, or whose latest.yml does not
  * describe the file being uploaded. Signing is opt-in in this repo - a build
- * with POSNIC_SIGN_SHA1 unset succeeds and produces an unsigned installer - so
+ * with LAKENODE_SIGN_SHA1 unset succeeds and produces an unsigned installer - so
  * without a gate here the easiest way to ship "Unknown publisher" to every
  * customer is to forget one environment variable.
  *
- *   npm run build                      # with POSNIC_SIGN_SHA1 set
+ *   npm run build                      # with LAKENODE_SIGN_SHA1 set
  *   npm run release:windows -- v1.4.0
  */
 
@@ -63,7 +63,7 @@ function tryRun(cmd, args, opts = {}) {
 }
 
 function findSignTool() {
-  if (process.env.POSNIC_SIGNTOOL) return process.env.POSNIC_SIGNTOOL;
+  if (process.env.LAKENODE_SIGNTOOL) return process.env.LAKENODE_SIGNTOOL;
   const roots = [
     'C:/Program Files (x86)/Windows Kits/10/bin',
     'C:/Program Files/Windows Kits/10/bin',
@@ -124,7 +124,7 @@ function main() {
   }
 
   if (!fs.existsSync(DIST)) {
-    fail('No dist/ - run `npm run build` first, with POSNIC_SIGN_SHA1 set.');
+    fail('No dist/ - run `npm run build` first, with LAKENODE_SIGN_SHA1 set.');
   }
 
   /*
@@ -173,7 +173,7 @@ function main() {
     if (!res.ok) {
       fail(
         'Refusing to publish an unsigned installer.\n' +
-          '  POSNIC_SIGN_SHA1 was probably unset for this build - run\n' +
+          '  LAKENODE_SIGN_SHA1 was probably unset for this build - run\n' +
           '  `npm run sign:cert`, export it, and rebuild.'
       );
     }

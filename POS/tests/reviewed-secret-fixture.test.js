@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { isReviewedFixture } = require('../scripts/scan-git-history');
-const fixture = ['api/scripts/ask-posnic-ui-check.js'];
+const fixture = ['api/scripts/ask-lakenode-ui-check.js'];
 test('reviewed mocked UI token is classified only at its exact path and literal', () => {
   assert.equal(isReviewedFixture('secret-shaped assignment', 'synthetic-only', fixture), true);
   assert.equal(isReviewedFixture('secret-shaped assignment', 'different-credential', fixture), false);

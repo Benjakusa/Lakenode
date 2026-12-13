@@ -11,10 +11,10 @@ that may process customer data on our behalf.
 
 **The local edition has no subprocessors at all.**
 
-Posnic on your own computer does not send your sales, stock or customers
+Lakenode on your own computer does not send your sales, stock or customers
 anywhere. There is no telemetry, no analytics, no crash reporting and no
 licence check. The list below applies only where you have configured a feature
-that reaches out, or where you subscribe to Posnic Cloud.
+that reaches out, or where you subscribe to Lakenode Cloud.
 
 If you use the local edition and configure nothing, nothing on this page
 applies to you.
@@ -44,7 +44,7 @@ in plain form. See [SECURITY.md](../.github/SECURITY.md).
 
 ---
 
-## Posnic Cloud
+## Lakenode Cloud
 
 Only if you subscribe. Everything here is in India unless stated otherwise, and
 we give **30 days' notice** before adding or changing any of them.

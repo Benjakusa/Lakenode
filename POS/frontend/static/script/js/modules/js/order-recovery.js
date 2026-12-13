@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     var busy = new Set(), dialog;
-    function t(key, fallback) { return String(PosnicPro.i18n ? PosnicPro.i18n.t(key, fallback) : fallback).replace(/&nbsp;/g, ' '); }
+    function t(key, fallback) { return String(LakenodePro.i18n ? LakenodePro.i18n.t(key, fallback) : fallback).replace(/&nbsp;/g, ' '); }
     function node(tag, text, className) {
         var el = document.createElement(tag);
         if (text !== undefined) el.textContent = text;
@@ -12,7 +12,7 @@
         if (tag === 'li') el.dir = 'auto';
         return el;
     }
-    function entries() { return PosnicPro.sales.submissionJournal().pending(); }
+    function entries() { return LakenodePro.sales.submissionJournal().pending(); }
     function identity(entry) { return entry.owner + ':' + entry.id; }
     function current(entry) {
         return entries().some(function (saved) { return saved.id === entry.id && saved.owner === entry.owner; });
@@ -31,34 +31,34 @@
     }
     function retry(entry) {
         var key = identity(entry);
-        if (busy.has(key) || PosnicPro.sales.submissionInProgress) return;
+        if (busy.has(key) || LakenodePro.sales.submissionInProgress) return;
         try {
             if (!current(entry)) throw new Error(t('lang_submission_original_account','Sign in to the original account and branch to retry this order.'));
             var params = {url:'sales', data:JSON.stringify(entry.payload)};
-            PosnicPro.sales.guardDiscountApproval(params, function () {
+            LakenodePro.sales.guardDiscountApproval(params, function () {
                 try {
                     // The account may have changed while approval was open.
                     if (!current(entry) || busy.has(key)) return;
-                    PosnicPro.sales.submissionJournal().save(JSON.parse(params.data));
+                    LakenodePro.sales.submissionJournal().save(JSON.parse(params.data));
                     busy.add(key); render();
-                    PosnicPro.post(params, function (response) {
+                    LakenodePro.post(params, function (response) {
                         try {
                             if (response.type !== 'success') throw new Error(response.message || t('lang_submission_save_failed','Could not save the order.'));
-                            PosnicPro.sales.submissionJournal().confirm(entry, response);
-                            PosnicPro.alert('success', response.message || t('lang_submission_saved','Order saved'));
-                        } catch (error) { PosnicPro.alert('error', error.message); }
+                            LakenodePro.sales.submissionJournal().confirm(entry, response);
+                            LakenodePro.alert('success', response.message || t('lang_submission_saved','Order saved'));
+                        } catch (error) { LakenodePro.alert('error', error.message); }
                         finally { busy.delete(key); render(); refresh(); }
                     }, function (xhr) {
                         try {
                             var response = xhr && xhr.responseJSON;
                             if (!response && xhr && xhr.responseText) response = JSON.parse(xhr.responseText);
-                            if (PosnicPro.sales.submissionJournal().reject(entry, response)) PosnicPro.sales.resetOrderRequest();
-                        } catch (error) { PosnicPro.alert('error', error.message); }
+                            if (LakenodePro.sales.submissionJournal().reject(entry, response)) LakenodePro.sales.resetOrderRequest();
+                        } catch (error) { LakenodePro.alert('error', error.message); }
                         busy.delete(key); render(); refresh();
                     });
-                } catch (error) { busy.delete(key); render(); PosnicPro.alert('error', error.message); }
+                } catch (error) { busy.delete(key); render(); LakenodePro.alert('error', error.message); }
             });
-        } catch (error) { PosnicPro.alert('error', error.message); }
+        } catch (error) { LakenodePro.alert('error', error.message); }
     }
     function render() {
         if (!dialog) return;
@@ -93,7 +93,7 @@
         }
         render();if(!dialog.open)dialog.showModal();
     }
-    PosnicPro.orderRecovery={refresh:refresh,show:show,retry:retry};
+    LakenodePro.orderRecovery={refresh:refresh,show:show,retry:retry};
     $(function(){
         var title=document.querySelector('#sales_new .page-title');
         if(!title)return;

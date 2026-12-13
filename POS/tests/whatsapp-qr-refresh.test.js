@@ -3,15 +3,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {JSDOM} = require('jsdom');
 test('status failures clear stale readiness and recover without unlinking or sending', () => {
- const dom=new JSDOM('<input id="whatsapp_device_id" value="posnic"><span id="whatsapp_status_badge">Loading</span><button id="whatsapp_refresh_status"></button><button id="whatsapp_connect_btn"></button><button id="whatsapp_disconnect_btn"></button><div id="whatsapp_connected_info"></div>',{runScripts:'outside-only'});
+ const dom=new JSDOM('<input id="whatsapp_device_id" value="lakenode"><span id="whatsapp_status_badge">Loading</span><button id="whatsapp_refresh_status"></button><button id="whatsapp_connect_btn"></button><button id="whatsapp_disconnect_btn"></button><div id="whatsapp_connected_info"></div>',{runScripts:'outside-only'});
  const w=dom.window; w.eval(fs.readFileSync('frontend/static/script/js/jquery.min.js','utf8'));
  const requests=[]; let posts=0;
  w.setInterval=()=>1; w.clearInterval=()=>{};
- w.PosnicPro={i18n:{t:(k,v)=>v},alert(){},post(){posts++;},get:(p,ok,fail)=>requests.push({ok,fail}),messaging:{waConnected:true,updateReadiness(){}}};
+ w.LakenodePro={i18n:{t:(k,v)=>v},alert(){},post(){posts++;},get:(p,ok,fail)=>requests.push({ok,fail}),messaging:{waConnected:true,updateReadiness(){}}};
  w.eval(fs.readFileSync('frontend/static/script/js/modules/js/whatsapp.js','utf8'));
- const wa=w.PosnicPro.whatsapp; wa.connected=true;
+ const wa=w.LakenodePro.whatsapp; wa.connected=true;
  wa.checkStatus(true); requests.shift().fail();
- assert.equal(wa.connected,false); assert.equal(w.PosnicPro.messaging.waConnected,false);
+ assert.equal(wa.connected,false); assert.equal(w.LakenodePro.messaging.waConnected,false);
  assert.match(w.$('#whatsapp_status_error').text(),/Could not confirm/);
  assert.equal(w.$('#whatsapp_status_badge').css('display'),'none');
  assert.equal(w.$('#whatsapp_disconnect_btn').css('display'),'none');
@@ -21,17 +21,17 @@ test('status failures clear stale readiness and recover without unlinking or sen
  wa.checkStatus(); requests.shift().ok({type:'success',data:{status:'connected',connected:true}});
  assert.equal(w.$('#whatsapp_status_error').length,0);
  assert.equal(w.$('#whatsapp_status_badge').text(),'Connected');
- assert.equal(w.PosnicPro.messaging.waConnected,true); assert.equal(posts,0);
+ assert.equal(w.LakenodePro.messaging.waConnected,true); assert.equal(posts,0);
  dom.window.close();
 });
 test('QR polling starts before initialization returns, rotates codes and recovers after disconnect', () => {
- const dom = new JSDOM('<input id="whatsapp_device_id" value="posnic"><button id="whatsapp_connect_btn"></button><div id="whatsapp_qr_code"></div><span id="whatsapp_status_badge"></span>', {runScripts:'outside-only'});
+ const dom = new JSDOM('<input id="whatsapp_device_id" value="lakenode"><button id="whatsapp_connect_btn"></button><div id="whatsapp_qr_code"></div><span id="whatsapp_status_badge"></span>', {runScripts:'outside-only'});
  const w=dom.window; w.eval(fs.readFileSync('frontend/static/script/js/jquery.min.js','utf8'));
  const ticks=new Map(); let id=0; const gets=[];
  w.setInterval=(cb)=>{ticks.set(++id,cb);return id;}; w.clearInterval=(id)=>ticks.delete(id);
- w.PosnicPro={local:{get:()=> 'branch'},i18n:{t:(k,v)=>v},alert(){},post(){},get:(p,cb)=>gets.push({p,cb})};
+ w.LakenodePro={local:{get:()=> 'branch'},i18n:{t:(k,v)=>v},alert(){},post(){},get:(p,cb)=>gets.push({p,cb})};
  w.eval(fs.readFileSync('frontend/static/script/js/modules/js/whatsapp.js','utf8'));
- const wa=w.PosnicPro.whatsapp;
+ const wa=w.LakenodePro.whatsapp;
  wa.connect(); assert.equal(ticks.size,1); wa.startStatusPolling(); assert.equal(ticks.size,1);
  ticks.values().next().value(); gets.shift().cb({type:'success',data:{status:'qr_ready'}});
  gets.shift().cb({type:'success',data:{qr_code:'data:image/png;base64,first'}});
@@ -48,13 +48,13 @@ test('QR polling starts before initialization returns, rotates codes and recover
 });
 
 test('late initialization and QR callbacks cannot restore the spinner after authentication', () => {
- const dom=new JSDOM('<input id="whatsapp_device_id" value="posnic"><button id="whatsapp_connect_btn"></button><div id="whatsapp_qr_container"><div id="whatsapp_qr_code"></div></div><span id="whatsapp_status_badge"></span>',{runScripts:'outside-only'});
+ const dom=new JSDOM('<input id="whatsapp_device_id" value="lakenode"><button id="whatsapp_connect_btn"></button><div id="whatsapp_qr_container"><div id="whatsapp_qr_code"></div></div><span id="whatsapp_status_badge"></span>',{runScripts:'outside-only'});
  const w=dom.window; w.eval(fs.readFileSync('frontend/static/script/js/jquery.min.js','utf8'));
  const gets=[]; let initialized;
  w.setInterval=()=>1; w.clearInterval=()=>{};
- w.PosnicPro={local:{get:()=> 'branch'},i18n:{t:(k,v)=>v},alert(){},post:(p,cb)=>{initialized=cb;},get:(p,cb)=>gets.push(cb)};
+ w.LakenodePro={local:{get:()=> 'branch'},i18n:{t:(k,v)=>v},alert(){},post:(p,cb)=>{initialized=cb;},get:(p,cb)=>gets.push(cb)};
  w.eval(fs.readFileSync('frontend/static/script/js/modules/js/whatsapp.js','utf8'));
- const wa=w.PosnicPro.whatsapp;
+ const wa=w.LakenodePro.whatsapp;
  wa.connect(); wa.fetchAndDisplayQR(); const lateQR=gets.shift();
  wa.checkStatus(true); gets.shift()({type:'success',data:{status:'authenticated',connected:false}});
  lateQR({type:'success',data:{qr_code:'stale'}});
@@ -70,21 +70,21 @@ test('first-time hidden device fields refresh and connect with one internal iden
  const w=dom.window; w.eval(fs.readFileSync('frontend/static/script/js/jquery.min.js','utf8'));
  const gets=[],posts=[],alerts=[];
  w.setInterval=()=>1;w.clearInterval=()=>{};
- w.PosnicPro={local:{get:()=> 'branch-a'},i18n:{t:(k,v)=>v},alert:(type,msg)=>alerts.push(msg),get:(p,cb)=>gets.push({p,cb}),post:(p)=>posts.push(p)};
+ w.LakenodePro={local:{get:()=> 'branch-a'},i18n:{t:(k,v)=>v},alert:(type,msg)=>alerts.push(msg),get:(p,cb)=>gets.push({p,cb}),post:(p)=>posts.push(p)};
  w.eval(fs.readFileSync('frontend/static/script/js/modules/js/whatsapp.js','utf8'));
- const wa=w.PosnicPro.whatsapp;
- wa.checkStatus();assert.equal(gets[0].p.data.device_id,'posnic');
+ const wa=w.LakenodePro.whatsapp;
+ wa.checkStatus();assert.equal(gets[0].p.data.device_id,'lakenode');
  gets[0].cb({type:'success',data:{status:'not_initialized',connected:false}});
  assert.doesNotMatch(w.$('#whatsapp_status_badge').text(),/Loading/);
- wa.connect();assert.equal(posts[0].data.device_id,'posnic');assert.equal(posts[0].data.branch_id,'branch-a');
+ wa.connect();assert.equal(posts[0].data.device_id,'lakenode');assert.equal(posts[0].data.branch_id,'branch-a');
  assert.deepEqual(alerts,[]);
  wa.setDeviceId('saved-shop-phone');wa.checkStatus(true);
  assert.equal(gets.at(-1).p.data.device_id,'saved-shop-phone');
- wa.setDeviceId('');assert.equal(wa.deviceId,'posnic');
+ wa.setDeviceId('');assert.equal(wa.deviceId,'lakenode');
  // A restored offline login may only have the branch in its server session.
- w.PosnicPro.local.get=()=>null;
+ w.LakenodePro.local.get=()=>null;
  wa.connect();
- assert.equal(posts.at(-1).data.device_id,'posnic');
+ assert.equal(posts.at(-1).data.device_id,'lakenode');
  assert.equal(Object.hasOwn(posts.at(-1).data,'branch_id'),false);
  assert.deepEqual(alerts,[]);
  dom.window.close();

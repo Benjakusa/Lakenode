@@ -23,7 +23,7 @@ function setup(note = '') {
   };
   $('#addSalesLineItemNote_1').text(note);
   w.$ = $;
-  w.PosnicPro = {
+  w.LakenodePro = {
     i18n: { t: (_key, fallback) => fallback },
     sales: { SaleTableLineItems: { 1: { item_description: note } } },
     get: (_url, done) => { requests++; done({ type: 'success', data: { description: menu } }); }
@@ -31,7 +31,7 @@ function setup(note = '') {
   const open = w.eval('(' + method + ')');
   return { dom, $, open: () => open($('button')[0]),
     value: () => value, requests: () => requests,
-    note: () => w.PosnicPro.sales.SaleTableLineItems[1].item_description,
+    note: () => w.LakenodePro.sales.SaleTableLineItems[1].item_description,
     save: text => options.success(null, text) };
 }
 

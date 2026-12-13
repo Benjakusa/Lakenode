@@ -21,7 +21,7 @@ const shared = new Set([
   // The locked archiver version requires ZipArchive when producing all.zip.
   'frontend/zip-build.js',
 ]);
-const dedicated = (file) => /^(?:api|frontend|tests|docs)\//.test(file) && /(?:ask[-_]posnic|managed-ai|bedrock-provider|knowledge-document|inventory[-_]counts?|inventoryCounts)/i.test(path.basename(file));
+const dedicated = (file) => /^(?:api|frontend|tests|docs)\//.test(file) && /(?:ask[-_]lakenode|managed-ai|bedrock-provider|knowledge-document|inventory[-_]counts?|inventoryCounts)/i.test(path.basename(file));
 function selectedPatch(file, marker) {
   const diff = git(source, ['diff', '--no-ext-diff', '--', file]) + '\n';
   const start = diff.indexOf('@@ ');
@@ -44,16 +44,16 @@ function main() {
   const files = changed.filter((file) => shared.has(file) || dedicated(file)).sort();
   const partial = [
     { file: 'frontend/static/script/js/modules/js/sales.js', patch: selectedPatch('frontend/static/script/js/modules/js/sales.js', /l\.qty > 0/) },
-    { file: 'frontend/static/script/js/modules/js/settings.js', patch: selectedPatch('frontend/static/script/js/modules/js/settings.js', /ask_posnic_grounding_check/) },
+    { file: 'frontend/static/script/js/modules/js/settings.js', patch: selectedPatch('frontend/static/script/js/modules/js/settings.js', /ask_lakenode_grounding_check/) },
   ];
   const packageBase = JSON.parse(git(source, ['show', 'HEAD:api/package.json']));
   const packageCurrent = JSON.parse(fs.readFileSync(path.join(source, 'api/package.json'), 'utf8'));
   for (const dependency of ['@aws-sdk/client-bedrock-runtime', '@aws-sdk/client-s3vectors', '@aws-sdk/credential-provider-ini', 'pdf-parse']) packageBase.dependencies[dependency] = packageCurrent.dependencies[dependency];
-  for (const script of ['test:ask-posnic:smoke', 'test:ask-posnic:live']) packageBase.scripts[script] = packageCurrent.scripts[script];
+  for (const script of ['test:ask-lakenode:smoke', 'test:ask-lakenode:live']) packageBase.scripts[script] = packageCurrent.scripts[script];
   const generated = [{ file: 'api/package.json', content: JSON.stringify(packageBase, null, 2) + '\n' }];
   const patch = partial.map((row) => row.patch).join('\n');
   git(target, ['apply', '--check', '-'], patch);
-  const manifest = { kind: 'ask-posnic-isolated-source-candidate', base, source: original, target, applied: process.argv.includes('--apply'), files: files.map((file) => ({ file, sha256: sha(fs.readFileSync(path.join(source, file))) })), partial: partial.map((row) => ({ file: row.file, patch_sha256: sha(row.patch) })), generated: generated.map((row) => ({ file: row.file, sha256: sha(row.content) })), excluded: changed.filter((file) => !file.startsWith('output/') && !files.includes(file) && !partial.some((row) => row.file === file) && !generated.some((row) => row.file === file)) };
+  const manifest = { kind: 'ask-lakenode-isolated-source-candidate', base, source: original, target, applied: process.argv.includes('--apply'), files: files.map((file) => ({ file, sha256: sha(fs.readFileSync(path.join(source, file))) })), partial: partial.map((row) => ({ file: row.file, patch_sha256: sha(row.patch) })), generated: generated.map((row) => ({ file: row.file, sha256: sha(row.content) })), excluded: changed.filter((file) => !file.startsWith('output/') && !files.includes(file) && !partial.some((row) => row.file === file) && !generated.some((row) => row.file === file)) };
   if (manifest.applied) {
     for (const file of files) {
       const destination = path.join(target, file);
@@ -64,7 +64,7 @@ function main() {
     for (const row of generated) fs.writeFileSync(path.join(target, row.file), row.content);
     for (const row of manifest.partial) row.result_sha256 = sha(fs.readFileSync(path.join(target, row.file)));
   }
-  const output = path.join(source, 'output/ask-posnic-release-preparation.json');
+  const output = path.join(source, 'output/ask-lakenode-release-preparation.json');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, JSON.stringify(manifest, null, 2) + '\n');
   console.log(JSON.stringify({ applied: manifest.applied, base, target, complete_files: files.length, partial_files: partial.length, excluded: manifest.excluded.length, manifest: output }));

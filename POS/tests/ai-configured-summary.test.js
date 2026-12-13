@@ -26,7 +26,7 @@ const HTML = fs.readFileSync(path.join(ROOT, 'frontend', 'modules', 'settings_wr
 const JS = fs.readFileSync(path.join(ROOT, 'frontend', 'static', 'script', 'js', 'modules', 'js', 'settings.js'), 'utf8');
 
 const pane = HTML.slice(HTML.indexOf('id="v-pills-ai"'), HTML.indexOf('class="tab-pane fade"', HTML.indexOf('id="v-pills-ai"')));
-const ai = JS.slice(JS.indexOf('PosnicPro.settings.ai = {'));
+const ai = JS.slice(JS.indexOf('LakenodePro.settings.ai = {'));
 const sync = ai.slice(ai.indexOf('    syncRows: function () {'), ai.indexOf('    load: function () {'));
 
 test('the set-up line exists, above the form, with Edit and Remove', () => {
@@ -38,7 +38,7 @@ test('the set-up line exists, above the form, with Edit and Remove', () => {
 });
 
 test('with a key saved and nobody editing, the form folds and the line shows', () => {
-  assert.match(sync, /var configured = on && saved && PosnicPro\.settings\.ai\._editing !== true;/);
+  assert.match(sync, /var configured = on && saved && LakenodePro\.settings\.ai\._editing !== true;/);
   assert.match(sync, /\$\('#ai_configured'\)\.toggle\(configured\);/);
   assert.match(sync, /\$\('#ai_provider_row,#ai_key_row,#ai_howto_toggle_row,#ai_key_help,#ai_cap_row'\)\.hide\(\);/,
     'the fold does not hide the whole setup');
@@ -56,14 +56,14 @@ test('Save stays visible when folded, because the assistant switch shares it', (
 test('the line says what answers and the limit, from the form itself', () => {
   assert.match(sync, /\$\('#ai_configured_provider'\)\.text\(\s*\$\('#ai_provider option:selected'\)\.text\(\)/,
     'the provider on the line is not the one selected');
-  assert.match(sync, /\$\('#ai_configured_cap'\)\.text\(cap \|\| PosnicPro\.i18n\.t\('lang_ai_no_limit'/,
+  assert.match(sync, /\$\('#ai_configured_cap'\)\.text\(cap \|\| LakenodePro\.i18n\.t\('lang_ai_no_limit'/,
     'an empty limit is not said in words');
 });
 
 test('Edit unfolds, Remove asks and removes, and a visit never starts mid-edit', () => {
-  assert.match(JS, /on\('click', '#ai_edit', function \(\) \{\s*PosnicPro\.settings\.ai\._editing = true;\s*PosnicPro\.settings\.ai\.syncRows\(\);/);
-  assert.match(JS, /on\('click', '#ai_remove_all', function \(\) \{[\s\S]*?PosnicPro\.settings\.ai\.removeKey\(\);/,
+  assert.match(JS, /on\('click', '#ai_edit', function \(\) \{\s*LakenodePro\.settings\.ai\._editing = true;\s*LakenodePro\.settings\.ai\.syncRows\(\);/);
+  assert.match(JS, /on\('click', '#ai_remove_all', function \(\) \{[\s\S]*?LakenodePro\.settings\.ai\.removeKey\(\);/,
     'the line has its own removal instead of the one that asks first');
-  assert.match(ai, /_replacing = false;\r?\n\s*PosnicPro\.settings\.ai\._editing = false;/,
+  assert.match(ai, /_replacing = false;\r?\n\s*LakenodePro\.settings\.ai\._editing = false;/,
     'a visit can start with the form unfolded from a previous edit');
 });

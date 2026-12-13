@@ -105,7 +105,7 @@ async function inspect({ platform = process.platform, run = command, files = fs,
   } else add('Operating system', 'unknown', 'Automatic checks are unavailable for this operating system.');
   return { platform, checkedAt: Date.now(), checks, instructions: instructions[platform] || [],
     common: [
-      'Keep Posnic running and enable kitchen printing while serving. Posnic requests automatic system-sleep prevention while KOT is active; screen lock and display sleep may continue. Forced sleep, closing a laptop lid or signing out can still interrupt service.',
+      'Keep Lakenode running and enable kitchen printing while serving. Lakenode requests automatic system-sleep prevention while KOT is active; screen lock and display sleep may continue. Forced sleep, closing a laptop lid or signing out can still interrupt service.',
       'Check paper, cover, power and the printer’s own sleep/auto-off setting. Use the printer manual; there is no universal wake command.',
       'Compare one test ticket before and after the usual idle period. Change one setting at a time, record its original value, and restore it if there is no improvement.',
       'If USB still disappears, repeat the idle test with a short direct USB cable, bypassing extenders. Check the queue before sending another ticket; queued jobs can print after reconnect.',

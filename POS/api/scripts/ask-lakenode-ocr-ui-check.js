@@ -8,7 +8,7 @@ const express = require('express');
 const puppeteer = require('puppeteer');
 
 async function main() {
-  const root = process.env.POSNIC_INTRANET_ROOT ? path.resolve(process.env.POSNIC_INTRANET_ROOT) : path.resolve(__dirname, '../../../Intranet');
+  const root = process.env.LAKENODE_INTRANET_ROOT ? path.resolve(process.env.LAKENODE_INTRANET_ROOT) : path.resolve(__dirname, '../../../Intranet');
   const intranetRequire = createRequire(path.join(root, 'package.json'));
   const { MongoMemoryServer } = intranetRequire('mongodb-memory-server');
   const { MongoClient } = intranetRequire('mongodb');
@@ -26,20 +26,20 @@ async function main() {
   try {
     app.use(express.json());
     app.get('/api/me', (_req, res) => res.json({ email: 'validation@example.invalid', role: 'admin' }));
-    app.get('/api/ask-posnic/knowledge', (_req, res) => res.json([]));
-    app.post('/api/ask-posnic/knowledge', (_req, res) => { writes++; res.sendStatus(500); });
-    mounted = await intranetRequire('./ask-posnic-ocr').mount(app, { control, config: { enabled: true, region: 'ap-south-1', bucket: 'synthetic-private-bucket', microsPerPage: 1500 }, provider,
+    app.get('/api/ask-lakenode/knowledge', (_req, res) => res.json([]));
+    app.post('/api/ask-lakenode/knowledge', (_req, res) => { writes++; res.sendStatus(500); });
+    mounted = await intranetRequire('./ask-lakenode-ocr').mount(app, { control, config: { enabled: true, region: 'ap-south-1', bucket: 'synthetic-private-bucket', microsPerPage: 1500 }, provider,
       worker: false, parse: async () => ({ pages: 2 }), clock: () => now, requireAuth: auth, requireAdmin: next, audit: async () => {} });
-    intranetRequire('./ask-posnic-preview').mount(app, { control, requireAuth: auth, requireAdmin: next });
+    intranetRequire('./ask-lakenode-preview').mount(app, { control, requireAuth: auth, requireAdmin: next });
     app.use(express.static(path.join(root, 'public')));
     server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
     browser = await puppeteer.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
     const page = await browser.newPage(), errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const output = path.resolve(__dirname, '../../output/ask-posnic-ui'); fs.mkdirSync(output, { recursive: true });
+    const output = path.resolve(__dirname, '../../output/ask-lakenode-ui'); fs.mkdirSync(output, { recursive: true });
     for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 844]]) {
       await page.setViewport({ width, height });
-      await page.goto(`http://127.0.0.1:${server.address().port}/ask-posnic.html`, { waitUntil: 'networkidle0' });
+      await page.goto(`http://127.0.0.1:${server.address().port}/ask-lakenode.html`, { waitUntil: 'networkidle0' });
       await page.waitForFunction(() => document.querySelector('#ocr-status').textContent.includes('AWS OCR configured'));
       await page.$eval('#ocr-allowance', el => { el.value = '4'; }); await page.click('#ocr-save-allowance');
       await page.waitForFunction(() => document.querySelector('#ocr-message').textContent.includes('allowance saved') && !document.querySelector('#ocr-prepare').disabled);

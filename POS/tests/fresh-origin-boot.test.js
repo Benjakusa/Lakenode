@@ -23,7 +23,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
 const core = strip(fs.readFileSync(
-  path.join(ROOT, 'frontend/static/script/js/core/PosnicPro.js'), 'utf8'));
+  path.join(ROOT, 'frontend/static/script/js/core/LakenodePro.js'), 'utf8'));
 
 test('the timezone accessor can never return null', () => {
   const at = core.indexOf('timeZone: function ()');
@@ -50,8 +50,8 @@ test('no direct timezone read feeds moment anywhere', () => {
       if (e.isDirectory()) { walk(p); continue; }
       if (!e.name.endsWith('.js') || e.name.includes('.min.')) continue;
       const src = strip(fs.readFileSync(p, 'utf8'));
-      const hits = (src.match(/PosnicPro\.local\.get\('timezone'\)/g) || []).length;
-      const isCore = p.endsWith('PosnicPro.js');
+      const hits = (src.match(/LakenodePro\.local\.get\('timezone'\)/g) || []).length;
+      const isCore = p.endsWith('LakenodePro.js');
       // the core file holds exactly ONE read: inside the accessor
       if (hits > (isCore ? 1 : 0)) offenders.push(`${e.name}: ${hits}`);
     }
@@ -64,5 +64,5 @@ test('no direct timezone read feeds moment anywhere', () => {
 test('commonDate itself goes through the accessor', () => {
   const at = core.indexOf('commonDate: function ()');
   const fn = core.slice(at, at + 400);
-  assert.match(fn, /PosnicPro\.timeZone\(\)/);
+  assert.match(fn, /LakenodePro\.timeZone\(\)/);
 });

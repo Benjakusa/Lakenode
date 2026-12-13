@@ -27,7 +27,7 @@ const REPO = path.join(__dirname, '..');
  * Only the two paths the checker reads are recreated.
  */
 function checkWith(files, configLanguages) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-tr-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-tr-'));
   fs.mkdirSync(path.join(dir, 'languages'));
   fs.mkdirSync(path.join(dir, 'frontend', 'gulpfile.js'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'tests', 'tools'), { recursive: true });

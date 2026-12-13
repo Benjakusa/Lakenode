@@ -145,7 +145,7 @@
   "Already rewarded": [
     "src/services/loyalty.service.js"
   ],
-  "Already used this link, please contact posnic admin !.": [
+  "Already used this link, please contact Lakenode admin !.": [
     "src/controllers/users.controller.js",
     "src/repositories/user.repository.js"
   ],
@@ -509,7 +509,7 @@
   "Conflicting duplicate items in CSV. Nothing was imported.": [
     "src/repositories/item.repository.js"
   ],
-  "Contact Posnic Support to enable advanced models for this shop.": [
+  "Contact Lakenode Support to enable advanced models for this shop.": [
     "src/services/ai-assist-models.js"
   ],
   "Conversation history": [
@@ -3018,11 +3018,11 @@
   "Your current session does not include that report period.": [
     "src/controllers/ask-posnic.controller.js"
   ],
-  "Your key deactivated, please contact posnic admin !": [
+  "Your key deactivated, please contact Lakenode admin !": [
     "src/controllers/users.controller.js",
     "src/repositories/user.repository.js"
   ],
-  "Your link expired, please contact posnic admin !": [
+  "Your link expired, please contact Lakenode admin !": [
     "src/controllers/users.controller.js",
     "src/repositories/user.repository.js"
   ],

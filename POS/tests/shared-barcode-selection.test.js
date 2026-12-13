@@ -4,15 +4,15 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const {JSDOM}=require('jsdom');
 const source=fs.readFileSync('frontend/static/script/js/modules/js/sales.js','utf8');
-const code=source.slice(source.indexOf('PosnicPro.sales.addScannedItem ='),source.indexOf("$('#sales_new_item_name').scannerDetection"));
+const code=source.slice(source.indexOf('LakenodePro.sales.addScannedItem ='),source.indexOf("$('#sales_new_item_name').scannerDetection"));
 function setup(rows){
  const dom=new JSDOM('<input id="sales_new_item_name">'); const $=require('jquery')(dom.window);
  $.fn.modal=function(action){if(action==='hide')this.trigger('hidden.bs.modal');return this;};
  const added=[],errors=[]; let request;
  const pos={sales:{itemsMenu:{addToLineItemsList:id=>added.push(id)}},local:{get:()=> '£'},i18n:{t:(k,f)=>f},alert:(t,m)=>errors.push(m),get:(p,cb)=>{request=p;cb({suggestions:rows});}};
  pos.resolveTile=()=>({});
- vm.runInNewContext(source.slice(source.indexOf('PosnicPro.sugRow ='),source.indexOf('PosnicPro.sugActionRow =')),{PosnicPro:pos,$});
- vm.runInNewContext(code,{PosnicPro:pos,$,document:dom.window.document,swal:()=>{}});
+ vm.runInNewContext(source.slice(source.indexOf('LakenodePro.sugRow ='),source.indexOf('LakenodePro.sugActionRow =')),{LakenodePro:pos,$});
+ vm.runInNewContext(code,{LakenodePro:pos,$,document:dom.window.document,swal:()=>{}});
  return {pos,$,added,errors,get request(){return request}};
 }
 const item=(id,extra={})=>({item_id:id,item_name:'Same product',itemid:id,available_quantity:4,track_inventory:true,selling_price:1,...extra});
@@ -29,13 +29,13 @@ test('custom chooser display retains choice by ID while hiding deselected metada
 test('fresh barcode choice cannot reuse a stale cached price for the same ID',()=>{
  const rows=[item('A',{selling_price:1.2}),item('B',{selling_price:15})];
  const t=setup(rows), added=[], fetched=[];
- vm.runInNewContext(source.slice(source.indexOf('PosnicPro.sales.itemCache ='),source.indexOf('PosnicPro.sales.itemCache =')+source.slice(source.indexOf('PosnicPro.sales.itemCache =')).indexOf('\n};')+3),{PosnicPro:t.pos,$:t.$});
+ vm.runInNewContext(source.slice(source.indexOf('LakenodePro.sales.itemCache ='),source.indexOf('LakenodePro.sales.itemCache =')+source.slice(source.indexOf('LakenodePro.sales.itemCache =')).indexOf('\n};')+3),{LakenodePro:t.pos,$:t.$});
  t.pos.sales.itemCache._map.B={at:Date.now(),json:JSON.stringify(item('B',{selling_price:1.2}))};
  t.pos.sales.addSalesLineItems=row=>added.push(row);
  t.pos.sales.itemsMenu.clickEffect=()=>{};
  const start=source.indexOf('    addToLineItemsList: function (item_id)');
  const end=source.indexOf('    clickEffect:',start);
- t.pos.sales.itemsMenu.addToLineItemsList=vm.runInNewContext('({'+source.slice(start,end)+'}).addToLineItemsList',{PosnicPro:t.pos,$:t.$,window:{location:{hash:''}}});
+ t.pos.sales.itemsMenu.addToLineItemsList=vm.runInNewContext('({'+source.slice(start,end)+'}).addToLineItemsList',{LakenodePro:t.pos,$:t.$,window:{location:{hash:''}}});
  t.pos.get=(p,cb)=>{if(typeof p==='string'){fetched.push(p);cb({type:'success',data:rows[1]});}else cb({suggestions:rows});};
  t.pos.sales.addByBarcode('123');
  t.$('#sharedBarcodePicker .list-group button').eq(1).trigger('click');

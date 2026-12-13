@@ -31,7 +31,7 @@
                         </select>
                     </div>
                 </dialog>
-                <button hidden type="button" id="change_customer_view" data-id="tableView" onclick="PosnicPro.customerroot.viewPage(this);"><span class="lang_filter_title"><lang class="lang_filter_title">Apply</lang></span></button>
+                <button hidden type="button" id="change_customer_view" data-id="tableView" onclick="LakenodePro.customerroot.viewPage(this);"><span class="lang_filter_title"><lang class="lang_filter_title">Apply</lang></span></button>
             </div>
         </div>
     </div>
@@ -45,17 +45,17 @@
                     <div class="card-body">
                         <ul class="nav nav-tabs custom-tab-line mb-3" id="defaultTabLine" role="tablist">
                             <li class="nav-item">
-                                <a class="nav-link active report_tab_font" id="customer-tab-line" data-toggle="tab" href="#customer-line" role="tab" aria-controls="customer-line" aria-selected="true" onClick="PosnicPro.customerreport.customerTableTabClick();"><i class="feather icon-users mr-1"></i><lang class="lang_pending_customer_detail">Customer Details </lang></a>
+                                <a class="nav-link active report_tab_font" id="customer-tab-line" data-toggle="tab" href="#customer-line" role="tab" aria-controls="customer-line" aria-selected="true" onClick="LakenodePro.customerreport.customerTableTabClick();"><i class="feather icon-users mr-1"></i><lang class="lang_pending_customer_detail">Customer Details </lang></a>
                             </li>
                             
                             <li class="nav-item">
-                                <a class="nav-link report_tab_font" id="customer-outstanding-tab-line" data-toggle="tab" href="#customer-outstanding-line" role="tab" aria-controls="customer-outstanding-line" aria-selected="false" onClick="PosnicPro.customeroutstandingreport.customeroutstandingTableTabClick();"><i class="feather icon-clock mr-1"></i><lang class="lang_graphicalcustomer_title">Outstanding Customers</lang></a>
+                                <a class="nav-link report_tab_font" id="customer-outstanding-tab-line" data-toggle="tab" href="#customer-outstanding-line" role="tab" aria-controls="customer-outstanding-line" aria-selected="false" onClick="LakenodePro.customeroutstandingreport.customeroutstandingTableTabClick();"><i class="feather icon-clock mr-1"></i><lang class="lang_graphicalcustomer_title">Outstanding Customers</lang></a>
                             </li>
                         </ul>
                         <div class="tab-content" id="defaultTabContentLine">
                             <div id="customer_upgrade" class="text-center mt-4">
                                 <p class="font-weight-bold"><lang class="lang_you_re_currently_on_the_free_plan_upgrade">You're currently on the Free Plan. Upgrade to Premium for full access to all features.</lang></p>
-                                <a href="javascript:void(0)" onclick="return PosnicPro.users.accountGoToWebsiteURL(this);" class="btn btn-primary"><lang class="lang_upgrade_to_premium">Upgrade to Premium</lang></a>
+                                <a href="javascript:void(0)" onclick="return LakenodePro.users.accountGoToWebsiteURL(this);" class="btn btn-primary"><lang class="lang_upgrade_to_premium">Upgrade to Premium</lang></a>
                             </div>
                             <div class="tab-pane fade show active" id="customer-line" role="tabpanel" aria-labelledby="customer-tab-line">
                                 <!-- start table -->
@@ -82,7 +82,7 @@
                                     <div class="card-body ecommerce-pagination">
                                         <div class="row align-items-center">
                                             <div class="col-8">
-                                                <div class="hint-text"><label class="d-inline-flex align-items-center mr-2 mb-0"><lang class="lang_rows">Rows</lang> <select class="form-control form-control-sm w-auto ml-1 select_page" id="view_customerreport_per_page" data-id="customerreport" onChange="PosnicPro.setPerPage(this, 'Table');" aria-label="View customerreport per page">
+                                                <div class="hint-text"><label class="d-inline-flex align-items-center mr-2 mb-0"><lang class="lang_rows">Rows</lang> <select class="form-control form-control-sm w-auto ml-1 select_page" id="view_customerreport_per_page" data-id="customerreport" onChange="LakenodePro.setPerPage(this, 'Table');" aria-label="View customerreport per page">
                                             <option value="5" selected>5</option>
                                             <option value="10">10</option>
                                             <option value="25">25</option>
@@ -105,8 +105,8 @@
                                             <div class="col-4">
                                                 <nav aria-label="Page navigation example" data-t-aria-label="lang_page_navigation_example">
                                                     <ul class="pagination mb-0">
-                                                        <button class="btn previous page-item text-dark-gradient f-w-7" data-id="customerreport" onclick="PosnicPro.previousPage(this, 'Table')" aria-label="Previous page" data-t-aria-label="lang_previous_page"> <i class="fa fa-angle-left font-20"></i> </button>
-                                                        <button class="btn next page-item text-dark-gradient f-w-7" data-id="customerreport" onclick="PosnicPro.nextPage(this, 'Table')" aria-label="Next page" data-t-aria-label="lang_next_page"> <i class="fa fa-angle-right font-20"></i> </button>
+                                                        <button class="btn previous page-item text-dark-gradient f-w-7" data-id="customerreport" onclick="LakenodePro.previousPage(this, 'Table')" aria-label="Previous page" data-t-aria-label="lang_previous_page"> <i class="fa fa-angle-left font-20"></i> </button>
+                                                        <button class="btn next page-item text-dark-gradient f-w-7" data-id="customerreport" onclick="LakenodePro.nextPage(this, 'Table')" aria-label="Next page" data-t-aria-label="lang_next_page"> <i class="fa fa-angle-right font-20"></i> </button>
                                                     </ul>
                                                 </nav>
                                             </div>
@@ -199,7 +199,7 @@
                                                     <div class="card-body ecommerce-pagination">
                                                         <div class="row align-items-center">
                                                             <div class="col-8">
-                                                                <div class="hint-text"><label class="d-inline-flex align-items-center mr-2 mb-0"><lang class="lang_rows">Rows</lang> <select class="form-control form-control-sm w-auto ml-1 select_page" id="view_customeroutstandingreport_per_page" data-id="customeroutstandingreport" onChange="PosnicPro.setPerPage(this, 'Table');" aria-label="View customeroutstandingreport per page">
+                                                                <div class="hint-text"><label class="d-inline-flex align-items-center mr-2 mb-0"><lang class="lang_rows">Rows</lang> <select class="form-control form-control-sm w-auto ml-1 select_page" id="view_customeroutstandingreport_per_page" data-id="customeroutstandingreport" onChange="LakenodePro.setPerPage(this, 'Table');" aria-label="View customeroutstandingreport per page">
                                                             <option value="5" selected>5</option>
                                                             <option value="10">10</option>
                                                             <option value="25">25</option>
@@ -222,8 +222,8 @@
                                                             <div class="col-4">
                                                                 <nav aria-label="Page navigation example" data-t-aria-label="lang_page_navigation_example">
                                                                     <ul class="pagination mb-0">
-                                                                        <button class="btn previous page-item text-dark-gradient f-w-7" data-id="customeroutstandingreport" onclick="PosnicPro.previousPage(this, 'Table')" aria-label="Previous page" data-t-aria-label="lang_previous_page"> <i class="fa fa-angle-left font-20"></i> </button>
-                                                                        <button class="btn next page-item text-dark-gradient f-w-7" data-id="customeroutstandingreport" onclick="PosnicPro.nextPage(this, 'Table')" aria-label="Next page" data-t-aria-label="lang_next_page"> <i class="fa fa-angle-right font-20"></i> </button>
+                                                                        <button class="btn previous page-item text-dark-gradient f-w-7" data-id="customeroutstandingreport" onclick="LakenodePro.previousPage(this, 'Table')" aria-label="Previous page" data-t-aria-label="lang_previous_page"> <i class="fa fa-angle-left font-20"></i> </button>
+                                                                        <button class="btn next page-item text-dark-gradient f-w-7" data-id="customeroutstandingreport" onclick="LakenodePro.nextPage(this, 'Table')" aria-label="Next page" data-t-aria-label="lang_next_page"> <i class="fa fa-angle-right font-20"></i> </button>
                                                                     </ul>
                                                                 </nav>
                                                             </div>

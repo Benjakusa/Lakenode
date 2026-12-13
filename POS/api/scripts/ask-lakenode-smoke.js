@@ -12,17 +12,17 @@ async function main() {
   const semantic = process.argv.includes('--semantic');
   if (semantic && !live) throw new Error('--semantic requires --live and an explicitly configured synthetic vector namespace.');
   const memory = await MongoMemoryServer.create();
-  process.env.MONGODB_URI = memory.getUri('ask_posnic_smoke');
+  process.env.MONGODB_URI = memory.getUri('ask_lakenode_smoke');
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
   process.env.SESSION_SECRET = crypto.randomBytes(32).toString('hex');
-  process.env.ASK_POSNIC_ACTION_SECRET = process.env.SESSION_SECRET;
-  process.env.POSNIC_MANAGED_AI_PROVIDER = live ? 'bedrock' : 'off';
-  process.env.POSNIC_MANAGED_AI_MODEL = 'global.amazon.nova-2-lite-v1:0';
-  process.env.POSNIC_MANAGED_AI_KEY = '';
-  process.env.POSNIC_MANAGED_AI_MONTHLY_CAP = '100';
-  process.env.ASK_POSNIC_KNOWLEDGE_URL = '';
-  process.env.ASK_POSNIC_BILLING_URL = '';
+  process.env.ASK_LAKENODE_ACTION_SECRET = process.env.SESSION_SECRET;
+  process.env.LAKENODE_MANAGED_AI_PROVIDER = live ? 'bedrock' : 'off';
+  process.env.LAKENODE_MANAGED_AI_MODEL = 'global.amazon.nova-2-lite-v1:0';
+  process.env.LAKENODE_MANAGED_AI_KEY = '';
+  process.env.LAKENODE_MANAGED_AI_MONTHLY_CAP = '100';
+  process.env.ASK_LAKENODE_KNOWLEDGE_URL = '';
+  process.env.ASK_LAKENODE_BILLING_URL = '';
   process.env.AWS_REGION = process.env.AWS_REGION || 'ap-south-1';
   const mongoose = require('mongoose');
   let server;
@@ -42,13 +42,13 @@ async function main() {
     const express = require('express');
     const app = express();
     app.use(express.json());
-    app.use('/api/ask-posnic', require('../src/routes/ask-posnic.routes'));
+    app.use('/api/ask-lakenode', require('../src/routes/ask-lakenode.routes'));
     app.use((error, _req, res, _next) => res.status(error.statusCode || 500).json({ type: 'error', message: error.message }));
     server = await new Promise((resolve) => { const listening = app.listen(0, '127.0.0.1', () => resolve(listening)); });
     const jwt = require('jsonwebtoken');
     const tokens = Object.fromEntries([owner, cashier].map((id) => [String(id), jwt.sign({ id: String(id) }, process.env.JWT_SECRET, { expiresIn: '5m' })]));
     const request = async (path, body, user = owner, method = body ? 'POST' : 'GET') => {
-      const response = await fetch(`http://127.0.0.1:${server.address().port}/api/ask-posnic${path}`, { method, headers: { 'Content-Type': 'application/json', ...(user ? { Authorization: `Bearer ${tokens[String(user)]}`, 'x-branch-id': String(branch) } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/api/ask-lakenode${path}`, { method, headers: { 'Content-Type': 'application/json', ...(user ? { Authorization: `Bearer ${tokens[String(user)]}`, 'x-branch-id': String(branch) } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
       return { status: response.status, body: await response.json() };
     };
     assert.equal((await request('/status', null, null)).status, 401);
@@ -57,22 +57,22 @@ async function main() {
     assert.equal(status.body.data.mode, live ? 'managed' : 'direct');
     assert.equal(JSON.stringify(status.body).includes(process.env.JWT_SECRET), false);
     assert.equal((await request('/recovery', null, cashier)).status, 403);
-    const recoveryExample = await db.collection('ask_posnic_action_drafts').insertOne({ license: String(license), branch_id: String(branch), user_id: String(cashier), type: 'campaign', status: 'needs_review', payload: { message: 'PRIVATE-RECOVERY-PAYLOAD' }, execution_owner: { host: 'PRIVATE-RECOVERY-HOST', pid: 1, instance: 'PRIVATE-RECOVERY-CLAIM' } });
+    const recoveryExample = await db.collection('ask_lakenode_action_drafts').insertOne({ license: String(license), branch_id: String(branch), user_id: String(cashier), type: 'campaign', status: 'needs_review', payload: { message: 'PRIVATE-RECOVERY-PAYLOAD' }, execution_owner: { host: 'PRIVATE-RECOVERY-HOST', pid: 1, instance: 'PRIVATE-RECOVERY-CLAIM' } });
     const attention = await request('/recovery');
     assert.equal(attention.status, 200);
     assert.equal(attention.body.data.rows[0].can_review, false);
     assert.ok(!JSON.stringify(attention.body).includes('PRIVATE-RECOVERY'));
-    await db.collection('ask_posnic_action_drafts').deleteOne({ _id: recoveryExample.insertedId });
+    await db.collection('ask_lakenode_action_drafts').deleteOne({ _id: recoveryExample.insertedId });
     const recoveryOwner = new ObjectId();
     await db.collection('users').insertOne({ _id: recoveryOwner, license, username: 'recovery-owner', role: 'admin', isActive: true, status: 'active', branch_access: [{ branch_id: branch }] });
     tokens[String(recoveryOwner)] = jwt.sign({ id: String(recoveryOwner) }, process.env.JWT_SECRET, { expiresIn: '5m' });
     const scheduled = await request('/schedules', { report: 'sales', frequency: 'daily', destination: 'nobody@example.invalid', timezone: 'UTC' }, recoveryOwner);
     assert.equal(scheduled.status, 201, JSON.stringify(scheduled.body));
     const scheduleId = scheduled.body.data._id;
-    await db.collection('ask_posnic_schedules').updateOne({ _id: new ObjectId(scheduleId) }, { $set: { enabled: false, last_status: 'needs_review', execution_owner: { host: 'PRIVATE-RECOVERY-HOST' } } });
+    await db.collection('ask_lakenode_schedules').updateOne({ _id: new ObjectId(scheduleId) }, { $set: { enabled: false, last_status: 'needs_review', execution_owner: { host: 'PRIVATE-RECOVERY-HOST' } } });
     assert.equal((await request('/schedules/' + scheduleId + '/resume', {}, recoveryOwner)).status, 400);
     assert.equal((await request('/schedules/' + scheduleId + '/resume', {}, cashier)).status, 403);
-    await require('../src/services/ask-posnic-recovery.service').recoverSchedule(db, { licenseId: String(license), branchId: String(branch) }, scheduleId, { outcome: 'not_accepted', provider_reference: 'synthetic-no-delivery', verified_at: new Date().toISOString() }, { apply: true, operator: 'Smoke test maintainer' });
+    await require('../src/services/ask-lakenode-recovery.service').recoverSchedule(db, { licenseId: String(license), branchId: String(branch) }, scheduleId, { outcome: 'not_accepted', provider_reference: 'synthetic-no-delivery', verified_at: new Date().toISOString() }, { apply: true, operator: 'Smoke test maintainer' });
     const resumedSchedule = await request('/schedules/' + scheduleId + '/resume', {}, recoveryOwner);
     assert.equal(resumedSchedule.status, 200, JSON.stringify(resumedSchedule.body));
     assert.ok(!JSON.stringify(resumedSchedule.body).includes('PRIVATE-RECOVERY-HOST'));
@@ -124,11 +124,11 @@ async function main() {
     assert.equal(source.status, 201, JSON.stringify(source.body));
     if (semantic) {
       const published = { seriesId: 'synthetic-export', version: 1, title: 'Download the product catalog', content: 'To export the item catalog, open Items, choose Export, and download the CSV file.', kind: 'markdown', status: 'published', visibility: 'customer' };
-      const bundle = { schema: 'posnic.ask-knowledge.v1', documents: [published] };
+      const bundle = { schema: 'lakenode.ask-knowledge.v1', documents: [published] };
       assert.equal((await request('/documents/import-bundle', bundle)).status, 200);
-      const semanticSource = await db.collection('ask_posnic_documents').findOne({ central_id: published.seriesId, license: String(license) });
+      const semanticSource = await db.collection('ask_lakenode_documents').findOne({ central_id: published.seriesId, license: String(license) });
       for (let n = 0; n < 2; n++) {
-        const indexed = await require('../src/services/ask-posnic-semantic.service').indexBatch(db, { onError: (error) => console.error('Synthetic indexing diagnostic:', error) });
+        const indexed = await require('../src/services/ask-lakenode-semantic.service').indexBatch(db, { onError: (error) => console.error('Synthetic indexing diagnostic:', error) });
         assert.equal(indexed.state, 'ready', JSON.stringify(indexed));
       }
       const para = await request('/ask', { question: 'How can I get a spreadsheet containing my product list?' });
@@ -136,10 +136,10 @@ async function main() {
       assert.equal(para.body.data.mode, 'rag', JSON.stringify(para.body));
       assert.match(para.body.data.answer, /CSV/i);
       assert.equal(para.body.data.citations[0].document_id, String(semanticSource._id));
-      const embeddingFilter = { feature: 'ask_posnic_document_embedding', status: 'reconciled' };
+      const embeddingFilter = { feature: 'ask_lakenode_document_embedding', status: 'reconciled' };
       const embeddingsBefore = await db.collection('managed_ai_reservations').countDocuments(embeddingFilter);
       assert.equal((await request('/documents/import-bundle', { ...bundle, documents: [{ ...published, version: 2 }] })).status, 200);
-      assert.equal((await require('../src/services/ask-posnic-semantic.service').indexBatch(db)).state, 'ready');
+      assert.equal((await require('../src/services/ask-lakenode-semantic.service').indexBatch(db)).state, 'ready');
       assert.equal(await db.collection('managed_ai_reservations').countDocuments(embeddingFilter), embeddingsBefore, 'Unchanged revision content must reuse its stored embedding');
     }
     const exact = await request('/ask', { question: 'Archival export format' });
@@ -183,7 +183,7 @@ async function main() {
     const savedCampaign = await request('/actions/confirm', { token: campaign.body.data.token });
     assert.equal(savedCampaign.status, 200, JSON.stringify(savedCampaign.body));
     assert.equal((await request('/actions/' + campaign.body.data.id)).body.data.saved.length, 1);
-    const campaignRow = await db.collection('campaigns').findOne({ ask_posnic_action_id: campaign.body.data.id });
+    const campaignRow = await db.collection('campaigns').findOne({ ask_lakenode_action_id: campaign.body.data.id });
     assert.equal(String(campaignRow.license), String(license));
     assert.equal(campaignRow.status, 'draft');
     assert.equal(campaignRow.sent_count, 0);
@@ -195,7 +195,7 @@ async function main() {
     const salesBeforeDraft = await db.collection('sales').countDocuments();
     const confirmedSale = await request('/actions/confirm', { token: saleDraft.body.data.token });
     assert.equal(confirmedSale.status, 200, JSON.stringify(confirmedSale.body));
-    const savedQuote = await db.collection('quotes').findOne({ ask_posnic_action_id: saleDraft.body.data.id });
+    const savedQuote = await db.collection('quotes').findOne({ ask_lakenode_action_id: saleDraft.body.data.id });
     assert.equal(savedQuote.status, 'draft');
     assert.equal(savedQuote.total, 5.5);
     assert.equal(savedQuote.items[0].qty, 0.5);
@@ -212,7 +212,7 @@ async function main() {
     const PoRepository = require('../src/repositories/purchase-order.repository');
     const originalSave = PoRepository.prototype.upsertOrder;
     PoRepository.prototype.upsertOrder = async function (data, id, context) {
-      if (context.askPosnicAction?.step === 1) return { status: false, message: 'Synthetic interruption' };
+      if (context.askLakenodeAction?.step === 1) return { status: false, message: 'Synthetic interruption' };
       return originalSave.call(this, data, id, context);
     };
     try { assert.equal((await request('/actions/confirm', { token: batch.body.data.token })).status, 400); }
@@ -273,19 +273,19 @@ async function main() {
     const refusedDemand = await request('/actions/confirm', { token: demandDraft.body.data.token }, planner);
     assert.equal(refusedDemand.status, 400);
     assert.match(refusedDemand.body.message, /incoming orders changed/);
-    assert.equal(await db.collection('purchase_orders').countDocuments({ ask_posnic_action_id: demandDraft.body.data.id }), 0);
+    assert.equal(await db.collection('purchase_orders').countDocuments({ ask_lakenode_action_id: demandDraft.body.data.id }), 0);
     const freshDemand = await request('/actions/draft', { type: 'purchase_order', payload: demandPayload }, planner);
     assert.equal(freshDemand.status, 201, JSON.stringify(freshDemand.body));
     assert.equal(freshDemand.body.data.payload.orders[0].items[0].qty_ordered, 7);
     assert.equal((await request('/actions/confirm', { token: freshDemand.body.data.token }, planner)).status, 200);
-    assert.equal((await db.collection('purchase_orders').findOne({ ask_posnic_action_id: freshDemand.body.data.id })).items[0].qty_ordered, 7);
+    assert.equal((await db.collection('purchase_orders').findOne({ ask_lakenode_action_id: freshDemand.body.data.id })).items[0].qty_ordered, 7);
     assert.equal((await db.collection('items').findOne({ _id: planningItem })).available_quantity, 1);
     await db.collection('users').updateOne({ _id: planner }, { $set: { 'access.sales.session_filter': true } });
     assert.equal((await request('/ask', { question: 'Show reorder suggestions' }, planner)).status, 403);
     assert.equal((await request('/actions/draft', { type: 'purchase_order', payload: demandPayload }, planner)).status, 400);
     assert.equal(JSON.stringify((await request('/history', null, planner)).body).includes('Planning tea'), false);
-    const conversation = await db.collection('ask_posnic_conversations').findOne({ user_id: String(owner) });
-    await db.collection('ask_posnic_conversations').updateOne({ _id: conversation._id }, { $push: { messages: { role: 'assistant', at: new Date(), payload: { intent: 'profit', answer: 'Private net profit: 314159.26', metrics: [{ label: 'Profit', value: '314159.26' }] } } } });
+    const conversation = await db.collection('ask_lakenode_conversations').findOne({ user_id: String(owner) });
+    await db.collection('ask_lakenode_conversations').updateOne({ _id: conversation._id }, { $push: { messages: { role: 'assistant', at: new Date(), payload: { intent: 'profit', answer: 'Private net profit: 314159.26', metrics: [{ label: 'Profit', value: '314159.26' }] } } } });
     assert.match(JSON.stringify((await request('/history')).body), /314159/);
     await db.collection('users').updateOne({ _id: owner }, { $set: { role: 'cashier' } });
     const restrictedHistory = await request('/history');
@@ -315,7 +315,7 @@ async function main() {
         }
         if (url === 'https://api.openai.com/v1/chat/completions') {
           const checking = JSON.parse(options.body).messages.some((message) => message.role === 'system' && message.content.includes('Independently check'));
-          if (checking && retireOnCheck) await db.collection('ask_posnic_documents').updateMany({ title: 'Correcting mistaken transactions' }, { $set: { status: 'retired' } });
+          if (checking && retireOnCheck) await db.collection('ask_lakenode_documents').updateMany({ title: 'Correcting mistaken transactions' }, { $set: { status: 'retired' } });
           const content = checking ? { verdicts: [{ statement: 1, supported: true, relevant: true, conditions_preserved: true, modality_preserved: true }] } : { cannot_answer: false, statements: [{ text: 'Open Sales and choose Return.', evidence: [{ source: 1, quote: 'To reverse a mistaken transaction, open Sales and choose Return.' }] }] };
           return { ok: true, json: async () => ({ model: 'gpt-4o-mini', choices: [{ message: { content: JSON.stringify(content) } }], usage: { prompt_tokens: 50, completion_tokens: 10 } }) };
         }
@@ -329,10 +329,10 @@ async function main() {
         assert.equal((await request('/preferences', { ...prefs, retention_days: 0 }, owner, 'PUT')).status, 400);
         assert.equal((await request('/preferences', prefs, owner, 'PUT')).status, 200);
         assert.equal((await request('/preferences')).body.data.retention_days, 90);
-        await db.collection('ask_posnic_documents').updateMany({}, { $set: { status: 'retired' } });
+        await db.collection('ask_lakenode_documents').updateMany({}, { $set: { status: 'retired' } });
         const ownDoc = await request('/documents', { title: 'Correcting mistaken transactions', kind: 'markdown', content: 'To reverse a mistaken transaction, open Sales and choose Return.', status: 'published' });
         assert.equal(ownDoc.status, 201, JSON.stringify(ownDoc.body));
-        const indexed = await require('../src/services/ask-posnic-own-key-semantic.service').indexBatch(db);
+        const indexed = await require('../src/services/ask-lakenode-own-key-semantic.service').indexBatch(db);
         assert.equal(indexed.state, 'ready');
         const answer = await request('/ask', { question: 'How can I give a buyer their money back?' });
         assert.equal(answer.status, 200, JSON.stringify(answer.body));
@@ -352,10 +352,10 @@ async function main() {
         assert.equal(retiredDuringAnswer.body.data.citations.length, 0);
       } finally { repo.resolveGroup = originalResolve; global.fetch = originalFetch; }
     }
-    const confirmedCount = await db.collection('ask_posnic_audit').countDocuments({ event: 'action_confirmed' });
+    const confirmedCount = await db.collection('ask_lakenode_audit').countDocuments({ event: 'action_confirmed' });
     let telemetry;
     for (let attempt = 0; attempt < 40; attempt++) {
-      telemetry = await db.collection('ask_posnic_metrics').find({ license: String(license) }).toArray();
+      telemetry = await db.collection('ask_lakenode_metrics').find({ license: String(license) }).toArray();
       const actions = telemetry.filter(row => row.kind === 'quality').reduce((n, row) => n + (row.actions_confirmed || 0), 0);
       if (actions === confirmedCount && telemetry.some(row => row.kind === 'request' && row.requests > 0) && telemetry.some(row => row.kind === 'cost' && row.cost_microminor > 0)) break;
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -379,8 +379,8 @@ async function main() {
   } finally {
     if (server) await new Promise((resolve) => server.close(resolve));
     if (semantic && mongoose.connection.db) {
-      const sources = await mongoose.connection.db.collection('ask_posnic_documents').find({ 'semantic.keys.0': { $exists: true } }).toArray();
-      for (const doc of sources) await require('../src/services/ask-posnic-vector-store').remove(doc.semantic.keys);
+      const sources = await mongoose.connection.db.collection('ask_lakenode_documents').find({ 'semantic.keys.0': { $exists: true } }).toArray();
+      for (const doc of sources) await require('../src/services/ask-lakenode-vector-store').remove(doc.semantic.keys);
     }
     await mongoose.disconnect();
     await memory.stop();

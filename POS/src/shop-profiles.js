@@ -47,7 +47,7 @@ class ShopProfiles {
       const directory = this.directory(shop.id);
       try {
         const binding = JSON.parse(fs.readFileSync(path.join(directory, 'cloud-shop-identity.json'), 'utf8'));
-        const config = JSON.parse(fs.readFileSync(path.join(directory, 'posnic-cloud.json'), 'utf8'));
+        const config = JSON.parse(fs.readFileSync(path.join(directory, 'lakenode-cloud.json'), 'utf8'));
         if (binding.tenantDb === tenant && new URL(config.gatewayUrl).href === new URL(gateway).href) return shop;
       } catch (error) {
         if (error.code !== 'ENOENT') throw error;

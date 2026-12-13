@@ -41,16 +41,16 @@ describe('isolated PDF process limits', () => {
   });
 
   test('starts with bounded heap and without AWS or application secrets', async () => {
-    const prior = process.env.ASK_POSNIC_ACTION_SECRET;
+    const prior = process.env.ASK_LAKENODE_ACTION_SECRET;
     const priorElectron = process.env.ELECTRON_RUN_AS_NODE;
-    process.env.ASK_POSNIC_ACTION_SECRET = 'synthetic-not-for-parser';
+    process.env.ASK_LAKENODE_ACTION_SECRET = 'synthetic-not-for-parser';
     process.env.ELECTRON_RUN_AS_NODE = '1';
     try {
       const f = fixture();
       const result = f.parse(pdf);
       const [, args, options] = f.launch.mock.calls[0];
       expect(args).toContain('--max-old-space-size=128');
-      expect(options.env.ASK_POSNIC_ACTION_SECRET).toBeUndefined();
+      expect(options.env.ASK_LAKENODE_ACTION_SECRET).toBeUndefined();
       expect(options.env.AWS_ACCESS_KEY_ID).toBeUndefined();
       expect(options.env.NODE_OPTIONS).toBeUndefined();
       expect(options.env.ELECTRON_RUN_AS_NODE).toBe('1');
@@ -59,8 +59,8 @@ describe('isolated PDF process limits', () => {
       f.children[0].emit('close', 0);
       await expect(result).resolves.toEqual({ text: 'Extracted', pages: 1 });
     } finally {
-      if (prior === undefined) delete process.env.ASK_POSNIC_ACTION_SECRET;
-      else process.env.ASK_POSNIC_ACTION_SECRET = prior;
+      if (prior === undefined) delete process.env.ASK_LAKENODE_ACTION_SECRET;
+      else process.env.ASK_LAKENODE_ACTION_SECRET = prior;
       if (priorElectron === undefined) delete process.env.ELECTRON_RUN_AS_NODE;
       else process.env.ELECTRON_RUN_AS_NODE = priorElectron;
     }

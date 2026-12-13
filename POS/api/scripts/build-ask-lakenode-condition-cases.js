@@ -1,8 +1,8 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const corpus = require('../tests/fixtures/ask-posnic-knowledge-sources.json');
-const { rank } = require('../src/services/ask-posnic-retrieval');
+const corpus = require('../tests/fixtures/ask-lakenode-knowledge-sources.json');
+const { rank } = require('../src/services/ask-lakenode-retrieval');
 
 // Controlled semantic tests, not assertions about actual product behaviour.
 // Paired valid/invalid statements detect both unsafe acceptance and over-refusal.
@@ -32,5 +32,5 @@ const quote = 'A cashier can have Sales write permission but still need manager 
 const original = matches.findIndex((row) => (row.context || row.text).includes(quote)) + 1;
 if (!original) throw new Error('Recorded permission regression source was not retrieved.');
 for (const accepted of [false, true]) cases.push({ id: `recorded-role-${accepted ? 'valid' : 'invalid'}`, question, expected_accept: accepted, matches, draft: { cannot_answer: false, statements: [{ text: accepted ? 'Sales write permission alone does not guarantee that a cashier can perform every action without manager approval.' : 'A cashier with Sales write permission still needs manager approval for certain actions such as refunds, price overrides, or register close.', evidence: [{ source: original, quote }] }] } });
-fs.writeFileSync(path.resolve(__dirname, '../tests/fixtures/ask-posnic-condition-cases.json'), JSON.stringify({ scope: 'Controlled condition/modality verifier probes plus the recorded public-manual permission regression; not customer answer accuracy.', cases }, null, 2) + '\n');
+fs.writeFileSync(path.resolve(__dirname, '../tests/fixtures/ask-lakenode-condition-cases.json'), JSON.stringify({ scope: 'Controlled condition/modality verifier probes plus the recorded public-manual permission regression; not customer answer accuracy.', cases }, null, 2) + '\n');
 console.log(`${cases.length} condition-check cases written.`);

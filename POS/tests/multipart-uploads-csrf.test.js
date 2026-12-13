@@ -17,7 +17,7 @@ process.env.JWT_SECRET = 'multipart-upload-test-secret';
 process.env.CSRF_SECRET = 'multipart-upload-csrf-test-secret';
 const csrf = require('../api/src/middleware/csrf');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
-const core = read('frontend/static/script/js/core/PosnicPro.js');
+const core = read('frontend/static/script/js/core/LakenodePro.js');
 const start = core.indexOf('    requestImage: function');
 const end = core.indexOf('\n    },', start);
 const imageRequest = core.slice(core.indexOf('function', start), end + 6);
@@ -57,13 +57,13 @@ async function fixture(t) {
     win.$ = win.jQuery = $;
     win.API_URL = base;
     const alerts = [];
-    const p = win.PosnicPro = {
+    const p = win.LakenodePro = {
         alert: (type, message) => alerts.push({ type, message }),
         local: { get: () => 'fixture-user' },
         users: { createCookie: () => {} },
         i18n: { t: (_key, fallback) => fallback }
     };
-    win.eval('PosnicPro.requestImage = ' + imageRequest + ';');
+    win.eval('LakenodePro.requestImage = ' + imageRequest + ';');
     win.eval(read('frontend/static/script/js/core/ajax.js'));
     const credential = jwt.sign({ id: 'upload-test-user' }, process.env.JWT_SECRET, { expiresIn: '1h' });
     dom.cookieJar.setCookieSync('jwt=' + credential + '; HttpOnly; Path=/', base);
@@ -142,8 +142,8 @@ test('ordinary JSON saves keep their content type, payload and security token', 
 
 test('Electron uploads keep the explicit bearer credential and learn response tokens', async (t) => {
     const f = await fixture(t);
-    Object.defineProperty(f.win.navigator, 'userAgent', { value: 'Posnic Electron/40.0.0' });
-    f.win.localStorage.setItem('posnic_jwt_token', 'fixture-desktop-token');
+    Object.defineProperty(f.win.navigator, 'userAgent', { value: 'Lakenode Electron/40.0.0' });
+    f.win.localStorage.setItem('lakenode_jwt_token', 'fixture-desktop-token');
     const result = await f.upload();
     assert.equal(result.status, 200);
     assert.equal(result.body.authorization, 'Bearer fixture-desktop-token');

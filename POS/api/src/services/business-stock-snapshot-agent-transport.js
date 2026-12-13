@@ -12,9 +12,9 @@ const { validReceipt } = require('./business-stock-snapshot-sender');
  * The agent can upload consecutive pages independently of this receipt consumer. */
 function createStockSnapshotAgentTransport(db, { now = Date.now } = {}) {
   return async (publication, { mode, signal } = {}) => {
-    if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant())
+    if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant())
       throw new MetricError('desktop_required');
-    if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1')
+    if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1')
       throw new MetricError('stock_alerts_disabled');
     if (mode !== 'cloud' || signal?.aborted)
       throw new MetricError('stock_snapshot_transport_unavailable');

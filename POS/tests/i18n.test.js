@@ -26,14 +26,14 @@ const { spawnSync } = require('child_process');
 
 const FRONTEND = path.join(__dirname, '..', 'frontend');
 const MODULES = path.join(FRONTEND, 'static', 'script', 'js', 'modules', 'js');
-const CORE = path.join(FRONTEND, 'static', 'script', 'js', 'core', 'PosnicPro.js');
+const CORE = path.join(FRONTEND, 'static', 'script', 'js', 'core', 'LakenodePro.js');
 /* Language files sit at the repository root so contributors can find them. */
 const LANGUAGES_DIR = path.join(__dirname, '..', 'languages');
 
 /*
  * The WHOLE script tree, not just modules/js.
  *
- * The first pass of this work only looked at modules/js, and PosnicPro.js
+ * The first pass of this work only looked at modules/js, and LakenodePro.js
  * itself quietly kept three filename comparisons and three Tamil words. A test
  * scoped more narrowly than the problem finds nothing and says so confidently.
  *
@@ -56,16 +56,16 @@ const moduleFiles = () => ourScripts().map((f) => path.relative(SCRIPTS, f));
 const read = (f) => fs.readFileSync(path.join(SCRIPTS, f), 'utf8');
 
 /*
- * PosnicPro.js is 200KB+, so a bare indexOf('is: function') lands somewhere
+ * LakenodePro.js is 200KB+, so a bare indexOf('is: function') lands somewhere
  * unrelated and every assertion built on it becomes meaningless. The i18n
  * object is cut out once, and its members are found inside that.
  */
 function i18nSource() {
   const core = fs.readFileSync(CORE, 'utf8');
-  const start = core.indexOf('PosnicPro.i18n = {');
-  assert.ok(start > 0, 'PosnicPro.i18n is missing');
-  const end = core.indexOf('\nPosnicPro.i18n.load()', start);
-  assert.ok(end > start, 'PosnicPro.i18n is not closed as expected');
+  const start = core.indexOf('LakenodePro.i18n = {');
+  assert.ok(start > 0, 'LakenodePro.i18n is missing');
+  const end = core.indexOf('\nLakenodePro.i18n.load()', start);
+  assert.ok(end > start, 'LakenodePro.i18n is not closed as expected');
   return core.slice(start, end);
 }
 /*
@@ -81,7 +81,7 @@ function member(name) {
   const starts = [...src.matchAll(/^ {4}([a-z_]+): function/gm)]
     .map((m) => ({ name: m[1], at: m.index }));
   const i = starts.findIndex((x) => x.name === name);
-  assert.ok(i >= 0, 'PosnicPro.i18n has no ' + name + '(). Found: '
+  assert.ok(i >= 0, 'LakenodePro.i18n has no ' + name + '(). Found: '
     + starts.map((x) => x.name).join(', '));
   const end = i + 1 < starts.length ? starts[i + 1].at : src.length;
   return src.slice(starts[i].at, end);
@@ -106,13 +106,13 @@ test('i18n.select() is the only thing that writes the language', () => {
    * Writing the filename without the code leaves i18n.code() answering with
    * the language the user just left, until the next reload.
    *
-   * select() is the sanctioned writer and lives in PosnicPro.js, so the check
+   * select() is the sanctioned writer and lives in LakenodePro.js, so the check
    * is not "nobody writes it" but "nobody else does" - and that it is written
    * inside select() rather than somewhere that merely happens to be in the
    * same file.
    */
   const offenders = moduleFiles()
-    .filter((f) => f !== path.join('js', 'core', 'PosnicPro.js'))
+    .filter((f) => f !== path.join('js', 'core', 'LakenodePro.js'))
     .filter((f) => /local\.set\(\s*'language_herf'/.test(read(f)));
   assert.deepEqual(offenders, [], 'these bypass i18n.select(): ' + offenders.join(', '));
 
@@ -125,9 +125,9 @@ test('i18n.select() is the only thing that writes the language', () => {
 
 test('the language check has one implementation', () => {
   const core = fs.readFileSync(CORE, 'utf8');
-  assert.match(core, /PosnicPro\.i18n\s*=\s*\{/, 'PosnicPro.i18n is missing');
+  assert.match(core, /LakenodePro\.i18n\s*=\s*\{/, 'LakenodePro.i18n is missing');
   for (const fn of ['code:', 'is:', 't:', 'select:', 'load:']) {
-    assert.ok(core.includes(fn), 'PosnicPro.i18n has no ' + fn);
+    assert.ok(core.includes(fn), 'LakenodePro.i18n has no ' + fn);
   }
 });
 
@@ -451,7 +451,7 @@ test('every declared language ships by default, and says whether a speaker has r
    */
   const config = require(path.join(FRONTEND, 'gulpfile.js', 'config.js'));
   assert.ok(!config.reviewedOnly,
-    'POSNIC_REVIEWED_LANGUAGES_ONLY is set in the test environment, so this proves nothing');
+    'LAKENODE_REVIEWED_LANGUAGES_ONLY is set in the test environment, so this proves nothing');
   assert.deepEqual(config.shippedLanguages.map((l) => l.code), config.LANGUAGES.map((l) => l.code),
     'the default build leaves a declared language out');
   for (const l of config.LANGUAGES) {
@@ -466,7 +466,7 @@ test('an installer can still ask for reviewed languages only', () => {
   const r = spawnSync(process.execPath, ['-e',
     'console.log(JSON.stringify(require(process.argv[1]).shippedLanguages.map((l) => l.code)))',
     path.join(FRONTEND, 'gulpfile.js', 'config.js')],
-    { encoding: 'utf8', env: { ...process.env, POSNIC_REVIEWED_LANGUAGES_ONLY: '1' } });
+    { encoding: 'utf8', env: { ...process.env, LAKENODE_REVIEWED_LANGUAGES_ONLY: '1' } });
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(JSON.parse(r.stdout.trim()), ['en', 'ta']);
 });
@@ -494,7 +494,7 @@ test('the menu marks an unreviewed language as beta and settles a first run from
   /* The first run is settled ONCE, in the core, so login and dashboard agree;
      the menu only waits for it. */
   const core = fs.readFileSync(CORE, 'utf8');
-  assert.match(core, /PosnicPro\.i18n\.ready = /, 'the core publishes no ready promise');
+  assert.match(core, /LakenodePro\.i18n\.ready = /, 'the core publishes no ready promise');
   assert.match(core, /i18n\.detect\(list/, 'a first run does not consult the browser language');
   assert.match(core, /i18n\.chosen\(\)/, 'detection is not gated on "never chosen"');
   assert.match(dash, /i18n\.ready\.then/, 'the menu does not wait for the settled language');
@@ -617,9 +617,9 @@ test('the English map the console edits against is not stale', () => {
 test('the runtime watches for markup drawn after load', () => {
   const watchFn = member('watch');
   assert.match(watchFn, /MutationObserver/, 'watch() does not observe the document');
-  assert.match(watchFn, /if \(!PosnicPro\.i18n\._dict && !\(PosnicPro\.wording && PosnicPro\.wording\.values\(\)\)\) return/, 'Uncustomized English must still skip observer work');
+  assert.match(watchFn, /if \(!LakenodePro\.i18n\._dict && !\(LakenodePro\.wording && LakenodePro\.wording\.values\(\)\)\) return/, 'Uncustomized English must still skip observer work');
   const core = fs.readFileSync(CORE, 'utf8');
-  assert.match(core, /^PosnicPro\.i18n\.watch\(\);/m, 'nothing starts the observer');
+  assert.match(core, /^LakenodePro\.i18n\.watch\(\);/m, 'nothing starts the observer');
 });
 
 test('attributes people read are translated', () => {
@@ -636,7 +636,7 @@ test('the coverage tool counts keys JavaScript renders as markup', () => {
 
 test('the screens the owner checked carry keys, not bare English', () => {
   /*
-   * develop.posnic.io, 2026-09-02: the dashboard greeting and totals, the
+   * develop.lakenode.io, 2026-09-02: the dashboard greeting and totals, the
    * quick-action buttons, the sales list headers, the receipt panel and the
    * supplier list were English in every language. Each is pinned here by a
    * string that must now be reachable through a key.
@@ -658,7 +658,7 @@ test('the screens the owner checked carry keys, not bare English', () => {
 
 test('no template carries English a pack cannot reach', () => {
   /*
-   * develop.posnic.io, 2026-09-02: the owner picked Tamil and found the
+   * develop.lakenode.io, 2026-09-02: the owner picked Tamil and found the
    * dashboard totals, the list headers, the receipt panel and the supplier
    * screen still in English. None of it was inside <lang>, so no pack could
    * reach it. Every template was swept; this holds the sweep. A new screen
@@ -689,10 +689,10 @@ test('no module asks for a translation while it is still loading', () => {
   /*
    * This one shipped, and it took the whole dashboard down.
    *
-   * PosnicPro.js is a single object literal thousands of lines long. A t()
+   * LakenodePro.js is a single object literal thousands of lines long. A t()
    * call written INSIDE that literal runs while the literal is still being
-   * built, at which point the name PosnicPro is not bound yet - so
-   * PosnicPro.i18n throws, the rest of the file never executes, and the app
+   * built, at which point the name LakenodePro is not bound yet - so
+   * LakenodePro.i18n throws, the rest of the file never executes, and the app
    * boots with an empty core object. Nothing catches it: the page simply
    * stops working.
    *
@@ -879,14 +879,14 @@ test("the server writes its own sentences, and they can be answered here", () =>
    * instead, which is what gettext has done for thirty years.
    */
   const say = member('say');
-  /* the member as written, given a PosnicPro of its own to look inside */
+  /* the member as written, given a LakenodePro of its own to look inside */
   const build = (says) => {
-    const PosnicPro = { i18n: null };
+    const LakenodePro = { i18n: null };
     // eslint-disable-next-line no-new-func
-    PosnicPro.i18n = new Function('PosnicPro', 'return ({' + say.replace(/,\s*$/, '') + '});')(PosnicPro);
-    PosnicPro.i18n._says = says;
-    PosnicPro.i18n._saysIndex = null;
-    return PosnicPro.i18n.say;
+    LakenodePro.i18n = new Function('LakenodePro', 'return ({' + say.replace(/,\s*$/, '') + '});')(LakenodePro);
+    LakenodePro.i18n._says = says;
+    LakenodePro.i18n._saysIndex = null;
+    return LakenodePro.i18n.say;
   };
   const run = (says, text) => build(says)(text);
 
@@ -904,8 +904,8 @@ test("the server writes its own sentences, and they can be answered here", () =>
 test('the toast asks for the server sentence in this language', () => {
   const core = fs.readFileSync(CORE, 'utf8');
   const alert = core.slice(core.indexOf('    alert: function ('), core.indexOf('    defaultcustomerSet: function'));
-  assert.ok(alert.length > 100, 'PosnicPro.alert is missing');
-  assert.match(alert, /text: PosnicPro\.i18n\.say\(text\)/,
+  assert.ok(alert.length > 100, 'LakenodePro.alert is missing');
+  assert.match(alert, /text: LakenodePro\.i18n\.say\(text\)/,
     'the toast prints the server sentence without asking for a translation');
 });
 

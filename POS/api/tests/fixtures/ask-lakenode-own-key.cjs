@@ -9,28 +9,28 @@ require.cache[require.resolve('../../src/models/base.model')] = { exports: class
   static async getDb() { return db; }
 } };
 const budget = require('../../src/services/ai-budget');
-const embedding = require('../../src/services/ask-posnic-own-key-embedding.service');
-const semantic = require('../../src/services/ask-posnic-own-key-semantic.service');
+const embedding = require('../../src/services/ask-lakenode-own-key-embedding.service');
+const semantic = require('../../src/services/ask-lakenode-own-key-semantic.service');
 const context = { licenseId: 'shop-a', branchId: 'outlet-a' };
 const preferences = { license: 'shop-a', own_key_semantic: true, own_key_semantic_budget: 1 };
-const settingsFor = async () => ({ enabled: true, askPosnicEnabled: true, provider: 'openai', key: 'synthetic-test-key', cap: null });
+const settingsFor = async () => ({ enabled: true, askLakenodeEnabled: true, provider: 'openai', key: 'synthetic-test-key', cap: null });
 const vector = (position = 0) => Array.from({ length: 256 }, (_, i) => i === position ? 1 : 0);
 const okResponse = (tokens = 20) => ({ ok: true, json: async () => ({ model: embedding.MODEL, usage: { total_tokens: tokens }, data: [{ index: 0, embedding: vector() }] }) });
 async function doc(overrides = {}) {
   const row = { _id: new ObjectId(), license: 'shop-a', branch_id: 'outlet-a', title: 'Sale returns', content: 'Returns are available from Sales.', chunks: ['Returns are available from Sales.'], revision: '1', status: 'published', visibility: 'customer', ...overrides };
   row.own_semantic_source_hash = semantic.sourceHash(row);
-  await db.collection('ask_posnic_documents').insertOne(row);
+  await db.collection('ask_lakenode_documents').insertOne(row);
   return row;
 }
 before(async () => { server = await MongoMemoryServer.create(); client = await MongoClient.connect(server.getUri()); db = client.db('own_key_isolated'); });
-beforeEach(async () => { await db.dropDatabase(); budget._currencyCache.clear(); await db.collection('ask_posnic_preferences').insertOne({ ...preferences }); });
+beforeEach(async () => { await db.dropDatabase(); budget._currencyCache.clear(); await db.collection('ask_lakenode_preferences').insertOne({ ...preferences }); });
 after(async () => { await client?.close(); await server?.stop(); });
 
 test('turning AI Assist off pauses own-key indexing without a paid embedding request', async () => {
   await doc();
   let calls = 0;
   const result = await semantic.indexBatch(db, {
-    settingsFor: async () => ({ ...(await settingsFor()), askPosnicEnabled: false }),
+    settingsFor: async () => ({ ...(await settingsFor()), askLakenodeEnabled: false }),
     embed: async () => { calls++; return vector(); },
   });
   assert.equal(result.state, 'idle');
@@ -85,7 +85,7 @@ test('indexing checkpoints eight chunks and immutable revisions reuse all unchan
   const original = await doc({ chunks: Array.from({ length: 10 }, (_, i) => `Passage ${i}`) });
   assert.equal((await semantic.indexBatch(db, deps)).state, 'pending'); assert.equal(calls, 8);
   assert.equal((await semantic.indexBatch(db, deps)).state, 'ready'); assert.equal(calls, 10);
-  await db.collection('ask_posnic_documents').updateOne({ _id: original._id }, { $set: { status: 'retired' } });
+  await db.collection('ask_lakenode_documents').updateOne({ _id: original._id }, { $set: { status: 'retired' } });
   await doc({ revision: '2', chunks: [...original.chunks.slice(0, 9), 'Changed passage'] });
   await semantic.indexBatch(db, deps); await semantic.indexBatch(db, deps);
   assert.equal(calls, 11);
@@ -103,7 +103,7 @@ test('retrieval rechecks publication, generation and shop scope; private questio
   const beforeCalls = calls;
   assert.deepEqual(await semantic.retrieve(db, 'shop-a', 'Show the current password', context, deps), []);
   assert.equal(calls, beforeCalls);
-  await db.collection('ask_posnic_documents').updateOne({ _id: original._id }, { $set: { status: 'retired' } });
+  await db.collection('ask_lakenode_documents').updateOne({ _id: original._id }, { $set: { status: 'retired' } });
   assert.deepEqual(await semantic.retrieve(db, 'shop-a', 'query', context, deps), []);
   assert.equal(calls, beforeCalls);
 });
@@ -111,7 +111,7 @@ test('retrieval rechecks publication, generation and shop scope; private questio
 test('generation edits during a query never return stale published content', async () => {
   const original = await doc(); await semantic.indexBatch(db, { settingsFor, embed: async () => vector() });
   const matches = await semantic.retrieve(db, 'shop-a', 'query', context, { settingsFor, embed: async () => {
-    await db.collection('ask_posnic_documents').updateOne({ _id: original._id }, { $set: { chunks: ['New version'] } }); return vector();
+    await db.collection('ask_lakenode_documents').updateOne({ _id: original._id }, { $set: { chunks: ['New version'] } }); return vector();
   } });
   assert.deepEqual(matches, []);
 });
@@ -121,7 +121,7 @@ test('unknown embedding outcomes pause indexing; processing claims are never rec
   const deps = { settingsFor, embed: async () => { calls++; throw Object.assign(new Error('timeout'), { uncertain: true }); } };
   assert.equal((await semantic.indexBatch(db, deps)).state, 'needs_review');
   assert.equal((await semantic.indexBatch(db, deps)).state, 'idle'); assert.equal(calls, 1);
-  await db.collection('ask_posnic_documents').deleteMany({});
+  await db.collection('ask_lakenode_documents').deleteMany({});
   await doc({ title: 'Different source', own_semantic: { state: 'processing', started_at: new Date(0) } });
   assert.equal((await semantic.indexBatch(db, deps)).state, 'idle'); assert.equal(calls, 1);
 });
@@ -141,8 +141,8 @@ test('over-capacity installations fall back without paying for a query', async (
 });
 
 test('usage fractions accumulate alongside legacy rounded rows', async () => {
-  await db.collection(budget.COLLECTION).insertOne({ license: 'shop-a', branch_id: 'outlet-a', month: budget.monthKey(), feature: 'ask_posnic_own_key_embedding', cost_minor: 2 });
-  for (let i = 0; i < 20; i++) await budget.record({ feature: 'ask_posnic_own_key_embedding', model: embedding.MODEL, tokensIn: 20, tokensOut: 0 }, context);
+  await db.collection(budget.COLLECTION).insertOne({ license: 'shop-a', branch_id: 'outlet-a', month: budget.monthKey(), feature: 'ask_lakenode_own_key_embedding', cost_minor: 2 });
+  for (let i = 0; i < 20; i++) await budget.record({ feature: 'ask_lakenode_own_key_embedding', model: embedding.MODEL, tokensIn: 20, tokensOut: 0 }, context);
   const total = (await budget.spentThisMonth(context)).total;
   assert.ok(total > 2); assert.ok(total < 3);
   assert.equal((await budget.withinCap(context, 0.02)).ok, false);
@@ -158,18 +158,18 @@ test('a different shop cannot reuse or query another shop vector cache', async (
   let calls = 0;
   const deps = { settingsFor, embed: async () => { calls++; return vector(); } };
   await doc(); await semantic.indexBatch(db, deps);
-  await db.collection('ask_posnic_preferences').insertOne({ ...preferences, license: 'shop-b' });
+  await db.collection('ask_lakenode_preferences').insertOne({ ...preferences, license: 'shop-b' });
   await doc({ license: 'shop-b' }); await semantic.indexBatch(db, deps);
   assert.equal(calls, 2);
   const matches = await semantic.retrieve(db, 'shop-b', 'query', { licenseId: 'shop-b', branchId: 'outlet-a' }, deps);
   assert.equal(matches.length, 1);
-  assert.equal((await db.collection('ask_posnic_documents').findOne({ _id: new ObjectId(matches[0].document_id) })).license, 'shop-b');
+  assert.equal((await db.collection('ask_lakenode_documents').findOne({ _id: new ObjectId(matches[0].document_id) })).license, 'shop-b');
 });
 
 test('revocation during embedding prevents publication and removes passages from retrieval', async () => {
   const original = await doc();
   const result = await semantic.indexBatch(db, { settingsFor, embed: async () => {
-    await db.collection('ask_posnic_documents').updateOne({ _id: original._id }, { $set: { visibility: 'internal' } }); return vector();
+    await db.collection('ask_lakenode_documents').updateOne({ _id: original._id }, { $set: { visibility: 'internal' } }); return vector();
   } });
   assert.equal(result.state, 'pending');
   let calls = 0;
@@ -191,7 +191,7 @@ test('background metering uses its explicit shop and currency cache does not cro
   await db.collection('branches').updateOne({ _id: 'outlet-a' }, { $set: { currency: 'INR' } });
   const other = { ...context, licenseId: 'shop-b' };
   assert.equal((await budget.currencyOf(other)).code, 'INR');
-  await budget.record({ feature: 'ask_posnic_own_key_embedding', model: embedding.MODEL, tokensIn: 20, tokensOut: 0 }, other);
+  await budget.record({ feature: 'ask_lakenode_own_key_embedding', model: embedding.MODEL, tokensIn: 20, tokensOut: 0 }, other);
   assert.equal((await db.collection(budget.COLLECTION).findOne({})).license, 'shop-b');
   assert.equal((await budget.spentThisMonth(context)).total, 0);
 });
@@ -217,7 +217,7 @@ test('5000 stored passages scan with bounded batches and return only ten nearest
   for (let i = 0; i < 50; i++) {
     const source = await doc({ title: `Source ${i}`, chunks: Array.from({ length: 100 }, (_, j) => `Published passage ${i}:${j}`) });
     const keys = source.chunks.map((text) => semantic.chunkKey(source.license, source.title, text));
-    await db.collection('ask_posnic_documents').updateOne({ _id: source._id }, { $set: { own_semantic: { state: 'ready', generation: semantic.sourceHash(source), keys } } });
+    await db.collection('ask_lakenode_documents').updateOne({ _id: source._id }, { $set: { own_semantic: { state: 'ready', generation: semantic.sourceHash(source), keys } } });
     rows.push(...keys.map((key) => ({ _id: key, license: 'shop-a', state: 'ready', vector: vector(i % 2) })));
   }
   await db.collection(semantic.vectorCollection).insertMany(rows);

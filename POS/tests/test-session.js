@@ -5,11 +5,11 @@ async function createTestSession() {
     console.log('🔍 Creating test session...');
     
     // Connect to MongoDB
-    const client = new MongoClient('mongodb://localhost:27017/PosnicPro');
+    const client = new MongoClient('mongodb://localhost:27017/LakenodePro');
     await client.connect();
     console.log('✅ Connected to MongoDB');
     
-    const db = client.db('PosnicPro');
+    const db = client.db('LakenodePro');
     const userSessionsCollection = db.collection('user_sessions');
     
     // Check existing sessions

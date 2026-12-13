@@ -46,11 +46,11 @@ test('Vonage Messages API retains the provider reference without exposing creden
   jest.spyOn(svc, '_raw').mockResolvedValue({
     sms_enabled: true,
     sms_provider: 'vonage_messages',
-    sms_config: { api_key: 'key', api_secret: 'private', sender: 'Posnic' },
+    sms_config: { api_key: 'key', api_secret: 'private', sender: 'Lakenode' },
   });
   axios.mockReset();
   axios.mockResolvedValue({ status: 202, data: { message_uuid: 'provider-reference' } });
-  const result = await svc._sendSms(BRANCH, '+919494111161', 'POSNIC TEST');
+  const result = await svc._sendSms(BRANCH, '+919494111161', 'LAKENODE TEST');
   expect(result).toMatchObject({
     ok: true,
     provider: 'vonage_messages',
@@ -106,7 +106,7 @@ describe('MessagingService.saveSettings (secret preservation)', () => {
         branch_id: new ObjectId(BRANCH),
         sms_enabled: true,
         sms_provider: 'msg91',
-        sms_config: { authkey: 'saved-key', sender: 'POSNIC', receipt_template_id: 'receipt' },
+        sms_config: { authkey: 'saved-key', sender: 'LAKENODE', receipt_template_id: 'receipt' },
         whatsapp_enabled: true,
         whatsapp_mode: 'cloud',
         whatsapp_cloud: { access_token: 'saved-token', phone_number_id: '123' },

@@ -55,10 +55,10 @@ function modal(id) {
   throw new Error(`${id} never closes`);
 }
 
-/** One named method of PosnicPro.items, lifted out by brace matching. */
+/** One named method of LakenodePro.items, lifted out by brace matching. */
 function method(name) {
   const at = ITEMS.indexOf('\n    ' + name + ': function (');
-  assert.ok(at !== -1, 'PosnicPro.items.' + name + ' is not in items.js');
+  assert.ok(at !== -1, 'LakenodePro.items.' + name + ' is not in items.js');
   const open = ITEMS.indexOf('{', ITEMS.indexOf('(', at));
   let depth = 0;
   let i = open;
@@ -108,7 +108,7 @@ function toolPage(answer) {
   const posted = [];
   const alerts = [];
   const refreshed = [];
-  const PosnicPro = {
+  const LakenodePro = {
     i18n: { t: (key, fallback) => fallback },
     alert: (kind, message) => alerts.push({ kind, message }),
     get: (opts, ok) => ok({ suggestions: [{ id: 'c1', name: 'Mains' }] }),
@@ -120,10 +120,10 @@ function toolPage(answer) {
     },
     items: { itemsTable: () => refreshed.push(true) },
   };
-  window.PosnicPro = PosnicPro;
-  window.eval('PosnicPro.items = Object.assign(PosnicPro.items, {' + SPICE_METHODS.map(method).join(',\n') + '});');
+  window.LakenodePro = LakenodePro;
+  window.eval('LakenodePro.items = Object.assign(LakenodePro.items, {' + SPICE_METHODS.map(method).join(',\n') + '});');
 
-  return { window, document: window.document, posted, alerts, refreshed, shown, PosnicPro };
+  return { window, document: window.document, posted, alerts, refreshed, shown, LakenodePro };
 }
 
 const el = (page, id) => page.document.getElementById(id);
@@ -138,7 +138,7 @@ test('it opens on everything, offering the choice, with no stale result showing'
    */
   const page = toolPage();
   el(page, 'spice_choice_check_result').innerHTML = 'left over from last time';
-  page.PosnicPro.items.openSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
 
   assert.strictEqual(
     page.document.querySelector('input[name="spice_choice_scope"][value="all"]').checked,
@@ -152,16 +152,16 @@ test('it opens on everything, offering the choice, with no stale result showing'
 
 test('choosing one category reveals the category picker, and going back hides it', () => {
   const page = toolPage();
-  page.PosnicPro.items.openSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
   const row = page.document.querySelector('.spice-choice-category-row');
   assert.strictEqual(row.style.display, 'none');
 
   page.document.querySelector('input[value="category"]').checked = true;
-  page.PosnicPro.items.toggleSpiceChoiceCategory();
+  page.LakenodePro.items.toggleSpiceChoiceCategory();
   assert.notStrictEqual(row.style.display, 'none', 'the category picker stayed hidden');
 
   page.document.querySelector('input[value="all"]').checked = true;
-  page.PosnicPro.items.toggleSpiceChoiceCategory();
+  page.LakenodePro.items.toggleSpiceChoiceCategory();
   assert.strictEqual(row.style.display, 'none');
 });
 
@@ -172,11 +172,11 @@ test('"one category" with nothing chosen is refused rather than sent', () => {
    * the entire menu, desserts included.
    */
   const page = toolPage();
-  page.PosnicPro.items.openSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
   page.document.querySelector('input[value="category"]').checked = true;
   el(page, 'spice_choice_category').innerHTML = '';
 
-  const sent = page.PosnicPro.items.submitSpiceChoice();
+  const sent = page.LakenodePro.items.submitSpiceChoice();
   assert.strictEqual(sent, false);
   assert.strictEqual(page.posted.length, 0, 'it posted a category nobody chose');
   assert.strictEqual(page.alerts.length, 1);
@@ -195,8 +195,8 @@ test('Check asks the server what would change, and says so', () => {
       sample: [{ name: 'Chettinad Chicken' }, { name: 'Meen Kuzhambu' }],
     },
   }));
-  page.PosnicPro.items.openSpiceChoice();
-  page.PosnicPro.items.checkSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
+  page.LakenodePro.items.checkSpiceChoice();
 
   assert.strictEqual(page.posted.length, 1);
   assert.strictEqual(page.posted[0].url, 'items/bulkSpiceChoicePreview');
@@ -218,8 +218,8 @@ test('a check that would change nothing says nothing, not zero of nothing', () =
     type: 'success',
     data: { total: 272, willChange: 0, offer: true, sample: [] },
   }));
-  page.PosnicPro.items.openSpiceChoice();
-  page.PosnicPro.items.checkSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
+  page.LakenodePro.items.checkSpiceChoice();
   assert.match(el(page, 'spice_choice_check_result').textContent, /already/i);
 });
 
@@ -229,8 +229,8 @@ test('a dish name with markup in it cannot reach the page as markup', () => {
     type: 'success',
     data: { total: 1, willChange: 1, offer: true, sample: [{ name: '<img src=x onerror=1>' }] },
   }));
-  page.PosnicPro.items.openSpiceChoice();
-  page.PosnicPro.items.checkSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
+  page.LakenodePro.items.checkSpiceChoice();
   const box = el(page, 'spice_choice_check_result');
   assert.strictEqual(box.querySelectorAll('img').length, 0, 'the name was drawn as markup');
   assert.match(box.textContent, /onerror/);
@@ -240,11 +240,11 @@ test('a dish name with markup in it cannot reach the page as markup', () => {
 
 test('Apply sends the scope, and the answer is a boolean the server can read', () => {
   const page = toolPage(() => ({ type: 'success', message: '84 dish(es) updated' }));
-  page.PosnicPro.items.openSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
   page.document.querySelector('input[value="category"]').checked = true;
   el(page, 'spice_choice_category').innerHTML = '<option value="c1" selected>Mains</option>';
 
-  const returned = page.PosnicPro.items.submitSpiceChoice();
+  const returned = page.LakenodePro.items.submitSpiceChoice();
   assert.strictEqual(returned, false, 'the form was allowed to navigate');
   assert.strictEqual(page.posted[0].url, 'items/bulkSpiceChoice');
   assert.deepStrictEqual(page.posted[0].body, { scope: 'category', category_id: 'c1', offer: true });
@@ -254,16 +254,16 @@ test('Apply sends the scope, and the answer is a boolean the server can read', (
 
 test('taking the choice back off sends false', () => {
   const page = toolPage(() => ({ type: 'success', message: 'done' }));
-  page.PosnicPro.items.openSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
   el(page, 'spice_choice_offer').value = 'no';
-  page.PosnicPro.items.submitSpiceChoice();
+  page.LakenodePro.items.submitSpiceChoice();
   assert.strictEqual(page.posted[0].body.offer, false);
 });
 
 test('a good run closes the sheet and redraws the list', () => {
   const page = toolPage(() => ({ type: 'success', message: '84 dish(es) updated' }));
-  page.PosnicPro.items.openSpiceChoice();
-  page.PosnicPro.items.submitSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
+  page.LakenodePro.items.submitSpiceChoice();
   assert.deepStrictEqual(page.shown, ['show', 'hide']);
   assert.deepStrictEqual(page.refreshed, [true], 'the items list still shows the old state');
   assert.strictEqual(page.alerts[0].kind, 'success');
@@ -275,8 +275,8 @@ test('a refusal leaves the sheet open with the button usable again', () => {
    * see what it asked for and has no way to ask again.
    */
   const page = toolPage(() => ({ type: 'error', message: 'Not allowed' }));
-  page.PosnicPro.items.openSpiceChoice();
-  page.PosnicPro.items.submitSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
+  page.LakenodePro.items.submitSpiceChoice();
   assert.deepStrictEqual(page.shown, ['show'], 'it closed on a refusal');
   assert.strictEqual(el(page, 'spice_choice_submit').disabled, false);
   assert.strictEqual(page.alerts[0].kind, 'error');
@@ -284,8 +284,8 @@ test('a refusal leaves the sheet open with the button usable again', () => {
 
 test('a request that never lands leaves the button usable too', () => {
   const page = toolPage(() => ({ __fail: { status: 500 } }));
-  page.PosnicPro.items.openSpiceChoice();
-  page.PosnicPro.items.submitSpiceChoice();
+  page.LakenodePro.items.openSpiceChoice();
+  page.LakenodePro.items.submitSpiceChoice();
   assert.strictEqual(
     el(page, 'spice_choice_submit').disabled,
     false,

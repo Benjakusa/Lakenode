@@ -6,7 +6,7 @@
  * electron-builder compiles builds/installer.nsh twice: once for the
  * installer and once for the uninstaller, with BUILD_UNINSTALLER defined on
  * the second pass. The welcome and finish page texts were defined once, so
- * the last thing a person saw after removing Posnic was "Posnic is
+ * the last thing a person saw after removing Lakenode was "Lakenode is
  * installed". Owner: "i saw message like pos installed on the end while
  * uninstalled."
  *
@@ -31,17 +31,17 @@ const branches = () => {
 
 test('the uninstaller has its own welcome and finish, and neither says installed', () => {
   const { uninstall } = branches();
-  assert.match(uninstall, /MUI_WELCOMEPAGE_TITLE "Remove Posnic"/);
-  assert.match(uninstall, /MUI_FINISHPAGE_TITLE "Posnic is removed"/);
+  assert.match(uninstall, /MUI_WELCOMEPAGE_TITLE "Remove Lakenode"/);
+  assert.match(uninstall, /MUI_FINISHPAGE_TITLE "Lakenode is removed"/);
   assert.ok(!/installed/i.test(uninstall), 'the uninstaller still says "installed"');
   assert.ok(!/MUI_FINISHPAGE_RUN/.test(uninstall), 'the uninstaller offers to start what it just removed');
 });
 
 test('the installer keeps its words', () => {
   const { install } = branches();
-  assert.match(install, /MUI_WELCOMEPAGE_TITLE "Welcome to Posnic"/);
-  assert.match(install, /MUI_FINISHPAGE_TITLE "Posnic is installed"/);
-  assert.match(install, /MUI_FINISHPAGE_RUN_TEXT "Start Posnic now"/);
+  assert.match(install, /MUI_WELCOMEPAGE_TITLE "Welcome to Lakenode"/);
+  assert.match(install, /MUI_FINISHPAGE_TITLE "Lakenode is installed"/);
+  assert.match(install, /MUI_FINISHPAGE_RUN_TEXT "Start Lakenode now"/);
 });
 
 test('the uninstaller tells the truth about the data folder', () => {
@@ -51,7 +51,7 @@ test('the uninstaller tells the truth about the data folder', () => {
   const build = require(path.join(ROOT, 'package.json')).build;
   assert.strictEqual(build.nsis.deleteAppDataOnUninstall, false);
   const { uninstall } = branches();
-  assert.match(uninstall, /POSNIC_REMOVAL_SUMMARY/);
+  assert.match(uninstall, /LAKENODE_REMOVAL_SUMMARY/);
   assert.match(NSH, /Keep business data/);
   assert.match(NSH, /Keep hardware settings/);
   assert.match(NSH, /Keep saved backups/);

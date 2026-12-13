@@ -10,7 +10,7 @@ refresh while the page is open; system checks can be up to one minute old.
 - **Could not verify** means a tool, permission or hardware-specific check is
   unavailable. Follow the manual steps instead.
 
-Keep Posnic running and kitchen printing enabled during service. Posnic requests
+Keep Lakenode running and kitchen printing enabled during service. Lakenode requests
 system-sleep prevention while KOT is active. Screen locking is allowed. Closing
 a laptop lid, forced sleep, signing out or shutting down can interrupt service.
 Check that the readiness section says sleep prevention is active when expected.
@@ -43,18 +43,18 @@ controlled diagnostic test, not a recommendation to disable it on every till.
 4. macOS has no universal USB selective-suspend switch. Check the printer manual
    for sleep/auto-off settings. Test a short direct USB connection when needed.
 
-Posnic reads the reported sleep policy and CUPS queue state. These do not prove
+Lakenode reads the reported sleep policy and CUPS queue state. These do not prove
 that a physical USB printer is connected or that a queued page reached paper.
 [Apple sleep settings](https://support.apple.com/guide/mac-help/set-sleep-and-wake-settings-mchle41a6ccd/mac)
 
 ## Linux
 
 1. Open your desktop's Power settings and check Automatic Suspend while plugged
-   in. GNOME, KDE and other desktops have different controls. Posnic can read
+   in. GNOME, KDE and other desktops have different controls. Lakenode can read
    GNOME settings where available; other policies require manual review.
 2. Open Printers settings or the CUPS queue. Check paused queues and whether the
    queue accepts jobs. Resume after resolving the physical problem.
-3. Where accessible, Posnic reads USB printer-class interfaces in sysfs. It
+3. Where accessible, Lakenode reads USB printer-class interfaces in sysfs. It
    displays the exact device path, `power/control` and `runtime_status`.
    `auto` permits autosuspend; it does not prove it caused the failure.
 4. Ask an administrator to test `power/control=on` for the identified printer

@@ -129,7 +129,7 @@ function scanCommitMessages() {
 function report(findings) {
   if (!findings.length) return;
   console.error('\nAI ATTRIBUTION GUARD: refusing this change.');
-  console.error('Posnic credits the human contributor, not software tools. Remove tool attribution and signatures.\n');
+  console.error('Lakenode credits the human contributor, not software tools. Remove tool attribution and signatures.\n');
   findings.forEach((finding) => {
     console.error(`${finding.source}:${finding.line}: ${finding.rule}`);
     console.error(`  ${finding.text.slice(0, 240)}`);

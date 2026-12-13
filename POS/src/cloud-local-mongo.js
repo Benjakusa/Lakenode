@@ -7,7 +7,7 @@ function cloudLocalMongoUri(app, fallbackUri) {
     : path.join(__dirname, 'credentials-store'));
   const credentials = store.read([path.join(userData, '.mongodb-credentials.json')], userData, require('electron').safeStorage);
   if (credentials && credentials.uri) return credentials.uri;
-  return fallbackUri || `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro`;
+  return fallbackUri || `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro`;
 }
 
 module.exports = { cloudLocalMongoUri };

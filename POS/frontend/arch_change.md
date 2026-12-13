@@ -1,4 +1,4 @@
-# Architecture Change Documentation - PosnicPro Frontend
+# Architecture Change Documentation - LakenodePro Frontend
 
 **Document Purpose:** AI-friendly architecture recommendations for future reference  
 **Created:** January 4, 2026  
@@ -20,7 +20,7 @@
 ### Current File Sizes (PROBLEM)
 - `public/dashboard.html`: **1.8MB** (all 45 modules inlined)
 - `public/script/dashboard.js`: **6.9MB** (all module JS concatenated)
-- `static/script/js/core/PosnicPro.js`: **2,118 lines** (monolithic core)
+- `static/script/js/core/LakenodePro.js`: **2,118 lines** (monolithic core)
 - **Total Initial Load:** ~8.7MB
 - **Issue:** Mobile browser crashes due to massive single-page load
 
@@ -57,11 +57,11 @@ Build Process:
 
 **Route Patterns:**
 ```javascript
-#/dashboard → PosnicPro.dashboard.showDataTablePage()
-#/sales → PosnicPro.sales.showDataTablePage()
-#/sales/new → PosnicPro.sales.showAdd()
-#/sales/{id}/edit → PosnicPro.sales.showEdit(id)
-#/kot/{table_number} → PosnicPro.kot.showDataTablePage('kot', table_number)
+#/dashboard → LakenodePro.dashboard.showDataTablePage()
+#/sales → LakenodePro.sales.showDataTablePage()
+#/sales/new → LakenodePro.sales.showAdd()
+#/sales/{id}/edit → LakenodePro.sales.showEdit(id)
+#/kot/{table_number} → LakenodePro.kot.showDataTablePage('kot', table_number)
 #/kotorder/new/{table_number}/ → Pre-select table, show KOT order form
 ```
 
@@ -95,14 +95,14 @@ public/
 │   ├── hi_kot.html (150KB - KOT module UI, Hindi)
 │   └── ... (45 modules × languages, default has no prefix, others have two-letter code prefix)
 ├── script/
-│   ├── core.js (500KB - shared libraries + PosnicPro base)
+│   ├── core.js (500KB - shared libraries + LakenodePro base)
 │   │   ├── jquery, bootstrap, moment, crossroads, hasher
-│   │   ├── PosnicPro.base (core object, init, config)
-│   │   ├── PosnicPro.ajax (get, post, put, delete)
-│   │   ├── PosnicPro.ui (alert, modal, toast, loading)
-│   │   ├── PosnicPro.auth (login, logout, session)
-│   │   ├── PosnicPro.utils (formatDate, formatCurrency, validation)
-│   │   ├── PosnicPro.dataTable (DataTable wrapper)
+│   │   ├── LakenodePro.base (core object, init, config)
+│   │   ├── LakenodePro.ajax (get, post, put, delete)
+│   │   ├── LakenodePro.ui (alert, modal, toast, loading)
+│   │   ├── LakenodePro.auth (login, logout, session)
+│   │   ├── LakenodePro.utils (formatDate, formatCurrency, validation)
+│   │   ├── LakenodePro.dataTable (DataTable wrapper)
 │   │   └── routes.js (router with dynamic loading)
 │   └── modules/
 │       ├── sales.js (300KB - language-agnostic)
@@ -137,7 +137,7 @@ public/
 <!DOCTYPE html>
 <html>
 <head>
-    <title>PosnicPro</title>
+    <title>LakenodePro</title>
     <link rel="stylesheet" href="style/core.css">
 </head>
 <body>
@@ -154,8 +154,8 @@ public/
     <script src="script/core.js"></script>
     <script>
         // Set current language based on file
-        PosnicPro.currentLang = 'en'; // or 'ta' based on which file loaded
-        PosnicPro.loadedModules = {}; // Track loaded modules
+        LakenodePro.currentLang = 'en'; // or 'ta' based on which file loaded
+        LakenodePro.loadedModules = {}; // Track loaded modules
     </script>
 </body>
 </html>
@@ -190,7 +190,7 @@ public/
 **Source:** `static/script/js/modules/js/sales.js`
 ```javascript
 // No language-specific text in JS
-PosnicPro.sales = {
+LakenodePro.sales = {
     showAdd: function() { ... },
     showEdit: function(id) { ... },
     // All sales functions
@@ -204,18 +204,18 @@ PosnicPro.sales = {
 
 ### 4. Dynamic Module Loader
 
-**Add to `static/script/js/core/PosnicPro.js` (included in core.js):**
+**Add to `static/script/js/core/LakenodePro.js` (included in core.js):**
 
 ```javascript
-PosnicPro.loadModule = function(moduleName, callback) {
+LakenodePro.loadModule = function(moduleName, callback) {
     // Check if already loaded
-    if (PosnicPro.loadedModules[moduleName]) {
+    if (LakenodePro.loadedModules[moduleName]) {
         console.log('Module already loaded:', moduleName);
         callback && callback();
         return;
     }
     
-    var lang = PosnicPro.currentLang || 'en';
+    var lang = LakenodePro.currentLang || 'en';
     // Default language (en) has no prefix, others use two-letter code prefix
     var moduleHtmlUrl = lang === 'en' 
         ? 'modules/' + moduleName + '.html'
@@ -249,7 +249,7 @@ PosnicPro.loadModule = function(moduleName, callback) {
             script.src = moduleJsUrl;
             script.onload = function() {
                 console.log('Module loaded successfully:', moduleName);
-                PosnicPro.loadedModules[moduleName] = true;
+                LakenodePro.loadedModules[moduleName] = true;
                 callback && callback();
             };
             script.onerror = function() {
@@ -270,9 +270,9 @@ PosnicPro.loadModule = function(moduleName, callback) {
 ```javascript
 // Generic module route with dynamic loading
 crossroads.addRoute('{module}', function (module) {
-    PosnicPro.loadModule(module, function() {
-        if (PosnicPro[module] && typeof PosnicPro[module].showDataTablePage === 'function') {
-            PosnicPro[module].showDataTablePage(module);
+    LakenodePro.loadModule(module, function() {
+        if (LakenodePro[module] && typeof LakenodePro[module].showDataTablePage === 'function') {
+            LakenodePro[module].showDataTablePage(module);
             $('.' + module).click();
         } else {
             console.error('Module not found or showDataTablePage not defined:', module);
@@ -282,27 +282,27 @@ crossroads.addRoute('{module}', function (module) {
 
 // Module new route with dynamic loading
 crossroads.addRoute('{module}/new', function (module) {
-    PosnicPro.loadModule(module, function() {
-        if (PosnicPro[module] && typeof PosnicPro[module].showAdd === 'function') {
-            PosnicPro[module].showAdd();
+    LakenodePro.loadModule(module, function() {
+        if (LakenodePro[module] && typeof LakenodePro[module].showAdd === 'function') {
+            LakenodePro[module].showAdd();
         }
     });
 });
 
 // Module edit route with dynamic loading
 crossroads.addRoute('{module}/{id}/edit', function (module, id) {
-    PosnicPro.loadModule(module, function() {
-        if (PosnicPro[module] && typeof PosnicPro[module].showEdit === 'function') {
-            PosnicPro[module].showEdit(id);
+    LakenodePro.loadModule(module, function() {
+        if (LakenodePro[module] && typeof LakenodePro[module].showEdit === 'function') {
+            LakenodePro[module].showEdit(id);
         }
     });
 });
 
 // Keep specific routes (kot, kotorder) as-is, but add dynamic loading
 crossroads.addRoute('kot/{table_number}', function (table_number) {
-    PosnicPro.loadModule('kot', function() {
-        if (PosnicPro.kot && typeof PosnicPro.kot.showDataTablePage === 'function') {
-            PosnicPro.kot.showDataTablePage('kot', table_number);
+    LakenodePro.loadModule('kot', function() {
+        if (LakenodePro.kot && typeof LakenodePro.kot.showDataTablePage === 'function') {
+            LakenodePro.kot.showDataTablePage('kot', table_number);
             $('.kot').click();
         }
     });
@@ -330,7 +330,7 @@ crossroads.addRoute('kot/{table_number}', function (table_number) {
             "static/script/js/moment.js",
             "static/script/js/crossroads.min.js",
             "static/script/js/hasher.min.js",
-            "static/script/js/core/PosnicPro.js",
+            "static/script/js/core/LakenodePro.js",
             "static/script/js/core/ajax.js",
             "static/script/js/core/dataTable.js",
             "static/script/js/core/offline.js",
@@ -422,7 +422,7 @@ function buildModuleJs() {
 }
 
 function buildAllJs(cb) {
-    // Build core.js (shared libraries + PosnicPro core)
+    // Build core.js (shared libraries + LakenodePro core)
     buildCoreJs();
     
     // Build each module JS separately (language-agnostic)
@@ -526,16 +526,16 @@ exports.buildAllHtml = buildAllHtml;
 
 ---
 
-## Split PosnicPro.js Monolith
+## Split LakenodePro.js Monolith
 
 ### Current Issue
-`static/script/js/core/PosnicPro.js` is 2,118 lines - too large, hard to maintain.
+`static/script/js/core/LakenodePro.js` is 2,118 lines - too large, hard to maintain.
 
 ### Recommended Split
 
 ```
 static/script/js/core/
-├── PosnicPro.js (100 lines - base object, init, config)
+├── LakenodePro.js (100 lines - base object, init, config)
 ├── ajax.js (200 lines - already separate, keep as-is)
 ├── dataTable.js (300 lines - already separate, keep as-is)
 ├── offline.js (150 lines - already separate, keep as-is)
@@ -545,10 +545,10 @@ static/script/js/core/
 └── print.js (200 lines - NEW: print functions)
 ```
 
-### PosnicPro.js (Base)
+### LakenodePro.js (Base)
 ```javascript
 // Core object initialization
-var PosnicPro = {
+var LakenodePro = {
     version: '1.0.0',
     currentLang: 'en',
     loadedModules: {},
@@ -566,11 +566,11 @@ var PosnicPro = {
 
 ### ui.js (NEW)
 ```javascript
-// Extract all UI functions from PosnicPro.js
-PosnicPro.alert = function(type, message) { ... };
-PosnicPro.modal = function(options) { ... };
-PosnicPro.toast = function(message) { ... };
-PosnicPro.loading = {
+// Extract all UI functions from LakenodePro.js
+LakenodePro.alert = function(type, message) { ... };
+LakenodePro.modal = function(options) { ... };
+LakenodePro.toast = function(message) { ... };
+LakenodePro.loading = {
     show: function() { ... },
     hide: function() { ... }
 };
@@ -578,8 +578,8 @@ PosnicPro.loading = {
 
 ### auth.js (NEW)
 ```javascript
-// Extract all auth functions from PosnicPro.js
-PosnicPro.auth = {
+// Extract all auth functions from LakenodePro.js
+LakenodePro.auth = {
     login: function(username, password) { ... },
     logout: function() { ... },
     checkSession: function() { ... },
@@ -589,8 +589,8 @@ PosnicPro.auth = {
 
 ### utils.js (NEW)
 ```javascript
-// Extract all utility functions from PosnicPro.js
-PosnicPro.utils = {
+// Extract all utility functions from LakenodePro.js
+LakenodePro.utils = {
     formatDate: function(date) { ... },
     formatCurrency: function(amount) { ... },
     validateEmail: function(email) { ... },
@@ -634,7 +634,7 @@ PosnicPro.utils = {
         // Listen for commands from parent
         window.addEventListener('message', function(e) {
             if (e.data.type === 'showAdd') {
-                PosnicPro.sales.showAdd();
+                LakenodePro.sales.showAdd();
             }
         });
     </script>
@@ -644,8 +644,8 @@ PosnicPro.utils = {
 
 **Dashboard loads module in iframe:**
 ```javascript
-PosnicPro.loadModuleIframe = function(moduleName) {
-    var lang = PosnicPro.currentLang || 'en';
+LakenodePro.loadModuleIframe = function(moduleName) {
+    var lang = LakenodePro.currentLang || 'en';
     var iframe = document.createElement('iframe');
     // Default language (en) has no prefix, others use two-letter code prefix
     var iframeSrc = lang === 'en'
@@ -664,14 +664,14 @@ PosnicPro.loadModuleIframe = function(moduleName) {
     window.addEventListener('message', function(e) {
         if (e.data.type === 'moduleReady' && e.data.module === moduleName) {
             console.log('Module loaded in iframe:', moduleName);
-            PosnicPro.loadedModules[moduleName] = true;
+            LakenodePro.loadedModules[moduleName] = true;
         }
     });
 };
 ```
 
 **Benefits:**
-- Module can be on different domain (e.g., `sales.posnicpro.com`)
+- Module can be on different domain (e.g., `sales.lakenodepro.com`)
 - Module can use different framework (React, Vue)
 - Module crashes don't affect main app
 - Easier to develop/test in isolation
@@ -700,7 +700,7 @@ PosnicPro.loadModuleIframe = function(moduleName) {
 ### Phase 2: Implement Module Loader (1 day)
 
 **Tasks:**
-1. Add `PosnicPro.loadModule()` function to `static/script/js/core/PosnicPro.js`
+1. Add `LakenodePro.loadModule()` function to `static/script/js/core/LakenodePro.js`
 2. Update `static/script/js/routes.js` to use dynamic loading
 3. Add `<div id="module-container"></div>` to `dashboard.html`
 4. Remove `<link type='directory' href='modules'>` from `dashboard.html`
@@ -712,7 +712,7 @@ PosnicPro.loadModuleIframe = function(moduleName) {
 - [ ] Network tab shows `modules/sales.html` (or `modules/ta_sales.html` for Tamil) and `script/modules/sales.js` loaded
 - [ ] Module functions work correctly
 
-### Phase 3: Split PosnicPro.js (1 day)
+### Phase 3: Split LakenodePro.js (1 day)
 
 **Tasks:**
 1. Create `static/script/js/core/ui.js` - extract UI functions
@@ -722,9 +722,9 @@ PosnicPro.loadModuleIframe = function(moduleName) {
 5. Test all functionality still works
 
 **Validation:**
-- [ ] `PosnicPro.alert()` still works
-- [ ] `PosnicPro.auth.login()` still works
-- [ ] `PosnicPro.utils.formatDate()` still works
+- [ ] `LakenodePro.alert()` still works
+- [ ] `LakenodePro.auth.login()` still works
+- [ ] `LakenodePro.utils.formatDate()` still works
 - [ ] No console errors
 
 ### Phase 4: Migrate All Modules (3 days)
@@ -797,7 +797,7 @@ PosnicPro.loadModuleIframe = function(moduleName) {
 
 **Short Term (Next 3-6 months):**
 - ✅ Implement dynamic module loading (solves bundle size)
-- ✅ Split PosnicPro.js into logical chunks (improves maintainability)
+- ✅ Split LakenodePro.js into logical chunks (improves maintainability)
 - ✅ Add ESLint + Prettier (improves code quality)
 - ✅ Optimize bundle size (remove unused libraries)
 
@@ -863,7 +863,7 @@ PosnicPro.loadModuleIframe = function(moduleName) {
 **Critical Files to Modify:**
 - `gulpfile.js/js.js` - Build core.js and module JS separately
 - `gulpfile.js/html.js` - Build dashboard shell and module HTML separately
-- `static/script/js/core/PosnicPro.js` - Add loadModule() function
+- `static/script/js/core/LakenodePro.js` - Add loadModule() function
 - `static/script/js/routes.js` - Add dynamic loading to routes
 - `dashboard.html` - Remove module directory link, add module-container div
 - `pages_css_js_map.json` - Split into core and modules

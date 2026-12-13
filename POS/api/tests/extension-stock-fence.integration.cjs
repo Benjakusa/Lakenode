@@ -31,7 +31,7 @@ async function fixture() {
     itemId: String(item._id),
     operationId: 'operation-forward-001',
     deltaMilli: -1000,
-    stream: { id: 'posnic.example', sequence: 1 },
+    stream: { id: 'lakenode.example', sequence: 1 },
   };
   return { scope, item, effect, read: () => db.collection('items').findOne({ _id: item._id }) };
 }

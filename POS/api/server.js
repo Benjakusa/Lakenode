@@ -27,7 +27,7 @@ process.on('uncaughtException', (err) => {
 
 // Get MongoDB URI from environment
 const DB_URI =
-  config.database.uri || process.env.MONGODB_URI || 'mongodb://localhost:27017/PosnicPro';
+  config.database.uri || process.env.MONGODB_URI || 'mongodb://localhost:27017/LakenodePro';
 
 /*
  * Pool size, applied here because here is where the connection is actually made.
@@ -122,7 +122,7 @@ const startServer = async () => {
           tenants: () => [{ db: mongoose.connection.db }],
         });
       server.once('close', stopNotifications);
-      require('./src/services/ask-posnic-runner.service').start();
+      require('./src/services/ask-lakenode-runner.service').start();
       console.log('🚀 =====================================');
       console.log(`🚀 Server running on http://localhost:${PORT}`);
       console.log(`🚀 Environment: ${process.env.NODE_ENV || 'development'}`);

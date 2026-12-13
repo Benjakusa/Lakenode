@@ -1,9 +1,9 @@
-PosnicPro.taxreport = {
+LakenodePro.taxreport = {
     showDataTablePage: function () {
         var loader = $(".loader-tax-sales-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.dashboard.datePicker();
-        PosnicPro.HideSideBarModal();
+        LakenodePro.dashboard.datePicker();
+        LakenodePro.HideSideBarModal();
         $(".vertical-layout").removeClass("toggle-menu");
         $(".vertical-menu li a").removeClass("active");
         $('.dropdown-item').removeClass('active');
@@ -11,8 +11,8 @@ PosnicPro.taxreport = {
         $('.page-title-box,#taxdiscountreport_new').show();
         $('#v-pills-report-tab,#viewtaxdiscountreport_page').addClass('active');
         $('#v-pills-report').addClass('show active');
-        PosnicPro.taxreport.taxreportTable();
-        if (PosnicPro.local.get('userplan') === 'free') {
+        LakenodePro.taxreport.taxreportTable();
+        if (LakenodePro.local.get('userplan') === 'free') {
             $('#tax-line').css('filter', 'blur(2px)');
             $('#taxreport_exportbtn').attr('disabled', true).css({
                 'pointer-events': 'none',
@@ -35,7 +35,7 @@ PosnicPro.taxreport = {
         if (branchId !== '') {
             var loader = $(".loader-tax-sales-report");
             $("<div class='loadingSpinner'></div>").appendTo(loader);
-            PosnicPro.appendReportTableBody('taxsalesreport', '#view_taxreport');
+            LakenodePro.appendReportTableBody('taxsalesreport', '#view_taxreport');
             var daterange = $(".view_tax_sales_report_daterange").val();
             var fields = daterange.split('-');
             var data = {
@@ -47,7 +47,7 @@ PosnicPro.taxreport = {
                 url: 'sales/taxSalesReports',
                 data: data
             };
-            PosnicPro.get(params, function (response) {
+            LakenodePro.get(params, function (response) {
                 loader.find(".loadingSpinner:first").remove();
                 if (response.type === 'success') {
                     var datas = response.data.tax_details;
@@ -96,9 +96,9 @@ PosnicPro.taxreport = {
                     }
                     if (type !== 'taxreportexport') {
 
-                        var taxItemData = PosnicPro.nestedTaxCalculation(itemTaxDetails);
+                        var taxItemData = LakenodePro.nestedTaxCalculation(itemTaxDetails);
                         $('#view_taxreport tbody').children("tr").remove();
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         $(taxItemData).each(function (key, val) {
                             if ((val.amount).toFixed(2) > 0.00) {
                                 var rowHTMLTaxLine = ' <tr> ' +
@@ -134,9 +134,9 @@ PosnicPro.taxreport = {
                         }
                     } else {
                         var salestaxreport = [];
-                        var taxItemData = PosnicPro.nestedTaxCalculation(itemTaxDetails);
+                        var taxItemData = LakenodePro.nestedTaxCalculation(itemTaxDetails);
                         $('#view_taxreport tbody').children("tr").remove();
-                        var currency = PosnicPro.local.get('currencySign');
+                        var currency = LakenodePro.local.get('currencySign');
                         $(taxItemData).each(function (key, val) {
                             if ((val.amount).toFixed(2) > 0.00) {
                                 let name = val.tax_name;
@@ -144,15 +144,15 @@ PosnicPro.taxreport = {
                                 salestaxreport.push({TaxName: name, Amount: amount.toFixed(2)});
                             }
                         });
-                        PosnicPro.JSONToCSVConvertor(salestaxreport, 'sales-tax-discount-reports', true);
-                        PosnicPro.taxreport.taxreportTable();
+                        LakenodePro.JSONToCSVConvertor(salestaxreport, 'sales-tax-discount-reports', true);
+                        LakenodePro.taxreport.taxreportTable();
                     }
                 } else {
-                    PosnicPro.alert(response.type, response.message);
+                    LakenodePro.alert(response.type, response.message);
                 }
             }, function (xhr) {
                 var response = jQuery.parseJSON(xhr.responseText);
-                PosnicPro.alert(response.type, response.message);
+                LakenodePro.alert(response.type, response.message);
             });
         } else {
             $(".tax_sales_branch_value").focus();
@@ -160,13 +160,13 @@ PosnicPro.taxreport = {
     },
     taxSalesReportExport: function (index) {
         var type = $(index).data('id');
-        PosnicPro.taxreport.taxreportTable(type);
+        LakenodePro.taxreport.taxreportTable(type);
     }
 };
 
-PosnicPro.taxroot = {
+LakenodePro.taxroot = {
     viewPage: function () {
-        PosnicPro.taxreport.taxreportTable();
+        LakenodePro.taxreport.taxreportTable();
     }
 };
 
@@ -175,6 +175,6 @@ $(document).ready(function () {
     if (hash === '/taxreport') {
         var loader = $(".loader-tax-sales-report");
         loader.find(".loadingSpinner:first").remove();
-        PosnicPro.taxreport.taxreportTable();
+        LakenodePro.taxreport.taxreportTable();
     }
 });

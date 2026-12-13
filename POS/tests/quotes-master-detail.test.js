@@ -56,12 +56,12 @@ const ruleFor = markerReader(css);
 /* sales.js defines showDetails twice - sales history has one too - so every
    lookup starts from the quotes namespace rather than the top of the file.
    An unanchored marker here would silently test the wrong module. */
-const quotesNamespace = blockAt(salesSource, 'PosnicPro.quotes = {');
+const quotesNamespace = blockAt(salesSource, 'LakenodePro.quotes = {');
 
 
 test('moving between quotes does not re-enter the page', () => {
   const body = blockAt(quotesNamespace, 'showDetails: function (id) {');
-  const guard = blockAt(body, 'if (!PosnicPro.quotes._inSplit()) {');
+  const guard = blockAt(body, 'if (!LakenodePro.quotes._inSplit()) {');
 
   // the page-entry ritual lives INSIDE the guard, nowhere else. Count the
   // call itself - the comment above it names .page_loader too.
@@ -83,7 +83,7 @@ test('moving between quotes does not re-enter the page', () => {
 
 test('but the highlight still moves on every click', () => {
   const body = blockAt(quotesNamespace, 'showDetails: function (id) {');
-  const guard = blockAt(body, 'if (!PosnicPro.quotes._inSplit()) {');
+  const guard = blockAt(body, 'if (!LakenodePro.quotes._inSplit()) {');
   assert.ok(body.includes('is-active'), 'the clicked row must be marked');
   assert.ok(
     !guard.includes('is-active'),
@@ -341,7 +341,7 @@ test('destroying a quote is a menu item, never a button next to Print', () => {
     const at = bar.indexOf(danger);
     assert.notStrictEqual(at, -1, `${danger} disappeared entirely`);
     // it is rendered through mi(), the dropdown-item helper
-    assert.match(bar.slice(Math.max(0, at - 120), at), /mi\('PosnicPro\.quotes\./, `${danger} must be a menu item`);
+    assert.match(bar.slice(Math.max(0, at - 120), at), /mi\('LakenodePro\.quotes\./, `${danger} must be a menu item`);
   }
 });
 
@@ -581,9 +581,9 @@ test('image previews lay out as a wrapping row rather than however they fall', (
  */
 test('arriving directly at a quote fills the list too', () => {
   const view = blockAt(quotesNamespace, 'showDetails: function (id) {');
-  const entry = blockAt(view, 'if (!PosnicPro.quotes._inSplit()) {');
+  const entry = blockAt(view, 'if (!LakenodePro.quotes._inSplit()) {');
   assert.ok(
-    entry.includes('PosnicPro.quotes.load()'),
+    entry.includes('LakenodePro.quotes.load()'),
     'a refresh onto a quote URL would otherwise show an empty rail',
   );
 });
@@ -593,10 +593,10 @@ test('but moving between quotes does NOT reload the list', () => {
      click would refetch and repaint the rail - which is the flicker the
      guard was added to stop in the first place. */
   const view = blockAt(quotesNamespace, 'showDetails: function (id) {');
-  const entry = blockAt(view, 'if (!PosnicPro.quotes._inSplit()) {');
+  const entry = blockAt(view, 'if (!LakenodePro.quotes._inSplit()) {');
   const outside = view.replace(entry, '');
   assert.ok(
-    !outside.includes('PosnicPro.quotes.load()'),
+    !outside.includes('LakenodePro.quotes.load()'),
     'reloading the rail on every row click reintroduces the flicker',
   );
 });
@@ -606,7 +606,7 @@ test('whichever of list and quote lands second places the highlight', () => {
      the list wins; showDetails must mark it when the quote wins, or a refresh
      shows the document with nothing selected beside it. */
   const view = blockAt(quotesNamespace, 'showDetails: function (id) {');
-  const afterCurrent = view.slice(view.indexOf('PosnicPro.quotes._current = q;'));
+  const afterCurrent = view.slice(view.indexOf('LakenodePro.quotes._current = q;'));
   assert.match(
     afterCurrent,
     /is-active/,
@@ -703,15 +703,15 @@ test('the shared bar knows nothing about quotes', () => {
   }
 });
 
-test('it is loaded by the build, after PosnicPro and before the modules', () => {
+test('it is loaded by the build, after LakenodePro and before the modules', () => {
   const manifest = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'frontend', 'pages_css_js_map.json'), 'utf8'),
   );
   const js = manifest.dashboard.js;
-  const core = js.findIndex((p) => p.endsWith('core/PosnicPro.js'));
+  const core = js.findIndex((p) => p.endsWith('core/LakenodePro.js'));
   const lf = js.findIndex((p) => p.endsWith('core/list-filter.js'));
   const sales = js.findIndex((p) => p.endsWith('modules/js/sales.js'));
-  assert.ok(lf > core, 'it extends PosnicPro, so it must load after it');
+  assert.ok(lf > core, 'it extends LakenodePro, so it must load after it');
   assert.ok(lf < sales, 'and before the module that mounts it');
 });
 
@@ -738,7 +738,7 @@ test('suggestions respect each module’s configured search field', () => {
 
 test('quotes takes its filter params from the shared bar, not its own inputs', () => {
   const load = blockAt(quotesNamespace, 'load: function (keepPage) {');
-  assert.match(load, /PosnicPro\.listFilter\.params\('quotes'\)/, 'it must ask the shared bar');
+  assert.match(load, /LakenodePro\.listFilter\.params\('quotes'\)/, 'it must ask the shared bar');
   for (const gone of ['#quotes_search_field', '#quotes_from', '#quotes_to']) {
     assert.ok(!load.includes(gone), `${gone} is a control quotes no longer owns`);
   }
@@ -820,8 +820,8 @@ test('the module still drops out-of-order responses', () => {
      response for "ac" can land after the one for "acme" and repaint the list
      with the wrong rows. */
   const load = blockAt(quotesNamespace, 'load: function (keepPage) {');
-  assert.match(load, /var mine = \+\+PosnicPro\.quotes\._seq/, 'each request takes a sequence number');
-  assert.match(load, /if \(mine !== PosnicPro\.quotes\._seq\) \{ return; \}/, 'and a stale one returns early');
+  assert.match(load, /var mine = \+\+LakenodePro\.quotes\._seq/, 'each request takes a sequence number');
+  assert.match(load, /if \(mine !== LakenodePro\.quotes\._seq\) \{ return; \}/, 'and a stale one returns early');
 });
 
 /*
@@ -860,7 +860,7 @@ test('the on-screen quote omits the line rather than printing a placeholder', ()
     !/branchaddress'\) \|\| ''/.test(block),
     'the address still falls back to the raw stored value - a placeholder prints',
   );
-  assert.match(block, /var real = PosnicPro\.quotes\._real/, 'the header filters through _real');
+  assert.match(block, /var real = LakenodePro\.quotes\._real/, 'the header filters through _real');
   assert.match(block, /if \(addr\) \{/, 'no address means no address line at all');
   assert.match(block, /if \(ph \|\| em\)/, 'no phone and no email means no contact line');
 });
@@ -869,7 +869,7 @@ test('the PDF filters the same way, and leaves no gap behind', () => {
   const s = blockAt(quotesNamespace, '_seller: function () {');
   for (const f of ['address', 'phone', 'email', 'gstin']) {
     assert.ok(
-      s.includes(`${f}: real(PosnicPro.local.get`),
+      s.includes(`${f}: real(LakenodePro.local.get`),
       `_seller.${f} is unfiltered - the PDF would print a placeholder`,
     );
   }
@@ -991,10 +991,10 @@ test('a status chip counts as a filter', () => {
 test('quotes stops carrying status itself', () => {
   const load = blockAt(quotesNamespace, 'load: function (keepPage) {');
   assert.ok(
-    !/params\.status = PosnicPro\.quotes\._status/.test(load),
+    !/params\.status = LakenodePro\.quotes\._status/.test(load),
     'two sources for one filter - Clear would empty the bar and leave the list filtered',
   );
-  assert.match(load, /PosnicPro\.listFilter\.params\('quotes'\)/, 'the bar must be the only source');
+  assert.match(load, /LakenodePro\.listFilter\.params\('quotes'\)/, 'the bar must be the only source');
 });
 
 test('the chips paint from the bar, not from the click', () => {
@@ -1005,7 +1005,7 @@ test('the chips paint from the bar, not from the click', () => {
   assert.ok(!/addClass\('btn-primary-rgba'\)/.test(body), 'the handler must not paint directly');
   assert.match(salesSource, /_paintChips = function \(status\)/, 'there must be one painter');
 
-  const mount = salesSource.slice(salesSource.indexOf('PosnicPro.quotes.mountFilters = function'));
+  const mount = salesSource.slice(salesSource.indexOf('LakenodePro.quotes.mountFilters = function'));
   assert.match(
     mount.slice(0, mount.indexOf('};')),
     /_paintChips\(\(state\.extra && state\.extra\.status\) \|\| ''\)/,
@@ -1023,7 +1023,7 @@ test('"no results" no longer reads a control that was deleted', () => {
   assert.ok(!/#quotes_search/.test(render), 'it still reads the removed input');
   assert.match(
     render,
-    /PosnicPro\.listFilter\.activeCount\('quotes'\) > 0/,
+    /LakenodePro\.listFilter\.activeCount\('quotes'\) > 0/,
     'whether a filter is on is a question only the bar can answer now',
   );
 });
@@ -1246,7 +1246,7 @@ test('one typed character does not count as an active filter', () => {
   const count = blockAt(listFilterSrc, 'activeCount: function (key) {');
   assert.match(
     count,
-    /if \(PosnicPro\.listFilter\._applied\(st\)\) n\+\+/,
+    /if \(LakenodePro\.listFilter\._applied\(st\)\) n\+\+/,
     'counting st.search directly counts a filter that was never applied',
   );
 });
@@ -1255,7 +1255,7 @@ test('another trigger cannot smuggle a sub-minimum term into the request', () =>
   /* Type one letter, then click a status chip: the reload carried "A" along and
      applied the search the debounce had just refused to run. */
   const params = blockAt(listFilterSrc, 'params: function (key) {');
-  assert.match(params, /var term = PosnicPro\.listFilter\._applied\(st\)/, 'params must ask what is applied');
+  assert.match(params, /var term = LakenodePro\.listFilter\._applied\(st\)/, 'params must ask what is applied');
   assert.ok(!/out\.search = st\.search/.test(params), 'sending the raw typed value is the bug');
 });
 

@@ -105,7 +105,7 @@ test('THE STEPS AND THE CHOICES ARE THE SAME LIST', () => {
 
 test('THE TILL DOES NOT DECIDE ANYTHING, and no longer pretends to', () => {
   /*
-   * It used to emit `posnic:order-decided` on the process bus and then delete
+   * It used to emit `lakenode:order-decided` on the process bus and then delete
    * the order from its pending map. NOTHING LISTENED to that event, so the
    * alarm went quiet - which reads as "somebody dealt with it" - with the
    * order still sitting there and the customer still waiting. That is the
@@ -115,7 +115,7 @@ test('THE TILL DOES NOT DECIDE ANYTHING, and no longer pretends to', () => {
   const till = fs.readFileSync(path.join(ROOT, 'src', 'order-alert.js'), 'utf8');
 
   assert.ok(
-    !/process\.emit\(\s*['"]posnic:order-decided['"]/.test(till),
+    !/process\.emit\(\s*['"]lakenode:order-decided['"]/.test(till),
     'the till is announcing a decision to nobody again'
   );
   /* And it must not silence itself on a verdict, only on a resolution. */
@@ -139,7 +139,7 @@ test('and the shop-side rule is actually started, not merely written', () => {
   assert.match(server, /require\('\.\/src\/services\/unanswered-orders'\)\.start\(\)/);
 
   const main = fs.readFileSync(path.join(ROOT, 'src', 'main.js'), 'utf8');
-  assert.match(main, /process\.on\('posnic:order-resolved'/,
+  assert.match(main, /process\.on\('lakenode:order-resolved'/,
     'nothing stops the alarm when the shop rule answers an order');
   assert.match(main, /orderAlert\.resolve\(payload\.saleId\)/);
 });

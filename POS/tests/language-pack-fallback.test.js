@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const readPack = require('./helpers/language-pack');
 const root = path.join(__dirname, '..');
 test('starter coverage resolves missing labels through English without replacing translations', (t) => {
-  const fixtureRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'posnic-language-fallback-'));
+  const fixtureRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'lakenode-language-fallback-'));
   t.after(() => fs.rmSync(fixtureRoot, { recursive: true, force: true }));
   fs.mkdirSync(path.join(fixtureRoot, 'languages'));
   fs.mkdirSync(path.join(fixtureRoot, 'frontend/gulpfile.js'), { recursive: true });

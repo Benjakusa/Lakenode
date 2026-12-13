@@ -45,7 +45,7 @@ function zip(entries) {
 }
 function signedEntries(extra = []) {
   const metadata = {
-    id: 'posnic.example',
+    id: 'lakenode.example',
     version: '1.0.0',
     manifestVersion: 1,
     apiVersion: 1,
@@ -61,7 +61,7 @@ function signedEntries(extra = []) {
     ...extra,
   ];
   const manifest = {
-    kind: 'extension:posnic.example',
+    kind: 'extension:lakenode.example',
     version: '1.0.0',
     files: entries.map((entry) => ({ path: entry.name, sha256: AssetUpdater.hash(entry.body) })),
   };
@@ -73,12 +73,12 @@ function signedEntries(extra = []) {
 function sourceEntries(runtimePackageDigest) {
   const entries = [
     { name: 'source.json', body: Buffer.from(JSON.stringify({ manifestVersion: 1,
-      id: 'posnic.example', version: '1.0.0', runtimePackageDigest, sourceCommit: 'a'.repeat(40) })) },
+      id: 'lakenode.example', version: '1.0.0', runtimePackageDigest, sourceCommit: 'a'.repeat(40) })) },
     { name: 'README.md', body: Buffer.from('Build and installation instructions') },
     { name: 'LICENSE', body: Buffer.from('Synthetic test licence') },
     { name: 'src/worker.js', body: Buffer.from('module.exports = {};') },
   ];
-  const manifest = { kind: 'extension-source:posnic.example', version: '1.0.0',
+  const manifest = { kind: 'extension-source:lakenode.example', version: '1.0.0',
     files: entries.map(entry => ({ path: entry.name, sha256: AssetUpdater.hash(entry.body) })) };
   manifest.signature = crypto.sign(null, Buffer.from(AssetUpdater.signedPayload(manifest)), keys.privateKey).toString('base64');
   return [...entries, { name: 'manifest.json', body: Buffer.from(JSON.stringify(manifest)) }];

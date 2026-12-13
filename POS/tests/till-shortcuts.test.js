@@ -20,7 +20,7 @@ test('navigation ignores dialogs and focused editors, but works on the page', ()
   const vm = require('node:vm');
   const document = { activeElement: null, querySelector: () => null };
   const mousetrap = { stopCallback: (_event, element) => element.tagName === 'INPUT' };
-  const context = { document, Mousetrap: mousetrap, PosnicPro: { userACL: { branch: { write: true } } } };
+  const context = { document, Mousetrap: mousetrap, LakenodePro: { userACL: { branch: { write: true } } } };
   const start = source.indexOf('function aclCan(');
   const end = source.indexOf('Mousetrap.bind', start);
   vm.runInNewContext(source.slice(start, end), context);
@@ -55,7 +55,7 @@ test('documented Ctrl+1 navigates from a focused search field', async () => {
   w.$ = w.jQuery = require('jquery')(w);
   let route;
   w.hasher = { setHash: (value) => { route = value; } };
-  w.PosnicPro = { userACL: { sales: { write: true } } };
+  w.LakenodePro = { userACL: { sales: { write: true } } };
   // Load the real always-present account dialogs: a hidden timeout dialog
   // must not claim to be open and suppress every navigation shortcut.
   w.document.body.insertAdjacentHTML('beforeend', fs.readFileSync(
@@ -97,7 +97,7 @@ test('function keys work when desktop events expose only a key code', async () =
   const w = dom.window;
   w.eval(fs.readFileSync(path.join(__dirname, '..', 'frontend/static/script/js/jquery.min.js'), 'utf8'));
   w.eval(fs.readFileSync(path.join(__dirname, '..', 'frontend/static/script/js/plugins/mousetrap.min.js'), 'utf8'));
-  w.PosnicPro = { userACL: { sales: { write: true } } };
+  w.LakenodePro = { userACL: { sales: { write: true } } };
   let held = 0;
   w.$('#holdSaleButton').on('click', () => { held += 1; });
   w.eval(source);
@@ -106,10 +106,10 @@ test('function keys work when desktop events expose only a key code', async () =
   try {
     w.$(w.document).trigger(w.$.Event('keydown', { which: 115, keyCode: 115 }));
     assert.equal(held, 1);
-    w.PosnicPro.userACL.sales.write = false;
+    w.LakenodePro.userACL.sales.write = false;
     w.$(w.document).trigger(w.$.Event('keydown', { which: 115, keyCode: 115 }));
     assert.equal(held, 1, 'fallback must not bypass permission checks');
-    w.PosnicPro.userACL.sales.write = true;
+    w.LakenodePro.userACL.sales.write = true;
     w.document.body.insertAdjacentHTML('beforeend', '<div class="modal show"></div>');
     w.$(w.document).trigger(w.$.Event('keydown', { which: 115, keyCode: 115 }));
     assert.equal(held, 1, 'fallback must not act behind a dialog');

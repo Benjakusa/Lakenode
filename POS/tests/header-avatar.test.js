@@ -8,7 +8,7 @@ function setup(user, branch) {
   const dom = new JSDOM('<img id="user-image">', { runScripts: 'outside-only' });
   const w = dom.window, $ = require('jquery')(w);
   w.$ = $;
-  w.PosnicPro = { local: { get: key => key === 'userimage' ? user : branch } };
+  w.LakenodePro = { local: { get: key => key === 'userimage' ? user : branch } };
   w.eval(avatar);
   return { w, $, image: $('#user-image') };
 }
@@ -21,7 +21,7 @@ test('missing uploaded avatar falls back to branch then bundled avatar without c
   assert.equal(image.attr('src'), 'static/images/default/user.svg');
   image.trigger('error');
   assert.equal(image.css('display'), 'none');
-  assert.equal(w.PosnicPro.local.get('userimage'), '/uploads/missing.jpeg');
+  assert.equal(w.LakenodePro.local.get('userimage'), '/uploads/missing.jpeg');
   w.close();
 });
 test('duplicate sources are skipped and refreshing the header replaces the fallback handler', () => {

@@ -36,8 +36,8 @@ test('sale sheet and designed receipts display the same split and escape method 
   const dom = new JSDOM('', { runScripts: 'outside-only' });
   const w = dom.window;
   w.$ = w.jQuery = require('jquery')(w);
-  w.PosnicPro = { sales: {}, local: { get: k => k === 'currencySign' ? '₹' : '' }, i18n: { t: (_k, fallback) => fallback } };
-  w.PosnicPro.escapeHtml = value => w.$('<span>').text(value).html();
+  w.LakenodePro = { sales: {}, local: { get: k => k === 'currencySign' ? '₹' : '' }, i18n: { t: (_k, fallback) => fallback } };
+  w.LakenodePro.escapeHtml = value => w.$('<span>').text(value).html();
   w.eval(read('api/src/helpers/sale-payment-summary.js'));
   w.eval(read('api/src/helpers/receipt-design.js'));
   w.eval(read('src/receipt-page-layout.js'));
@@ -45,10 +45,10 @@ test('sale sheet and designed receipts display the same split and escape method 
   const source = read('frontend/static/script/js/modules/js/sales.js');
   const start = source.indexOf('    buildSaleSheet: function');
   const end = source.indexOf('\n    },', start);
-  w.eval('PosnicPro.sales.buildSaleSheet = ' + source.slice(source.indexOf('function', start), end + 6) + ';');
+  w.eval('LakenodePro.sales.buildSaleSheet = ' + source.slice(source.indexOf('function', start), end + 6) + ';');
   const data = { sales_id: 'S-1', payment_status: 'Paid', payment_mode: 'Mixed', multi_payment: '{"Upi":300,"Cash":200}', items: [], items_total: 500, sales_total: 500 };
-  data.receipt_designs = w.PosnicPro.receiptDesigner.defaults(data);
-  const htmls = [w.PosnicPro.sales.buildSaleSheet(data), ...['a4', '80', '58'].map(format => w.PosnicPro.receiptDesigner.render(data, format, false))];
+  data.receipt_designs = w.LakenodePro.receiptDesigner.defaults(data);
+  const htmls = [w.LakenodePro.sales.buildSaleSheet(data), ...['a4', '80', '58'].map(format => w.LakenodePro.receiptDesigner.render(data, format, false))];
   htmls.forEach(html => {
     const content = w.$('<div>').html(html).text();
     assert.match(content, /UPI\s*₹\s*300\.00/);
@@ -58,12 +58,12 @@ test('sale sheet and designed receipts display the same split and escape method 
   data.multi_payment = {'ROOM PENDING':500};
   data.captain_payments = [{method:'ROOM PENDING',amount:500,reference:'234 <script>bad</script>',printReference:true}];
   for (const format of ['a4','80','58']) {
-    const receipt=w.$('<div>').html(w.PosnicPro.receiptDesigner.render(data,format,false));
+    const receipt=w.$('<div>').html(w.LakenodePro.receiptDesigner.render(data,format,false));
     assert.match(receipt.text(), /ROOM PENDING · 234 <script>bad<\/script>/);
     assert.equal(receipt.find('script').length,0);
   }
   data.multi_payment = { '<img src=x onerror=alert(1)>': 500 };
-  assert.equal(w.$('<div>').html(w.PosnicPro.sales.buildSaleSheet(data)).find('img').length, 0);
+  assert.equal(w.$('<div>').html(w.LakenodePro.sales.buildSaleSheet(data)).find('img').length, 0);
   dom.window.close();
 });
 

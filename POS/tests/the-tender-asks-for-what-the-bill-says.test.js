@@ -53,20 +53,20 @@ const NL = String.fromCharCode(10);
  * round.
  */
 function tenderTotal({ computed, stored }) {
-  const at = SALES.indexOf('const currentTotal = parseFloat(PosnicPro.sales.extraDiscount.sale_new_tot)');
+  const at = SALES.indexOf('const currentTotal = parseFloat(LakenodePro.sales.extraDiscount.sale_new_tot)');
   assert.ok(at > 0, 'showMultiPaymentMode no longer resolves a total; this test is reading nothing');
   const end = SALES.indexOf('let multi_payment', at);
   assert.ok(end > at, 'the total block has moved');
   const source = SALES.slice(at, end);
 
-  const PosnicPro = {
+  const LakenodePro = {
     sales: {
       extraDiscount: { sale_new_tot: computed },
       EditRecentSaleParams: { sales_total: stored },
     },
   };
   /* eslint-disable-next-line no-new-func -- the point is to run the real lines */
-  return new Function('PosnicPro', source + NL + 'return sales_total;')(PosnicPro);
+  return new Function('LakenodePro', source + NL + 'return sales_total;')(LakenodePro);
 }
 
 test('the freshly computed grand total is what the customer is asked for', () => {

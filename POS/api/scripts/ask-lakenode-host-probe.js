@@ -6,8 +6,8 @@ const assert = require('node:assert/strict');
 const { ask } = require('./bedrock-provider');
 
 async function main() {
-  const result = await ask({ system: 'Reply with the requested exact phrase only.', prompt: 'Say exactly: Posnic runtime ready.', maxOutputTokens: 64 });
-  assert.match(result.text, /Posnic runtime ready\./);
+  const result = await ask({ system: 'Reply with the requested exact phrase only.', prompt: 'Say exactly: Lakenode runtime ready.', maxOutputTokens: 64 });
+  assert.match(result.text, /Lakenode runtime ready\./);
   assert.ok(result.tokensIn > 0 && result.tokensOut > 0);
   console.log(JSON.stringify({ result: 'PASS', model: result.model, text: result.text, tokens_in: result.tokensIn, tokens_out: result.tokensOut }));
 }

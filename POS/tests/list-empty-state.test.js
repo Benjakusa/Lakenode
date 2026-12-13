@@ -22,7 +22,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 
-const core = read('frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js');
+const core = read('frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js');
 const LISTS = [
   /* items moved to the master-detail standard - pinned below. */
   /* customers moved to the master-detail standard (2026-08-27): its two

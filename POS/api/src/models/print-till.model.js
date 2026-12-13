@@ -10,7 +10,7 @@ const { defineModel } = require('../db/model-registry');
  * cloude. thats the whole point."
  *
  * The queue made that possible and then could not be used, for a reason that
- * only shows up on a real shop's machines. Every Posnic installation generates
+ * only shows up on a real shop's machines. Every Lakenode installation generates
  * its own kiosk key the first time it starts (main.js, crypto.randomBytes(32)),
  * and a cloud tenant IS an installation - the provisioner writes it a random
  * one of its own. So a till presenting its key to its shop's cloud address is

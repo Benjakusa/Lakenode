@@ -48,7 +48,7 @@ const { columnsFor } = require('./printer-targets');
  * event that goes nowhere. kot-manager.js has the same note for the same
  * reason. If one side ever changes this word, both must.
  */
-const BILL_EVENT = 'posnic:bill-requested';
+const BILL_EVENT = 'lakenode:bill-requested';
 
 /* Long enough not to hammer a local API, short enough that the paper is
    waiting by the time somebody has crossed the room. */
@@ -133,7 +133,7 @@ function apiUrl() {
  * than told, and why it is worth so much trouble to avoid needing it.
  */
 function cloudApiUrl(configured) {
-  const cloud = String(configured || process.env.POSNIC_CLOUD_API || '').trim();
+  const cloud = String(configured || process.env.LAKENODE_CLOUD_API || '').trim();
   /* Owners paste addresses. `.../api/` + `/sales/...` is a 404 and a bill
      nobody prints, which is a silly way to lose one. */
   return cloud ? cloud.replace(/\/+$/, '') : '';
@@ -796,7 +796,7 @@ class BillManager {
       );
 
       const startedAt = Date.now();
-      const result = await this.hardware.sendRawToPrinter(name, bytes, 'Posnic Bill', { jobId: sale._windowsBillJob ? 'bill:' + sale._windowsBillJob : undefined });
+      const result = await this.hardware.sendRawToPrinter(name, bytes, 'Lakenode Bill', { jobId: sale._windowsBillJob ? 'bill:' + sale._windowsBillJob : undefined });
 
       /*
        * Written down whether it printed or not, in the same day log the

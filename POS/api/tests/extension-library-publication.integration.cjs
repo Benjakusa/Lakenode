@@ -15,7 +15,7 @@ let mongo, client;
 before(async () => { mongo = await MongoMemoryServer.create(); client = await MongoClient.connect(mongo.getUri()); });
 after(async () => { await client?.close(); await mongo?.stop(); });
 async function fixture(t) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'posnic-publish-'));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'lakenode-publish-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const db = client.db('publish_' + crypto.randomBytes(6).toString('hex'));
   await library.initializeLibrary(db);
@@ -33,7 +33,7 @@ test('signed private publication survives concurrent retries and requires a sepa
   const owner = { id: 'owner' }, id = results[0].releaseId;
   await f.db.collection('library_memberships').insertOne({ organizationId: 'shop-owner', userId: owner.id, status: 'active' });
   assert.deepEqual(await library.listReleases(f.db, owner, 'shop-owner'), []);
-  await f.db.collection('library_entitlements').insertOne({ organizationId: 'shop-owner', extensionId: 'posnic.example', status: 'active', releaseIds: [id] });
+  await f.db.collection('library_entitlements').insertOne({ organizationId: 'shop-owner', extensionId: 'lakenode.example', status: 'active', releaseIds: [id] });
   const ticket = await library.issueDownload(f.db, owner, 'shop-owner', id, 'package');
   assert.deepEqual((await library.download(f.db, owner, ticket.token, f.storage.read)).bytes, f.input.package);
   await assert.rejects(library.issueDownload(f.db, owner, 'shop-owner', id, 'source'), /unavailable/);

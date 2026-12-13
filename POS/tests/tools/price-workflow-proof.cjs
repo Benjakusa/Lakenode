@@ -90,7 +90,7 @@ const out =
           total: 1,
         });
         window.confirm = () => true;
-        window.PosnicPro = {
+        window.LakenodePro = {
           i18n: { t: (k, f) => f },
           local: { get: (k) => (k === "branch_id_set" ? branch : "owner") },
           alert() {},
@@ -142,8 +142,8 @@ const out =
         ),
       });
       await page.evaluate(() => {
-        PosnicPro.pricesettings.showDataTablePage();
-        PosnicPro.pricesettings.setPriceCategories([
+        LakenodePro.pricesettings.showDataTablePage();
+        LakenodePro.pricesettings.setPriceCategories([
           { id: "aaaaaaaaaaaaaaaaaaaaaaaa", name: "Vegetables" },
           { id: "bbbbbbbbbbbbbbbbbbbbbbbb", name: "Fruits" },
         ]);

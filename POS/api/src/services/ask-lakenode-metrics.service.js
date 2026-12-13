@@ -4,7 +4,7 @@
 // Best effort; billing authority remains the managed-credit ledger.
 const crypto = require('crypto');
 const BaseModel = require('../models/base.model');
-const COLLECTION = 'ask_posnic_metrics';
+const COLLECTION = 'ask_lakenode_metrics';
 const DAY = 86400000;
 const indexed = new WeakMap();
 const FIELDS = {
@@ -25,7 +25,7 @@ async function write(db, context, kind, values, dimensions = {}, at = new Date()
   const currency =
     kind === 'cost' && /^[A-Z]{3}$/.test(dimensions.currency || '') ? dimensions.currency : '';
   if (kind === 'cost' && !currency) return;
-  const payer = kind === 'cost' ? (dimensions.payer === 'posnic' ? 'posnic' : 'shop') : '';
+  const payer = kind === 'cost' ? (dimensions.payer === 'lakenode' ? 'lakenode' : 'shop') : '';
   if (!indexed.has(db))
     indexed.set(
       db,
@@ -70,7 +70,7 @@ async function record(context, kind, values, dimensions) {
   try {
     await write(await BaseModel.getDb(), context, kind, values, dimensions);
   } catch {
-    console.warn('[ask-posnic] operational counters unavailable');
+    console.warn('[ask-lakenode] operational counters unavailable');
   }
 }
 
@@ -106,7 +106,7 @@ function observe(req, res, next) {
 }
 
 async function providerCall(feature, context, run) {
-  if (!String(feature).startsWith('ask_posnic_')) return run();
+  if (!String(feature).startsWith('ask_lakenode_')) return run();
   const start = performance.now();
   let succeeded = false;
   try {

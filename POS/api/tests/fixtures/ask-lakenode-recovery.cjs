@@ -1,6 +1,6 @@
 'use strict';
 // Recovery fixtures exercise enabled shops. Disabling the feature is covered by the feature gate suite.
-require.cache[require.resolve('../../src/services/ask-posnic-feature')] = { exports: { enabled: async () => true } };
+require.cache[require.resolve('../../src/services/ask-lakenode-feature')] = { exports: { enabled: async () => true } };
 const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const os = require('node:os');
@@ -13,11 +13,11 @@ require.cache[require.resolve('../../src/models/base.model')] = { exports: class
   async getCollection(name) { return db.collection(name); }
   static async getDb() { return db; }
 } };
-const recovery = require('../../src/services/ask-posnic-recovery.service');
-const execution = require('../../src/services/ask-posnic-execution-owner');
-const platform = require('../../src/services/ask-posnic-platform.service');
-const schedules = require('../../src/services/ask-posnic-schedule.service');
-const identity = require('../../src/services/ask-posnic-action-identity');
+const recovery = require('../../src/services/ask-lakenode-recovery.service');
+const execution = require('../../src/services/ask-lakenode-execution-owner');
+const platform = require('../../src/services/ask-lakenode-platform.service');
+const schedules = require('../../src/services/ask-lakenode-schedule.service');
+const identity = require('../../src/services/ask-lakenode-action-identity');
 const license = new ObjectId(), branch = new ObjectId(), user = new ObjectId();
 const context = { licenseId: String(license), branchId: String(branch), userId: String(user) };
 const request = { tenantContext: context, user: { _id: user, role: 'admin' } };
@@ -32,9 +32,9 @@ async function managedHold() {
 }
 async function source() {
   const row = { ...wall, title: 'Source', semantic: { state: 'processing', execution_owner: stopped, operation: 'index-operation', claim: 'index-operation' } };
-  row._id = (await db.collection('ask_posnic_documents').insertOne(row)).insertedId; return row;
+  row._id = (await db.collection('ask_lakenode_documents').insertOne(row)).insertedId; return row;
 }
-before(async () => { memory = await MongoMemoryServer.create(); client = await MongoClient.connect(memory.getUri()); db = client.db('recovery_isolated'); process.env.ASK_POSNIC_ACTION_SECRET = 'synthetic-recovery-secret'; });
+before(async () => { memory = await MongoMemoryServer.create(); client = await MongoClient.connect(memory.getUri()); db = client.db('recovery_isolated'); process.env.ASK_LAKENODE_ACTION_SECRET = 'synthetic-recovery-secret'; });
 beforeEach(async () => { await db.dropDatabase(); });
 after(async () => { await client?.close(); await memory?.stop(); });
 
@@ -51,12 +51,12 @@ test('process evidence rejects live, foreign, legacy and unverifiable identities
 
 test('completed action recovery reads deterministic output identities without creating records', async () => {
   const draft = await platform.createDraft(request, 'stock_count', { items: [] });
-  const row = await db.collection('ask_posnic_action_drafts').findOne({ _id: new ObjectId(draft.id) });
-  await db.collection('ask_posnic_action_drafts').updateOne({ _id: row._id }, { $set: { status: 'executing', execution_owner: stopped } });
-  await db.collection('inventory_counts').insertOne({ _id: identity.records(row)[0].id, license, branch_id: branch, ask_posnic_action_id: draft.id, ask_posnic_step: 0 });
+  const row = await db.collection('ask_lakenode_action_drafts').findOne({ _id: new ObjectId(draft.id) });
+  await db.collection('ask_lakenode_action_drafts').updateOne({ _id: row._id }, { $set: { status: 'executing', execution_owner: stopped } });
+  await db.collection('inventory_counts').insertOne({ _id: identity.records(row)[0].id, license, branch_id: branch, ask_lakenode_action_id: draft.id, ask_lakenode_step: 0 });
   const preview = await recovery.recoverAction(db, context, draft.id, { ...options, apply: false });
   assert.equal(preview.status, 'completed');
-  assert.equal((await db.collection('ask_posnic_action_drafts').findOne({ _id: row._id })).status, 'executing');
+  assert.equal((await db.collection('ask_lakenode_action_drafts').findOne({ _id: row._id })).status, 'executing');
   assert.equal((await recovery.recoverAction(db, context, draft.id, options)).status, 'completed');
   assert.equal(await db.collection('inventory_counts').countDocuments(), 1);
   await assert.rejects(recovery.recoverAction(db, context, draft.id, options), /No executing/);
@@ -64,14 +64,14 @@ test('completed action recovery reads deterministic output identities without cr
 
 test('an interrupted action with no saved output gets a new review but keeps the original record identity', async () => {
   const draft = await platform.createDraft(request, 'stock_count', { items: [{ name: 'Tea' }] });
-  await db.collection('ask_posnic_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'executing', execution_owner: stopped } });
+  await db.collection('ask_lakenode_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'executing', execution_owner: stopped } });
   assert.equal((await recovery.recoverAction(db, context, draft.id, options)).remaining, 1);
   let validated = false;
   const review = await platform.resumeDraft(request, draft.id, async (_payload, type) => { assert.equal(type, 'stock_count'); validated = true; });
   assert.equal(validated, true);
   const outcomes = await Promise.allSettled([1, 2].map(() => platform.confirmDraft(request, review.token, async (_type, payload, savedDraft) => {
     const col = db.collection('inventory_counts');
-    return identity.insertOnce(col, { license, branch_id: branch, items: payload.items }, { askPosnicAction: { id: String(savedDraft._id), step: 0 } });
+    return identity.insertOnce(col, { license, branch_id: branch, items: payload.items }, { askLakenodeAction: { id: String(savedDraft._id), step: 0 } });
   })));
   assert.equal(outcomes.filter((result) => result.status === 'fulfilled').length, 1);
   const saved = await db.collection('inventory_counts').findOne({});
@@ -81,7 +81,7 @@ test('an interrupted action with no saved output gets a new review but keeps the
 
 test('action recovery refuses live workers and a different outlet', async () => {
   const draft = await platform.createDraft(request, 'campaign', { name: 'Test', message: 'Test', channel: 'sms' });
-  await db.collection('ask_posnic_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'executing', execution_owner: stopped } });
+  await db.collection('ask_lakenode_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'executing', execution_owner: stopped } });
   await assert.rejects(recovery.recoverAction(db, context, draft.id, { ...options, process: { hostname: 'test-host', running: () => true } }), /still present/);
   await assert.rejects(recovery.recoverAction(db, { ...context, branchId: String(new ObjectId()) }, draft.id, options), /No executing/);
 });
@@ -113,10 +113,10 @@ test('release requires positive operator evidence and cannot silently treat unkn
 });
 
 test('own-key recovery uses historical prices and keeps a receipt after releasing the embedded hold', async () => {
-  await db.collection('ask_posnic_embedding_budget').insertOne({ ...wall, held: 1000, spent: 5, count: 1, holds: { [holdId]: { amount: 1000, model: 'text-embedding-3-small', exchange_rate: 1, unit_price: { in: 0.02, out: 0 }, execution_owner: stopped } } });
+  await db.collection('ask_lakenode_embedding_budget').insertOne({ ...wall, held: 1000, spent: 5, count: 1, holds: { [holdId]: { amount: 1000, model: 'text-embedding-3-small', exchange_rate: 1, unit_price: { in: 0.02, out: 0 }, execution_owner: stopped } } });
   await assert.rejects(recovery.resolveHold(db, context, holdId, { ...evidence('completed'), tokens_in: 9000 }, { ...options, engine: 'own_key' }), /Invalid embedding/);
   await recovery.resolveHold(db, context, holdId, evidence('completed'), { ...options, engine: 'own_key' });
-  const account = await db.collection('ask_posnic_embedding_budget').findOne({});
+  const account = await db.collection('ask_lakenode_embedding_budget').findOne({});
   assert.equal(account.spent, 45); assert.equal(account.held, 0); assert.equal(account.count, 0);
   assert.equal(account.holds[holdId], undefined); assert.equal(account.recoveries[holdId].actual_microminor, 40);
 });
@@ -127,16 +127,16 @@ test('index restart is blocked by unresolved costs and requires explicit consent
   await recovery.resolveHold(db, context, holdId, evidence(), { ...options, engine: 'managed' });
   await assert.rejects(recovery.recoverIndex(db, context, String(doc._id), { ...options, engine: 'managed' }), /new charges/);
   await recovery.recoverIndex(db, context, String(doc._id), { ...options, engine: 'managed', rebuildMissing: true });
-  const saved = await db.collection('ask_posnic_documents').findOne({ _id: doc._id });
+  const saved = await db.collection('ask_lakenode_documents').findOne({ _id: doc._id });
   assert.equal(saved.semantic.state, 'pending'); assert.equal(saved.semantic.claim, undefined);
 });
 
 test('index recovery never reclaims a cache entry owned by a live or foreign worker', async () => {
   const row = { ...wall, own_semantic: { state: 'needs_review', execution_owner: stopped, operation: 'index-operation' } };
-  row._id = (await db.collection('ask_posnic_documents').insertOne(row)).insertedId;
-  await db.collection('ask_posnic_local_vectors').insertOne({ _id: 'cache', license: wall.license, operation_id: 'index-operation', state: 'processing', execution_owner: { ...stopped, host: 'other-host' } });
+  row._id = (await db.collection('ask_lakenode_documents').insertOne(row)).insertedId;
+  await db.collection('ask_lakenode_local_vectors').insertOne({ _id: 'cache', license: wall.license, operation_id: 'index-operation', state: 'processing', execution_owner: { ...stopped, host: 'other-host' } });
   await assert.rejects(recovery.recoverIndex(db, context, String(row._id), { ...options, engine: 'own_key', rebuildMissing: true }), /worker host/);
-  assert.equal((await db.collection('ask_posnic_local_vectors').findOne({})).state, 'processing');
+  assert.equal((await db.collection('ask_lakenode_local_vectors').findOne({})).state, 'processing');
 });
 
 test('an expired report build cannot send after another sweep pauses it', async () => {
@@ -187,22 +187,22 @@ test('an ambiguous delivery cannot be erased or have its destination changed bef
 
 test('inspection and CLI output omit source text, prompts, destinations and action payloads', async () => {
   const doc = await source();
-  await db.collection('ask_posnic_documents').updateOne({ _id: doc._id }, { $set: { content: 'PRIVATE-MARKER', chunks: ['PRIVATE-MARKER'] } });
+  await db.collection('ask_lakenode_documents').updateOne({ _id: doc._id }, { $set: { content: 'PRIVATE-MARKER', chunks: ['PRIVATE-MARKER'] } });
   const rows = await recovery.inspect(db, context);
   assert.equal(rows.documents.length, 1); assert.ok(!JSON.stringify(rows).includes('PRIVATE-MARKER'));
-  const output = execFileSync(process.execPath, ['scripts/recover-ask-posnic.js', 'inspect', '--database', db.databaseName, '--license', context.licenseId, '--branch', context.branchId], { env: { ...process.env, MONGODB_URI: memory.getUri() }, encoding: 'utf8', windowsHide: true });
+  const output = execFileSync(process.execPath, ['scripts/recover-ask-lakenode.js', 'inspect', '--database', db.databaseName, '--license', context.licenseId, '--branch', context.branchId], { env: { ...process.env, MONGODB_URI: memory.getUri() }, encoding: 'utf8', windowsHide: true });
   assert.equal(JSON.parse(output).documents.length, 1); assert.ok(!output.includes('PRIVATE-MARKER'));
 });
 
 test('the operator CLI applies recovery only after proving the actual local child has exited', async () => {
   const child = spawn(process.execPath, ['-e', 'process.exit(0)'], { windowsHide: true, stdio: 'ignore' }); await once(child, 'exit');
   const draft = await platform.createDraft(request, 'campaign', { name: 'Synthetic', message: 'Synthetic', channel: 'sms' });
-  await db.collection('ask_posnic_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'executing', execution_owner: { ...execution.current(), pid: child.pid, instance: 'real-exited-child' } } });
-  const args = ['scripts/recover-ask-posnic.js', 'action', '--database', db.databaseName, '--license', context.licenseId, '--branch', context.branchId, '--id', draft.id, '--operator', 'Test maintainer'];
+  await db.collection('ask_lakenode_action_drafts').updateOne({ _id: new ObjectId(draft.id) }, { $set: { status: 'executing', execution_owner: { ...execution.current(), pid: child.pid, instance: 'real-exited-child' } } });
+  const args = ['scripts/recover-ask-lakenode.js', 'action', '--database', db.databaseName, '--license', context.licenseId, '--branch', context.branchId, '--id', draft.id, '--operator', 'Test maintainer'];
   const env = { ...process.env, MONGODB_URI: memory.getUri() };
   const preview = JSON.parse(execFileSync(process.execPath, args, { env, encoding: 'utf8', windowsHide: true }));
   assert.equal(preview.applied, false);
-  assert.equal((await db.collection('ask_posnic_action_drafts').findOne({ _id: new ObjectId(draft.id) })).status, 'executing');
+  assert.equal((await db.collection('ask_lakenode_action_drafts').findOne({ _id: new ObjectId(draft.id) })).status, 'executing');
   assert.equal(JSON.parse(execFileSync(process.execPath, [...args, '--apply'], { env, encoding: 'utf8', windowsHide: true })).status, 'needs_review');
   assert.equal(await db.collection('campaigns').countDocuments(), 0);
 });

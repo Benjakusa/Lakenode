@@ -26,7 +26,7 @@
  * What each list supplies: its fields, whether it has a date, and what to do
  * when the filter changes. Nothing in here knows what a quote is.
  */
-PosnicPro.listFilter = {
+LakenodePro.listFilter = {
     _mounted: {},
 
     /* ---------------------------------------------------------------------
@@ -58,7 +58,7 @@ PosnicPro.listFilter = {
     _endOfDay: function (d) { var x = new Date(d); x.setHours(23, 59, 59, 999); return x; },
 
     range: function (preset, now) {
-        var self = PosnicPro.listFilter;
+        var self = LakenodePro.listFilter;
         var today = now ? new Date(now) : new Date();
         var s = self._startOfDay, e = self._endOfDay;
         var d;
@@ -102,7 +102,7 @@ PosnicPro.listFilter = {
      * State
      * ------------------------------------------------------------------- */
     state: function (key) {
-        var m = PosnicPro.listFilter._mounted[key];
+        var m = LakenodePro.listFilter._mounted[key];
         return m ? m.state : {};
     },
 
@@ -142,14 +142,14 @@ PosnicPro.listFilter = {
          * answer: one row rather than every row containing the letter.
          */
         if (st.exact || st._picked) return t;
-        var min = PosnicPro.listFilter.MIN_SEARCH || 2;
+        var min = LakenodePro.listFilter.MIN_SEARCH || 2;
         return t.length >= min ? t : '';
     },
 
     activeCount: function (key) {
-        var st = PosnicPro.listFilter.state(key);
+        var st = LakenodePro.listFilter.state(key);
         var n = 0;
-        if (PosnicPro.listFilter._applied(st)) n++;
+        if (LakenodePro.listFilter._applied(st)) n++;
         if (st.preset && st.preset !== 'all') n++;
         (st.extra ? Object.keys(st.extra) : []).forEach(function (k) {
             if (st.extra[k] !== '' && st.extra[k] != null) n++;
@@ -163,7 +163,7 @@ PosnicPro.listFilter = {
      * quotes was written alongside this bar, so it takes the flat parameters
      * params() emits. The lists that came before it - items, sales, receivings
      * and nine others - take a `filters` blob that goes almost straight into a
-     * Mongo query, built until now by PosnicPro.search from the input boxes.
+     * Mongo query, built until now by LakenodePro.search from the input boxes.
      *
      * Translating here rather than in each screen is the whole point: three
      * copies of this mapping would drift, and drift in a filter is invisible -
@@ -181,7 +181,7 @@ PosnicPro.listFilter = {
     },
 
     legacyFilters: function (key, opts) {
-        var LF = PosnicPro.listFilter;
+        var LF = LakenodePro.listFilter;
         var m = LF._mounted[key];
         var st = LF.state(key);
         var cfg = (m && m.cfg) || {};
@@ -246,9 +246,9 @@ PosnicPro.listFilter = {
        says exactly what sending neither says, and a request that spells out
        its defaults is harder to read in a log. */
     params: function (key) {
-        var st = PosnicPro.listFilter.state(key);
+        var st = LakenodePro.listFilter.state(key);
         var out = {};
-        var term = PosnicPro.listFilter._applied(st);
+        var term = LakenodePro.listFilter._applied(st);
         if (term) {
             out.search = term;
             if (st.field && st.field !== 'all') out.field = st.field;
@@ -267,19 +267,19 @@ PosnicPro.listFilter = {
  * Rendering and behaviour
  * ---------------------------------------------------------------------- */
 (function () {
-    var LF = PosnicPro.listFilter;
+    var LF = LakenodePro.listFilter;
     var esc = function (v) { return $('<span>').text(v == null ? '' : String(v)).html().replace(/"/g,'&quot;'); };
 
     function rangeLabel(state) {
         return state.from && state.to
             ? moment(state.from).format('D MMM YYYY, HH:mm') + ' – ' + moment(state.to).format('D MMM YYYY, HH:mm')
-            : PosnicPro.i18n.t('lang_custom_range', 'Custom range');
+            : LakenodePro.i18n.t('lang_custom_range', 'Custom range');
     }
 
     LF.dateLabel = function (state) {
         if (state.preset === 'custom') return rangeLabel(state);
         var preset = LF.PRESETS.find(function (p) { return p.key === state.preset; });
-        return preset ? PosnicPro.i18n.t(preset.t, preset.label) : '';
+        return preset ? LakenodePro.i18n.t(preset.t, preset.label) : '';
     };
 
     /*
@@ -309,9 +309,9 @@ PosnicPro.listFilter = {
         input.autocomplete({
             appendTo:host, minChars:2, deferRequestBy:220, triggerSelectOnValidInput:false,
             lookup:function (term, done) {
-                var branch = PosnicPro.local.get('branch_id_set');
-                PosnicPro.post({url:'search', data:JSON.stringify({q:term,group:groups[kind]})}, function (response) {
-                    if (branch !== PosnicPro.local.get('branch_id_set') || !input[0].isConnected) return done({suggestions:[]});
+                var branch = LakenodePro.local.get('branch_id_set');
+                LakenodePro.post({url:'search', data:JSON.stringify({q:term,group:groups[kind]})}, function (response) {
+                    if (branch !== LakenodePro.local.get('branch_id_set') || !input[0].isConnected) return done({suggestions:[]});
                     var matches = (response.data?.results || []).filter(function (record) { return record.kind === kind; });
                     done({suggestions:matches.map(function (record) {
                         return {value:record.name,data:record.hash.split('/')[1]};
@@ -339,7 +339,7 @@ PosnicPro.listFilter = {
         if (!field.length) {
             slot.text(panel.attr('aria-label')).on('click', function () { button.trigger('click'); });
         }
-        var done = $('<button type="button" class="btn btn-primary">').text(PosnicPro.i18n.t('lang_done', 'Done'));
+        var done = $('<button type="button" class="btn btn-primary">').text(LakenodePro.i18n.t('lang_done', 'Done'));
         panel.append($('<footer>').append(done));
         done.on('click', function () { panel[0].close(); });
         panel.on('close', function () { slot.append(wrapper); });
@@ -378,7 +378,7 @@ PosnicPro.listFilter = {
             field.autocomplete({
                 appendTo: field.parent(), minChars: 0, deferRequestBy: 150, triggerSelectOnValidInput: false,
                 lookup: function (query, done) {
-                    PosnicPro.get({url: 'base/autoSuggestionReportTableField',
+                    LakenodePro.get({url: 'base/autoSuggestionReportTableField',
                         data: {query: query, module: collection, field: searchField, branch: $('#' + kind + '_branch_value').val()}
                     }, function (response) {
                         done({suggestions: (response.suggestions || []).map(function (person) {
@@ -450,7 +450,7 @@ PosnicPro.listFilter = {
         if (requests) requests[endpoint] = generation;
         var button = document.getElementById('lf-refresh-' + key);
         var token = button && button._refreshToken;
-        return PosnicPro.get(params, function (response) {
+        return LakenodePro.get(params, function (response) {
             var ok = !!response && (!response.type || response.type === 'success');
             try { if (!requests || requests[endpoint] === generation) render(response); } catch (error) { ok = false; throw error; }
             finally { if (token) token.finish(ok); }
@@ -465,7 +465,7 @@ PosnicPro.listFilter = {
         if (!button.length || typeof cfg.onRefresh !== 'function') return;
         var id = 'lf-refresh-' + cfg.key;
         var refresh = document.getElementById(id);
-        var label = PosnicPro.i18n.t('lang_wf_refresh', 'Refresh');
+        var label = LakenodePro.i18n.t('lang_wf_refresh', 'Refresh');
         if (!refresh) {
             refresh = $('<button type="button" class="btn btn-primary-rgba mr-2 lf-refresh">')
                 .attr('id', id).attr('title', label)
@@ -480,7 +480,7 @@ PosnicPro.listFilter = {
             var $button = $(refresh), $rows = $(cfg.rows);
             var $status = $button.next('.lf-refresh-status');
             var started = Date.now(), finished = false;
-            var loading = PosnicPro.i18n.t('lang_refreshing', 'Refreshing…');
+            var loading = LakenodePro.i18n.t('lang_refreshing', 'Refreshing…');
             $button.removeClass('is-complete is-error').addClass('is-refreshing')
                 .attr('aria-busy', 'true').attr('aria-disabled', 'true');
             $button.find('i').attr('class', 'feather icon-refresh-cw');
@@ -497,8 +497,8 @@ PosnicPro.listFilter = {
                     $rows.removeClass('lf-refreshing').removeAttr('aria-busy');
                     $button.removeClass('is-refreshing').removeAttr('aria-busy aria-disabled')
                         .addClass(ok ? 'is-complete' : 'is-error');
-                    var message = ok ? PosnicPro.i18n.t('lang_refreshed', 'Refreshed')
-                        : PosnicPro.i18n.t('lang_refresh_failed', 'Refresh failed');
+                    var message = ok ? LakenodePro.i18n.t('lang_refreshed', 'Refreshed')
+                        : LakenodePro.i18n.t('lang_refresh_failed', 'Refresh failed');
                     $button.find('span').text(message);
                     $button.find('i').attr('class', 'feather ' + (ok ? 'icon-check' : 'icon-alert-circle'));
                     $status.text(message);
@@ -523,7 +523,7 @@ PosnicPro.listFilter = {
         var $panel = $(cfg.container);
         if (!$panel.length) return;
 
-        var fields = cfg.searchFields || [{ value: 'all', label: PosnicPro.i18n.t('lang_all_fields', 'All fields') }];
+        var fields = cfg.searchFields || [{ value: 'all', label: LakenodePro.i18n.t('lang_all_fields', 'All fields') }];
         var html = ''
             + '<div class="lf-row">'
             + '  <div class="lf-search">'
@@ -553,7 +553,7 @@ PosnicPro.listFilter = {
                 + '    </select>'
                 + '    <button type="button" class="btn btn-sm btn-light border lf-range-trigger"'
                 + (st.preset === 'custom' ? '' : ' hidden') + ' aria-haspopup="dialog">'
-                + esc(st.preset === 'custom' ? rangeLabel(st) : PosnicPro.i18n.t('lang_custom_range','Custom range')) + '</button>'
+                + esc(st.preset === 'custom' ? rangeLabel(st) : LakenodePro.i18n.t('lang_custom_range','Custom range')) + '</button>'
                 + '  </div>'
                 + '  <button type="button" class="btn btn-sm btn-light border lf-clear"><lang class="lang_clear_title">Clear</lang></button>';
         }
@@ -566,7 +566,7 @@ PosnicPro.listFilter = {
         var $row = $panel.find('.lf-row');
         if (cfg.partyFilter) {
             var party = cfg.partyFilter, fieldName = party === 'customers' ? 'customer_id' : 'supplier_id';
-            var label = party === 'customers' ? PosnicPro.i18n.t('lang_newcustomer_title', 'Customer') : PosnicPro.i18n.t('lang_newsupplier_title', 'Supplier');
+            var label = party === 'customers' ? LakenodePro.i18n.t('lang_newcustomer_title', 'Customer') : LakenodePro.i18n.t('lang_newsupplier_title', 'Supplier');
             var field = $('<input type="search" class="form-control form-control-sm lf-primary">')
                 .attr({placeholder:label,'aria-label':label}).val(st.extra[fieldName] ? st.partyLabel : '').appendTo($row);
             LF.entityPicker(field,party,function (id,name) {
@@ -575,7 +575,7 @@ PosnicPro.listFilter = {
             });
         }
         if (cfg.primaryControls) cfg.primaryControls($row, m.state, filterButton);
-        if (!cfg.dateField) $('<button type="button" class="btn btn-sm btn-light lf-clear">').text(PosnicPro.i18n.t('lang_clear_title','Clear')).appendTo($row);
+        if (!cfg.dateField) $('<button type="button" class="btn btn-sm btn-light lf-clear">').text(LakenodePro.i18n.t('lang_clear_title','Clear')).appendTo($row);
         if (key !== 'sales') {
             buildFilterDialog(m, $row, filterButton);
             if (reopen) LF.toggle(key);
@@ -585,23 +585,23 @@ PosnicPro.listFilter = {
 
     LF.queryHint = function (input, key, inline) {
         var shortHints = {
-            sales:PosnicPro.i18n.t('lang_search_sales','Search sales'),
-            receivings:PosnicPro.i18n.t('lang_search_purchases','Search purchases'),
-            items:PosnicPro.i18n.t('lang_search_items','Search items'),
-            stocklogs:PosnicPro.i18n.t('lang_search_stock_logs','Search stock logs'),
-            customers:PosnicPro.i18n.t('lang_search_customers','Search customers'),
-            suppliers:PosnicPro.i18n.t('lang_search_suppliers','Search suppliers'),
-            branches:PosnicPro.i18n.t('lang_search_branches','Search branches'),
-            users:PosnicPro.i18n.t('lang_search_employees','Search employees'),
-            categories:PosnicPro.i18n.t('lang_search_categories','Search categories'),
-            customercategory:PosnicPro.i18n.t('lang_search_categories','Search categories'),
-            units:PosnicPro.i18n.t('lang_search_units','Search units'),
-            variants:PosnicPro.i18n.t('lang_search_variants','Search variants'),
-            inventorycounts:PosnicPro.i18n.t('lang_search_counts','Search counts'),
-            lowstockitems:PosnicPro.i18n.t('lang_search_low_stock','Search low stock')
+            sales:LakenodePro.i18n.t('lang_search_sales','Search sales'),
+            receivings:LakenodePro.i18n.t('lang_search_purchases','Search purchases'),
+            items:LakenodePro.i18n.t('lang_search_items','Search items'),
+            stocklogs:LakenodePro.i18n.t('lang_search_stock_logs','Search stock logs'),
+            customers:LakenodePro.i18n.t('lang_search_customers','Search customers'),
+            suppliers:LakenodePro.i18n.t('lang_search_suppliers','Search suppliers'),
+            branches:LakenodePro.i18n.t('lang_search_branches','Search branches'),
+            users:LakenodePro.i18n.t('lang_search_employees','Search employees'),
+            categories:LakenodePro.i18n.t('lang_search_categories','Search categories'),
+            customercategory:LakenodePro.i18n.t('lang_search_categories','Search categories'),
+            units:LakenodePro.i18n.t('lang_search_units','Search units'),
+            variants:LakenodePro.i18n.t('lang_search_variants','Search variants'),
+            inventorycounts:LakenodePro.i18n.t('lang_search_counts','Search counts'),
+            lowstockitems:LakenodePro.i18n.t('lang_search_low_stock','Search low stock')
         };
-        var detail = LF._mounted[key].cfg.searchPlaceholder || PosnicPro.i18n.t('lang_search','Search');
-        var hint = inline && !LF._mounted[key].cfg.selectionOnly ? LF._mounted[key].cfg.inlineSearchHint || shortHints[key] || PosnicPro.i18n.t('lang_search','Search') : detail;
+        var detail = LF._mounted[key].cfg.searchPlaceholder || LakenodePro.i18n.t('lang_search','Search');
+        var hint = inline && !LF._mounted[key].cfg.selectionOnly ? LF._mounted[key].cfg.inlineSearchHint || shortHints[key] || LakenodePro.i18n.t('lang_search','Search') : detail;
         input.attr({placeholder:hint,title:detail});
     };
 
@@ -667,14 +667,14 @@ PosnicPro.listFilter = {
 
     function buildFilterDialog(m, row, button) {
         var cfg = m.cfg;
-        var title = button.attr('title') || button.attr('data-original-title') || PosnicPro.i18n.t('lang_filter', 'Filter');
+        var title = button.attr('title') || button.attr('data-original-title') || LakenodePro.i18n.t('lang_filter', 'Filter');
         var dialog = $('<dialog class="lf-dialog">').attr('aria-label', title);
         var heading = $('<header>').append($('<h5>').text(title)).appendTo(dialog);
         var close = $('<button type="button" class="btn btn-light">&times;</button>').attr('aria-label', 'Close').appendTo(heading);
         var fields = $('<div class="lf-dialog-fields">').appendTo(dialog);
         var footer = $('<footer>').appendTo(dialog);
         var done = $('<button type="button" class="btn btn-primary"><lang class="lang_done">Done</lang></button>').appendTo(footer);
-        row.find('.lf-clear').text(PosnicPro.i18n.t('lang_clear_all', 'Clear all')).prependTo(footer);
+        row.find('.lf-clear').text(LakenodePro.i18n.t('lang_clear_all', 'Clear all')).prependTo(footer);
         function label(control, caption) {
             var group = $('<div class="lf-control">').insertBefore(control);
             var input = control.is('select,input') ? control : control.find('select,input').first();
@@ -683,7 +683,7 @@ PosnicPro.listFilter = {
             input.attr('id', id);
             return group.append(control);
         }
-        var search = label(row.find('.lf-search'), PosnicPro.i18n.t('lang_search', 'Search')).addClass('lf-inline-query');
+        var search = label(row.find('.lf-search'), LakenodePro.i18n.t('lang_search', 'Search')).addClass('lf-inline-query');
         var date = cfg.dateField ? label(row.find('.lf-preset-wrap'), cfg.dateField).addClass('lf-inline-date') : $();
         if (cfg.selectionOnly) row.find('.lf-field,.lf-exact').remove();
         else label(row.find('.lf-field'), 'Search in');
@@ -700,7 +700,7 @@ PosnicPro.listFilter = {
         }
         var slot = LF.searchBar(quick, button, title).append(search);
         if (cfg.showTotal) {
-            $('<span class="lf-result-total" role="status">').text(PosnicPro.i18n.t('lang_total', 'Total') + ' ')
+            $('<span class="lf-result-total" role="status">').text(LakenodePro.i18n.t('lang_total', 'Total') + ' ')
                 .append('<strong></strong>').appendTo(quick);
         }
         LF.queryHint(search.find('input'), cfg.key, true);
@@ -943,14 +943,14 @@ PosnicPro.listFilter = {
             opens: 'center',
             locale: {
                 format: 'D MMM YYYY HH:mm',
-                applyLabel: PosnicPro.i18n.t('lang_apply', 'Apply'),
-                cancelLabel: PosnicPro.i18n.t('lang_cancel', 'Cancel')
+                applyLabel: LakenodePro.i18n.t('lang_apply', 'Apply'),
+                cancelLabel: LakenodePro.i18n.t('lang_cancel', 'Cancel')
             }
         });
         var picker = trigger.data('daterangepicker');
         picker.container.addClass('lf-range-calendar').attr({role:'dialog','aria-label':'Custom date range'});
-        picker.container.find('.drp-calendar.left').prepend($('<strong>').text(PosnicPro.i18n.t('lang_from','From')));
-        picker.container.find('.drp-calendar.right').prepend($('<strong>').text(PosnicPro.i18n.t('lang_to','To')));
+        picker.container.find('.drp-calendar.left').prepend($('<strong>').text(LakenodePro.i18n.t('lang_from','From')));
+        picker.container.find('.drp-calendar.right').prepend($('<strong>').text(LakenodePro.i18n.t('lang_to','To')));
         trigger.one('apply.daterangepicker', function () {
             state.from = picker.startDate.clone().startOf('minute').toDate();
             state.to = picker.endDate.clone().endOf('minute').toDate();
@@ -1017,7 +1017,7 @@ PosnicPro.listFilter = {
  * keystroke is the thing this whole bar exists to avoid.
  * ---------------------------------------------------------------------- */
 (function () {
-    var LF = PosnicPro.listFilter;
+    var LF = LakenodePro.listFilter;
     var esc = function (v) { return $('<span>').text(v == null ? '' : String(v)).html().replace(/"/g,'&quot;'); };
 
     /*
@@ -1054,8 +1054,8 @@ PosnicPro.listFilter = {
     /* recent: this till's own history, so it leads and says so with a clock. */
     var recents = function (key) {
         try {
-            if (PosnicPro.sales && typeof PosnicPro.sales._recentGet === 'function') {
-                return PosnicPro.sales._recentGet(key) || [];
+            if (LakenodePro.sales && typeof LakenodePro.sales._recentGet === 'function') {
+                return LakenodePro.sales._recentGet(key) || [];
             }
         } catch (e) { /* a cold till has no history - not an error */ }
         return [];
@@ -1069,7 +1069,7 @@ PosnicPro.listFilter = {
                 var r = recents('recent_customers').map(function (c) {
                     return { id: c.id, label: c.name, note: c.phone, recent: true };
                 });
-                var seed = ((PosnicPro.sales && PosnicPro.sales._customerSeed) || []).map(function (c) {
+                var seed = ((LakenodePro.sales && LakenodePro.sales._customerSeed) || []).map(function (c) {
                     return { id: c.id, label: c.name, note: c.phone };
                 });
                 return uniq(r.concat(seed));
@@ -1090,7 +1090,7 @@ PosnicPro.listFilter = {
              * than no suggestion box.
              */
             lookup: function (term, done) {
-                PosnicPro.get(
+                LakenodePro.get(
                     { url: 'customers/getCustomersAjaxList', data: 'query=' + encodeURIComponent(term) },
                     function (response) {
                         done(((response && response.suggestions) || []).map(function (c) {
@@ -1116,7 +1116,7 @@ PosnicPro.listFilter = {
         },
         supplier: {
             lookup: function (term, done) {
-                PosnicPro.get({url:'suppliers/getSuppliersAjaxList', data:{query:term,branch:PosnicPro.local.get('branch_id_set')}},
+                LakenodePro.get({url:'suppliers/getSuppliersAjaxList', data:{query:term,branch:LakenodePro.local.get('branch_id_set')}},
                     function (r) { done((r.suggestions || []).map(function (s) { return {id:s.id,label:s.name,note:s.phone}; })); },
                     function () { done([]); });
             },

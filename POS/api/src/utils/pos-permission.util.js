@@ -1,7 +1,7 @@
 // src/utils/pos-permission.util.js
 //
 // Server-side check for a granular POS action (void/refund/discount/...). Mirrors
-// the frontend PosnicPro.posCan: owner-class accounts always pass; otherwise the
+// the frontend LakenodePro.posCan: owner-class accounts always pass; otherwise the
 // resolved access.pos matrix decides. Fails OPEN when a user has no pos matrix
 // (a session/user from before roles were resolved) so nothing is unexpectedly
 // blocked - enforcement only bites for explicitly-configured staff.

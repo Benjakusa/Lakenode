@@ -11,7 +11,7 @@ async function drainStockRecipientCleanup(
   { now = Date.now, signal, limit = 100, budgetMs = 3000 } = {}
 ) {
   if (signal?.aborted) return { status: 'cancelled' };
-  if (process.env.POSNIC_BUSINESS_STOCK_ALERTS !== '1') return { status: 'disabled' };
+  if (process.env.LAKENODE_BUSINESS_STOCK_ALERTS !== '1') return { status: 'disabled' };
   if (
     !Number.isInteger(limit) ||
     limit < 1 ||

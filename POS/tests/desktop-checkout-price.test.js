@@ -14,7 +14,7 @@ test('new desktop rows render the actual selling price when there is no inline o
 
 test('journal conflict removes the checkout overlay and enables correction without sending', () => {
   const start = source.indexOf('            var savedSubmission;');
-  const end = source.indexOf('            PosnicPro.post(params', start);
+  const end = source.indexOf('            LakenodePro.post(params', start);
   let removed = 0, enabled = false, unlocked = false, message;
   const sales = { submissionInProgress: true, submissionJournal() { return { save() { throw new Error('pending'); } }; } };
   const $ = (selector) => ({
@@ -22,7 +22,7 @@ test('journal conflict removes the checkout overlay and enables correction witho
     removeClass(name) { if (selector === '#save_submit' && name === 'disabled') unlocked = true; }
   });
   const loader = { find(selector) { assert.equal(selector, '.loadingSpinner'); return { remove() { removed++; } }; } };
-  new Function('PosnicPro', '$', 'params', 'loader', source.slice(start, end))(
+  new Function('LakenodePro', '$', 'params', 'loader', source.slice(start, end))(
     { sales, alert(type, value) { message = value; } }, $, { data: '{}' }, loader
   );
   assert.equal(sales.submissionInProgress, false);

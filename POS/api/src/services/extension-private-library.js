@@ -1,6 +1,6 @@
 'use strict';
 // Registry-side service. Use a dedicated registry database, not a shop's POS
-// database. actor.id must come from verified Posnic account authentication.
+// database. actor.id must come from verified Lakenode account authentication.
 const crypto = require('node:crypto');
 const fail = () => {
   throw Object.assign(new Error('extension_library_unavailable'), { status: 404 });

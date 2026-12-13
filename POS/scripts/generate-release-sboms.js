@@ -178,8 +178,8 @@ function buildSbom({
   const fileName = path.basename(artifactPath);
   const artifactHash = sha256File(artifactPath);
   const identity = artifactIdentity(fileName);
-  const artifactRef = `urn:uuid:${uuidV5(`posnic-artifact:${artifactHash}`)}`;
-  const sourceRef = `pkg:github/Posnic/POS@v${rootPackage.version}`;
+  const artifactRef = `urn:uuid:${uuidV5(`lakenode-artifact:${artifactHash}`)}`;
+  const sourceRef = `pkg:github/Lakenode/POS@v${rootPackage.version}`;
   const mongoRef = `pkg:generic/mongodb-community-server@${mongoVersion}`;
   const electronRef = `pkg:npm/electron@${electronVersion}`;
   const apiRoot = apiBom.metadata && apiBom.metadata.component;
@@ -192,8 +192,8 @@ function buildSbom({
 
   const sourceComponent = {
     type: "application",
-    group: "Posnic",
-    name: "Posnic POS source",
+    group: "Lakenode",
+    name: "Lakenode POS source",
     version: rootPackage.version,
     "bom-ref": sourceRef,
     purl: sourceRef,
@@ -263,8 +263,8 @@ function buildSbom({
       tools: apiBom.metadata.tools,
       component: {
         type: "application",
-        group: "Posnic Innovations Private Limited",
-        name: "Posnic distribution artifact",
+        group: "Lakenode Innovations Private Limited",
+        name: "Lakenode distribution artifact",
         version: rootPackage.version,
         "bom-ref": artifactRef,
         hashes: [{ alg: "SHA-256", content: artifactHash }],
@@ -274,18 +274,18 @@ function buildSbom({
         ],
         properties: [
           {
-            name: "posnic:artifact:architecture",
+            name: "lakenode:artifact:architecture",
             value: identity.architecture,
           },
-          { name: "posnic:artifact:file-name", value: fileName },
-          { name: "posnic:artifact:format", value: identity.format },
-          { name: "posnic:artifact:platform", value: identity.platform },
+          { name: "lakenode:artifact:file-name", value: fileName },
+          { name: "lakenode:artifact:format", value: identity.format },
+          { name: "lakenode:artifact:platform", value: identity.platform },
           {
-            name: "posnic:licensing:scope",
+            name: "lakenode:licensing:scope",
             value:
               "Mixed-license aggregate; each component license applies separately.",
           },
-          { name: "posnic:source:commit", value: commit },
+          { name: "lakenode:source:commit", value: commit },
         ],
       },
     },

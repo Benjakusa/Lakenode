@@ -127,7 +127,7 @@
                                             <lang class="lang_supplier_gsttype_title"> GST Type </lang>
                                         </label>
                                         <select class="custom-select border-control" id="customer_gst_type"
-                                                name="gst_type" onchange="PosnicPro.customers.gstFields();">
+                                                name="gst_type" onchange="LakenodePro.customers.gstFields();">
                                             <option value="consumer" selected><lang class="lang_unregisterd_consumer">Unregisterd - consumer</lang>
                                             </option>
                                             <option value="regular"><lang class="lang_registered_regular">Registered - Regular</lang>
@@ -177,13 +177,13 @@
                     <div class="form-group col-md-12">
                         <div class="pull-right">
                             <button type="button" class="btn btn-outline-secondary infobar-settings-reset"
-                                    id="customer_reset" onclick="PosnicPro.customers.customerClearForm();"><i
+                                    id="customer_reset" onclick="LakenodePro.customers.customerClearForm();"><i
                                     class="feather icon-refresh-ccw mr-2"></i>
                                 <lang class="lang_clear_title"> Clear</lang>
                             </button>
                             <button type="button"
                                     class="btn btn-outline-secondary infobar-settings-reset customer_edit_reset"
-                                    id="customer_edit_reset" onclick="PosnicPro.customers.resetEditButton(this.id);"><i
+                                    id="customer_edit_reset" onclick="LakenodePro.customers.resetEditButton(this.id);"><i
                                     class="feather icon-refresh-ccw mr-2"></i>
                                 <lang class="lang_reset_title"> Reset</lang>
                             </button>
@@ -230,19 +230,19 @@
                     <lang class="lang_item_details_title"> Details</lang>
                 </a>
             </li>
-            <li class="nav-item" onclick="return PosnicPro.customerdetails.customerdetailsTable();">
+            <li class="nav-item" onclick="return LakenodePro.customerdetails.customerdetailsTable();">
                 <a class="nav-link" id="customer-sale-tab" data-toggle="tab" href="#customer_sale" role="tab"
                    aria-controls="customer_sale" aria-selected="false">
                     <lang class="lang_activity"> Activities</lang>
                 </a>
             </li>
-            <li class="nav-item" onclick="return PosnicPro.transactiondetails.transactiondetailsTable();">
+            <li class="nav-item" onclick="return LakenodePro.transactiondetails.transactiondetailsTable();">
                 <a class="nav-link" id="customer-transaction-tab" data-toggle="tab" href="#customer_transaction"
                    role="tab" aria-controls="customer_transaction" aria-selected="false">
                     <lang class="lang_transction"> Transaction Details</lang>
                 </a>
             </li>
-            <li class="nav-item" onclick="return PosnicPro.closesalesdetails.closesalesdetailsTable();">
+            <li class="nav-item" onclick="return LakenodePro.closesalesdetails.closesalesdetailsTable();">
                 <a class="nav-link" id="customer-closed-tab" data-toggle="tab" href="#sale_closed"
                    role="tab" aria-controls="sale_closed" aria-selected="false">
                     <lang class="lang_wallet_sale_settlement"> Wallet Sale Settlement</lang>
@@ -482,7 +482,7 @@
                                                 class="col-lg-2 col-md-2 form-group mb-0 amount-spent-select selecct-align">
                                                 <select class="form-control select_page"
                                                         id="view_customerdetails_per_page" data-id="customerdetails"
-                                                        onChange="PosnicPro.setPerPage(this, 'Table');">
+                                                        onChange="LakenodePro.setPerPage(this, 'Table');">
                                                     <option value="5" selected>5</option>
                                                     <option value="10">10</option>
                                                     <option value="25">25</option>
@@ -493,7 +493,7 @@
                                             <div class="col-lg-10 col-md-10">
                                                 <button data-module="customer" data-access="write"
                                                         data-id="customerreportexport"
-                                                        onclick="PosnicPro.customerdetails.customerdetailsreportexport(this);"
+                                                        onclick="LakenodePro.customerdetails.customerdetailsreportexport(this);"
                                                         class="btn btn-primary-rgba pull-right">
                                                     <lang class="lang_exportcsv_title">Export All To CSV</lang>
                                                 </button>
@@ -549,12 +549,12 @@
                                                                 <button
                                                                     class="btn previous page-item text-dark-gradient f-w-7"
                                                                     data-id="customerdetails"
-                                                                    onclick="PosnicPro.previousPage(this, 'Table')"> <i
+                                                                    onclick="LakenodePro.previousPage(this, 'Table')"> <i
                                                                         class="fa fa-angle-left font-20"></i> </button>
                                                                 <button
                                                                     class="btn next page-item text-dark-gradient f-w-7"
                                                                     data-id="customerdetails"
-                                                                    onclick="PosnicPro.nextPage(this, 'Table')"> <i
+                                                                    onclick="LakenodePro.nextPage(this, 'Table')"> <i
                                                                         class="fa fa-angle-right font-20"></i> </button>
                                                             </ul>
                                                         </nav>
@@ -657,7 +657,7 @@
                                     <div class="portlet-body padding-top-0 loader-transactionactivity">
                                         <div class="row transactionactivity_content">
                                             <div class="col-lg-2 col-md-2 form-group mb-0 amount-spent-select selecct-align">
-                                                <select class="form-control select_page" id="view_transactiondetails_per_page" data-id="transactiondetails" onChange="PosnicPro.setPerPage(this, 'Table');">
+                                                <select class="form-control select_page" id="view_transactiondetails_per_page" data-id="transactiondetails" onChange="LakenodePro.setPerPage(this, 'Table');">
                                                     <option value="5" selected>5</option>
                                                     <option value="10">10</option>
                                                     <option value="25">25</option>
@@ -667,7 +667,7 @@
                                             </div>
                                             <div class="col-lg-10 col-md-10">                                                                                       
                                                 <button data-module="category" data-access="write" data-id="transactionreportexport" 
-                                                        onclick="PosnicPro.transactiondetails.transactiondetailsreportexport(this);"
+                                                        onclick="LakenodePro.transactiondetails.transactiondetailsreportexport(this);"
                                                         class="btn btn-primary-rgba pull-right"><lang class="lang_exportcsv_title">Export All To CSV</lang>
                                                 </button>
                                             </div>
@@ -708,8 +708,8 @@
                                                     <div class="col-4">
                                                         <nav aria-label="Page navigation example" data-t-aria-label="lang_page_navigation_example">
                                                             <ul class="pagination mb-0">
-                                                                <button class="btn previous page-item text-dark-gradient f-w-7" data-id="transactiondetails" onclick="PosnicPro.previousPage(this, 'Table')"> <i class="fa fa-angle-left font-20"></i> </button>
-                                                                <button class="btn next page-item text-dark-gradient f-w-7" data-id="transactiondetails" onclick="PosnicPro.nextPage(this, 'Table')"> <i class="fa fa-angle-right font-20"></i> </button>
+                                                                <button class="btn previous page-item text-dark-gradient f-w-7" data-id="transactiondetails" onclick="LakenodePro.previousPage(this, 'Table')"> <i class="fa fa-angle-left font-20"></i> </button>
+                                                                <button class="btn next page-item text-dark-gradient f-w-7" data-id="transactiondetails" onclick="LakenodePro.nextPage(this, 'Table')"> <i class="fa fa-angle-right font-20"></i> </button>
                                                             </ul>
                                                         </nav>
                                                     </div>
@@ -764,7 +764,7 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <button type="button" class="btn btn-primary btn-block" id="walletsubmitbutton" onclick="return PosnicPro.closesalesdetails.paymentClose();" disabled><lang class="lang_submit">Submit</lang></button>
+                                        <button type="button" class="btn btn-primary btn-block" id="walletsubmitbutton" onclick="return LakenodePro.closesalesdetails.paymentClose();" disabled><lang class="lang_submit">Submit</lang></button>
                                     </div>
                                 </div>
                             </div>
@@ -855,7 +855,7 @@
                                     </div>
                                     <input type="file" name="ImageTransaction" id="upload_file_transaction"
                                            class="inputfile inputfile-1"
-                                           onchange="PosnicPro.imageReadURL(this, 'transaction', '205', '160');"
+                                           onchange="LakenodePro.imageReadURL(this, 'transaction', '205', '160');"
                                            accept=".gif, .jpg, .png, .jpeg, .bmp" data-placeholder="No file"
                                            data-btnclass="btn-light" tabindex="-1"
                                            style="position: absolute; clip: rect(0px, 0px, 0px, 0px);" hidden>
@@ -873,7 +873,7 @@
                     <div class="form-group col-md-12">
                         <div class="text-center">
                             <button type="button" class="btn btn-outline-secondary infobar-settings-reset"
-                                    onclick="PosnicPro.customers.transanctionClearForm();"><i
+                                    onclick="LakenodePro.customers.transanctionClearForm();"><i
                                     class="feather icon-refresh-ccw mr-2"></i>
                                 <lang class="lang_clear_title"> Clear</lang>
                             </button>

@@ -1,6 +1,6 @@
 <div class="vertical-layout page_loader" id="purchaseorders_new" style="display: none">
     <!-- Purchase orders (PO_LIFECYCLE_DESIGN.md): the plan, never the stock.
-         One page, three sections toggled by PosnicPro.purchaseorders. -->
+         One page, three sections toggled by LakenodePro.purchaseorders. -->
     <div id="containerbar">
         <div class="breadcrumbbar crumbbar_padding">
             <div class="row align-items-center row_filter">
@@ -15,7 +15,7 @@
 
                 <div class="col-auto text-right ml-auto lf-actions">
                     <div class="widgetbar" id="purchases_controls">
-                        <button type="button" class="btn btn-primary-rgba" onclick="PosnicPro.purchaseorders.exportCsv();"
+                        <button type="button" class="btn btn-primary-rgba" onclick="LakenodePro.purchaseorders.exportCsv();"
                             data-toggle="tooltip" title="Export the filtered rows" data-t-title="lang_export_the_filtered_rows" aria-label="Export CSV" data-t-aria-label="lang_export_csv">
                             <i class="feather icon-share mr-1"></i><span class="list-file-action-label" data-t="lang_export"><lang class="lang_export">Export</lang></span>
                         </button>
@@ -45,7 +45,7 @@
         <!-- 1 · Purchases, built to LIST_PAGE_UX_STANDARD.md: a full-width
              list first (control row: Filter top-left, New beside it, quiet
              utilities right); a row click enters the split via
-             PosnicPro.masterDetail and the document opens beside the rail. -->
+             LakenodePro.masterDetail and the document opens beside the rail. -->
         <div id="po_list_section">
             <div id="purchases_split">
                 <div class="card m-b-30 md-rail" id="purchases_list_card">
@@ -90,9 +90,9 @@
                                 placeholder="Search item by name, SKU or barcode" data-t-placeholder="lang_search_item_by_name_sku_or_barcode" autocomplete="off">
                             <small class="text-muted">
                                 <lang class="lang_autofill_hint">Fill from supplier:</lang>
-                                <a href="javascript:void(0)" onclick="PosnicPro.purchaseorders.fillFromSupplier(false);"><lang class="lang_autofill_all">all items</lang></a>
+                                <a href="javascript:void(0)" onclick="LakenodePro.purchaseorders.fillFromSupplier(false);"><lang class="lang_autofill_all">all items</lang></a>
                                 ·
-                                <a href="javascript:void(0)" onclick="PosnicPro.purchaseorders.fillFromSupplier(true);"><lang class="lang_autofill_low">low-stock items</lang></a>
+                                <a href="javascript:void(0)" onclick="LakenodePro.purchaseorders.fillFromSupplier(true);"><lang class="lang_autofill_low">low-stock items</lang></a>
                             </small>
                         </div>
                     </div>
@@ -117,7 +117,7 @@
                     <div class="mt-3">
                         <label class="d-block" style="font-weight:600;"><lang class="lang_po_addcosts">Additional costs</lang>
                             <small class="text-muted" style="font-weight:400;"> — <lang class="lang_po_addcosts_hint">freight, loading… included in the total, not in item cost</lang></small>
-                            <a href="javascript:void(0)" class="ml-2" onclick="PosnicPro.purchaseorders.addCostRow('', '');">+ <lang class="lang_add_title">Add</lang></a>
+                            <a href="javascript:void(0)" class="ml-2" onclick="LakenodePro.purchaseorders.addCostRow('', '');">+ <lang class="lang_add_title">Add</lang></a>
                         </label>
                         <div id="po_cost_rows"></div>
                     </div>
@@ -126,9 +126,9 @@
                     </div>
                 </div>
                 <div class="card-footer text-right">
-                    <button type="button" class="btn btn-outline-secondary" onclick="PosnicPro.purchaseorders.backToList();"><lang class="lang_cancel_title">Cancel</lang></button>
-                    <button type="button" class="btn btn-outline-secondary" id="po_save_draft" onclick="PosnicPro.purchaseorders.save('draft');"><lang class="lang_po_savedraft">Save as draft</lang></button>
-                    <button type="button" class="btn btn-outline-primary" id="po_save_ordered" onclick="PosnicPro.purchaseorders.save('ordered');"><lang class="lang_po_create">Create</lang></button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="LakenodePro.purchaseorders.backToList();"><lang class="lang_cancel_title">Cancel</lang></button>
+                    <button type="button" class="btn btn-outline-secondary" id="po_save_draft" onclick="LakenodePro.purchaseorders.save('draft');"><lang class="lang_po_savedraft">Save as draft</lang></button>
+                    <button type="button" class="btn btn-outline-primary" id="po_save_ordered" onclick="LakenodePro.purchaseorders.save('ordered');"><lang class="lang_po_create">Create</lang></button>
                 </div>
             </div>
         </div>
@@ -190,7 +190,7 @@
             <div class="card m-b-30">
                 <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
                     <h5 class="card-title mb-0"><lang class="lang_po_receive_title">Receive items</lang> <span class="text-muted" id="po_receive_ref"></span></h5>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="PosnicPro.purchaseorders.cancelReceive();"><lang class="lang_po_receive_back">Back to order</lang></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="LakenodePro.purchaseorders.cancelReceive();"><lang class="lang_po_receive_back">Back to order</lang></button>
                 </div>
                 <div class="card-body">
                     <div class="form-row mb-2">
@@ -208,7 +208,7 @@
                         </div>
                         <div class="form-group col-md-2 col-4 d-flex align-items-end">
                             <div class="custom-control custom-switch mb-1">
-                                <input type="checkbox" class="custom-control-input" id="po_receive_excl" onchange="PosnicPro.purchaseorders.renderReceiveRows();">
+                                <input type="checkbox" class="custom-control-input" id="po_receive_excl" onchange="LakenodePro.purchaseorders.renderReceiveRows();">
                                 <label class="custom-control-label" for="po_receive_excl"><small><lang class="lang_po_receive_excl">Add tax on top</lang></small></label>
                             </div>
                         </div>
@@ -232,7 +232,7 @@
                         <small class="text-muted"><lang class="lang_po_receive_hint">Set a quantity to 0 to leave that line for a later delivery.</lang></small>
                         <div class="d-flex align-items-center" style="gap:14px;">
                             <span><lang class="lang_total_title">Total</lang>: <b id="po_receive_total">0.00</b></span>
-                            <button type="button" class="btn btn-primary" id="po_receive_save" data-module="receiving" data-access="write" onclick="PosnicPro.purchaseorders.saveReceive();"><lang class="lang_po_receive_save">Receive into stock</lang></button>
+                            <button type="button" class="btn btn-primary" id="po_receive_save" data-module="receiving" data-access="write" onclick="LakenodePro.purchaseorders.saveReceive();"><lang class="lang_po_receive_save">Receive into stock</lang></button>
                         </div>
                     </div>
                 </div>

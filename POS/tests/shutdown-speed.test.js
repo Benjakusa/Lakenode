@@ -1,5 +1,5 @@
 /*
- * Why closing Posnic took ten seconds.
+ * Why closing Lakenode took ten seconds.
  *
  * The shutdown log said this, on a real installed machine:
  *

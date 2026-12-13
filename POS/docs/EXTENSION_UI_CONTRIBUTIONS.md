@@ -3,7 +3,7 @@
 Extensions declare presentation in their signed `extension.json`. This follows
 the declarative contribution pattern documented by
 [VS Code](https://code.visualstudio.com/api/references/contribution-points),
-within POSNIC's existing authenticated extension page boundary.
+within LAKENODE's existing authenticated extension page boundary.
 
 ```json
 {
@@ -42,7 +42,7 @@ Declare `ui.contributions.v1` when using the new menu locations or page settings
 Older hosts reject a package requiring that capability before activation. Ship
 the host API and frontend support in a normal platform release before extensions
 require it; installing an extension must not patch the frontend. This is a
-generic platform capability, not a per-client POSNIC fork.
+generic platform capability, not a per-client LAKENODE fork.
 
 Data/sync: contributions are immutable signed package metadata, not mutable shop
 business records. Existing installation grants control each tenant/branch.

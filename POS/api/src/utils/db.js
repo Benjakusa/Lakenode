@@ -78,7 +78,7 @@ const connectWithRetry = async () => {
     return;
   }
 
-  const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/PosnicPro';
+  const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/LakenodePro';
 
   try {
     connectionState.isConnecting = true;

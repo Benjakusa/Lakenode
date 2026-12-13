@@ -6,10 +6,10 @@ const path = require('node:path');
 const Module = require('node:module');
 
 function manager(t) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-kot-pause-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-kot-pause-'));
   t.after(() => {
     assert.equal(path.dirname(path.resolve(directory)), path.resolve(os.tmpdir()));
-    assert.ok(path.basename(directory).startsWith('posnic-kot-pause-'));
+    assert.ok(path.basename(directory).startsWith('lakenode-kot-pause-'));
     fs.rmSync(directory, { recursive: true, force: true });
   });
   const original = Module._load;

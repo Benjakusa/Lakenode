@@ -1,6 +1,6 @@
 const {app,BrowserWindow}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-app.setPath('userData',path.join(app.getPath('temp'),'posnic-kitchen-layout-proof'));
+app.setPath('userData',path.join(app.getPath('temp'),'lakenode-kitchen-layout-proof'));
 app.whenReady().then(async()=>{
  const win=new BrowserWindow({show:false,width:1280,height:800,webPreferences:{sandbox:true,contextIsolation:true,backgroundThrottling:false}});
  try{
@@ -30,8 +30,8 @@ app.whenReady().then(async()=>{
  }
  if(count===18)assert.match(result.pager,/of/);
  await new Promise(resolve=>setTimeout(resolve,100));
- if(dishes===-1)fs.writeFileSync(path.join(app.getPath('temp'),'posnic-kitchen-smart-columns.png'),(await win.webContents.capturePage()).toPNG());
- if(width===1080 && count===10)fs.writeFileSync(path.join(app.getPath('temp'),'posnic-kitchen-auto.png'),(await win.webContents.capturePage()).toPNG());
+ if(dishes===-1)fs.writeFileSync(path.join(app.getPath('temp'),'lakenode-kitchen-smart-columns.png'),(await win.webContents.capturePage()).toPNG());
+ if(width===1080 && count===10)fs.writeFileSync(path.join(app.getPath('temp'),'lakenode-kitchen-auto.png'),(await win.webContents.capturePage()).toPNG());
  }
  win.setContentSize(1080,1920);
  await win.webContents.executeJavaScript(`kitchenScreen.setTickets([{id:'states',table:'12',placedAt:new Date().toISOString(),items:[
@@ -42,6 +42,6 @@ app.whenReady().then(async()=>{
  await new Promise(resolve=>setTimeout(resolve,150));
  const badges=await win.webContents.executeJavaScript(`({count:document.querySelectorAll('.name .item-progress span').length,extraRows:document.querySelectorAll('.items > .item-progress').length,overflow:document.getElementById('board').scrollHeight-document.getElementById('board').clientHeight})`);
  assert.equal(badges.count,5);assert.equal(badges.extraRows,0);assert.ok(badges.overflow<=1);
- fs.writeFileSync(path.join(app.getPath('temp'),'posnic-kitchen-status.png'),(await win.webContents.capturePage()).toPNG());
+ fs.writeFileSync(path.join(app.getPath('temp'),'lakenode-kitchen-status.png'),(await win.webContents.capturePage()).toPNG());
  }finally{win.destroy();app.quit();}
 }).catch(e=>{console.error(e);app.exit(1);});

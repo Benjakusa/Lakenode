@@ -305,7 +305,7 @@ function checkDocument(sale, state, now, out) {
     out.push(
       make(
         'EI-023',
-        `This sale is marked ${supply}. Only ordinary B2B supplies can be exported yet; exports, SEZ and deemed exports need fields Posnic does not collect.`,
+        `This sale is marked ${supply}. Only ordinary B2B supplies can be exported yet; exports, SEZ and deemed exports need fields Lakenode does not collect.`,
         { field: 'supply_type', value: supply }
       )
     );
@@ -511,7 +511,7 @@ function checkInvoiceState(sale, out) {
     out.push(
       make(
         'EI-301',
-        'This invoice has a return against it. A return has to be reported as a credit note with its own number, which Posnic does not produce yet, so the invoice is held back rather than filed without it.',
+        'This invoice has a return against it. A return has to be reported as a credit note with its own number, which Lakenode does not produce yet, so the invoice is held back rather than filed without it.',
         { field: 'items_return' }
       )
     );

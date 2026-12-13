@@ -4,7 +4,7 @@
  * The one that matters is the MongoDB password. It sat in
  * .mongodb-credentials.json as plain text, so `type` showed it, any backup or
  * synced folder carried it, and a generic credential stealer scanning for JSON
- * with a "password" field would find it without knowing anything about Posnic.
+ * with a "password" field would find it without knowing anything about Lakenode.
  *
  * What this does and does not achieve, stated plainly because the limit is not
  * obvious:
@@ -12,7 +12,7 @@
  *   - A copied file is useless. The key stays on the machine.
  *   - Casual reading is stopped. There is nothing quotable in the file.
  *   - Generic stealers are stopped. They look for patterns, not for us.
- *   - Someone who has read this repository and is targeting Posnic is NOT
+ *   - Someone who has read this repository and is targeting Lakenode is NOT
  *     stopped. They know which file holds the key.
  *   - Code already running as the till's user is NOT stopped. It can do
  *     everything this module does.

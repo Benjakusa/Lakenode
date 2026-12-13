@@ -20,7 +20,7 @@ async function getLimits() {
   if (Date.now() - cache.at < TTL_MS) return cache.limits;
   let limits = null;
   try {
-    const dir = process.env.POSNIC_BRAND_DIR;
+    const dir = process.env.LAKENODE_BRAND_DIR;
     if (dir) {
       const file = path.join(dir, 'limits.json');
       if (fs.existsSync(file)) limits = JSON.parse(fs.readFileSync(file, 'utf8'));

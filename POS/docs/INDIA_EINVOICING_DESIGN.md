@@ -1,6 +1,6 @@
 # India GST e-invoicing: feature design
 
-How Posnic should add e-invoicing for Indian GST-registered shops as an
+How Lakenode should add e-invoicing for Indian GST-registered shops as an
 optional feature - one switch under Manage > Features, off by default, doing
 nothing for every shop that does not turn it on - and in which order the work
 should land.
@@ -28,11 +28,11 @@ layer** validates every B2B sale against the e-invoice schema, tells the
 operator exactly what is missing and where to fix it, exports a deterministic
 JSON that any IRP, GSP or the government's own offline tool will accept,
 stores the IRN and signed QR that come back, and prints them on the invoice.
-It needs no credentials, no network and no Posnic Cloud, so it belongs in the
+It needs no credentials, no network and no Lakenode Cloud, so it belongs in the
 community edition and behind an ordinary feature switch. The **online layer** -
 sending the JSON to an IRP and receiving the IRN without a human in between -
 is a connector question with three possible homes (a signed local sidecar, a
-Posnic Cloud relay, or nothing but the manual export). It is designed here so
+Lakenode Cloud relay, or nothing but the manual export). It is designed here so
 the offline layer leaves room for it, and it ships only after that design is
 accepted separately, never inside the API process.
 
@@ -48,7 +48,7 @@ accepted separately, never inside the API process.
 - No persisted field is renamed. Every addition below is a new key with a
   default that reads as "not set", so a till that has not updated sees nothing
   it cannot handle ([DEVELOPMENT.md](DEVELOPMENT.md#what-not-to-rename)).
-- Posnic prepares data for review. It does not claim compliance, and every
+- Lakenode prepares data for review. It does not claim compliance, and every
   screen and document says that the final responsibility sits with the
   business or its tax professional.
 - Only synthetic data in tests, fixtures, screenshots and documentation.
@@ -72,7 +72,7 @@ accepted separately, never inside the API process.
 5. **Print** from then on shows the IRN, Ack No, Ack Date and QR code on the
    A4 tax invoice. Thermal receipts follow later.
 6. A cancellation done on the portal within its window is **recorded** in
-   Posnic against the sale so the invoice prints as cancelled and the GSTR-1
+   Lakenode against the sale so the invoice prints as cancelled and the GSTR-1
    export knows.
 
 Nothing in that list talks to the internet. When Phase B lands, step 4 becomes
@@ -193,7 +193,7 @@ offline, so they stay.
 ### Credit notes
 
 The IRP wants a `CRN` document with its own number, date and a reference to
-the invoice it credits. Posnic keeps returns *inside* the original sale
+the invoice it credits. Lakenode keeps returns *inside* the original sale
 (`items_return[]`), which is load-bearing for reports, sync and the return
 screens, so this design does not move them. Instead each return event that
 touches a B2B sale gets an entry in `einvoice_credit_notes[]`:
@@ -372,10 +372,10 @@ recorded in its config.
 This is PR slice 7 of #29, presented as three options with a recommendation,
 for maintainers to accept before any of it is coded.
 
-| | A. Manual export and import | B. Signed local connector | C. Posnic Cloud relay |
+| | A. Manual export and import | B. Signed local connector | C. Lakenode Cloud relay |
 |---|---|---|---|
-| What runs | nothing new; the operator moves two files | a sidecar under [`src/connector-runtime.js`](../src/connector-runtime.js) holding provider credentials, draining an `einvoice_outbox` through `/connector/einvoice/claim`, `/result`, `/state` lanes modelled on the WhatsApp ones | Posnic Cloud holds the GSP relationship; the sync agent already ships sales; the cloud generates IRNs and syncs the `einvoice` sub-document back |
-| Credentials | none in Posnic | in `userData/connector-runtime/einvoice.config.json`, encrypted with the safeStorage-wrapped key; never in MongoDB | in the cloud tenant; none on the till |
+| What runs | nothing new; the operator moves two files | a sidecar under [`src/connector-runtime.js`](../src/connector-runtime.js) holding provider credentials, draining an `einvoice_outbox` through `/connector/einvoice/claim`, `/result`, `/state` lanes modelled on the WhatsApp ones | Lakenode Cloud holds the GSP relationship; the sync agent already ships sales; the cloud generates IRNs and syncs the `einvoice` sub-document back |
+| Credentials | none in Lakenode | in `userData/connector-runtime/einvoice.config.json`, encrypted with the safeStorage-wrapped key; never in MongoDB | in the cloud tenant; none on the till |
 | Works in the community edition | yes | yes | no (paid) |
 | Network from the till | none | yes, to the provider; must be listed in PRIVACY.md and SUBPROCESSORS.md as a feature the owner configures | only the existing sync |
 | Fit with the IRP access model | fits any IRP or GSP, and the government's own tool | direct NIC API access needs static IP whitelisting and a turnover threshold, so in practice this means a GSP or IRP-provider API with per-shop credentials (research document, IRP landscape) | one integration, one whitelisted origin, one provider contract |
@@ -385,8 +385,8 @@ for maintainers to accept before any of it is coded.
 One fact from the research shapes B and C more than any other. The NIC IRP
 issues its API `client_id` and `client_secret` to a GSP, an ERP vendor or a
 large taxpayer, never to a small shop; the shop only creates a per-GSTIN API
-user that names the route. If Posnic registered as an ERP, its client secret
-would have to reach the IRP from somewhere Posnic controls - which is option C,
+user that names the route. If Lakenode registered as an ERP, its client secret
+would have to reach the IRP from somewhere Lakenode controls - which is option C,
 a relay - because shipping that secret inside a connector installed on every
 till is publishing it. Option B therefore means each shop brings its *own* GSP
 or IRP-provider credentials, and the connector is a thin client for whichever
@@ -398,7 +398,7 @@ Design B as the community path under
 [#34 the connector platform](https://github.com/Posnic/POS/issues/34) once
 that platform has its second connector, because the outbox, lane, token and
 signing pieces already exist and the e-invoice connector would be a small
-client around them. Treat C as a Posnic Cloud product decision to be made
+client around them. Treat C as a Lakenode Cloud product decision to be made
 outside this repository. Never call an IRP from the API process: a portal
 outage must not be a till outage, and the trust chain the runtime enforces is
 the reason the community edition can carry a network-facing integration at
@@ -562,6 +562,6 @@ that touches persisted documents, and it adds keys only.
 E-way bills, B2C dynamic QR codes for very large taxpayers, GSTR filing,
 Invoice Management System (IMS) actions, portal scraping or browser
 automation, storing OTPs or session cookies, multi-currency invoices, and any
-statement that a Posnic invoice is compliant. Some of these become reasonable
+statement that a Lakenode invoice is compliant. Some of these become reasonable
 follow-ups once the offline layer has shipped and been used; none belong in
 it.

@@ -3,7 +3,7 @@ param(
     [string]$Token
 )
 
-$Owner   = "Posnic"
+$Owner   = "Lakenode"
 $Repo    = "installer"
 $Tag     = "v1.0.2"
 $Headers = @{
@@ -37,8 +37,8 @@ if ($release.assets.Count -gt 0) {
 # Upload files
 $uploads = @(
     @{ Path = "e:\projects\installer\dist\latest.yml";                  Name = "latest.yml";                       Type = "application/octet-stream" },
-    @{ Path = "e:\projects\installer\dist\Posnic-Setup-1.0.2.exe"; Name = "Posnic-Setup-1.0.2.exe";       Type = "application/octet-stream" },
-    @{ Path = "e:\projects\installer\dist\Posnic-Setup-1.0.2.exe.blockmap"; Name = "Posnic-Setup-1.0.2.exe.blockmap"; Type = "application/octet-stream" }
+    @{ Path = "e:\projects\installer\dist\Lakenode-Setup-1.0.2.exe"; Name = "Lakenode-Setup-1.0.2.exe";       Type = "application/octet-stream" },
+    @{ Path = "e:\projects\installer\dist\Lakenode-Setup-1.0.2.exe.blockmap"; Name = "Lakenode-Setup-1.0.2.exe.blockmap"; Type = "application/octet-stream" }
 )
 
 foreach ($file in $uploads) {

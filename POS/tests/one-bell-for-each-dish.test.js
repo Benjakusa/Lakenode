@@ -181,9 +181,9 @@ test('CHOOSING A BELL DOES NOT TURN THE SOUND OFF', () => {
    * reading off must not lose the bell they spent five minutes choosing, and
    * somebody choosing a bell must not silently switch the chime on.
    */
-  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-bells-'));
-  const before = process.env.POSNIC_USER_DATA;
-  process.env.POSNIC_USER_DATA = where;
+  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-bells-'));
+  const before = process.env.LAKENODE_USER_DATA;
+  process.env.LAKENODE_USER_DATA = where;
 
   try {
     delete require.cache[require.resolve('../src/kitchen-announce')];
@@ -204,15 +204,15 @@ test('CHOOSING A BELL DOES NOT TURN THE SOUND OFF', () => {
     assert.strictEqual(said.arrivalBell, 'bell', 'the chosen bell was lost');
     assert.strictEqual(said.voice, 'Microsoft Heera', 'the chosen voice was lost');
   } finally {
-    process.env.POSNIC_USER_DATA = before;
+    process.env.LAKENODE_USER_DATA = before;
     fs.rmSync(where, { recursive: true, force: true });
   }
 });
 
 test('a machine that never chose gets the owner picks', () => {
-  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-bells-'));
-  const before = process.env.POSNIC_USER_DATA;
-  process.env.POSNIC_USER_DATA = where;
+  const where = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-bells-'));
+  const before = process.env.LAKENODE_USER_DATA;
+  process.env.LAKENODE_USER_DATA = where;
 
   try {
     delete require.cache[require.resolve('../src/kitchen-announce')];
@@ -223,7 +223,7 @@ test('a machine that never chose gets the owner picks', () => {
     assert.strictEqual(said.itemBell, 'soft');
     assert.strictEqual(said.voice, '');
   } finally {
-    process.env.POSNIC_USER_DATA = before;
+    process.env.LAKENODE_USER_DATA = before;
     fs.rmSync(where, { recursive: true, force: true });
   }
 });

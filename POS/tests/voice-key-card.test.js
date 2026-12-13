@@ -42,7 +42,7 @@ test('a saved voice key is said with a card, not with a placeholder', () => {
 test('every button on that card is wired to something that exists', () => {
   /*
    * A click handler pointing at a function nobody wrote is a button that
-   * does nothing - which is exactly the complaint. PosnicPro.confirm was
+   * does nothing - which is exactly the complaint. LakenodePro.confirm was
    * invented once here and had to be caught; the console asks with swal.
    */
   for (const id of ['voice_key_edit', 'voice_key_remove']) {
@@ -55,8 +55,8 @@ test('every button on that card is wired to something that exists', () => {
   assert.match(JS, /edit: function \(\)/, 'the card has an Edit button and no edit()');
   assert.match(JS, /removeKey: function \(\)/, 'the card has a Remove button and no removeKey()');
   assert.ok(
-    !/PosnicPro\.confirm\(/.test(JS),
-    'something asks with PosnicPro.confirm, which does not exist'
+    !/LakenodePro\.confirm\(/.test(JS),
+    'something asks with LakenodePro.confirm, which does not exist'
   );
   /* It asks the way the rest of the console asks. */
   const removal = JS.slice(JS.indexOf('removeKey: function ()'));
@@ -69,7 +69,7 @@ test('removal says so out loud, because an empty box means leave it alone', () =
   const removal = JS.slice(JS.indexOf('removeKey: function ()'));
   assert.match(
     removal.slice(0, 1400),
-    /voice_api_key: PosnicPro\.settings\.voice\.CLEAR_SECRET/,
+    /voice_api_key: LakenodePro\.settings\.voice\.CLEAR_SECRET/,
     'removal sends something other than the clear sentinel'
   );
   const sentinel = (JS.match(/CLEAR_SECRET: '([^']+)'/) || [])[1];

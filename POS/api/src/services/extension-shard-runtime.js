@@ -41,7 +41,7 @@ async function applyQueued({ tenants, queue, options }) {
 
 async function start({ initialize, tenants = [], queue, options, log = console.error } = {}) {
   initialize ||= require('./extension-package-loader').initializeInstalledExtensions;
-  if (process.env.POSNIC_EXTENSIONS_ROOT || options) {
+  if (process.env.LAKENODE_EXTENSIONS_ROOT || options) {
     try {
       queue ||= require('./extension-install-queue');
       await applyQueued({ tenants, queue, options: options || queue.configuration() });

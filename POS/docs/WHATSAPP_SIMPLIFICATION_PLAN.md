@@ -2,7 +2,7 @@
 
 Research date: 20 October 2026. Status: implementation proposal, not a completed repair.
 
-Posnic should have one WhatsApp setup page and one sending path for receipts, reminders and other messages. Today, the API test and receipt button use different senders. Fixing screen labels alone will not make delivery reliable.
+Lakenode should have one WhatsApp setup page and one sending path for receipts, reminders and other messages. Today, the API test and receipt button use different senders. Fixing screen labels alone will not make delivery reliable.
 
 The shopkeeper should choose between **Connect through Meta** and **Link by scanning a QR code**, connect once, and send a test. Afterwards, staff should only need a customer number, a receipt preview and **Send receipt**. Advanced connection details belong behind support controls.
 
@@ -34,7 +34,7 @@ These findings describe the inspected code, not a diagnosis from the user's prod
 | P1 | Connector startup does not restore branches from their recorded connected state. The loop starts only `init_requested` clients; a pending message may start one with an empty device ID and immediately fail because it is not ready. | Restore configured owners at startup; wait for readiness without consuming message retry attempts. |
 | P1 | Asynchronous connector initialization failures are logged in `index.js`, but do not update the mirrored connection state. | Feed startup/authentication errors into the state machine with a recovery action and heartbeat expiry. |
 | P1 | Cloud templates have an oversimplified mapping. One branch-wide template name/language receives the entire message as one body variable. | Fetch approved template definitions and map named receipt fields to the correct ordered components. Handle rejection, paused templates and language availability. |
-| P1 | Cloud sending returns a provider message ID, but no WhatsApp-specific incoming/status webhook receiver was found in the inspected route/service searches. | Implement verified callbacks, customer-service-window tracking and delivery updates. Posnic's generic outbound webhooks are not a substitute. |
+| P1 | Cloud sending returns a provider message ID, but no WhatsApp-specific incoming/status webhook receiver was found in the inspected route/service searches. | Implement verified callbacks, customer-service-window tracking and delivery updates. Lakenode's generic outbound webhooks are not a substitute. |
 | P1 | A typed host/IP does not route a send. `whatsapp_host` is stored and returned, but the inspected sender does not use it to contact another machine. | Remove the host field from normal setup. Show the actual selected sending computer and its health. |
 | P1 | Messaging settings are explicitly classified as `undecided` in `api/src/sync/collections.json`; cloud and tills may have different settings. | Define shared nonsecret configuration and the authoritative sender before release. Do not copy sessions or executable outbox work to every till. |
 | P1 | Ordinary outbox sends can be repeated after an uncertain outcome. A successful external send followed by a failed result report leaves a reclaimable row. | Add stable intent IDs and an uncertain-result state; do not claim exactly-once delivery. Scheduled summaries already have stricter review behavior that must be preserved. |
@@ -44,7 +44,7 @@ Other risks to verify: overlapping QR initialization, polling cleanup on navigat
 
 ## External platform facts
 
-**Official API.** Meta provides Embedded Signup for onboarding business customers. It is a route to removing manual credential entry from the normal POS setup, but Posnic still needs the applicable Meta app access and backend onboarding work. It is not implemented merely by drawing a Connect button. [Meta Embedded Signup documentation](https://www.postman.com/meta/whatsapp-business-platform/documentation/du6gzjv/embedded-signup).
+**Official API.** Meta provides Embedded Signup for onboarding business customers. It is a route to removing manual credential entry from the normal POS setup, but Lakenode still needs the applicable Meta app access and backend onboarding work. It is not implemented merely by drawing a Connect button. [Meta Embedded Signup documentation](https://www.postman.com/meta/whatsapp-business-platform/documentation/du6gzjv/embedded-signup).
 
 The Business Platform permits free-form replies during the 24-hour customer service window; outside it, approved templates are required. The policy also requires recipient opt-in and honoring opt-out requests. A number entered at checkout does not alone prove consent for future marketing. [WhatsApp Business Messaging Policy](https://whatsappbusiness.com/policy/).
 
@@ -104,8 +104,8 @@ On desktop, use the supported local sender. In a cloud browser, explicitly choos
 
 ### Official API flow
 
-1. **Connect WhatsApp** opens Meta's supported onboarding flow once Posnic's provider setup is ready.
-2. Merchant authorizes the business and phone number; Posnic exchanges and stores credentials server-side. Cancel returns to a usable setup page.
+1. **Connect WhatsApp** opens Meta's supported onboarding flow once Lakenode's provider setup is ready.
+2. Merchant authorizes the business and phone number; Lakenode exchanges and stores credentials server-side. Cancel returns to a usable setup page.
 3. Validate phone registration, access, webhook subscription and billing/readiness requirements. Translate errors into actions such as **Finish setup in Meta** or **Reconnect your account**.
 4. Prepare a receipt message using an approved template and supported language. Show **Awaiting Meta approval** where necessary; a local saved message is not an approved Meta template.
 5. Send an explicit test and show its actual state. Enable receipt use only when the intended send path has been verified.

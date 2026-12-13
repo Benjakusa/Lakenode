@@ -13,7 +13,7 @@
  * Release layout it expects (release.yml publishes both, names unversioned so
  * /releases/latest/download/ URLs stay stable):
  *   asset-manifest.json   signed manifest (asset-updater's contract)
- *   posnic-assets.zip     the frontend/public tree those hashes describe
+ *   lakenode-assets.zip     the frontend/public tree those hashes describe
  *
  * Rules:
  *  - Same-major only. Assets from a new major may assume a new Electron/API
@@ -29,7 +29,7 @@ const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
 
-const FEED_BASE = 'https://github.com/Posnic/POS/releases/latest/download';
+const FEED_BASE = 'https://github.com/Benjakusa/Lakenode/releases/latest/download';
 
 /* Plain numeric semver compare; returns <0, 0, >0. Non-semver never wins. */
 function compareVersions(a, b) {
@@ -116,10 +116,10 @@ async function checkAndApply({ assetUpdater, appVersion, sevenZipPath, log = () 
     return { applied: false, reason: verdict.reason };
   }
 
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-assets-'));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-assets-'));
   try {
     const zipPath = path.join(work, 'bundle.zip');
-    const res = await fetch(`${FEED_BASE}/posnic-assets.zip`, { redirect: 'follow' });
+    const res = await fetch(`${FEED_BASE}/lakenode-assets.zip`, { redirect: 'follow' });
     if (!res.ok) return { applied: false, reason: `bundle-${res.status}` };
     fs.writeFileSync(zipPath, Buffer.from(await res.arrayBuffer()));
 

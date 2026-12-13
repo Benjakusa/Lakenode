@@ -31,7 +31,7 @@ test('three profile directories reopen only their own MongoDB sales on the same 
       let owned = false;
       try {
         await client.connect();
-        const db = client.db('PosnicPro');
+        const db = client.db('LakenodePro');
         const options = await client.db('admin').command({ getCmdLineOpts: 1 });
         assert.equal(path.resolve(options.parsed.storage.dbPath), directory);
         owned = true;
@@ -56,7 +56,7 @@ test('three profile directories reopen only their own MongoDB sales on the same 
     }
     await require('../src/verify-shop-recovery').verifyShopRecovery({
       archive: root, binary: process.env.TEST_MONGOD, MongoClient,
-      uri: 'mongodb://restorecheck:' + password + '@127.0.0.1/PosnicPro?authSource=admin'
+      uri: 'mongodb://restorecheck:' + password + '@127.0.0.1/LakenodePro?authSource=admin'
     });
     clean = true;
   } finally {

@@ -36,7 +36,7 @@
 
     var STORE = /^[A-Za-z0-9]{3,6}$/;
     var PAGE = /^[a-z_-]+\.html$/i;
-    var STORE_KEY = 'posnic_store';
+    var STORE_KEY = 'lakenode_store';
 
     function segments() {
         return String(window.location.pathname || '').split('/').filter(Boolean);

@@ -29,13 +29,13 @@ $("#checkall").click(function () {
     }
 });
 $(function () {
-    PosnicPro.getBranchDropdownOption();
-    PosnicPro.getBranchTaxList();
+    LakenodePro.getBranchDropdownOption();
+    LakenodePro.getBranchTaxList();
 });
 $(document).ready(function () {
-    (PosnicPro.local.get('gst_action') === 'enable') ? $('.indian-gstr').show() : $('.indian-gstr').hide();
+    (LakenodePro.local.get('gst_action') === 'enable') ? $('.indian-gstr').show() : $('.indian-gstr').hide();
     $('#v-pills-offline-tab,#v-pills-mail-tab,#v-pills-sms-tab,#v-pills-erase-tab,#v-pills-api-tab').remove();
-    if (PosnicPro.local.get('usertype') !== 'super_admin') {
+    if (LakenodePro.local.get('usertype') !== 'super_admin') {
         $('#v-pills-store-tab').removeClass('active');
         $('#v-pills-store').removeClass('show active');
         $('#v-pills-taxmodule-tab').addClass('active');
@@ -48,7 +48,7 @@ $(document).ready(function () {
             url: 'setting/updateCustomerSettings',
             data: {id: id}
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
                 $('#sales_new_customer_name').val(data.name);
@@ -58,7 +58,7 @@ $(document).ready(function () {
                 $('#sales_new_customer_state').val(data.state);
                 $('#sales_new_customer_country').val(data.country)
             } else {
-                PosnicPro.alert(response.type, response.message)
+                LakenodePro.alert(response.type, response.message)
             }
         })
     });
@@ -68,7 +68,7 @@ $(document).ready(function () {
             url: 'setting/updateSupplierSettings',
             data: {id: id}
         };
-        PosnicPro.get(params, function (response) {
+        LakenodePro.get(params, function (response) {
             if (response.type === 'success') {
                 var data = response.data;
                 $('#receiving_add_supplier_name').val(data.name);
@@ -76,7 +76,7 @@ $(document).ready(function () {
                 $('#receiving_add_supplier_email').val(data.email);
                 $('#receiving_add_supplier_address').val(data.address)
             } else {
-                PosnicPro.alert(response.type, response.message)
+                LakenodePro.alert(response.type, response.message)
             }
         })
     });
@@ -85,15 +85,15 @@ $(document).ready(function () {
             url: 'setting/forgotPassword',
             data: {email: $("#email").val()}
         };
-        PosnicPro.post(params, function (response) {
-            PosnicPro.alert('success', 'Your password is reset')
+        LakenodePro.post(params, function (response) {
+            LakenodePro.alert('success', 'Your password is reset')
         });
     });
     setLocalValue();
 });
 
 $(document).on('click', '#receiving_discount_amount,#receiving_discount_percentage,#receiving_tax,.quantity-text', function () {
-    PosnicPro.selectAllText(jQuery(this))
+    LakenodePro.selectAllText(jQuery(this))
 });
 
 $('.load-branch').on("select2:select", function (e) {
@@ -134,7 +134,7 @@ $('.close_on_esc').on('hidden.bs.modal', function () {
     var parts = currentHash.split('/');
     if (typeof parts[1] !== 'undefined' && patt.test(parts[1]) === true) {
         hasher.changed.active = false; //disable changed signal
-        (PosnicPro.sales.recentSaleAction === true) ? hasher.setHash('sales/new') : hasher.setHash(parts[0]);
+        (LakenodePro.sales.recentSaleAction === true) ? hasher.setHash('sales/new') : hasher.setHash(parts[0]);
         hasher.changed.active = true; //re-enable signal
     } else if (currentHash === 'sales/new' || currentHash === 'receivings/new') {
         hasher.changed.active = false; //disable changed signal
@@ -196,13 +196,13 @@ function setLocalValue() {
      * is how support looks at a shop - arrived with neither set and printed it
      * to the top of every screen.
      *
-     * Filtered and fallen back, the way PosnicPro.js already builds this name:
+     * Filtered and fallen back, the way LakenodePro.js already builds this name:
      * a username or an email address is a worse greeting than a real name and a
      * far better one than "null null".
      */
     var users_name = [
-        PosnicPro.local.get('userfirstname'),
-        PosnicPro.local.get('userlastname')
+        LakenodePro.local.get('userfirstname'),
+        LakenodePro.local.get('userlastname')
     ].filter(function (part) {
         /* The string "null" and the string "undefined" get here too: local.set
            stringifies whatever it is given, so a missing field in a login
@@ -210,12 +210,12 @@ function setLocalValue() {
         var v = $.trim(String(part == null ? '' : part));
         return v && v !== 'null' && v !== 'undefined';
     }).join(' ')
-        || PosnicPro.local.get('username')
+        || LakenodePro.local.get('username')
         || '';
     $(".user-name").html(users_name).val(users_name);
 
-    $("#search_register_id").val(PosnicPro.local.get('registerId'));
-    $("#search_register_name").val(PosnicPro.local.get('registerName'));
+    $("#search_register_id").val(LakenodePro.local.get('registerId'));
+    $("#search_register_name").val(LakenodePro.local.get('registerName'));
     /*
      * The shop name, or nothing - never the word null.
      *
@@ -229,14 +229,14 @@ function setLocalValue() {
      * on a miss is better than leaving somebody else's name on screen - but
      * only a miss, never a value we simply have not fetched yet.
      */
-    var branchName = PosnicPro.local.get('branchname');
+    var branchName = LakenodePro.local.get('branchname');
     branchName = (branchName == null || branchName === 'null' || branchName === 'undefined')
         ? '' : $.trim(branchName);
     if (branchName) { $(".branch-name").html(branchName); }
     else if (!$.trim($(".branch-name").first().text())) { $(".branch-name").html(''); }
 
-    var storedUserImage = PosnicPro.local.get('userimage');
-    var storedBranchImage = PosnicPro.local.get('branchimage');
+    var storedUserImage = LakenodePro.local.get('userimage');
+    var storedBranchImage = LakenodePro.local.get('branchimage');
     var defaultUserImage = 'static/images/default/user.svg';
     var user_image_path = defaultUserImage;
 
@@ -276,11 +276,11 @@ function setLocalValue() {
         }
     }).show().attr('src', avatarFallbacks[0]);
 
-    $('.user-id').val(PosnicPro.local.get('sid'));
+    $('.user-id').val(LakenodePro.local.get('sid'));
 
 }
 function keyboard_view() {
-    if (PosnicPro.local.get('keyboard_view') === 'true') {
+    if (LakenodePro.local.get('keyboard_view') === 'true') {
         $('.osk-trigger').onScreenKeyboard({'draggable': !0, 'rewireReturn': 'search', 'rewireTab': !0});
         $('.keyboard-numinput').keypad({
             prompt: '',

@@ -1,14 +1,14 @@
 /**
- * SyncAgentManager — starts the optional Posnic Cloud sync agent if present.
+ * SyncAgentManager — starts the optional Lakenode Cloud sync agent if present.
  *
  * The agent is NOT part of this repository. It is installed for cloud
  * subscribers (delivered on activation) into one of:
  *   - <resources>/sync-agent          (bundled by a subscriber build)
  *   - <userData>/sync-agent           (installed after activation)
  *
- * Activation config lives at <userData>/posnic-cloud.json:
+ * Activation config lives at <userData>/lakenode-cloud.json:
  *   { "gatewayUrl": "...", "deviceToken": "...", "deviceId": "...",
- *     "localUri": "mongodb://127.0.0.1:27018", "localDb": "PosnicPro" }
+ *     "localUri": "mongodb://127.0.0.1:27018", "localDb": "LakenodePro" }
  *
  * If either the agent or the config is missing, nothing happens — the app is
  * fully functional without cloud sync.
@@ -111,14 +111,14 @@ class SyncAgentManager {
   }
 
   _loadConfig() {
-    const file = path.join(this.app.getPath('userData'), 'posnic-cloud.json');
+    const file = path.join(this.app.getPath('userData'), 'lakenode-cloud.json');
     if (!fs.existsSync(file)) return null;
     try {
       const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (!cfg.gatewayUrl || !cfg.deviceToken || !cfg.deviceId) return null;
       return cfg;
     } catch (err) {
-      console.warn('[SyncAgent] invalid posnic-cloud.json:', err.message);
+      console.warn('[SyncAgent] invalid lakenode-cloud.json:', err.message);
       return null;
     }
   }
@@ -190,7 +190,7 @@ class SyncAgentManager {
       ...process.env,
       ELECTRON_RUN_AS_NODE: '1',
       LOCAL_URI: localUri,
-      LOCAL_DB: cfg.localDb || 'PosnicPro',
+      LOCAL_DB: cfg.localDb || 'LakenodePro',
       GATEWAY_URL: cfg.gatewayUrl,
       DEVICE_TOKEN: cfg.deviceToken,
       DEVICE_ID: cfg.deviceId,
@@ -206,7 +206,7 @@ class SyncAgentManager {
         'uploads'
       ),
       // lets the agent answer support "upload logs" requests
-      POSNIC_LOG_FILE: path.join(this.app.getPath('userData'), 'app.log'),
+      LAKENODE_LOG_FILE: path.join(this.app.getPath('userData'), 'app.log'),
       /*
        * Which build this till is running.
        *
@@ -220,9 +220,9 @@ class SyncAgentManager {
        * it - which is why "what version is that shop on?" has been unanswerable
        * while the answer was one header away.
        */
-      POSNIC_APP_VERSION: this.app.getVersion(),
+      LAKENODE_APP_VERSION: this.app.getVersion(),
       // Set by resolveLocalPorts before startup; do not advertise a guessed port.
-      POSNIC_API_PORT: String(process.env.PORT || ''),
+      LAKENODE_API_PORT: String(process.env.PORT || ''),
       /*
        * Self-update (U3.5). Where the agent should leave downloaded releases
        * for this manager to verify and apply on the next app start, and
@@ -231,7 +231,7 @@ class SyncAgentManager {
        * installer bundled it with.
        */
       UPDATE_DIR: path.join(this.app.getPath('userData'), 'sync-agent-updates', 'incoming'),
-      POSNIC_AGENT_VERSION:
+      LAKENODE_AGENT_VERSION:
         (engine && engine.activeVersion()) || this.app.getVersion(),
       /*
        * Connector bundles (I6) ride the agent's download rhythm: the agent
@@ -327,7 +327,7 @@ class SyncAgentManager {
    * way they always have, so nothing downstream has to know an order can now
    * come from somewhere else.
    *
-   * THE FORMAT IS A CONTRACT with Posnic/Gateway, shipped separately and
+   * THE FORMAT IS A CONTRACT with Lakenode/Gateway, shipped separately and
    * updated separately. Pinned by a test on both sides. An agent too old to
    * say this line is not broken by it: the fallback poll underneath is exactly
    * what it always was.
@@ -351,7 +351,7 @@ class SyncAgentManager {
        * cannot rely on sharing a module instance. `process` is the bus both
        * already have, which is the same reason kot-notify uses it.
        */
-      process.emit('posnic:kot-created', {
+      process.emit('lakenode:kot-created', {
         branchId: '',
         saleId: '',
         /* Not 'created': this sale was made somewhere else and has only just
@@ -360,7 +360,7 @@ class SyncAgentManager {
         reason: 'synced',
         at: Date.now(),
       });
-      process.emit('posnic:order-attention', {
+      process.emit('lakenode:order-attention', {
         branchId: '',
         saleId: '',
         /* The short chime. An order that arrived is information; only one
@@ -424,7 +424,7 @@ class SyncAgentManager {
     }
 
     if (!calls) {
-      process.emit('posnic:order-attention', {
+      process.emit('lakenode:order-attention', {
         branchId: '',
         saleId: '',
         alert: 'received',
@@ -443,7 +443,7 @@ class SyncAgentManager {
       open.add(id);
       if (this._ringingCalls.has(id)) continue;
       this._ringingCalls.add(id);
-      process.emit('posnic:order-attention', {
+      process.emit('lakenode:order-attention', {
         branchId: call.branch_id ? String(call.branch_id) : '',
         saleId: id,
         alert: 'waiting',
@@ -456,7 +456,7 @@ class SyncAgentManager {
     for (const id of [...this._ringingCalls]) {
       if (open.has(id)) continue;
       this._ringingCalls.delete(id);
-      process.emit('posnic:order-resolved', { saleId: id, state: 'seen' });
+      process.emit('lakenode:order-resolved', { saleId: id, state: 'seen' });
     }
     console.log(`[SyncAgent] ${open.size} table call(s) waiting - ringing until seen`);
     return true;
@@ -468,12 +468,12 @@ class SyncAgentManager {
     if (line.includes('cycle failed') && this._syncState !== 'offline') {
       this._syncState = 'offline';
       this._notify(
-        'Posnic Cloud sync is offline',
+        'Lakenode Cloud sync is offline',
         'Billing continues normally. Sales will sync automatically when internet returns.'
       );
     } else if (/pushed [1-9]\d*, pulled \d+/.test(line) && this._syncState === 'offline') {
       this._syncState = 'online';
-      this._notify('Posnic Cloud sync restored', 'Pending sales are uploading now.');
+      this._notify('Lakenode Cloud sync restored', 'Pending sales are uploading now.');
     }
   }
 

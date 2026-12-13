@@ -76,12 +76,12 @@ function ui(t, search = false) {
   w.$ = w.jQuery = $;
   let get, request;
   const calls = [];
-  w.PosnicPro = {
+  w.LakenodePro = {
     get: (_url, ok, fail) => { get = { ok, fail }; },
     request: (params, ok, fail) => { calls.push(params); request = { ok, fail }; },
   };
   w.eval(fs.readFileSync(path.join(root, 'frontend/static/script/js/core/help-feedback.js'), 'utf8'));
-  const f = (name) => w.document.getElementById('posnic_feedback_' + name);
+  const f = (name) => w.document.getElementById('lakenode_feedback_' + name);
   const open = () => $(f('dialog')).trigger('show.bs.modal');
   const send = () => $(f('form')).trigger('submit');
   return { $, w, f, open, send, calls, get: () => get, request: () => request };
@@ -91,12 +91,12 @@ test('All search opens support for ordinary and restricted staff without submitt
   u.w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
   u.w.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
   u.w.eval(fs.readFileSync(path.join(root, 'frontend/static/script/js/bootstrap.min.js'), 'utf8'));
-  Object.assign(u.w.PosnicPro, { local: { get: () => null }, userACL: {}, i18n: { t: (_key, english) => english } });
+  Object.assign(u.w.LakenodePro, { local: { get: () => null }, userACL: {}, i18n: { t: (_key, english) => english } });
   u.w.eval(fs.readFileSync(path.join(root, 'frontend/static/script/js/core/command-palette.js'), 'utf8'));
   for (const acl of [{}, { branch: { write: true } }]) {
-    u.w.PosnicPro.userACL = acl;
+    u.w.LakenodePro.userACL = acl;
     for (const query of ['help', 'complaint', 'suggestion', 'customization', 'customisation']) {
-      u.w.document.getElementById('posnic-header-search').click();
+      u.w.document.getElementById('lakenode-header-search').click();
       const input = u.w.document.getElementById('cmdk-input');
       input.value = query;
       input.dispatchEvent(new u.w.Event('input'));

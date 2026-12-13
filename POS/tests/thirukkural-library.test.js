@@ -45,10 +45,10 @@ test('bad download leaves existing files untouched and offline bundled selection
   } finally { fs.rmSync(directory, { recursive: true }); }
 });
 
-test('reviewed website JSON installs once and reloads from cache offline', { skip: !process.env.POSNIC_THIRUKKURAL_JSON }, async () => {
+test('reviewed website JSON installs once and reloads from cache offline', { skip: !process.env.LAKENODE_THIRUKKURAL_JSON }, async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'kural-download-'));
   try {
-    const bytes = fs.readFileSync(process.env.POSNIC_THIRUKKURAL_JSON);
+    const bytes = fs.readFileSync(process.env.LAKENODE_THIRUKKURAL_JSON);
     const result = await library.install({ directory, fetcher: async () => new Response(bytes) });
     assert.equal(result.source, 'downloaded');
     assert.equal(result.cached, false);

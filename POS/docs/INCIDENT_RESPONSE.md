@@ -13,7 +13,7 @@ is a procedure nobody follows.
 | Severity | What it looks like | First response |
 |---|---|---|
 | **SEV1** | Customer data exposed to someone who should not have it; a compromised release or update; shops unable to trade | Immediately, any hour |
-| **SEV2** | Posnic Cloud down or badly degraded; sync stopped for many shops; a bug corrupting data | Within 4 hours, working day or not |
+| **SEV2** | Lakenode Cloud down or badly degraded; sync stopped for many shops; a bug corrupting data | Within 4 hours, working day or not |
 | **SEV3** | One shop badly affected; a security bug with no evidence of exploitation | Next working day |
 | **SEV4** | Everything else | Normal issue triage |
 
@@ -37,7 +37,7 @@ titles.
   not talk to customers or the public independently.
 
 If nobody has picked it up within the response time above, it escalates to the
-owner of Posnic Innovations.
+owner of Lakenode Innovations.
 
 ---
 

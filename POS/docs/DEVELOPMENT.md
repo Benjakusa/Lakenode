@@ -1,6 +1,6 @@
 # Developer guide
 
-Everything you need to get Posnic running, change it, and get the change
+Everything you need to get Lakenode running, change it, and get the change
 merged. If something here is wrong or missing, that is a bug — please open an
 issue.
 
@@ -34,15 +34,15 @@ If it does not start, check the log first — it is almost always in there:
 
 | OS | Log |
 |---|---|
-| Windows | `%APPDATA%\posnic\app.log` |
-| macOS | `~/Library/Application Support/posnic/app.log` |
-| Linux | `~/.config/posnic/app.log` |
+| Windows | `%APPDATA%\lakenode\app.log` |
+| macOS | `~/Library/Application Support/lakenode/app.log` |
+| Linux | `~/.config/lakenode/app.log` |
 
 ### Ports
 
-Posnic derives its ports from the app name rather than using fixed ones, so two
+Lakenode derives its ports from the app name rather than using fixed ones, so two
 brands can be installed side by side and neither collides with anything already
-on the machine. Stock Posnic uses **47590** for MongoDB and **42590** for the
+on the machine. Stock Lakenode uses **47590** for MongoDB and **42590** for the
 API. The choice is recorded in `.ports.json` in the user data directory.
 
 To connect a database tool: `mongodb://127.0.0.1:47590`.
@@ -95,7 +95,7 @@ If your change takes the quarantine from 19 to 20, that one is yours.
 ### Functional tests
 
 The Playwright suite lives in a separate repository,
-[Posnic/Automation](https://github.com/Posnic/Automation) — 244 tests across 20
+[Lakenode/Automation](https://github.com/Posnic/Automation) — 244 tests across 20
 specs. It currently requires a hosted environment and is not yet runnable in
 CI. Making it runnable against a disposable local stack is one of the most
 useful contributions available right now.
@@ -155,18 +155,18 @@ Leave them.
 ### Environment variables
 
 If you read `process.env` for anything `main.js` sets at runtime — including
-`POSNIC_MONGO_PORT`, `PORT` and `POSNIC_BRAND_DIR` — **read it inside a
+`LAKENODE_MONGO_PORT`, `PORT` and `LAKENODE_BRAND_DIR` — **read it inside a
 function**. A `const` at module scope is evaluated when the file is first
 required, which is before `main.js` has set anything, so it silently captures
 the fallback. This has caused three separate production failures.
 
 ```js
 // wrong — evaluated at require time
-const MONGO_PORT = Number(process.env.POSNIC_MONGO_PORT) || 47017;
+const MONGO_PORT = Number(process.env.LAKENODE_MONGO_PORT) || 47017;
 
 // right
 function mongoPort() {
-  return Number(process.env.POSNIC_MONGO_PORT) || 47017;
+  return Number(process.env.LAKENODE_MONGO_PORT) || 47017;
 }
 ```
 

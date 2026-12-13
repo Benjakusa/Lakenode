@@ -5,7 +5,7 @@ Implemented in the Mobile POS 0.2.0 integration. Deployment status and installat
 ## Customer journey
 
 1. Open the phone app. Choose **Sign in** or **Create account · Free trial**.
-2. The system browser handles the Posnic account password and trial provisioning. Signup resumes the pending authorization instead of opening the desktop shop.
+2. The system browser handles the Lakenode account password and trial provisioning. Signup resumes the pending authorization instead of opening the desktop shop.
 3. Check the matching code, shop and device on the consent page. Approve the phone. Consent explicitly enables Mobile POS for the matched staff account's primary branch.
 4. The account service resolves the shop and its owning gateway. It issues a short-lived, one-use authorization bound to the phone installation and its SHA-256 proof challenge. It does not issue a till sync credential.
 5. On the shop Wi-Fi, the app tries recently reported tills and proves that an address holds the matching enrollment before pairing. The authenticated sync agent delivers the grant to an existing matching local staff identity, license and branch. Otherwise the app connects to the cloud shop.

@@ -132,8 +132,8 @@ function loadCredentials() {
 }
 
 // Use credentials if available, otherwise default local URI
-const MONGODB_URI = loadCredentials() || process.env.MONGODB_URI || `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}`;
-const DB_NAME = 'PosnicPro';
+const MONGODB_URI = loadCredentials() || process.env.MONGODB_URI || `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}`;
+const DB_NAME = 'LakenodePro';
 const SETUP_FLAG_FILE = path.join(getWritableBasePath(), '.mongodb-setup-done');
 
 // Default installation data for first-time setup
@@ -221,7 +221,7 @@ async function checkMongoDBInstalled() {
   const uris = [];
   if (credUri) uris.push(credUri);
   uris.push(MONGODB_URI);
-  uris.push(`mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro`);
+  uris.push(`mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro`);
   uris.push('mongodb://127.0.0.1:27017');
   
   for (const uri of uris) {
@@ -325,7 +325,7 @@ async function getWorkingMongoUri() {
   }
   
   // Strategy 2: Try without authentication
-  const unauthUri = `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro`;
+  const unauthUri = `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro`;
   try {
     console.log('📡 Trying unauthenticated connection...');
     const client = new MongoClient(unauthUri, {
@@ -440,7 +440,7 @@ async function isFirstTimeSetup() {
  * wizard, and the operator chooses their own credentials there. But the
  * password was a literal in a file that ships inside the installer, so
  * publishing this repository would have published what reads like a working
- * default login for every Posnic ever installed. Dead code is no defence: it
+ * default login for every Lakenode ever installed. Dead code is no defence: it
  * needs one caller to become true.
  */
 
@@ -468,7 +468,7 @@ async function setupMongoDB() {
   
   if (!mongoReady) {
     console.error('\n❌ MongoDB is not available');
-    console.error('\n📋 MongoDB is required to run Posnic');
+    console.error('\n📋 MongoDB is required to run Lakenode');
     console.error('\n╔════════════════════════════════════════════════════════╗');
     console.error('║  QUICK INSTALL: Run "install-mongodb.bat"             ║');
     console.error('╚════════════════════════════════════════════════════════╝');

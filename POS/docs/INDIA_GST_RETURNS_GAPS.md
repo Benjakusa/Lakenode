@@ -1,6 +1,6 @@
 # India GST returns: what the reports do today, and what is missing
 
-An inventory of Posnic's existing GST reporting, measured against what GSTR-1,
+An inventory of Lakenode's existing GST reporting, measured against what GSTR-1,
 GSTR-3B and GSTR-9 actually require. Written from the code on `develop`.
 
 This answers
@@ -14,7 +14,7 @@ Nothing here is tax advice. It is a description of code.
 
 ## The short version
 
-Posnic has **one filing-capable artefact and one correct tax position**, and a
+Lakenode has **one filing-capable artefact and one correct tax position**, and a
 lot of screens around them that look more finished than they are.
 
 | | |

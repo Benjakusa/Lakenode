@@ -27,7 +27,7 @@
  * worst case is falling back to the poll that still runs underneath.
  */
 
-const BILL_EVENT = 'posnic:bill-requested';
+const BILL_EVENT = 'lakenode:bill-requested';
 
 /**
  * Announce that a bill has been asked for from the floor.

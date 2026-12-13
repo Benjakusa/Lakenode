@@ -7,13 +7,13 @@ const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 
 function page() {
-  const html = fs.readFileSync(path.join(__dirname, '../frontend/modules/ask_posnic.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '../frontend/modules/ask_lakenode.html'), 'utf8');
   const dom = new JSDOM('<a data-ask-entry></a><div id="ask_checkout_payment"></div>' + html);
   const $ = require('jquery')(dom.window);
   let requests = 0;
-  const PosnicPro = { request: () => { requests++; } };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/ask_posnic.js'), 'utf8'), { PosnicPro, $, window: dom.window });
-  return { $, app: PosnicPro.askposnic, requests: () => requests };
+  const LakenodePro = { request: () => { requests++; } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../frontend/static/script/js/modules/js/ask_lakenode.js'), 'utf8'), { LakenodePro, $, window: dom.window });
+  return { $, app: LakenodePro.asklakenode, requests: () => requests };
 }
 
 test('AI Assist starts off, becomes usable only after opt-in, and clears checkout controls when disabled', () => {
@@ -31,9 +31,9 @@ test('AI Assist starts off, becomes usable only after opt-in, and clears checkou
 
 test('follow-up suggestions render as safe buttons without inserting markup', () => {
   const { $, app } = page();
-  $('body').append('<div id="ask_posnic_thread"></div>');
+  $('body').append('<div id="ask_lakenode_thread"></div>');
   app.add('answer', 'Choose a report', { suggestions: ['Show sales yesterday', '<img src=x onerror=alert(1)>'] });
   assert.equal($('.ask-followup').length, 2);
   assert.equal($('.ask-followup').first().attr('data-question'), 'Show sales yesterday');
-  assert.equal($('#ask_posnic_thread img').length, 0);
+  assert.equal($('#ask_lakenode_thread img').length, 0);
 });

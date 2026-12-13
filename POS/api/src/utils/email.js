@@ -3,7 +3,7 @@ const { convert } = require('html-to-text');
 
 class Email {
   constructor(user, url) {
-    // Support both generic auth users (with name) and Posnic users (firstname/lastname/username)
+    // Support both generic auth users (with name) and Lakenode users (firstname/lastname/username)
     this.to = user.email;
 
     const fullName =
@@ -16,8 +16,8 @@ class Email {
     this.firstName = String(fullName).trim().split(' ')[0] || 'User';
     this.url = url;
 
-    const emailFrom = process.env.EMAIL_FROM || 'no-reply@posnic.local';
-    const brandName = process.env.WHITE_LABEL_NAME || 'Posnic';
+    const emailFrom = process.env.EMAIL_FROM || 'no-reply@lakenode.local';
+    const brandName = process.env.WHITE_LABEL_NAME || 'Lakenode';
     this.from = `${brandName} <${emailFrom}>`;
   }
 
@@ -121,7 +121,7 @@ class Email {
   }
 
   async sendWelcome() {
-    await this.send('welcome', `Welcome to ${process.env.WHITE_LABEL_NAME || 'Posnic'}!`);
+    await this.send('welcome', `Welcome to ${process.env.WHITE_LABEL_NAME || 'Lakenode'}!`);
   }
 
   async sendPasswordReset() {
@@ -141,7 +141,7 @@ const sendEmail = async (options) => {
 
   // 2) Define the email options
   const mailOptions = {
-    from: `${process.env.WHITE_LABEL_NAME || 'Posnic'} <${process.env.EMAIL_FROM || 'no-reply@posnic.local'}>`,
+    from: `${process.env.WHITE_LABEL_NAME || 'Lakenode'} <${process.env.EMAIL_FROM || 'no-reply@lakenode.local'}>`,
     to: options.email,
     subject: options.subject,
     text: options.message,
@@ -268,7 +268,7 @@ const resolveShopTransport = (branchDoc, { scheduledReport = false } = {}) => {
   );
   return {
     transporter: platform,
-    from: whiteLabelFrom || process.env.EMAIL_FROM || 'no-reply@posnic.local',
+    from: whiteLabelFrom || process.env.EMAIL_FROM || 'no-reply@lakenode.local',
     shopOwned: false,
     branch: b,
   };

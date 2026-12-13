@@ -28,7 +28,7 @@ async function verifyShopRecovery({ archive, binary, uri, MongoClient }) {
     const options = await admin.command({ getCmdLineOpts: 1 });
     owned = path.resolve(options.parsed.storage.dbPath) === temporary;
     if (!owned) throw new Error('Could not verify the restored database.');
-    const db = client.db('PosnicPro');
+    const db = client.db('LakenodePro');
     const collections = await db.listCollections({ type: 'collection' }).toArray();
     if (!collections.length) throw new Error('Recovered shop database is empty.');
     for (const collection of collections) {

@@ -10,14 +10,14 @@ function editor() {
     const dom = new JSDOM('<body><select id="branch_name"><option>One</option><option>Two</option></select>' + html.slice(start, end) + '</body>', { runScripts: 'outside-only' });
     const w = dom.window, pending = [], writes = [];
     w.$ = w.jQuery = require('jquery')(w);
-    w.PosnicPro = { i18n: { t: (_k, fallback) => fallback },
+    w.LakenodePro = { i18n: { t: (_k, fallback) => fallback },
         get: (params, ok, fail) => pending.push({ params, ok, fail }),
         put: (params, ok) => { writes.push(params); ok({ type: 'success', data: {} }); }
     };
     w.eval(fs.readFileSync(path.join(root, 'api/src/helpers/printable-menu-design.js'), 'utf8'));
     w.eval(fs.readFileSync(path.join(root, 'frontend/static/script/js/core/printable-menu-renderer.js'), 'utf8'));
-    const pattern = w.PosnicPrintableMenuRenderer.pattern;
-    w.PosnicPrintableMenuRenderer = { pattern, render: (_host, _data, design) => ({ pages: [], count: 0, design }) };
+    const pattern = w.LakenodePrintableMenuRenderer.pattern;
+    w.LakenodePrintableMenuRenderer = { pattern, render: (_host, _data, design) => ({ pages: [], count: 0, design }) };
     w.eval(fs.readFileSync(path.join(root, 'frontend/static/script/js/modules/js/printable-menu.js'), 'utf8'));
     return { dom, w, pending, writes };
 }
@@ -83,7 +83,7 @@ test('ten-page export captures only each menu page and encodes asynchronously wi
     try {
         const canvases = [], images = [];
         let captures = 0, saved = 0, eventTurns = 0;
-        w.PosnicPrintableMenuRenderer.render = (host, _data, design) => {
+        w.LakenodePrintableMenuRenderer.render = (host, _data, design) => {
             host.replaceChildren();
             const pages = Array.from({ length: 10 }, () => {
                 const page = w.document.createElement('section');
@@ -93,7 +93,7 @@ test('ten-page export captures only each menu page and encodes asynchronously wi
             });
             return { pages, count: 500, design };
         };
-        w.PosnicPro.lazy = { load: async () => {} };
+        w.LakenodePro.lazy = { load: async () => {} };
         w.jspdf = { jsPDF: function () {
             this.addPage = () => {};
             this.addImage = bytes => images.push(Array.from(bytes));

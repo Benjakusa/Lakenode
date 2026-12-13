@@ -1,2 +1,2 @@
 # Frontend
-PosnicPro Frontend
+LakenodePro Frontend

@@ -37,7 +37,7 @@ async function fixture() {
   w.HTMLDialogElement.prototype.close = function () {
     this.open = false;
   };
-  w.PosnicPro = {
+  w.LakenodePro = {
     pricesettings: { showDataTablePage() {} },
     local: { get: (k) => (k === "branch_id_set" ? branch : "owner") },
     alert() {},
@@ -82,11 +82,11 @@ async function fixture() {
     },
   };
   w.eval(source);
-  await w.PosnicPro.pricesettings.gridLoad(1);
+  await w.LakenodePro.pricesettings.gridLoad(1);
   return {
     w,
     $,
-    p: w.PosnicPro.pricesettings,
+    p: w.LakenodePro.pricesettings,
     calls,
     queries,
     branch: (v) => {
@@ -102,7 +102,7 @@ test("Edit code targets the clicked branch, independently of the selected active
     { id: "aaaaaaaaaaaaaaaaaaaaaaaa", name: "Admin", code: "ADM" },
     { id: "cccccccccccccccccccccccc", name: "Market", code: "MKT" },
   ];
-  f.w.PosnicPro.post = (r, done) => {
+  f.w.LakenodePro.post = (r, done) => {
     const body = JSON.parse(r.data);
     f.calls.push(body);
     if (body.action === "branchCode") {
@@ -206,7 +206,7 @@ test("file picker uploads for review without applying and hides unchanged rows",
   );
   Object.defineProperty(f.$("#ps-sheet-file")[0], "files", { value: [file] });
   let sent;
-  f.w.PosnicPro.request = (request, done) => {
+  f.w.LakenodePro.request = (request, done) => {
     sent = request;
     done({
       type: "success",
@@ -248,7 +248,7 @@ test("file picker uploads for review without applying and hides unchanged rows",
       .get(),
     ["now", "tomorrow", "custom"],
   );
-  f.w.PosnicPro.post = (r, done) => {
+  f.w.LakenodePro.post = (r, done) => {
     const b = JSON.parse(r.data);
     f.calls.push(b);
     done({
@@ -281,7 +281,7 @@ test("confirmed direct updates clear applied drafts and refresh the selected res
   f.$('[data-price-field="selling_price"]').val("25").trigger("input");
   await f.p.gridReview();
   const staged = f.calls.find((c) => c.action === "append").rows[0];
-  f.w.PosnicPro.post = (request, done) => {
+  f.w.LakenodePro.post = (request, done) => {
     const b = JSON.parse(request.data);
     f.calls.push(b);
     done({
@@ -334,7 +334,7 @@ for (const [name, status, counts, style, message] of [
 ])
   test("completion feedback for " + name, async () => {
     const f = await fixture();
-    f.w.PosnicPro.post = (request, done) =>
+    f.w.LakenodePro.post = (request, done) =>
       done({
         type: "success",
         data: {
@@ -400,7 +400,7 @@ test("multiple categories reach the grid and file filters stay independent", asy
 });
 test("empty filters explain the result and prevent an empty download", async () => {
   const f = await fixture();
-  f.w.PosnicPro.get = (r, done) =>
+  f.w.LakenodePro.get = (r, done) =>
     done({ type: "success", data: { page: 1, total: 0, items: [] } });
   await f.p.gridLoad(1);
   assert.equal(f.$("#ps-grid-empty").prop("hidden"), false);
@@ -425,7 +425,7 @@ test("file is first and default; three tabs isolate schedules and support keyboa
   );
   assert.equal(f.$("#ps-file-panel").prop("hidden"), false);
   assert.equal(f.$("#ps-direct-panel").prop("hidden"), true);
-  f.w.PosnicPro.post = (r, done) =>
+  f.w.LakenodePro.post = (r, done) =>
     done({
       type: "success",
       data: { jobs: [], page: 1, pageSize: 10, total: 0 },
@@ -451,7 +451,7 @@ test("file is first and default; three tabs isolate schedules and support keyboa
 test("schedule views paginate, preserve notes, cancel with revision and exclude edit actions from completed", async () => {
   const f = await fixture(),
     requests = [];
-  f.w.PosnicPro.post = (r, done) => {
+  f.w.LakenodePro.post = (r, done) => {
     const b = JSON.parse(r.data);
     requests.push(b);
     done({
@@ -524,7 +524,7 @@ test("category menus close outside and on Escape, but retain multi-select choice
 
 test("file filters show immediate progress near controls and ignore outdated counts", async () => {
   const f = await fixture(), responses = [];
-  f.w.PosnicPro.get = (_r, done, fail) => responses.push({ done, fail });
+  f.w.LakenodePro.get = (_r, done, fail) => responses.push({ done, fail });
   f.p.sheetCount();
   assert.match(f.$("#ps-sheet-count").text(), /Updating/);
   assert.equal(f.$("#ps-sheet-prepare").prop("disabled"), true);
@@ -549,7 +549,7 @@ test("file filters show immediate progress near controls and ignore outdated cou
 
 test("submitted schedules show confirmation without another submission form; edit is explicit", async () => {
  const f=await fixture();
- f.w.PosnicPro.post=(r,done)=>done({type:'success',data:{job:{_id:'scheduled-1',status:'scheduled',revision:2,note:'Diwali offer',when:'tomorrow',dueByBranch:{aaaaaaaaaaaaaaaaaaaaaaaa:'2026-10-15T18:30:00Z'}},counts:{pending:1,unchanged:30},rows:[{row:1,itemName:'Apple',status:'pending',changes:{selling_price:{from:10,to:12}}}],page:1,total:1}});
+ f.w.LakenodePro.post=(r,done)=>done({type:'success',data:{job:{_id:'scheduled-1',status:'scheduled',revision:2,note:'Diwali offer',when:'tomorrow',dueByBranch:{aaaaaaaaaaaaaaaaaaaaaaaa:'2026-10-15T18:30:00Z'}},counts:{pending:1,unchanged:30},rows:[{row:1,itemName:'Apple',status:'pending',changes:{selling_price:{from:10,to:12}}}],page:1,total:1}});
  await f.p.sheetJob('scheduled-1');
  assert.equal(f.$('#ps-sheet-title').text(),'Price change scheduled');
  assert.match(f.$('.ps-schedule-confirmation').text(),/Schedule saved.*No further review.*Diwali offer/s);
@@ -565,7 +565,7 @@ test("submitted schedules show confirmation without another submission form; edi
 test('synced applied history is clearly read-only and does not offer job execution or report actions', async () => {
   const f = await fixture();
   try {
-    f.w.PosnicPro.post = (r, done) => done({type:'success',data:{
+    f.w.LakenodePro.post = (r, done) => done({type:'success',data:{
       job:{_id:'123456789012345678901234',status:'complete',syncedHistory:true,branchIds:['aaaaaaaaaaaaaaaaaaaaaaaa']},
       counts:{updated:1},rows:[{number:1,name:'Apple',branch_id:'aaaaaaaaaaaaaaaaaaaaaaaa',status:'updated',changes:{selling_price:{old:10,value:12}}}],page:1,total:1,
     }});

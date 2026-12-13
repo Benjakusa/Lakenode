@@ -85,11 +85,11 @@
                                              supplier instead of typing every line. -->
                                         <small class="text-muted d-block mt-1" id="receiving_autofill_row">
                                             <lang class="lang_autofill_hint">Fill from supplier:</lang>
-                                            <a href="javascript:void(0)" onclick="PosnicPro.receivings.autofillFromSupplier(false);">
+                                            <a href="javascript:void(0)" onclick="LakenodePro.receivings.autofillFromSupplier(false);">
                                                 <lang class="lang_autofill_all">all items</lang>
                                             </a>
                                             ·
-                                            <a href="javascript:void(0)" onclick="PosnicPro.receivings.autofillFromSupplier(true);">
+                                            <a href="javascript:void(0)" onclick="LakenodePro.receivings.autofillFromSupplier(true);">
                                                 <lang class="lang_autofill_low">low-stock items</lang>
                                             </a>
                                         </small>
@@ -187,7 +187,7 @@
                                         <input type="number" step="0.01" min="0" id="receiving_invoice_total_declared"
                                                class="form-control border-control clear-receiving-text"
                                                placeholder="As printed on the supplier's invoice" data-t-placeholder="lang_as_printed_on_the_supplier_s_invoice"
-                                               oninput="PosnicPro.receivings.invoiceTotalCheck();" />
+                                               oninput="LakenodePro.receivings.invoiceTotalCheck();" />
                                         <small class="form-text" id="receiving_invoice_total_note"></small>
                                     </div>
                                 </div>
@@ -231,7 +231,7 @@
                                                    data-toggle="tooltip" title="Freight, loading and the rest - added to the total, never to item cost or tax" data-t-title="lang_freight_loading_and_the_rest_added_to_the">
                                                 <lang class="lang_additional_charges">Additional charges</lang>
                                             </label>
-                                            <a class="ml-auto" href="javascript:void(0)" onclick="PosnicPro.receivings.addChargeRow();">
+                                            <a class="ml-auto" href="javascript:void(0)" onclick="LakenodePro.receivings.addChargeRow();">
                                                 <i class="feather icon-plus mr-1"></i><lang class="lang_add_charge">Add charge</lang>
                                             </a>
                                         </div>
@@ -246,7 +246,7 @@
                                             <i class="feather icon-paperclip"></i><span><lang class="lang_attach_invoice">Attach invoice</lang></span>
                                         </label>
                                         <input type="file" name="ImageReceiving[]" id="receiving_upload_image" class="d-none"
-                                               onchange="PosnicPro.receivings.receiving_image_preview(this)"
+                                               onchange="LakenodePro.receivings.receiving_image_preview(this)"
                                                accept=".gif, .jpg, .png, .jpeg, .bmp, .pdf" multiple>
                                         <input type="hidden" name="receiving_logo" id="receiving_logo">
                                         <div id="display-preview"></div>
@@ -293,7 +293,7 @@
                                         </div>
                                     </div>
                                     <div class="cart-footer text-center">                                        
-                                        <button type="button" class="btn btn-outline-secondary my-1" id="clearReceiving" onclick="return PosnicPro.resetForm('receiving');" style="display: none;"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang>                                           
+                                        <button type="button" class="btn btn-outline-secondary my-1" id="clearReceiving" onclick="return LakenodePro.resetForm('receiving');" style="display: none;"><i class="feather icon-refresh-ccw mr-2"></i><lang class="lang_clear_title"> Clear</lang>                                           
                                         </button>  
                                         <a href='#/purchaseorders' class="btn btn-outline-danger my-1"><i class="feather icon-x-circle mr-2"></i><lang class="lang_close_title"> Close</lang></a>
                                         <button type="submit" id="receiving_submit" name="receiving_submit" class="btn btn-outline-primary my-1"><i class="feather icon-save mr-2"></i><span id="returnn_button" class="changeReceivingText"><lang class="lang_save_title"> Save</lang></span>

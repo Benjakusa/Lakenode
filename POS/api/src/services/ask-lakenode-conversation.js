@@ -1,6 +1,6 @@
 'use strict';
 
-const assistant = require('./ask-posnic.service');
+const assistant = require('./ask-lakenode.service');
 // Only read-only reports can inherit context. Never repeat a write/action.
 const REPORTS = new Set([
   'sales',
@@ -132,7 +132,7 @@ function scopeReply() {
   return {
     mode: 'scope_boundary',
     answer:
-      'That question is outside Posnic AI Assist’s scope. I can help with checkout, inventory, reports, and using Posnic.',
+      'That question is outside Lakenode AI Assist’s scope. I can help with checkout, inventory, reports, and using Lakenode.',
     suggestions: ['How do I make a sale?', 'How do I import items?'],
   };
 }
@@ -145,7 +145,7 @@ function outsideScope(question) {
     .replace(/[?!.]+$/, '')
     .trim();
   if (
-    /\b(?:posnic|receipt|register|payment|checkout|sale|sales|shop|outlet|inventory|item|customer|supplier|employee|stock|report|invoice|product|file|attachment|document)\b/.test(
+    /\b(?:lakenode|receipt|register|payment|checkout|sale|sales|shop|outlet|inventory|item|customer|supplier|employee|stock|report|invoice|product|file|attachment|document)\b/.test(
       text
     )
   )
@@ -167,7 +167,7 @@ function fallback(question, reason) {
   if (/^\s*(?:hi|hello|hey|good morning|good evening)[!.?\s]*$/i.test(question))
     return {
       answer:
-        'Hello! I can check your shop reports, help with Posnic, and prepare supported actions for you to review. What would you like to do?',
+        'Hello! I can check your shop reports, help with Lakenode, and prepare supported actions for you to review. What would you like to do?',
       suggestions: ['Show sales today', 'Show low stock', 'What can you do?'],
     };
   if (/\b(?:delete|remove|cancel|refund|pay|send|email|export|change|update)\b/i.test(question))
@@ -195,8 +195,8 @@ function fallback(question, reason) {
   return {
     answer:
       reason === 'unsupported'
-        ? 'The sources I found do not answer this specific question. Tell me the Posnic screen, the step you are trying, and any error message so I can narrow the search.'
-        : 'I can help with Posnic and your shop’s operations. Which POS task or screen are you asking about?',
+        ? 'The sources I found do not answer this specific question. Tell me the Lakenode screen, the step you are trying, and any error message so I can narrow the search.'
+        : 'I can help with Lakenode and your shop’s operations. Which POS task or screen are you asking about?',
     suggestions: ['What can you do?', 'How do I return a sale?', 'Show sales today'],
   };
 }

@@ -6,7 +6,7 @@ Messaging > Settings > Email separates the sending account from the receipt and 
 
 | Provider | Connection | Default / requirements |
 | --- | --- | --- |
-| Posnic cloud email | Managed platform service | Existing platform transport; no shop key required |
+| Lakenode cloud email | Managed platform service | Existing platform transport; no shop key required |
 | Gmail / Google Workspace | SMTP | smtp.gmail.com, 587 STARTTLS; full email address and app password |
 | Outlook.com / Hotmail / Live | SMTP with OAuth | smtp-mail.outlook.com, 587 STARTTLS; delegated Microsoft app credentials and refresh token |
 | Microsoft 365 | SMTP with OAuth | smtp.office365.com, 587 STARTTLS; SMTP AUTH enabled for mailbox and app consent |
@@ -26,7 +26,7 @@ Only the four listed email API adapters are implemented. Microsoft uses SMTP OAu
 
 ## Ports and verification
 
-- 587 normally uses STARTTLS; 465 uses implicit SSL/TLS. Posnic requires encrypted connections for new SMTP configurations.
+- 587 normally uses STARTTLS; 465 uses implicit SSL/TLS. Lakenode requires encrypted connections for new SMTP configurations.
 - 2525 is an alternative only where the provider supports it. SES also supports 2587 STARTTLS and 2465 SSL/TLS. Port 25 is often blocked and is not the default.
 - Verify the From address/domain. Publish the SPF/DKIM/DMARC records specified by your provider; do not invent or duplicate SPF records.
 - Brevo: open SMTP & API for the correct key. If unknown-IP blocking is active, approve the server in Authorized IPs or its approval email. An API key is not an SMTP password.
@@ -55,7 +55,7 @@ Only the four listed email API adapters are implemented. Microsoft uses SMTP OAu
 
 New settings live in `messaging_settings.email_config`, scoped by license and branch. That collection is already explicitly local-only in `api/src/sync/collections.json`; no Gateway or agent lane is added. Credentials and execution authority must not be copied to tills or other branches. A web client and tills using the same API read the same redacted configuration. An independent local API retains its own sender configuration. Offline devices cannot send through a cloud provider; reconnecting does not replay a send automatically.
 
-If no email_config exists, the resolver uses the previous branch SMTP/platform configuration. Saving through the new screen adopts the email fields into the local messaging authority. It does not erase the legacy branch record. Blank secret fields preserve saved secrets for the same provider; changing providers clears old credentials unless replacements are supplied. Keys and tokens are never returned to the browser. Switching to Posnic cloud email explicitly bypasses the saved shop SMTP settings.
+If no email_config exists, the resolver uses the previous branch SMTP/platform configuration. Saving through the new screen adopts the email fields into the local messaging authority. It does not erase the legacy branch record. Blank secret fields preserve saved secrets for the same provider; changing providers clears old credentials unless replacements are supplied. Keys and tokens are never returned to the browser. Switching to Lakenode cloud email explicitly bypasses the saved shop SMTP settings.
 
 Receipts, purchase PDFs, scheduled summaries and captain email verification use the configured resolver. Platform welcome/password-reset messages remain platform-owned. Existing schedules are unchanged. API submission timeouts are uncertain, not automatic retries. API send adapters require an acknowledgement ID and support in-memory PDF attachments.
 

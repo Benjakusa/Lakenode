@@ -4,7 +4,7 @@
  * The cap and the meter, which are a promise to the customer rather than a
  * control on us.
  *
- * Posnic charges nothing for AI: the shop chooses a provider, saves its own
+ * Lakenode charges nothing for AI: the shop chooses a provider, saves its own
  * key and pays that provider directly. So the money a loop in our code would
  * burn is the shopkeeper's, arriving on their card, with our name on the
  * software that spent it. That inverts what these tests are for. A cap that
@@ -256,7 +256,7 @@ describe('the cap', () => {
      */
     const source = ai.ask.toString();
     const capAt = source.indexOf('withinCap');
-    const callAt = source.indexOf("await require('./ask-posnic-metrics.service').providerCall(");
+    const callAt = source.indexOf("await require('./ask-lakenode-metrics.service').providerCall(");
     expect(capAt).toBeGreaterThan(-1);
     expect(callAt).toBeGreaterThan(-1);
     expect(capAt).toBeLessThan(callAt);

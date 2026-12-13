@@ -62,7 +62,7 @@ const cspDirectives = {
   ...helmet.contentSecurityPolicy.getDefaultDirectives(),
   // Google Tag Manager, Google Analytics and Sentry used to be allowed here.
   // They were allowed for a loader in twelve frontend pages that read
-  // localStorage 'posnic_monitoring' and injected them if it was set. Nothing
+  // localStorage 'lakenode_monitoring' and injected them if it was set. Nothing
   // in the product ever set it, so it never ran - but PRIVACY.md tells shops
   // there is no analytics library and no crash reporter, and a switch that
   // only needs one localStorage write is not that. The loader is gone and so
@@ -87,7 +87,7 @@ const cspDirectives = {
     'data:',
     // Product images are normalised to same-origin /uploads/ paths, so 'self'
     // covers the common case. https: is the safety net for any row still
-    // holding a full cloud URL (a shop's own posnic.io/custom domain) that a
+    // holding a full cloud URL (a shop's own lakenode.io/custom domain) that a
     // read path has not yet normalised: online it loads instead of being
     // blocked; offline the normalised relative path serves from disk. Images
     // only - this does not widen script-src or anything executable.
@@ -210,7 +210,7 @@ app.use((req, res, next) => {
  * mounts. Everything in the API router was covered; the three discovery
  * endpoints immediately below this line were not, because they are registered
  * early on purpose. A phone looking for the till on the shop Wi-Fi asks
- * /api/runtime-info whether an address is a Posnic server, and the answer was
+ * /api/runtime-info whether an address is a Lakenode server, and the answer was
  * thrown away by the browser for want of one header.
  *
  * Preflights now short-circuit here rather than after the session middleware,
@@ -622,7 +622,7 @@ app.use(
 //
 // Two sources: the desktop app writes the brand into its own data folder after
 // the gateway hands it over, and a cloud shop reads it from its own database.
-const BRAND_DIR = process.env.POSNIC_BRAND_DIR || null;
+const BRAND_DIR = process.env.LAKENODE_BRAND_DIR || null;
 const BRAND_TTL_MS = 30_000;
 let brandCache = { at: 0, brand: null };
 
@@ -659,7 +659,7 @@ function brandLogoBytes(brand, which) {
   return val.buffer ? Buffer.from(val.buffer) : Buffer.isBuffer(val) ? val : null;
 }
 
-// posnic-logo.svg is the small mark top left; posnic.svg is the big one on the
+// lakenode-logo.svg is the small mark top left; lakenode.svg is the big one on the
 // sign-in and error pages. Both are served under a few prefixes depending on
 // where the page was loaded from.
 // Match the logo wherever it is asked for. The prefix depends on which page
@@ -667,7 +667,7 @@ function brandLogoBytes(brand, which) {
 // /public/static/.., and the double /static/static/.. of the bundled build all
 // occur -- and an exact list of prefixes only has to miss one to put our logo
 // on a customer's till.
-const BRAND_LOGO_RE = /(?:^|\/)images\/logo\/(posnic-logo|posnic)\.svg$/;
+const BRAND_LOGO_RE = /(?:^|\/)images\/logo\/(lakenode-logo|lakenode)\.svg$/;
 
 // Both paths on purpose. The desktop app serves its pages from /public/, so
 // the page's own relative request lands on /public/brand.json, which was a 404
@@ -690,7 +690,7 @@ app.get('/public/brand.json', serveBrandJson);
  * script replaces it once brand.json has been fetched. That works, and the
  * result is cached so it usually lands before anything is painted - but not on
  * a first visit, a new browser, a private window, or after somebody clears
- * their storage. In each of those the customer sees "Posnic" for a moment on
+ * their storage. In each of those the customer sees "Lakenode" for a moment on
  * their own till: the wrong company name, on screen, every time it is opened
  * fresh.
  *
@@ -698,7 +698,7 @@ app.get('/public/brand.json', serveBrandJson);
  * run at all. The script stays, because it still handles the desktop title bar.
  *
  * Three specific places are rewritten rather than every occurrence of the word:
- * dashboard.html carries inline scripts full of PosnicPro identifiers, and a
+ * dashboard.html carries inline scripts full of LakenodePro identifiers, and a
  * blanket replace would rename those and break the page.
  */
 const brandedHtmlCache = new Map();
@@ -707,11 +707,11 @@ const rewriteBrandedHtml = (html, name) =>
   html
     .replace(
       /(<title>)([\s\S]*?)(<\/title>)/i,
-      (_, a, text, b) => a + text.replace(/PosnicPro|POSNIC|Posnic/g, name) + b
+      (_, a, text, b) => a + text.replace(/LakenodePro|LAKENODE|Lakenode/g, name) + b
     )
     .replace(/(<h1 class="title_h2">)([\s\S]*?)(<\/h1>)/i, (_, a, _text, b) => a + name + b)
     .replace(/<meta[^>]+name="(?:author|description)"[^>]*>/gi, (tag) =>
-      tag.replace(/PosnicPro|POSNIC|Posnic/g, name)
+      tag.replace(/LakenodePro|LAKENODE|Lakenode/g, name)
     );
 
 app.use(async (req, res, next) => {
@@ -775,7 +775,7 @@ app.use(async (req, res, next) => {
   try {
     const brand = await loadBrand();
     if (!brand) return next();
-    const bytes = brandLogoBytes(brand, m[1] === 'posnic-logo' ? 'logo' : 'loginLogo');
+    const bytes = brandLogoBytes(brand, m[1] === 'lakenode-logo' ? 'logo' : 'loginLogo');
     if (!bytes) return next();
     res.set('content-type', 'image/png');
     res.set('cache-control', 'no-cache');
@@ -799,7 +799,7 @@ app.use(async (req, res, next) => {
  * at all, which is the case for the browser app and for any till that has
  * never taken an update.
  */
-const UPDATED_ASSETS = process.env.POSNIC_ASSET_DIR;
+const UPDATED_ASSETS = process.env.LAKENODE_ASSET_DIR;
 
 /*
  * Cache policy for the built frontend.
@@ -1004,7 +1004,7 @@ app.use(
       secure: isProduction(),
       sameSite: isProduction() ? 'none' : 'lax',
       httpOnly: true,
-      maxAge: (process.env.POSNIC_DESKTOP === '1' ? 400 : 1) * 24 * 60 * 60 * 1000,
+      maxAge: (process.env.LAKENODE_DESKTOP === '1' ? 400 : 1) * 24 * 60 * 60 * 1000,
     },
   })
 );
@@ -1056,7 +1056,7 @@ app.use(responseMiddleware);
 app.get('/', (req, res) => {
   res.status(200).json({
     type: 'success',
-    message: 'Welcome to the Posnic API v2',
+    message: 'Welcome to the Lakenode API v2',
     data: {
       version: '2.0.0',
       documentation: '/openapi.json',
@@ -1086,7 +1086,7 @@ if (process.env.NODE_ENV !== 'production') {
         '/api-docs',
         swaggerUi.serve,
         swaggerUi.setup(spec, {
-          customSiteTitle: 'Posnic API',
+          customSiteTitle: 'Lakenode API',
           swaggerOptions: { persistAuthorization: true },
         })
       );
@@ -1112,7 +1112,7 @@ app.use(attachDb);
  */
 const { changeEvents } = require('./src/realtime/change-events');
 const { subscribe: sseSubscribe, closeAll: closeEventStreams } = require('./src/realtime/event-bus');
-process.once('posnic:api-shutdown', closeEventStreams);
+process.once('lakenode:api-shutdown', closeEventStreams);
 const { protect: sseProtect } = require('./src/middleware/auth');
 app.use(changeEvents);
 
@@ -1322,7 +1322,7 @@ app.post(
       }
       const resolved = resolveShopTransport(branchDoc);
       const transporter = resolved.transporter;
-      const shopName = (req.user && req.user.branch_name) || 'Posnic POS';
+      const shopName = (req.user && req.user.branch_name) || 'Lakenode POS';
       const info = await transporter.sendMail({
         from: `${shopName} <${resolved.from}>`,
         to,
@@ -1517,7 +1517,7 @@ app.post(['/push/test', '/api/push/test'], sseProtect, async (req, res) => {
             req.db,
             req.user._id,
             {
-              title: 'Posnic',
+              title: 'Lakenode',
               body: 'Notifications are working on this device.',
               url: '/dashboard.html#/dashboard',
             },
@@ -1543,7 +1543,7 @@ app.use('/api', apiRouter);
 app.get('/api', (req, res) => {
   res.status(200).json({
     type: 'success',
-    message: 'Posnic API v2 root',
+    message: 'Lakenode API v2 root',
     data: {
       version: '2.0.0',
       endpoints: '/api/*',
@@ -1593,7 +1593,7 @@ app.use(express.static(path.join(frontendPath, 'public'), { setHeaders: assetCac
  * no shared browser storage. The kiosk used to live on one host for the whole
  * estate, where IndexedDB is per-origin and therefore shared, which is why it
  * had to wipe its catalogue whenever it noticed a different branch. A customer
- * who ordered at two Posnic shops collided with themselves.
+ * who ordered at two Lakenode shops collided with themselves.
  *
  * TWO PAGES, NOT ONE BUNDLE WEARING TWO NAMES.
  *

@@ -2,11 +2,11 @@
 
 const { ObjectId } = require('mongodb');
 const Base = require('../models/base.model');
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const access = require('./ai-assist-access');
 const ItemService = require('./item.service');
 const ItemRepository = require('../repositories/item.repository');
-const { activeCatalog } = require('./ask-posnic-catalog');
+const { activeCatalog } = require('./ask-lakenode-catalog');
 const { currencyCode } = require('../utils/currency-label');
 const knownCurrencies = new Set(Intl.supportedValuesOf('currency'));
 const aliases = new Map([

@@ -1,6 +1,6 @@
 param([string]$Token)
 $h = @{ Authorization = "token $Token"; Accept = "application/vnd.github+json" }
-$owner = "Posnic"; $repo = "installer"
+$owner = "Lakenode"; $repo = "installer"
 
 # Try specific tag
 foreach ($tag in @("v1.0.2","1.0.2","v1.0.1","v2")) {

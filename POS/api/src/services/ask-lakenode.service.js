@@ -310,17 +310,17 @@ function answerHelp(intent) {
       answer:
         'Open Manage, then Receipt Designer to change the receipt layout. Printer and paper settings are available from Print settings.',
       link: '#/receiptdesigner',
-      source: 'Posnic settings',
+      source: 'Lakenode settings',
     },
     offline_help: {
       answer:
         'The desktop POS can keep the local shop running without internet. Cloud sync and online services resume when the connection returns.',
       link: '#/settings',
-      source: 'Posnic product guidance',
+      source: 'Lakenode product guidance',
     },
     refund_help: {
       answer:
-        'Open Sales History, select the sale, and choose Return. Posnic will request manager approval when the cashier does not have refund permission.',
+        'Open Sales History, select the sale, and choose Return. Lakenode will request manager approval when the cashier does not have refund permission.',
       link: '#/sales',
       source: 'Sales workflow',
     },

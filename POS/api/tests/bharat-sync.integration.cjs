@@ -1,5 +1,5 @@
 'use strict';
-// Run with POSNIC_GATEWAY_ROOT pointing to the companion Gateway checkout.
+// Run with LAKENODE_GATEWAY_ROOT pointing to the companion Gateway checkout.
 // Real agent + gateway router, HTTP and Mongo; authentication is a test fixture.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -7,7 +7,7 @@ const path = require('node:path');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient: ApiClient, ObjectId: ApiId } = require('mongodb');
 const express = require('express');
-const gatewayRoot = process.env.POSNIC_GATEWAY_ROOT;
+const gatewayRoot = process.env.LAKENODE_GATEWAY_ROOT;
 test(
   'two tills exchange unit snapshots, quotes and clear markers without replaying stock',
   { skip: !gatewayRoot },

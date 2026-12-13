@@ -6,7 +6,7 @@ const {
   chunks,
   contextForChunk,
   excerptAnswer,
-} = require('../../../src/services/ask-posnic-retrieval');
+} = require('../../../src/services/ask-lakenode-retrieval');
 
 describe('AI Assist source retrieval', () => {
   test('neighbouring context restores a split permission rule without changing the indexed anchor', () => {
@@ -61,7 +61,7 @@ describe('AI Assist source retrieval', () => {
     expect(rank(docs, 'manager approval PIN')[0].document_id).toBe('refund');
   });
   test('a common term cannot answer an otherwise unsupported question', () => {
-    expect(rank(docs, 'Does Posnic forecast quantum demand using satellite weather?')).toEqual([]);
+    expect(rank(docs, 'Does Lakenode forecast quantum demand using satellite weather?')).toEqual([]);
     expect(rank(docs, 'register cryptocurrency staking rewards')).toEqual([]);
   });
   test('a small shop FAQ corpus can retrieve title context as well as answer text', () => {
@@ -132,10 +132,10 @@ describe('AI Assist source retrieval', () => {
     ).toContain('barcode scanner pairing');
   });
   test('Intranet preview uses the same deployed retrieval kernel when the workspace is present', () => {
-    const intranet = path.resolve(__dirname, '../../../../../Intranet/ask-posnic-retrieval.js');
+    const intranet = path.resolve(__dirname, '../../../../../Intranet/ask-lakenode-retrieval.js');
     if (fs.existsSync(intranet))
       expect(fs.readFileSync(intranet, 'utf8')).toBe(
-        fs.readFileSync(require.resolve('../../../src/services/ask-posnic-retrieval'), 'utf8')
+        fs.readFileSync(require.resolve('../../../src/services/ask-lakenode-retrieval'), 'utf8')
       );
   });
 });

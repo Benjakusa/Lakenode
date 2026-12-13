@@ -16,8 +16,8 @@
                             <button type="button" class="btn btn-primary-rgba dropdown-toggle" data-toggle="dropdown"><lang class="lang_stock_tools">Stock tools</lang></button>
                             <div class="dropdown-menu dropdown-menu-right">
                                 <a class="dropdown-item" href="#/inventorycounts"><lang class="lang_stock_counts_recount">Stock counts / recount</lang></a>
-                                <button class="dropdown-item" data-module="item" data-access="write" onclick="PosnicPro.items.openStockAdjustment();"><lang class="lang_stock_adjust_title">Stock adjustment</lang></button>
-                                <button class="dropdown-item" data-module="item" data-access="write" onclick="PosnicPro.items.openBulkStock();"><lang class="lang_bulk_stock_update">Bulk stock update</lang></button>
+                                <button class="dropdown-item" data-module="item" data-access="write" onclick="LakenodePro.items.openStockAdjustment();"><lang class="lang_stock_adjust_title">Stock adjustment</lang></button>
+                                <button class="dropdown-item" data-module="item" data-access="write" onclick="LakenodePro.items.openBulkStock();"><lang class="lang_bulk_stock_update">Bulk stock update</lang></button>
                             </div>
                         </div>
                         <div class="btn-group">
@@ -26,8 +26,8 @@
                             <i class="feather icon-share mr-1"></i><span class="list-file-action-label" data-t="lang_export"><lang class="lang_export">Export</lang></span>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.lowstockitems.exportCsv(); return false;"><lang class="lang_this_page_what_is_shown">This page (what is shown)</lang></a>
-                            <a class="dropdown-item" href="javascript:void(0)" onclick="PosnicPro.lowstockitems.exportAllCsv(); return false;"><lang class="lang_everything_matching_the_filter">Everything matching the filter</lang></a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.lowstockitems.exportCsv(); return false;"><lang class="lang_this_page_what_is_shown">This page (what is shown)</lang></a>
+                            <a class="dropdown-item" href="javascript:void(0)" onclick="LakenodePro.lowstockitems.exportAllCsv(); return false;"><lang class="lang_everything_matching_the_filter">Everything matching the filter</lang></a>
                         </div>
                         </div>
                         <button type="button" class="btn btn-primary-rgba lf-btn" id="lowstockitems_filter_btn"
@@ -45,7 +45,7 @@
         <div id="restock_dock" class="card border-primary mb-3" style="display:none; position:sticky; top:0; z-index:10;">
             <div class="card-body py-3 d-flex align-items-center justify-content-between flex-wrap">
                 <div><strong><lang class="lang_restock_basket">Restock basket</lang></strong><div id="restock_summary" class="text-muted" aria-live="polite"></div></div>
-                <button type="button" class="btn btn-primary p-3" onclick="PosnicPro.lowstockitems.reviewRestock();"><lang class="lang_review_finish">Review / Finish</lang></button>
+                <button type="button" class="btn btn-primary p-3" onclick="LakenodePro.lowstockitems.reviewRestock();"><lang class="lang_review_finish">Review / Finish</lang></button>
             </div>
         </div>
         <div id="lowstockitems_split">
@@ -72,9 +72,9 @@
    <div id="restock_finish" style="display:none;" class="border-top pt-3">
     <div class="form-group mb-3"><label for="restock_supplier"><lang class="lang_purchase_group">Purchase group</lang></label><select id="restock_supplier" class="form-control"></select></div>
     <p class="text-muted"><lang class="lang_direct_addition_includes_the_whole_basket">Direct addition includes the whole basket. Purchase includes this supplier’s items and items without a supplier; other supplier groups stay in the basket.</lang></p>
-    <div class="row"><div class="col-sm-6 mb-2"><button type="button" class="btn btn-primary p-3 w-100" data-module="item" data-access="write" onclick="PosnicPro.lowstockitems.restockDirect();"><lang class="lang_direct_stock_addition">Direct stock addition</lang></button></div><div class="col-sm-6 mb-2"><button type="button" class="btn btn-outline-primary p-3 w-100" data-module="receiving" data-access="write" onclick="PosnicPro.lowstockitems.restockPurchase();"><lang class="lang_continue_via_purchase">Continue via purchase</lang></button></div></div>
+    <div class="row"><div class="col-sm-6 mb-2"><button type="button" class="btn btn-primary p-3 w-100" data-module="item" data-access="write" onclick="LakenodePro.lowstockitems.restockDirect();"><lang class="lang_direct_stock_addition">Direct stock addition</lang></button></div><div class="col-sm-6 mb-2"><button type="button" class="btn btn-outline-primary p-3 w-100" data-module="receiving" data-access="write" onclick="LakenodePro.lowstockitems.restockPurchase();"><lang class="lang_continue_via_purchase">Continue via purchase</lang></button></div></div>
    </div>
   </div>
-  <div class="modal-footer"><button type="button" class="btn btn-outline-primary p-3" data-dismiss="modal"><lang class="lang_continue_selecting_items">Continue selecting items</lang></button><button type="button" class="btn btn-primary p-3" id="restock_finish_button" onclick="PosnicPro.lowstockitems.finishRestock();"><lang class="lang_finish">Finish</lang></button></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-primary p-3" data-dismiss="modal"><lang class="lang_continue_selecting_items">Continue selecting items</lang></button><button type="button" class="btn btn-primary p-3" id="restock_finish_button" onclick="LakenodePro.lowstockitems.finishRestock();"><lang class="lang_finish">Finish</lang></button></div>
  </div></div>
 </div>

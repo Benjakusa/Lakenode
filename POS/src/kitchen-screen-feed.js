@@ -230,7 +230,7 @@ function start({ branchId, resolveBranch, everyMs = EVERY_MS, fetchImpl } = {}) 
     void run();
   });
   requestRefresh.stop = () => finish({ ok: false, why: 'Kitchen screen feed stopped.' });
-  process.on('posnic:kitchen-served', servedListener);
+  process.on('lakenode:kitchen-served', servedListener);
   timer = setInterval(run, everyMs);
   if (typeof timer.unref === 'function') timer.unref();
   run();
@@ -242,7 +242,7 @@ function stop() {
   if (requestRefresh) requestRefresh.stop();
   requestRefresh = null;
   generation += 1;
-  if (servedListener) process.removeListener('posnic:kitchen-served', servedListener);
+  if (servedListener) process.removeListener('lakenode:kitchen-served', servedListener);
   servedListener = null;
   if (timer) clearInterval(timer);
   timer = null;

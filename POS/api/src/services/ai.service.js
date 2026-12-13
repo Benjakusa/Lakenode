@@ -269,15 +269,15 @@ async function settingsFor(context, feature) {
   const chosen = (preferences && preferences.status && preferences.data.values) || {};
   const keys = (secrets && secrets.status && secrets.data.values) || {};
   const flags = (features && features.status && features.data.values) || {};
-  const managedKey = String(process.env.POSNIC_MANAGED_AI_KEY || '').trim();
-  const managedProvider = String(process.env.POSNIC_MANAGED_AI_PROVIDER || 'openai')
+  const managedKey = String(process.env.LAKENODE_MANAGED_AI_KEY || '').trim();
+  const managedProvider = String(process.env.LAKENODE_MANAGED_AI_PROVIDER || 'openai')
     .trim()
     .toLowerCase();
   const managedReady = !!managedKey || managedProvider === 'bedrock';
   const includedBedrock =
     context?.[includedCloudAssist] === true &&
     managedProvider === 'bedrock' &&
-    process.env.POSNIC_AI_ASSIST_INCLUDED_BEDROCK === '1';
+    process.env.LAKENODE_AI_ASSIST_INCLUDED_BEDROCK === '1';
   let profile =
     context?.[includedCloudAssist] === true && require('./ai-assist-models').selectedProfile();
   let shop = require('./ai-assist-models').selectedShop();
@@ -313,7 +313,7 @@ async function settingsFor(context, feature) {
      * giving a switch that cannot be turned off.
      */
     enabled: featureEnabled,
-    askPosnicEnabled: flags.ask_posnic_enabled === true || flags.ask_posnic_enabled === 'true',
+    askLakenodeEnabled: flags.ask_lakenode_enabled === true || flags.ask_lakenode_enabled === 'true',
     provider:
       shop?.provider ||
       (profile
@@ -331,7 +331,7 @@ async function settingsFor(context, feature) {
           ? chosen.ai_model || ''
           : managedReady
             ? (includedBedrock && require('./ai-assist-models').selectedModel()) ||
-              process.env.POSNIC_MANAGED_AI_MODEL ||
+              process.env.LAKENODE_MANAGED_AI_MODEL ||
               (managedProvider === 'bedrock' ? bedrock.DEFAULT_MODEL : '')
             : chosen.ai_model || ''
       ).trim(),
@@ -345,7 +345,7 @@ async function settingsFor(context, feature) {
     cap: (() => {
       const n = Number(
         chosen.ai_monthly_cap ||
-          (!ownKey && managedKey ? process.env.POSNIC_MANAGED_AI_MONTHLY_CAP : null)
+          (!ownKey && managedKey ? process.env.LAKENODE_MANAGED_AI_MONTHLY_CAP : null)
       );
       return Number.isFinite(n) && n > 0 ? n : null;
     })(),
@@ -355,7 +355,7 @@ async function settingsFor(context, feature) {
 function modeFor(settings) {
   if (['bedrock', 'managed_profile'].includes(settings?.provider)) return 'managed';
   if (!settings?.key) return 'off';
-  const managedKey = String(process.env.POSNIC_MANAGED_AI_KEY || '').trim();
+  const managedKey = String(process.env.LAKENODE_MANAGED_AI_KEY || '').trim();
   return managedKey && settings.key === managedKey ? 'managed' : 'own_key';
 }
 
@@ -708,7 +708,7 @@ async function ask(request, context) {
   /*
    * The cap, checked BEFORE the call.
    *
-   * The money is the shopkeeper's own: Posnic charges nothing for AI and the
+   * The money is the shopkeeper's own: Lakenode charges nothing for AI and the
    * key above is theirs. So this is not margin protection, it is a promise to
    * them that a loop in our code cannot run up their bill. Checked afterwards
    * it would be a report of the damage instead of a brake.
@@ -763,7 +763,7 @@ async function ask(request, context) {
       });
       if (!reservation.ok) return { status: false, message: reservation.message, data: null };
     }
-    const answer = await require('./ask-posnic-metrics.service').providerCall(
+    const answer = await require('./ask-lakenode-metrics.service').providerCall(
       feature,
       context,
       () =>
@@ -811,7 +811,7 @@ async function ask(request, context) {
           model,
           tokensIn: answer.tokensIn,
           tokensOut: answer.tokensOut,
-          payer: mode === 'managed' ? 'posnic' : 'shop',
+          payer: mode === 'managed' ? 'lakenode' : 'shop',
         },
         context
       )

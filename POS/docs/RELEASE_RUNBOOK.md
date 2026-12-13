@@ -64,7 +64,7 @@ stops automatic updates for everyone, with no error anywhere.
      name must match the package, and both files must appear in
      `SHA256SUMS.txt`. Run [the public verification procedure](VERIFY_RELEASE.md)
      against at least one artifact from every matrix job.
-   - `gh attestation verify <artifact> -R Posnic/POS` and the same command for
+   - `gh attestation verify <artifact> -R Lakenode/POS` and the same command for
      `<artifact>.cdx.json` both identify this repository and expected source.
      A missing provenance record means stop; a checksum is not a substitute.
    - **`latest.yml`, `latest-mac.yml` and `latest-linux.yml` are present.** These
@@ -77,11 +77,11 @@ stops automatic updates for everyone, with no error anywhere.
      pre-release is invisible to every installed copy, because `allowPrerelease`
      is false. That is the right default for an unsigned beta and the wrong one
      for a release you want shops to get. It is controlled by the
-     `POSNIC_PRERELEASE` repository variable, not by the workflow.
+     `LAKENODE_PRERELEASE` repository variable, not by the workflow.
    - The notes read the way you want them read inside the app
    - On Windows, the installer is signed:
      ```
-     Get-AuthenticodeSignature Posnic-Setup-1.4.0.exe
+     Get-AuthenticodeSignature Lakenode-Setup-1.4.0.exe
      ```
      `Status` must be `Valid`. **`NotSigned` means stop** - see below.
 
@@ -144,7 +144,7 @@ reports `NotSigned` on every installer.
 The build log is not evidence either way. It prints
 
 ```
-• signing with signtool.exe  path=dist\Posnic-Setup-1.4.0.exe
+• signing with signtool.exe  path=dist\Lakenode-Setup-1.4.0.exe
 ```
 
 whether or not a certificate exists - that line is the attempt, not the result.
@@ -199,8 +199,8 @@ The supported route, and what support should walk a shop through:
 5. Confirm the version in _Updates_, and that recent sales are present.
 6. Leave automatic updates off until the replacement release is out.
 
-**Installing over the top keeps the data.** `AppData\Roaming\posnic` -
-the database, credentials, API runtime - and `Documents\Posnic-Backups` are not
+**Installing over the top keeps the data.** `AppData\Roaming\lakenode` -
+the database, credentials, API runtime - and `Documents\Lakenode-Backups` are not
 touched by the installer. Uninstalling first is what puts data at risk, and it
 is the step people improvise when there is no runbook. That is why it is written
 here.

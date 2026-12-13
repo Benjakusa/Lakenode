@@ -43,7 +43,7 @@ function actionRequest(question) {
 function classifyGap(question, intent) {
   const text = question.toLowerCase().trim();
   if (guide.test(text)) return null;
-  if (require('./ask-posnic-retrieval').privateCredentialQuestion(question)) return null;
+  if (require('./ask-lakenode-retrieval').privateCredentialQuestion(question)) return null;
   if (
     ['unknown', 'sales', 'recent_sales', 'receipt_help'].includes(intent) &&
     actionRequest(question)
@@ -194,7 +194,7 @@ const providerTools = [
   ),
   toolSpec(
     'outside_scope',
-    'A standalone general-interest task unrelated to Posnic or operating the shop. Ambiguous POS questions use clarify.',
+    'A standalone general-interest task unrelated to Lakenode or operating the shop. Ambiguous POS questions use clarify.',
     {},
     []
   ),
@@ -255,7 +255,7 @@ async function clarify(question, kind, context, ask = ai.ask) {
     const parsed = result.status && ai.jsonFrom(result.data?.text);
     const plan = parsed?.toolUse ? decodeTool(parsed.toolUse) : parsed;
     if (kind === 'interpret' && plan?.outside_scope === true && !context.lastReport)
-      return require('./ask-posnic-conversation').scopeReply();
+      return require('./ask-lakenode-conversation').scopeReply();
     if (plan?.command === 'receipt_review') {
       const { operation, target } = plan.arguments || {};
       if (

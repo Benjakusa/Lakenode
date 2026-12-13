@@ -108,7 +108,7 @@ function git(args, encoding = 'utf8') {
 // path; other values and credential-shaped tokens still require review.
 function isReviewedFixture(rule, value, paths) {
   return rule === 'secret-shaped assignment' && value === 'synthetic-only' &&
-    paths.includes('api/scripts/ask-posnic-ui-check.js');
+    paths.includes('api/scripts/ask-lakenode-ui-check.js');
 }
 
 function main() {

@@ -15,7 +15,7 @@ This is a source-code audit, not a reconciliation of Bharat Traders' books or a 
 | Existing area | Evidence | Decision |
 |---|---|---|
 | GST Reports navigation | `frontend/layouts/sidebar.html` hides the parent menu with `display:none`; children include GSTR-1, 2A, 2B, 3B and 9 | Replace with one visible reporting workspace when the tax module is enabled |
-| Generic tax reports | `frontend/static/script/js/core/PosnicPro.js` exposes Tax Report, Tax Summary, Tax Payable and GST Readiness routes | Consolidate their useful views into Overview, Registers and Exceptions |
+| Generic tax reports | `frontend/static/script/js/core/LakenodePro.js` exposes Tax Report, Tax Summary, Tax Payable and GST Readiness routes | Consolidate their useful views into Overview, Registers and Exceptions |
 | GSTR-1 JSON | `frontend/static/script/js/modules/js/report_gstrone.js` builds `gstin`, `fp`, `b2b`; `api/src/repositories/sale.repository.js::gstOneReportPageJson` provides B2B data | Partial export, not a complete GSTR-1 pack; implement supported sections explicitly and block unsupported transactions |
 | GSTR-1 guidance | `frontend/modules/report_gstrone.html` still describes the older ₹2.5 lakh B2CL threshold | Replace hard-coded guidance with effective-dated rules and schema versions |
 | GSTR-2A / 2B | `report_gstrtwob.js` calls `receivings/gstTwoReportTable` for locally recorded purchases | Rename local data to Purchase Register. Only label imported official statements GSTR-2B |
@@ -43,7 +43,7 @@ Header: business, tax registration, period, applicable branches, accounting basi
 | Exceptions | Missing or invalid information, affected value, source document and resolution | Open source / record decision |
 | Exports | Accountant packs, preparation status, versions and export history | Prepare / download |
 
-Use existing Posnic typography and blue accent, readable selected controls, left-aligned page content, touch-sized actions, responsive tables and clear empty/error states. Default page size 25 with 50/100 options. Search and date/branch filters apply to the entire result, not only the visible page. Export covers all filtered records and states the scope.
+Use existing Lakenode typography and blue accent, readable selected controls, left-aligned page content, touch-sized actions, responsive tables and clear empty/error states. Default page size 25 with 50/100 options. Search and date/branch filters apply to the entire result, not only the visible page. Export covers all filtered records and states the scope.
 
 Configuration belongs under **Settings → Tax → Registrations & Reporting**: registration identifiers, scheme, period frequency, accounting basis, branches, jurisdiction and effective dates. Do not add configuration controls to Features cards. Preserve existing opt-ins; new optional reconciliation/filing workflows default off.
 
@@ -67,7 +67,7 @@ Provide one **Prepare accountant pack** action. The pack contains an Excel workb
 
 Hardware units such as kg, metre and feet must retain fractional quantities. Maintain a reviewed mapping from the shop's unit names to official UQC values; do not infer conversions or HSN classifications from a product name alone.
 
-An incomplete draft pack can be downloaded for the accountant with its exceptions clearly included. A reviewed/finalised pack must not be available when blocking errors or source failures remain. External purchases, expenses, imports and other tax adjustments may not be in Posnic: show their coverage explicitly rather than claiming the business's entire liability is known.
+An incomplete draft pack can be downloaded for the accountant with its exceptions clearly included. A reviewed/finalised pack must not be available when blocking errors or source failures remain. External purchases, expenses, imports and other tax adjustments may not be in Lakenode: show their coverage explicitly rather than claiming the business's entire liability is known.
 
 ### Illustrative report, not Bharat's actual accounts
 

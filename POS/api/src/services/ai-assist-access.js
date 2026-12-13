@@ -2,7 +2,7 @@
 
 const { createHash } = require('crypto');
 const Base = require('../models/base.model');
-const platform = require('./ask-posnic-platform.service');
+const platform = require('./ask-lakenode-platform.service');
 const modes = ['read', 'ask', 'auto'];
 
 function loginCredential(req) {
@@ -71,7 +71,7 @@ async function requireMode(req, needed) {
       new Error(
         req.assistAccess.cloud
           ? 'Read only is on. Choose Ask before changes to review this action.'
-          : 'This action requires Posnic Cloud.'
+          : 'This action requires Lakenode Cloud.'
       ),
       { statusCode: 403 }
     );

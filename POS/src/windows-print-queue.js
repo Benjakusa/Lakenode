@@ -192,7 +192,7 @@ class WindowsPrintQueue {
     // separate blank-page job. Existing formatting/cut bytes are untouched.
     const fd = fs.openSync(path.join(this.dir, id + '.bin'), 'wx', 0o600);
     try { fs.writeFileSync(fd, payload); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-    const job = { id, printer, document: 'Posnic-' + id, binding: frozen, state: 'waiting',
+    const job = { id, printer, document: 'Lakenode-' + id, binding: frozen, state: 'waiting',
       retries: 0, createdAt: this.now(), submitted: false, nextAt: 0 };
     this.write(id + '.json', job);
     this.jobs.set(id, job);
@@ -282,7 +282,7 @@ class WindowsPrintQueue {
     const canWake = health.present === true && reason === 'Printer offline';
     if (canWake && job.binding.initialize !== false && this.transport.initialize) {
       if (!job.wakeDocument) {
-        job.wakeDocument = 'Posnic-initialize-' + job.id;
+        job.wakeDocument = 'Lakenode-initialize-' + job.id;
         job.wakeStartedAt = this.now();
         this.write(job.id + '.json', job);
         let wake;
@@ -395,7 +395,7 @@ class WindowsPrintQueue {
     const last = Math.max(prior?.at || 0, this.activity.get(key) || 0);
     if (this.now() - last < 30000) return;
     const pulse = this.keepAlive[key] = { printer, at: this.now(), pending: true,
-      document: 'Posnic-idle-' + crypto.randomUUID(), status: 'Idle keep-alive queued' };
+      document: 'Lakenode-idle-' + crypto.randomUUID(), status: 'Idle keep-alive queued' };
     // Persist before submitting. Unknown outcomes block subsequent pulses,
     // including after restart; never accumulate wake jobs behind an outage.
     this.write('keep-alive.json', this.keepAlive);

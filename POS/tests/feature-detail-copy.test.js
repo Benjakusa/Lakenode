@@ -29,7 +29,7 @@ const settingsHtml = fs.readFileSync(
 );
 
 const infoBlock = (() => {
-  const at = settingsJs.indexOf('PosnicPro.settings.featureInfo = {');
+  const at = settingsJs.indexOf('LakenodePro.settings.featureInfo = {');
   assert.notStrictEqual(at, -1, 'featureInfo is gone');
   return settingsJs.slice(at, settingsJs.indexOf('\n};', at));
 })();
@@ -78,8 +78,8 @@ test('every configurable feature names its sidebar home, and the home exists', (
   /* FEATURE_HOME maps feature key -> [route, label]. The route must have a
      real pane, or the Configure link walks into a wall. */
   const homeBlock = settingsJs.slice(
-    settingsJs.indexOf('PosnicPro.settings.FEATURE_HOME = {'),
-    settingsJs.indexOf('};', settingsJs.indexOf('PosnicPro.settings.FEATURE_HOME = {')),
+    settingsJs.indexOf('LakenodePro.settings.FEATURE_HOME = {'),
+    settingsJs.indexOf('};', settingsJs.indexOf('LakenodePro.settings.FEATURE_HOME = {')),
   );
   const routes = [...new Set([...homeBlock.matchAll(/\['([a-z_0-9]+)',/g)].map((m) => m[1]))];
   assert.ok(routes.length >= 10, 'the Configure map lost its entries: ' + routes.length);
@@ -129,14 +129,14 @@ test('a feature with no screenshot costs ONE failed request, not three', () => {
   const block = render.slice(0, render.indexOf("infoHtml += '<div class=\"q-label\">About"));
   const probes = (block.match(/static\/images\/features\//g) || []).length;
   assert.strictEqual(probes, 1, 'more than one screenshot path is requested up front');
-  assert.match(block, /onload="PosnicPro\.settings\._shotNext\(this\);"/, 'the chain never extends');
+  assert.match(block, /onload="LakenodePro\.settings\._shotNext\(this\);"/, 'the chain never extends');
   assert.match(block, /data-shot-key=/, 'the next probe has no key to build a path from');
 });
 
 test('a missing screenshot leaves no trace', () => {
   /* Otherwise a feature with no images keeps a broken-image icon, or an empty
      14px strip with a scroll container holding nothing. */
-  const fn = settingsJs.slice(settingsJs.indexOf('PosnicPro.settings._shotMissing = function'));
+  const fn = settingsJs.slice(settingsJs.indexOf('LakenodePro.settings._shotMissing = function'));
   const body = fn.slice(0, fn.indexOf('\n};'));
   assert.match(body, /\$\(img\)\.remove\(\)/, 'the broken frame stays');
   assert.match(body, /if \(!\$strip\.find\('img'\)\.length\) \{ \$strip\.remove\(\); \}/, 'the empty strip stays');
@@ -145,9 +145,9 @@ test('a missing screenshot leaves no trace', () => {
 test('the probe chain cannot run away', () => {
   /* It is driven by the server answering 200. A directory that somehow served
      every name would ask forever. */
-  const fn = settingsJs.slice(settingsJs.indexOf('PosnicPro.settings._shotNext = function'));
+  const fn = settingsJs.slice(settingsJs.indexOf('LakenodePro.settings._shotNext = function'));
   const body = fn.slice(0, fn.indexOf('\n};'));
-  assert.match(body, /n >= PosnicPro\.settings\.MAX_SHOTS/, 'nothing caps the chain');
+  assert.match(body, /n >= LakenodePro\.settings\.MAX_SHOTS/, 'nothing caps the chain');
   assert.match(body, /data-shot-n="' \+ \(n \+ 1\) \+ '"\]'\)\.length\) \{ return; \}/, 'a re-fired onload would duplicate frames');
 });
 

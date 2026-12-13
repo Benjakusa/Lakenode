@@ -6,9 +6,9 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 const { MongoClient, ObjectId } = require('mongodb');
 const { createDecisionOutbox } = require('../src/services/business-decision-outbox');
 let mongo, client;
-const prior = process.env.POSNIC_BUSINESS_DECISIONS;
+const prior = process.env.LAKENODE_BUSINESS_DECISIONS;
 before(async () => {
-  process.env.POSNIC_BUSINESS_DECISIONS = '1';
+  process.env.LAKENODE_BUSINESS_DECISIONS = '1';
   mongo = await MongoMemoryServer.create({
     binary: { systemBinary: process.env.MONGOMS_SYSTEM_BINARY },
   });
@@ -17,8 +17,8 @@ before(async () => {
 after(async () => {
   await client?.close();
   await mongo?.stop();
-  if (prior === undefined) delete process.env.POSNIC_BUSINESS_DECISIONS;
-  else process.env.POSNIC_BUSINESS_DECISIONS = prior;
+  if (prior === undefined) delete process.env.LAKENODE_BUSINESS_DECISIONS;
+  else process.env.LAKENODE_BUSINESS_DECISIONS = prior;
 });
 async function fixture() {
   const db = client.db('outbox_' + new ObjectId()),
@@ -191,7 +191,7 @@ test('mutation envelopes survive retry, reads are fresh, and receipt retry retai
 });
 
 test('receipt recovery is bounded, fair, and never reclaims a missing sale', async () => {
-  const flags = ['POSNIC_DESKTOP', 'POSNIC_SYNC_PAIRED'];
+  const flags = ['LAKENODE_DESKTOP', 'LAKENODE_SYNC_PAIRED'];
   const prior = Object.fromEntries(flags.map((key) => [key, process.env[key]]));
   try {
     for (const key of flags) process.env[key] = '1';
@@ -266,13 +266,13 @@ test('receipt recovery is bounded, fair, and never reclaims a missing sale', asy
 });
 
 test('durable recovery references page after restart and remain isolated by installation, branch and cashier', async () => {
-  const flags = ['POSNIC_DESKTOP', 'POSNIC_SYNC_PAIRED', 'POSNIC_BUSINESS_LOCAL_DECISIONS'];
+  const flags = ['LAKENODE_DESKTOP', 'LAKENODE_SYNC_PAIRED', 'LAKENODE_BUSINESS_LOCAL_DECISIONS'];
   const previous = Object.fromEntries(flags.map((key) => [key, process.env[key]]));
   try {
     for (const mode of ['cloud', 'community']) {
-      process.env.POSNIC_DESKTOP = '1';
-      process.env.POSNIC_SYNC_PAIRED = mode === 'cloud' ? '1' : '0';
-      process.env.POSNIC_BUSINESS_LOCAL_DECISIONS = mode === 'community' ? '1' : '0';
+      process.env.LAKENODE_DESKTOP = '1';
+      process.env.LAKENODE_SYNC_PAIRED = mode === 'cloud' ? '1' : '0';
+      process.env.LAKENODE_BUSINESS_LOCAL_DECISIONS = mode === 'community' ? '1' : '0';
       const f = await fixture();
       const deviceId = mode === 'cloud' ? f.deviceId : 'community-' + crypto.randomUUID();
       if (mode === 'cloud')
@@ -392,7 +392,7 @@ test('recovery lookup rechecks cashier access after the read and never returns r
 });
 
 test('Cloud request recovery retains unacknowledged operation references and skips already claimed requests', async () => {
-  const flags = ['POSNIC_DESKTOP', 'POSNIC_SYNC_PAIRED'];
+  const flags = ['LAKENODE_DESKTOP', 'LAKENODE_SYNC_PAIRED'];
   const previous = Object.fromEntries(flags.map((key) => [key, process.env[key]]));
   try {
     for (const key of flags) process.env[key] = '1';

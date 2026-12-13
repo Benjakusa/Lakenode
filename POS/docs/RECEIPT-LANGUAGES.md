@@ -2,7 +2,7 @@
 
 Desktop receipts and queued bills automatically use printer graphics when
 their text contains non-ASCII characters. Chromium shapes and wraps the text
-before POSNIC sends ESC/POS raster strips through the usual printer queue.
+before LAKENODE sends ESC/POS raster strips through the usual printer queue.
 The preview reads those same bytes. ASCII receipts retain the existing fast
 text path, including the downloadable euro symbol.
 
@@ -24,7 +24,7 @@ script is bundled. Kitchen tickets and roll reports have separate renderers.
   long receipts, edge-to-edge graphics and repeatable output.
 - `electron tests/tools/multilingual-receipt-proof.js` renders all language
   samples on 58mm and 80mm rolls, checks font use through Chromium, and writes
-  previews when `POSNIC_PRINT_TEST_DIR` is set. Neither proof sends print jobs.
+  previews when `LAKENODE_PRINT_TEST_DIR` is set. Neither proof sends print jobs.
 
 Font coverage and test samples are checked against the language catalogue. To
 add another language, add its sample in `tests/fixtures/receipt-languages.json`

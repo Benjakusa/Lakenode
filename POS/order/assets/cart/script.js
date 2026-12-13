@@ -36,7 +36,7 @@ $(document).ready(async function () {
  */
 
 /** The code this basket is carrying, kept where checkout can find it. */
-const PROMO_KEY = "posnic.promo-code";
+const PROMO_KEY = "lakenode.promo-code";
 
 function promoCode() {
     try {
@@ -238,8 +238,8 @@ function showDestination() {
     let spicePicker = null;
     function picker() {
         const box = el("note-spice-box");
-        if (!spicePicker && box && window.PosnicSpice) {
-            spicePicker = window.PosnicSpice.mount(box, null);
+        if (!spicePicker && box && window.LakenodeSpice) {
+            spicePicker = window.LakenodeSpice.mount(box, null);
         }
         return spicePicker;
     }

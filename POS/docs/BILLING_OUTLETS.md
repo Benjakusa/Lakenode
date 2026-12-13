@@ -20,7 +20,7 @@ does not replace the branch's existing record-view/report permissions.
 Open each outlet in its own window. Electron titles identify the outlet and
 branch. Selecting an already-open outlet restores and focuses that window,
 including when minimized; it does not reload its cart. Windows may group these
-under Posnic on the taskbar, with separately named window previews.
+under Lakenode on the taskbar, with separately named window previews.
 
 The outlet window pins its branch, scopes billing preferences and IndexedDB
 state, and starts without copying another window's selected cash register.

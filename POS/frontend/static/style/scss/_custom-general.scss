@@ -276,7 +276,7 @@ html.is-electron {
 
   body { padding-top: var(--titlebar-h); }
 
-  .posnic-titlebar {
+  .lakenode-titlebar {
     position: fixed;
     top: 0; left: 0; right: 0;
     height: var(--titlebar-h);
@@ -382,14 +382,14 @@ html.is-electron {
  * where the close button is.
  */
 html.is-electron {
-  .posnic-window-controls {
+  .lakenode-window-controls {
     margin-left: auto;
     display: flex;
     align-self: stretch;
     -webkit-app-region: no-drag;   /* the strip drags; these must stay clickable */
   }
 
-  .posnic-window-control {
+  .lakenode-window-control {
     width: 46px;
     border: 0;
     background: transparent;

@@ -1,5 +1,5 @@
 /* Cache the public UI only. API, authentication and orders always use the network. */
-const CACHE = 'posnic-kitchen-shell-v3';
+const CACHE = 'lakenode-kitchen-shell-v3';
 const FILES = [
   '/kitchen/',
   '/kitchen/board.js',
@@ -20,7 +20,7 @@ self.addEventListener('activate', (event) =>
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('posnic-kitchen-shell-') && key !== CACHE)
+            .filter((key) => key.startsWith('lakenode-kitchen-shell-') && key !== CACHE)
             .map((key) => caches.delete(key))
         )
       )

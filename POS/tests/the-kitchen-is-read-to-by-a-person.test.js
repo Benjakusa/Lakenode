@@ -44,7 +44,7 @@ async function readTo(voices, lines) {
   let handler = null;
 
   const win = {
-    posnic: { kitchenCall: { on: (h) => { handler = h; } } },
+    lakenode: { kitchenCall: { on: (h) => { handler = h; } } },
     speechSynthesis: {
       speaking: false,
       pending: false,

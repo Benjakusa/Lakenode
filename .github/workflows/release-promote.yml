@@ -70,7 +70,7 @@ jobs:
             echo
             echo "### Before merging"
             echo
-            echo "- [ ] Everything here has been tried on develop.posnic.io or locally"
+            echo "- [ ] Everything here has been tried on develop.lakenode.io or locally"
             echo "- [ ] Anything labelled \`QA failed\` has been fixed or reverted"
             echo "- [ ] CI is green"
             echo

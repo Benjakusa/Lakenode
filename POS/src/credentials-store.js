@@ -24,7 +24,7 @@
  *
  * What this is worth, and what it is not, is set out in local-crypto.js. In
  * short: a copied file is dead, casual reading and generic stealers are
- * stopped, and anyone targeting Posnic specifically is not.
+ * stopped, and anyone targeting Lakenode specifically is not.
  */
 
 const fs = require('fs');
@@ -122,7 +122,7 @@ function read(candidatePaths, baseDir, safeStorage) {
  * credentials.
  */
 function buildUri({ username, password }, previousUri) {
-  const fallback = `mongodb://127.0.0.1:${process.env.POSNIC_MONGO_PORT || 47017}/PosnicPro?authSource=admin`;
+  const fallback = `mongodb://127.0.0.1:${process.env.LAKENODE_MONGO_PORT || 47017}/LakenodePro?authSource=admin`;
   const source = previousUri || fallback;
 
   try {

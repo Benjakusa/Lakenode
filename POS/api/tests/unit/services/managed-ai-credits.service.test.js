@@ -7,7 +7,7 @@ jest.mock('../../../src/services/ai-budget', () => ({ monthKey: () => '2026-10' 
 const service = require('../../../src/services/managed-ai-credits.service');
 
 // Real balance arithmetic, races and recovery are tested against MongoDB by
-// ask-posnic-database.integration.test.js; these pin early request validation.
+// ask-lakenode-database.integration.test.js; these pin early request validation.
 test('no managed allowance can be opened without an authenticated shop', async () => {
   await expect(service.ensureAccount({})).rejects.toThrow('shop identity');
   await expect(service.reserve({}, {})).rejects.toThrow('shop identity');

@@ -92,7 +92,7 @@ function createExpoTransport({ accessToken, fetcher = fetch } = {}) {
       const data = checked(
         await post('send', {
           to: token,
-          title: 'Posnic Business',
+          title: 'Lakenode Business',
           body:
             typeof locale === 'string' && Object.hasOwn(messages, locale)
               ? messages[locale]

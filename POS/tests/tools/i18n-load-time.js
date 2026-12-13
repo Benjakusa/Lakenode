@@ -3,7 +3,7 @@
 /*
  * Which t() calls actually run when a module is merely LOADED?
  *
- * Guessing from braces is unreliable here: PosnicPro.js is one object literal
+ * Guessing from braces is unreliable here: LakenodePro.js is one object literal
  * thousands of lines long, stuffed with function-valued properties, and a
  * hand-rolled scanner mis-pairs a brace somewhere and calls the dangerous
  * lines safe. So do not guess - run the file and watch.
@@ -51,7 +51,7 @@ for (const dir of DIRS) {
     const file = path.join(dir, name);
     const src = fs.readFileSync(file, 'utf8');
     const sites = [];
-    const re = /PosnicPro\.i18n\.t\('([^']+)',\s*'((?:[^'\\]|\\.)*)'\)/g;
+    const re = /LakenodePro\.i18n\.t\('([^']+)',\s*'((?:[^'\\]|\\.)*)'\)/g;
     let m;
     let instrumented = '';
     let last = 0;

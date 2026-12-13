@@ -1,7 +1,7 @@
 /* One item identity, optional localized catalogue text. Also bundled in the UI. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.PosnicItemText = factory();
+  else root.LakenodeItemText = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   function locale(value) {

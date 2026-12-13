@@ -7,13 +7,13 @@ test('AI Assist menu follows its opt-in, even when other AI features are enabled
   const dom = new JSDOM('<li id="manage_li_ai"></li><a data-ask-entry></a>', { runScripts: 'outside-only' });
   const w = dom.window;
   w.$ = require('jquery')(w);
-  w.PosnicPro = { local: { get() {} }, demoSamples: { load() {} } };
-  const source = fs.readFileSync('frontend/static/script/js/core/PosnicPro.js', 'utf8');
+  w.LakenodePro = { local: { get() {} }, demoSamples: { load() {} } };
+  const source = fs.readFileSync('frontend/static/script/js/core/LakenodePro.js', 'utf8');
   const start = source.indexOf('    applyModuleSidebar: function () {');
   const end = source.indexOf('\n    },', start);
   const apply = w.eval('(' + source.slice(start, end + 6).replace('applyModuleSidebar:', '') + ')');
   for (const enabled of [undefined, false, true, false]) {
-    w.PosnicPro.local.get = key => key === 'general_settings' ? JSON.stringify({ ai_enabled: true, ask_posnic_enabled: enabled }) : null;
+    w.LakenodePro.local.get = key => key === 'general_settings' ? JSON.stringify({ ai_enabled: true, ask_lakenode_enabled: enabled }) : null;
     apply();
     assert.equal(w.$('#manage_li_ai').css('display') !== 'none', enabled === true);
     assert.equal(w.$('[data-ask-entry]').css('display') !== 'none', enabled === true);

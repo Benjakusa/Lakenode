@@ -27,7 +27,7 @@ const ROOT = path.join(__dirname, '..');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 
 const HEADER = read('frontend', 'layouts', 'header.html');
-const SHELL = read('frontend', 'static', 'script', 'js', 'core', 'PosnicPro.js');
+const SHELL = read('frontend', 'static', 'script', 'js', 'core', 'LakenodePro.js');
 const DASH_HTML = read('frontend', 'modules', 'dashboard.html');
 const DASH_JS = read('frontend', 'static', 'script', 'js', 'modules', 'js', 'dashboard.js');
 const HTML = read('frontend', 'modules', 'settings_write.html');
@@ -36,7 +36,7 @@ const CSS = read('frontend', 'static', 'style', 'css', 'custom.css');
 const REPO = read('api', 'src', 'repositories', 'item.repository.js');
 const ROUTES = read('api', 'src', 'routes', 'items.routes.js');
 
-const samples = SHELL.slice(SHELL.indexOf('PosnicPro.demoSamples = {'), SHELL.indexOf("$(document).on('click', '#demo_data_bar_hide'"));
+const samples = SHELL.slice(SHELL.indexOf('LakenodePro.demoSamples = {'), SHELL.indexOf("$(document).on('click', '#demo_data_bar_hide'"));
 
 test('every page says so while there are samples, once and not twice', () => {
   assert.strictEqual((HEADER.match(/id="demo_data_bar"/g) || []).length, 1, 'the bar is missing, or in the markup twice');
@@ -57,7 +57,7 @@ test('nothing is said until the server says there is something to say', () => {
   assert.match(samples, /url: 'items\/demo\/status'/, 'nothing reads the count');
   assert.match(samples, /self\._status = \{ on: false, total: 0, counts: \{\} \};[\s\S]{0,200}\}\);\s*\},/,
     'a failed count is treated as "there are samples"');
-  assert.match(SHELL, /PosnicPro\.demoSamples\.load\(\);/, 'the shell never asks for the count');
+  assert.match(SHELL, /LakenodePro\.demoSamples\.load\(\);/, 'the shell never asks for the count');
 });
 
 test('the bar and the dashboard card never both speak', () => {
@@ -73,20 +73,20 @@ test('the dashboard says how many of each kind, and removes them from there', ()
     assert.ok(DASH_HTML.includes(`id="${id}"`), `#${id} is missing from the dashboard card`);
   }
   assert.ok(DASH_HTML.includes('lang_demo_card_help'), 'the card does not say the figures on the page include the samples');
-  assert.match(DASH_JS, /PosnicPro\.demoSamples\.load\(function \(status\) \{/, 'the card does not read the count');
+  assert.match(DASH_JS, /LakenodePro\.demoSamples\.load\(function \(status\) \{/, 'the card does not read the count');
   assert.match(DASH_JS, /if \(!status \|\| !status\.on \|\| !\(Number\(status\.total\) > 0\)\)/, 'the card shows with nothing to show');
-  assert.match(DASH_JS, /on\('click', '#demo_card_remove', function \(\) \{\s*PosnicPro\.demoSamples\.remove\(\);/);
+  assert.match(DASH_JS, /on\('click', '#demo_card_remove', function \(\) \{\s*LakenodePro\.demoSamples\.remove\(\);/);
   /* Kept for a month, not for ever: somebody interrupted at the counter
      should be asked again. */
   assert.match(DASH_JS, /30 \* 24 \* 60 \* 60 \* 1000/, 'keeping them quiets the card for ever');
-  assert.match(DASH_JS, /PosnicPro\.local\.set\('demo_card_kept', String\(Date\.now\(\)\)\)/);
+  assert.match(DASH_JS, /LakenodePro\.local\.set\('demo_card_kept', String\(Date\.now\(\)\)\)/);
 });
 
 test('each kind is named by a key a translator is actually offered', () => {
   /* The scanner reads literal t('lang_...') calls; a key held in a variable
      is a key no pack ever gets asked for. */
   for (const key of ['items', 'sales', 'purchases', 'quotes', 'customers', 'suppliers']) {
-    assert.ok(DASH_JS.includes(`PosnicPro.i18n.t('lang_demo_kind_${key}'`), `lang_demo_kind_${key} is not a literal call`);
+    assert.ok(DASH_JS.includes(`LakenodePro.i18n.t('lang_demo_kind_${key}'`), `lang_demo_kind_${key} is not a literal call`);
   }
 });
 
@@ -102,11 +102,11 @@ test('one removal, reached from all three doors', () => {
   assert.ok(remove.indexOf("url: 'settings/group/features'") < remove.indexOf("url: 'items/demo'"),
     'the samples are removed before the switch is off');
   assert.match(remove, /module_demo_data_enable: false/);
-  assert.match(remove, /PosnicPro\.settings\._demoWasOn = false;/, 'the next settings save would ask to remove them again');
+  assert.match(remove, /LakenodePro\.settings\._demoWasOn = false;/, 'the next settings save would ask to remove them again');
   assert.match(remove, /harmless = \/nothing\|no sample\|not found\/i\.test\(msg\)/, 'nothing to remove is reported as a failure');
   /* All three doors, one implementation. */
-  assert.match(JS, /removeAll: function \(\) \{\s*PosnicPro\.demoSamples\.remove\(\);\s*\},/, 'the settings page keeps its own copy of the deletion');
-  assert.match(SHELL, /on\('click', '#demo_data_bar_remove', function \(\) \{\s*PosnicPro\.demoSamples\.remove\(\);/);
+  assert.match(JS, /removeAll: function \(\) \{\s*LakenodePro\.demoSamples\.remove\(\);\s*\},/, 'the settings page keeps its own copy of the deletion');
+  assert.match(SHELL, /on\('click', '#demo_data_bar_remove', function \(\) \{\s*LakenodePro\.demoSamples\.remove\(\);/);
   assert.match(DASH_JS, /on\('click', '#demo_card_remove'/);
   /* And when it is done, nothing anywhere still claims there are samples. */
   const done = samples.slice(samples.indexOf('    _done: function'));
@@ -139,7 +139,7 @@ test('every wording that removes samples says what is NOT removed', () => {
   const pane = HTML.slice(HTML.indexOf('id="v-pills-demodata"'), HTML.indexOf('id="v-pills-quotes"'));
   assert.match(pane, /Nothing you created yourself is removed/, 'the page');
   assert.match(samples, /Nothing you created yourself is removed/, 'the confirmation shared by all three doors');
-  const featureConfirm = JS.slice(JS.indexOf('PosnicPro.settings.confirmDemoOff = function'));
+  const featureConfirm = JS.slice(JS.indexOf('LakenodePro.settings.confirmDemoOff = function'));
   assert.match(featureConfirm.slice(0, 1200), /Nothing you created yourself is removed/, 'the Features switch');
   assert.match(JS, /Off removes the samples and nothing of your own/, 'the feature card still says only "Off removes them"');
   assert.match(pane, /Records you created yourself are never touched/, 'swapping trades does not promise it either');

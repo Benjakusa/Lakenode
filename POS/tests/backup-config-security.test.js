@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const BackupManager = require('../src/backup-manager');
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-backup-security-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-backup-security-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const m = new BackupManager({ userDataPath: root });
   m.defaultConfig.path = path.join(root, 'backups');
@@ -54,7 +54,7 @@ test('delete protects root and unrelated data; deletes only a backup child', (t)
   assert.equal(m.deleteBackup(root).success, false);
   assert.equal(m.deleteBackup(other).success, false);
   assert.equal(fs.readFileSync(path.join(other, 'keep.txt'), 'utf8'), 'keep');
-  const backup = path.join(root, 'posnic-backup-test');
+  const backup = path.join(root, 'lakenode-backup-test');
   fs.mkdirSync(backup);
   fs.writeFileSync(
     path.join(backup, 'manifest.json'),
@@ -67,7 +67,7 @@ test('delete refuses a junction escaping the root', (t) => {
   const { m, root } = fixture(t);
   const outside = path.join(root, 'outside');
   fs.mkdirSync(outside);
-  const link = path.join(m.loadConfig().path, 'posnic-backup-link');
+  const link = path.join(m.loadConfig().path, 'lakenode-backup-link');
   fs.symlinkSync(outside, link, 'junction');
   assert.equal(m.deleteBackup(link).success, false);
   assert.equal(fs.existsSync(outside), true);

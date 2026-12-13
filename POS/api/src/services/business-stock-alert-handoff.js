@@ -93,7 +93,7 @@ function createStockAlertHandoff(db, { send, now = Date.now } = {}) {
     indexed = false;
   return {
     async tick(branch) {
-      if (process.env.POSNIC_DESKTOP !== '1' || isMultiTenant()) fail('desktop_required');
+      if (process.env.LAKENODE_DESKTOP !== '1' || isMultiTenant()) fail('desktop_required');
       if (
         ![branch?.id, branch?.license].every(
           (id) => typeof id === 'string' && /^[a-f\d]{24}$/.test(id)

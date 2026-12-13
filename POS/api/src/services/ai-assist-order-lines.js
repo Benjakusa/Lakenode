@@ -1,7 +1,7 @@
 'use strict';
 const dashboard = require('../controllers/dashboard.controller');
-const drafts = require('./ask-posnic-sale-draft.service');
-const { activeCatalog } = require('./ask-posnic-catalog');
+const drafts = require('./ask-lakenode-sale-draft.service');
+const { activeCatalog } = require('./ask-lakenode-catalog');
 
 const units = 'one two three four five six seven eight nine'.split(' ');
 const small = [

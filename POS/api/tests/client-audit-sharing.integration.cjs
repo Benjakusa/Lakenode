@@ -112,9 +112,9 @@ test('cloud worker rejects forged policy and desktop never writes foreign-branch
   await db.collection('branches').updateOne({ _id: source.branch_id }, { $set: { catalogue_apply_all_branches: true, catalogue_policy: { actor: String(req.user._id), signature: 'forged' } } });
   await sharing.drain(db);
   assert.equal(await db.collection('items').countDocuments(), 1);
-  process.env.POSNIC_DESKTOP = '1';
+  process.env.LAKENODE_DESKTOP = '1';
   try { await assert.rejects(sharing.distribute(req, [source._id]), /cloud admin/); await sharing.drain(db); }
-  finally { delete process.env.POSNIC_DESKTOP; }
+  finally { delete process.env.LAKENODE_DESKTOP; }
 });
 
 test('category ordering is numeric by SKU and isolated from foreign categories', async () => {
@@ -154,8 +154,8 @@ test('stock audit branch selection is membership checked and desktop cannot targ
   req.query={targetBranchId:String(targetBranch)};
   assert.equal((await sheets.scoped(req)).tenantContext.branchId,String(targetBranch));
   req.query.targetBranchId=String(new ObjectId());await assert.rejects(sheets.scoped(req),/unauthorized/);
-  req.query.targetBranchId=String(targetBranch);process.env.POSNIC_DESKTOP='1';
-  try{await assert.rejects(sheets.scoped(req),/cloud/);}finally{delete process.env.POSNIC_DESKTOP;}
+  req.query.targetBranchId=String(targetBranch);process.env.LAKENODE_DESKTOP='1';
+  try{await assert.rejects(sheets.scoped(req),/cloud/);}finally{delete process.env.LAKENODE_DESKTOP;}
 });
 test('price expansion applies edited SKU to selected branches and reuses blank exported rows', async () => {
   const price=require('../src/services/price-sheet'),scope=require('../src/services/price-scope');

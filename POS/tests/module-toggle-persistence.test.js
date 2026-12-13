@@ -48,7 +48,7 @@ test('every toggle the client payload sends is persisted by updateCommonSettings
   // the request send. Collect every toggle key mentioned there.
   const payloadStart = client.indexOf("'setting/updateCommonSettings'");
   assert.ok(payloadStart >= 0, 'client updateCommonSetting payload not found');
-  const payload = client.slice(payloadStart, client.indexOf('PosnicPro.put', payloadStart));
+  const payload = client.slice(payloadStart, client.indexOf('LakenodePro.put', payloadStart));
   const sent = [...new Set(payload.match(TOGGLE_RE) || [])];
   assert.ok(sent.length >= 10, `expected the payload to carry the toggle keys, found ${sent.length}`);
 

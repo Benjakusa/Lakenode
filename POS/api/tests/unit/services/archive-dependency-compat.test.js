@@ -21,7 +21,7 @@ test('patched archive dependencies preserve workbook export and import', async (
 });
 
 test('legacy archive utilities work with patched glob and honor ignore paths', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'posnic-archive-{test}-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lakenode-archive-{test}-'));
   try {
     fs.writeFileSync(path.join(dir, 'public.txt'), 'test');
     fs.writeFileSync(path.join(dir, 'private.txt'), 'test');

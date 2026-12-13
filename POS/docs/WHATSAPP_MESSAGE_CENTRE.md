@@ -35,7 +35,7 @@ Targeted API tests cover campaign selection and dispatch, branch/tenant exclusio
 
 ## Test-account verification — 20 October 2026
 
-The isolated deployment serves only `sridharbalasubramani.posnic.io` on port 6562. The hourly migration job had moved its route back to the shared shard on port 6500, causing UI/API version mismatches. The existing operator route-pin mechanism now excludes this hostname from bulk migration. Both nginx route maps select 6562; nginx validation and the migration helper's pin check pass. Rollback must remove this hostname's pin and change only its two route entries back to 6500. Other shops were not redeployed.
+The isolated deployment serves only `sridharbalasubramani.lakenode.io` on port 6562. The hourly migration job had moved its route back to the shared shard on port 6500, causing UI/API version mismatches. The existing operator route-pin mechanism now excludes this hostname from bulk migration. Both nginx route maps select 6562; nginx validation and the migration helper's pin check pass. Rollback must remove this hostname's pin and change only its two route entries back to 6500. Other shops were not redeployed.
 
 The UI now distinguishes linked authentication from enabled sending, validates international numbers, disables duplicate test submissions, handles HTTP failures, and provides inline outcomes. The scan sender strips E.164 formatting before constructing a WhatsApp recipient ID and does not mark customer conversations read merely to send a message. No message is automatically retried after an uncertain result. Report email uses the same navigation and retains its original form.
 
@@ -43,7 +43,7 @@ Local verification: 218 API tests passed before the recipient regression was add
 
 Follow-up connection checks: the isolated client failed during cached-page initialization. Loading the current WhatsApp page with `webVersionCache: { type: 'none' }` restored QR generation. Concurrent initialization requests are coalesced, stale disconnect events cannot remove a replacement client, and failed initialization clears its pending state so the UI offers retry. The sender suite now passes 64 tests. Phone re-link on the pinned deployment is required before confirming live delivery; the previous shared-release session is not copied between servers.
 
-Recipient follow-up: the reported “No LID for user” has an upstream issue in whatsapp-web.js (#3834). The sender now calls the documented getNumberId lookup and getContactLidAndPhone mapping, uses a matching returned LID when available, and refuses unresolved/unregistered recipients before send. There is no automatic resend. Provider stack traces are replaced with actionable UI errors. The client uses its actual browser user agent instead of the library's old default and identifies itself as Posnic. The sender regression suite passes 66 tests; this is not yet live-delivery evidence. The user reports two existing linked devices and a phone-side linking refusal; the exact phone error is still needed if the updated link attempt fails.
+Recipient follow-up: the reported “No LID for user” has an upstream issue in whatsapp-web.js (#3834). The sender now calls the documented getNumberId lookup and getContactLidAndPhone mapping, uses a matching returned LID when available, and refuses unresolved/unregistered recipients before send. There is no automatic resend. Provider stack traces are replaced with actionable UI errors. The client uses its actual browser user agent instead of the library's old default and identifies itself as Lakenode. The sender regression suite passes 66 tests; this is not yet live-delivery evidence. The user reports two existing linked devices and a phone-side linking refusal; the exact phone error is still needed if the updated link attempt fails.
 
 
 ## Messaging organization — October 2026
@@ -61,7 +61,7 @@ Email connection settings now have their own Save action, using the existing par
 
 Report delivery supports sales, profit and current low stock by email or WhatsApp. Daily sales/profit use the previous completed calendar day, weekly uses seven completed days and monthly uses the previous full month with delivery on the first. These are not register-close events. The send hour and IANA time zone are explicit. New schedules are off unless the owner explicitly enables them.
 
-Messaging report routes are super-admin-only, scoped to authenticated shop and outlet. The existing durable report runner validates the owner's active account and outlet access at delivery time. Messaging schedules do not require the separate AI Assist feature switch. They share its lease, interrupted-delivery review and provider acknowledgement handling. They remain execution-local in ask_posnic_schedules; no cloud/local replication is introduced.
+Messaging report routes are super-admin-only, scoped to authenticated shop and outlet. The existing durable report runner validates the owner's active account and outlet access at delivery time. Messaging schedules do not require the separate AI Assist feature switch. They share its lease, interrupted-delivery review and provider acknowledgement handling. They remain execution-local in ask_lakenode_schedules; no cloud/local replication is introduced.
 
 Validation: UI tests cover service grouping, monthly selection and default-off saves. Scheduler tests cover year rollover and a leap-year monthly range. Controller tests cover role, outlet/source isolation, default-off and invalid channel/time zone. Real email/WhatsApp report delivery must still be verified with a configured sender and an explicitly chosen recipient; no financial report was sent during layout testing.
 
@@ -92,7 +92,7 @@ section records the current results and supersedes those initial states.
   allows 90 seconds, rejects stale client events, and recovers from string errors.
   The UI continues connection-status polling after linking and releases failed
   initialization controls. No blind resend is introduced.
-- MSG91: configured the approved POSNIC receipt template with `name` and `url`
+- MSG91: configured the approved LAKENODE receipt template with `name` and `url`
   variables. Generic messages require their own compatible approved template.
   The balance-reminder template visible in MSG91 was marked failed by DLT.
   The initial receipt test was accepted but the user did not receive it, and
@@ -109,7 +109,7 @@ section records the current results and supersedes those initial states.
   are not copied to history. The synchronization authority above is unchanged.
 - Email: Brevo accepted the synthetic receipt, summary and one diagnostic message,
   but the user received none. The signed-in Brevo dashboard confirms the correct
-  Posnic account, an authorized server IP, and no suppression entry for the test
+  Lakenode account, an authorized server IP, and no suppression entry for the test
   recipient. Both dashboard and API show no delivery events for the tests.
   Do not label these emails delivered or report the email workflow as passed.
   Provider tracing is still required; no credentials or security settings changed.
@@ -174,9 +174,9 @@ Latest verification: 17 API suites / 438 tests passed; 20 messaging and receipt 
 
 Twilio phone verification returned a processing error. The owner completed a Vonage trial and explicitly supplied its API secret. A direct Messages API SMS to the owner-approved number ending 1161 was accepted at 19:59:56 IST and confirmed received. The dashboard's own demo button failed, so that attempt was not counted as success.
 
-Posnic now offers `vonage_messages` alongside the unchanged legacy `vonage` adapter. It uses the Messages API JSON contract, Basic authentication, and requires HTTP 202 plus a message UUID. Legacy account selection remains intact. Setup help explains the choice; secrets use the existing masked, installation-local messaging settings. No new business collection, sync lane, schedule, or automatic customer send was introduced.
+Lakenode now offers `vonage_messages` alongside the unchanged legacy `vonage` adapter. It uses the Messages API JSON contract, Basic authentication, and requires HTTP 202 plus a message UUID. Legacy account selection remains intact. Setup help explains the choice; secrets use the existing masked, installation-local messaging settings. No new business collection, sync lane, schedule, or automatic customer send was introduced.
 
-The isolated test account was switched to Vonage Messages API after preserving its prior MSG91 configuration in a mode-0600 backup on the test server. The Posnic Send test action was accepted at 20:04:30 IST and appears in Vonage's log as `db96691f-5784-4ed6-af2d-99258a3decff`. The owner separately confirmed this second SMS arrived, establishing end-to-end delivery from Posnic through Vonage to the handset. Receipt-link and reminder delivery still require their own workflow checks.
+The isolated test account was switched to Vonage Messages API after preserving its prior MSG91 configuration in a mode-0600 backup on the test server. The Lakenode Send test action was accepted at 20:04:30 IST and appears in Vonage's log as `db96691f-5784-4ed6-af2d-99258a3decff`. The owner separately confirmed this second SMS arrived, establishing end-to-end delivery from Lakenode through Vonage to the handset. Receipt-link and reminder delivery still require their own workflow checks.
 
 Targeted provider/settings/service tests: 3 suites, 30 tests passed; frontend assets built. Credentials were not added to repository files. MSG91 support separately confirmed that the rejected SMS URL needs DLT whitelisting. Email delivery remains under investigation.
 
@@ -186,7 +186,7 @@ This section supersedes the earlier timer failure. The actual scheduled worker s
 
 Three defects were repaired: headless Chromium inherited a short-lived Linux desktop D-Bus session and aborted when it disconnected; WhatsApp Web message-key serialization changed upstream; and timer-driven delivery lacked the request's shop context and BSON license type. The isolated dependency patch implements the message-key compatibility approach in https://github.com/wwebjs/whatsapp-web.js/pull/201901 alongside the existing media fix. It is idempotent and refuses to modify shared dependencies. Missing send references are uncertain outcomes, not successes.
 
-The shared shard now excludes `sridharbalasubramani.posnic.io` through `SHARD_EXCLUDE_HOSTS`, excluding the whole tenant and its aliases from HTTP and background work. The shared file received only this guarded exclusion hook and helper, with a backup retained; other shared application code and dependencies were not deployed. The shared test-host route returns 404 while the isolated route returns 200. PM2 configuration was saved. Future shared releases must retain the exclusion hook and environment setting while this isolated deployment is active.
+The shared shard now excludes `sridharbalasubramani.lakenode.io` through `SHARD_EXCLUDE_HOSTS`, excluding the whole tenant and its aliases from HTTP and background work. The shared file received only this guarded exclusion hook and helper, with a backup retained; other shared application code and dependencies were not deployed. The shared test-host route returns 404 while the isolated route returns 200. PM2 configuration was saved. Future shared releases must retain the exclusion hook and environment setting while this isolated deployment is active.
 
 SMS workflow checks: receipt accepted at 21:23, credit reminder at 21:23, explicit single-customer campaign at 21:25, reward service at 21:26. Dry-run sent zero; campaign repeat was rejected; duplicate reward issuance returned duplicate; the synthetic coupon was voided. Temporary reminder customer and balance were removed and prior settings restored. These additional SMS messages have provider records but no individual handset confirmations. The earlier connection SMS is owner-confirmed.
 

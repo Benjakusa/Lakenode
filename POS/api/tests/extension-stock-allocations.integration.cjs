@@ -32,7 +32,7 @@ async function fixture() {
   };
   await db.collection('items').insertOne(item);
   const command = {
-    extensionId: 'posnic.example',
+    extensionId: 'lakenode.example',
     operationId: 'basket-command-0001',
     lines: [{ itemId: String(item._id), quantityMilli: 2000 }],
   };

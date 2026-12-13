@@ -4,23 +4,23 @@ const { names: languageNames } = require('../services/ai-assist-languages');
 const { includedCloudAssist } = require('../services/ai-assist-usage');
 const dashboardController = require('./dashboard.controller');
 const sessionFilterUtil = require('../utils/session-filter.util');
-const assistant = require('../services/ask-posnic.service');
-const conversation = require('../services/ask-posnic-conversation');
-const platform = require('../services/ask-posnic-platform.service');
+const assistant = require('../services/ask-lakenode.service');
+const conversation = require('../services/ask-lakenode-conversation');
+const platform = require('../services/ask-lakenode-platform.service');
 const ai = require('../services/ai.service');
 const PurchaseOrderRepository = require('../repositories/purchase-order.repository');
 const InventoryCountRepository = require('../repositories/inventory-count.repository');
 const InvoiceRepository = require('../repositories/invoice.repository');
 const knowledgeDocument = require('../services/knowledge-document.service');
 const managedCredits = require('../services/managed-ai-credits.service');
-const schedules = require('../services/ask-posnic-schedule.service');
+const schedules = require('../services/ask-lakenode-schedule.service');
 const CampaignService = require('../services/campaign.service');
-const scheduleRunner = require('../services/ask-posnic-runner.service');
-const outletInsights = require('../services/ask-posnic-outlet-insights.service');
+const scheduleRunner = require('../services/ask-lakenode-runner.service');
+const outletInsights = require('../services/ask-lakenode-outlet-insights.service');
 const stockReceived = require('../services/ai-assist-stock-received');
 const employeeDirectory = require('../services/ai-assist-employees');
-const reorder = require('../services/ask-posnic-reorder.service');
-const { excerptAnswer } = require('../services/ask-posnic-retrieval');
+const reorder = require('../services/ask-lakenode-reorder.service');
+const { excerptAnswer } = require('../services/ask-lakenode-retrieval');
 
 function requireReorderAccess(req, preferences) {
   if (
@@ -68,11 +68,11 @@ function scheduleContext(req) {
   };
 }
 
-class AskPosnicController {
+class AskLakenodeController {
   async recoveryStatus(req, res) {
     if (!isOwner(req))
       return res.status(403).json({ type: 'error', message: 'Owner access is required.' });
-    const data = await require('../services/ask-posnic-recovery.service').inspect(
+    const data = await require('../services/ask-lakenode-recovery.service').inspect(
       await require('../models/base.model').getDb(),
       aiContext(req)
     );
@@ -158,7 +158,7 @@ class AskPosnicController {
         : null;
     const ownSearch =
       isOwner(req) && aiMode === 'own_key' && preferences.own_key_semantic === true
-        ? await require('../services/ask-posnic-own-key-embedding.service').status(
+        ? await require('../services/ask-lakenode-own-key-embedding.service').status(
             aiContext(req),
             preferences.own_key_semantic_budget
           )
@@ -204,12 +204,12 @@ class AskPosnicController {
         own_key_search: ownSearch,
         billing_unavailable: billingUnavailable,
         billing_url:
-          isOwner(req) && process.env.ASK_POSNIC_BILLING_URL
+          isOwner(req) && process.env.ASK_LAKENODE_BILLING_URL
             ? 'https://www.posnic.com/account#managed-ai'
             : null,
         admin: isOwner(req),
         preferences,
-        feature_catalog: require('../services/ask-posnic-feature-catalog').catalog(
+        feature_catalog: require('../services/ask-lakenode-feature-catalog').catalog(
           preferences,
           req.user,
           (type) => canPrepare(req, type),
@@ -398,7 +398,7 @@ class AskPosnicController {
           action = 'support';
         } else {
           answer =
-            'On the computer that stores your shop database, open the Posnic desktop app as a branch administrator. Go to Settings → Backup & Recovery, check the Backup folder and choose Back up now. When Backup completed appears, open Browse backups & restore to verify the new entry.';
+            'On the computer that stores your shop database, open the Lakenode desktop app as a branch administrator. Go to Settings → Backup & Recovery, check the Backup folder and choose Back up now. When Backup completed appears, open Browse backups & restore to verify the new entry.';
         }
         const conversation_id = await platform.saveMessage(req, req.body.conversation_id, 'user', {
           question,
@@ -498,9 +498,9 @@ class AskPosnicController {
           const state = req.assistAccess.state;
           const answer =
             state === 'expired'
-              ? 'Renew Posnic Cloud to change settings through AI Assist.'
+              ? 'Renew Lakenode Cloud to change settings through AI Assist.'
               : state === 'community'
-                ? 'Changing settings through AI Assist is available in Posnic Cloud. Would you like to try Cloud with this shop?'
+                ? 'Changing settings through AI Assist is available in Lakenode Cloud. Would you like to try Cloud with this shop?'
                 : 'Cloud access could not be verified. Check the connection before changing settings through chat.';
           const conversation_id = await platform.saveMessage(
             req,
@@ -634,33 +634,33 @@ class AskPosnicController {
           tax: 'add a tax rate',
         };
         let task = 'record sales through AI Assist';
-        let offer = 'Sorry, recording a sale through AI Assist is only available in Posnic Cloud.';
+        let offer = 'Sorry, recording a sale through AI Assist is only available in Lakenode Cloud.';
         if (op) {
           task = catalogTasks[op.kind] + ' through AI Assist';
-          offer = 'You can ' + task + ' with Posnic Cloud.';
+          offer = 'You can ' + task + ' with Lakenode Cloud.';
         } else if (pdfRequest) {
           task = 'turn PDF line items into a sales quotation or purchase order';
           offer =
-            'With Posnic Cloud, you can read a PDF on this device, match its items to your catalog, and review a sales quotation or purchase order before saving.';
+            'With Lakenode Cloud, you can read a PDF on this device, match its items to your catalog, and review a sales quotation or purchase order before saving.';
         } else if (recordedTotal && assistant.allTime.test(question)) {
           task = 'see all-time sales for your outlet';
-          offer = 'With Posnic Cloud, AI Assist can total all recorded sales for your outlet.';
+          offer = 'With Lakenode Cloud, AI Assist can total all recorded sales for your outlet.';
         } else if (recordedTotal) {
           task = 'total your receipts by payment method in chat';
           offer =
-            'With Posnic Cloud, AI Assist can report sales by payment method for your chosen period.';
+            'With Lakenode Cloud, AI Assist can report sales by payment method for your chosen period.';
         } else if (rankedBills) {
           task = 'rank your largest bills in chat';
-          offer = 'With Posnic Cloud, AI Assist can rank the receipts for your chosen period.';
+          offer = 'With Lakenode Cloud, AI Assist can rank the receipts for your chosen period.';
         } else if (largestBill) {
           task = 'look up the largest bill in chat';
-          offer = 'With Posnic Cloud, AI Assist can find the largest bill for you.';
+          offer = 'With Lakenode Cloud, AI Assist can find the largest bill for you.';
         } else if (peakHour) {
           task = 'find the hour with the highest recorded sales';
-          offer = 'With Posnic Cloud, AI Assist can compare hourly sales totals at your outlet.';
+          offer = 'With Lakenode Cloud, AI Assist can compare hourly sales totals at your outlet.';
         } else if (peakDay) {
           task = 'find your highest sales day';
-          offer = 'With Posnic Cloud, AI Assist can compare daily sales totals at your outlet.';
+          offer = 'With Lakenode Cloud, AI Assist can compare daily sales totals at your outlet.';
         }
         let answer =
           'I couldn’t verify this shop’s Cloud access. Check your connection to ' + task + '.';
@@ -714,7 +714,7 @@ class AskPosnicController {
         !contextNeeded && recent && !recent.period
           ? await platform.previousAnswer(req, req.body?.conversation_id)
           : priorAnswer;
-      const routing = require('../services/ask-posnic-routing');
+      const routing = require('../services/ask-lakenode-routing');
       let customerName =
         routing.namedRevenue(question) ||
         (followup.intent === 'customer_revenue' ? previous?.customer_name : null);
@@ -911,7 +911,7 @@ class AskPosnicController {
       }
       const help = assistant.answerHelp(intent);
       if (intent === 'features_help') {
-        const rows = require('../services/ask-posnic-feature-catalog').catalog(
+        const rows = require('../services/ask-lakenode-feature-catalog').catalog(
           preferences,
           req.user,
           (type) => canPrepare(req, type),
@@ -922,7 +922,7 @@ class AskPosnicController {
           intent,
           conversation_id: conversationId,
           mode: 'direct',
-          source: 'Posnic feature catalog',
+          source: 'Lakenode feature catalog',
           answer:
             groups
               .map(
@@ -940,10 +940,10 @@ class AskPosnicController {
               .filter((row) => row.mode === 'action' && row.enabled)
               .map((row) => row.name)
               .join(', ') +
-            '. Other operations use their module pages. Normal Posnic permissions and enabled features apply.',
+            '. Other operations use their module pages. Normal Lakenode permissions and enabled features apply.',
         };
         await platform.saveMessage(req, conversationId, 'assistant', data);
-        return res.json({ type: 'success', message: 'Posnic capabilities', data });
+        return res.json({ type: 'success', message: 'Lakenode capabilities', data });
       }
       if (
         [
@@ -984,7 +984,7 @@ class AskPosnicController {
           }
           let payload;
           try {
-            payload = await require('../services/ask-posnic-sale-draft.service').prepare(
+            payload = await require('../services/ask-lakenode-sale-draft.service').prepare(
               await dashboardController.ensureContext(req),
               { lines_text: (sale[1] || '1') + ' x ' + sale[2] }
             );
@@ -1051,7 +1051,7 @@ class AskPosnicController {
                     : 'Campaign drafts',
         };
         if (actionType === 'sale_checkout') {
-          data.action.lines_text = require('../services/ask-posnic-sale-request').linesFromQuestion(
+          data.action.lines_text = require('../services/ask-lakenode-sale-request').linesFromQuestion(
             question
           );
           data.source = 'Current outlet catalog and checkout';
@@ -1065,9 +1065,9 @@ class AskPosnicController {
         return res.json({ type: 'success', data });
       }
       if (intent === 'unknown' || help) {
-        await require('../services/ask-posnic-knowledge-sync.service')
+        await require('../services/ask-lakenode-knowledge-sync.service')
           .sync(req)
-          .catch(() => console.warn('[ask-posnic] published knowledge sync unavailable'));
+          .catch(() => console.warn('[ask-lakenode] published knowledge sync unavailable'));
         let matches = await platform.retrieve(req, question);
         let answer;
         let reason;
@@ -1093,7 +1093,7 @@ class AskPosnicController {
               selection: req.body.assist_model || 'standard',
             };
             const generated =
-              await require('../services/ask-posnic-grounding.service').answerWithCache(
+              await require('../services/ask-lakenode-grounding.service').answerWithCache(
                 question,
                 matches,
                 preferences,
@@ -1384,7 +1384,7 @@ class AskPosnicController {
             message: 'Your role cannot view promotion totals.',
             data: null,
           });
-        const promotions = require('../services/ask-posnic-promotion-insights.service');
+        const promotions = require('../services/ask-lakenode-promotion-insights.service');
         const result = await promotions.read(model, filtered);
         const data = {
           intent,
@@ -1414,7 +1414,7 @@ class AskPosnicController {
             message: 'Your role cannot view commerce insights.',
             data: null,
           });
-        const insights = require('../services/ask-posnic-commerce-insights.service');
+        const insights = require('../services/ask-lakenode-commerce-insights.service');
         const result = await insights.read(model, filtered, intent);
         const data = {
           intent,
@@ -1440,7 +1440,7 @@ class AskPosnicController {
             message: 'Your role cannot view sales trend totals.',
             data: null,
           });
-        const trends = require('../services/ask-posnic-trends.service');
+        const trends = require('../services/ask-lakenode-trends.service');
         const interval = intent === 'hourly_sales' ? 'hour' : 'day';
         const rows = await trends.read(model, filtered, interval);
         const data = {
@@ -1900,7 +1900,7 @@ class AskPosnicController {
         data: null,
       });
     try {
-      const payload = await require('../services/ask-posnic-sale-draft.service').prepare(
+      const payload = await require('../services/ask-lakenode-sale-draft.service').prepare(
         await dashboardController.ensureContext(req),
         { lines_text: req.body?.lines_text }
       );
@@ -1951,20 +1951,20 @@ class AskPosnicController {
         payload = await reorder.prepare(await dashboardController.ensureContext(req), payload);
       }
       if (type === 'purchase_order' && payload.source === 'low_stock') {
-        payload = await require('../services/ask-posnic-inventory-drafts.service').lowStock(
+        payload = await require('../services/ask-lakenode-inventory-drafts.service').lowStock(
           await dashboardController.ensureContext(req)
         );
       } else if (type === 'stock_count') {
-        payload = await require('../services/ask-posnic-inventory-drafts.service').stockCount(
+        payload = await require('../services/ask-lakenode-inventory-drafts.service').stockCount(
           await dashboardController.ensureContext(req)
         );
       } else if (type === 'sale_draft') {
-        payload = await require('../services/ask-posnic-sale-draft.service').prepare(
+        payload = await require('../services/ask-lakenode-sale-draft.service').prepare(
           await dashboardController.ensureContext(req),
           payload
         );
       } else if (type === 'supplier_message') {
-        payload = await require('../services/ask-posnic-supplier-message.service').prepare(
+        payload = await require('../services/ask-lakenode-supplier-message.service').prepare(
           await dashboardController.ensureContext(req),
           payload
         );
@@ -2006,7 +2006,7 @@ class AskPosnicController {
         req,
         req.body?.token,
         async (type, payload, draft) => {
-          const actionContext = { ...context, askPosnicAction: { id: String(draft._id), step: 0 } };
+          const actionContext = { ...context, askLakenodeAction: { id: String(draft._id), step: 0 } };
           const preferences = await platform.getPreferences(req);
           if (!platform.capabilityAllowed(preferences, 'actions', req.user))
             throw new Error('AI Assist actions are not enabled for your role.');
@@ -2016,7 +2016,7 @@ class AskPosnicController {
           if (type === 'purchase_order' && payload.source === 'demand')
             requireReorderAccess(req, preferences);
           if (['purchase_order', 'stock_count'].includes(type))
-            await require('../services/ask-posnic-action-validation.service').validateInventory(
+            await require('../services/ask-lakenode-action-validation.service').validateInventory(
               type,
               payload,
               await dashboardController.ensureContext(req)
@@ -2036,7 +2036,7 @@ class AskPosnicController {
                       : 'Prepared from low-stock review',
                 },
                 '',
-                { ...actionContext, askPosnicAction: { id: String(draft._id), step } }
+                { ...actionContext, askLakenodeAction: { id: String(draft._id), step } }
               );
               if (!result.status)
                 throw new Error(result.message || 'Could not create purchase order draft');
@@ -2064,7 +2064,7 @@ class AskPosnicController {
             return { campaign: result.data };
           }
           if (type === 'sale_draft') {
-            await require('../services/ask-posnic-sale-draft.service').validate(
+            await require('../services/ask-lakenode-sale-draft.service').validate(
               await dashboardController.ensureContext(req),
               payload
             );
@@ -2077,7 +2077,7 @@ class AskPosnicController {
             return { quotation: result.data };
           }
           if (type === 'supplier_message') {
-            const messages = require('../services/ask-posnic-supplier-message.service');
+            const messages = require('../services/ask-lakenode-supplier-message.service');
             await messages.validate(await dashboardController.ensureContext(req), payload);
             return { supplier_message: await messages.save(payload, actionContext) };
           }
@@ -2125,15 +2125,15 @@ class AskPosnicController {
         if (type === 'purchase_order' && payload.source === 'demand')
           requireReorderAccess(req, preferences);
         if (['purchase_order', 'stock_count'].includes(type))
-          return require('../services/ask-posnic-action-validation.service').validateInventory(
+          return require('../services/ask-lakenode-action-validation.service').validateInventory(
             type,
             payload,
             model
           );
         if (type === 'sale_draft')
-          return require('../services/ask-posnic-sale-draft.service').validate(model, payload);
+          return require('../services/ask-lakenode-sale-draft.service').validate(model, payload);
         if (type === 'supplier_message')
-          return require('../services/ask-posnic-supplier-message.service').validate(
+          return require('../services/ask-lakenode-supplier-message.service').validate(
             model,
             payload
           );
@@ -2161,7 +2161,7 @@ class AskPosnicController {
     return res.json({
       type: 'success',
       message: 'Your saved supplier-message drafts',
-      data: await require('../services/ask-posnic-supplier-message.service').list(req),
+      data: await require('../services/ask-lakenode-supplier-message.service').list(req),
     });
   }
 
@@ -2241,4 +2241,4 @@ class AskPosnicController {
   }
 }
 
-module.exports = new AskPosnicController();
+module.exports = new AskLakenodeController();

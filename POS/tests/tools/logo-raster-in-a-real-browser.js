@@ -13,7 +13,7 @@
  * hidden window gives a real canvas and a real image decoder. It loads a page
  * from the running dev server so the image is SAME ORIGIN and the canvas is
  * not tainted, injects the real jQuery and the real receipt-data.js, points an
- * <img> at the shop's actual logo file, and calls PosnicPro.receiptLogo.
+ * <img> at the shop's actual logo file, and calls LakenodePro.receiptLogo.
  *
  * Then it checks the bitmap against the source rather than against itself:
  *
@@ -34,7 +34,7 @@ const fs = require('fs');
 const { app, BrowserWindow } = require('electron');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SERVER = process.env.POSNIC_DEV_URL || 'http://localhost:3000';
+const SERVER = process.env.LAKENODE_DEV_URL || 'http://localhost:3000';
 const LOGO = '/static/images/default/store.png';
 
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
@@ -54,7 +54,7 @@ function jqueryPath() {
 /** Everything that happens inside the page, as source, because it must. */
 function pageScript(receiptData, logoUrl) {
   return `(async () => {
-    window.PosnicPro = {
+    window.LakenodePro = {
       BRAND_URL: 'https://www.posnic.com',
       local: { get: () => '' },
     };
@@ -77,7 +77,7 @@ function pageScript(receiptData, logoUrl) {
       img.onerror = () => no(new Error('the logo did not load from ${logoUrl}'));
     });
 
-    const logo = window.PosnicPro.receiptLogo('80');
+    const logo = window.LakenodePro.receiptLogo('80');
     return {
       source: { w: img.naturalWidth, h: img.naturalHeight },
       logo: logo ? { width: logo.width, height: logo.height, data: logo.data } : null,
@@ -144,7 +144,7 @@ app.whenReady().then(async () => {
     );
   } catch (e) {
     console.error('\n  could not run in the browser: ' + e.message);
-    console.error('  is the dev server up?  npm run dev   (or set POSNIC_DEV_URL)\n');
+    console.error('  is the dev server up?  npm run dev   (or set LAKENODE_DEV_URL)\n');
     app.exit(1);
     return;
   }

@@ -738,7 +738,7 @@ router.post('/returnSales', bindController(salesController.returnSales));
 // PHP: exportSales() - Export sales data
 router.post('/exportSales', bindController(salesController.exportSales));
 
-// Frontend POSTs to lowercase /exportsales (from PosnicPro.getExportValue)
+// Frontend POSTs to lowercase /exportsales (from LakenodePro.getExportValue)
 router.post('/exportsales', bindController(salesController.exportSales));
 
 // Frontend sometimes opens this legacy path in a new tab

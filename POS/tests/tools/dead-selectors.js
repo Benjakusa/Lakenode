@@ -12,7 +12,7 @@
  * handler was bound to the same removed element and never fired.
  *
  * That is the worst shape of bug in this codebase: it does not throw, it does
- * not log, and it reads as working code. `PosnicPro.<name>()` calls and unmapped
+ * not log, and it reads as working code. `LakenodePro.<name>()` calls and unmapped
  * modules already have repo guards for the same reason (queue #74, #75); this
  * is the same idea one level down.
  *
