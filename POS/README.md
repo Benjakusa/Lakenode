@@ -241,6 +241,10 @@ npm run build:mac
 npm run build:linux
 ```
 
+On Linux, use `npm run build:linux`; `npm run build` targets Windows and requires
+the Windows `mongod.exe` prerequisite. The macOS and Linux build checks validate
+their own platform's MongoDB binaries.
+
 New contributors should start with the
 **[contributor quickstart](docs/CONTRIBUTOR_QUICKSTART.md)**. See the
 **[developer guide](docs/DEVELOPMENT.md)** for deeper tests, linting and

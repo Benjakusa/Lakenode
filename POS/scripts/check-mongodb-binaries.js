@@ -54,34 +54,40 @@ const REQUIRED = [
 const FETCHED_BY_HAND = ['mongod.exe'];
 const SUPPLIED_BY_BUILD = REQUIRED.filter((f) => !FETCHED_BY_HAND.includes(f));
 
-function main() {
-  const present = (f) => fs.existsSync(path.join(BIN, f));
-  const missing = FETCHED_BY_HAND.filter((f) => !present(f));
+function main(platform = process.argv[2] || 'win') {
+  const platformFiles = {
+    win: ['mongodb/bin/mongod.exe'],
+    linux: ['mongodb/bin/mongod'],
+    mac: ['mongodb-x64/bin/mongod', 'mongodb-arm64/bin/mongod'],
+  };
+  const requiredForPlatform = platformFiles[platform];
+  if (!requiredForPlatform) {
+    console.error(`[mongodb] unsupported build platform: ${platform}`);
+    return 2;
+  }
+
+  const present = (f) => fs.existsSync(path.join(ROOT, f));
+  const missing = requiredForPlatform.filter((f) => !present(f));
 
   if (!missing.length) {
-    const pending = SUPPLIED_BY_BUILD.filter((f) => !present(f));
-    if (pending.length) {
-      console.log(
-        `[mongodb] ${FETCHED_BY_HAND.length} of ${REQUIRED.length} present; ` +
-          `prepare:vc-runtime supplies the rest (${pending.join(', ')})`
-      );
-    } else {
-      console.log(`[mongodb] ${REQUIRED.length} binaries present in mongodb/bin`);
-    }
+    console.log(`[mongodb] required ${platform} server binary present`);
     return 0;
   }
 
   console.error('');
-  console.error('[mongodb] cannot build an installer - missing from mongodb/bin:');
+  console.error(`[mongodb] cannot build the ${platform} installer - missing required MongoDB binaries:`);
   for (const f of missing) console.error(`  ${f}`);
   console.error('');
-  console.error('  Not kept in git - 60MB of somebody else\'s software under the SSPL.');
-  console.error('  Fetch it once with:');
+  if (platform === 'win') {
+    console.error('  Not kept in git - 60MB of somebody else\'s software under the SSPL.');
+    console.error('  Fetch it once with:');
+    console.error('');
+    console.error('      src/download-mongodb.bat');
+  } else {
+    console.error(`  Provide the MongoDB ${platform} server binary at the path shown above.`);
+  }
   console.error('');
-  console.error('      src/download-mongodb.bat');
-  console.error('');
-  console.error('  Building without it produces an installer that looks fine and');
-  console.error('  fails on the counter, the first time it tries to start its database.');
+  console.error('  Building without it produces an installer that cannot start its database.');
   console.error('');
   return 1;
 }
